@@ -1158,7 +1158,9 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
         ensure(vc, () => "Expected vc to exist"),
       );
     }
-    const clientPt = isOverFrame
+    const isFromFrame =
+      (e.target as HTMLElement).ownerDocument.defaultView !== window;
+    const clientPt = isFromFrame
       ? frameToClientPt(
           new Pt(e.pageX, e.pageY),
           ensure(vc, () => "Expected vc to exist"),
