@@ -1,6 +1,9 @@
 import { UnknownApiError } from "@/wab/client/api";
 import { Project } from "@/wab/server/entities/Entities";
-import { publicCmsReadsContract } from "@/wab/shared/api/cms";
+import {
+  publicCmsReadsContract,
+  publicCmsWritesContract,
+} from "@/wab/shared/api/cms";
 import { transformErrors } from "@/wab/shared/ApiErrors/errors";
 import { ApiUser } from "@/wab/shared/ApiSchema";
 import { LowerHttpMethod } from "@/wab/shared/HttpClientUtil";
@@ -160,6 +163,7 @@ export class SharedApiTester extends SharedApi {
 const c = initContract();
 const publicContract = c.router({
   publicCmsReadsContract,
+  publicCmsWritesContract,
 });
 
 /** For testing our public API, e.g. data.plasmic.app. */

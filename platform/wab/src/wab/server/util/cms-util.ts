@@ -33,6 +33,9 @@ export function traverseSchemaFields(
   processFieldCallback: (f: CmsFieldMeta) => void,
 ): CmsFieldMeta[] {
   for (const field of fields) {
+    if (!field || typeof field !== "object") {
+      continue;
+    }
     processFieldCallback(field);
 
     if ("fields" in field && Array.isArray(field.fields)) {
@@ -279,7 +282,7 @@ async function iterateUntilPartition(
 
   if (fieldIds.length === 0) {
     return fieldMeta;
-  } else if (fieldMeta.type === CmsMetaType.REF) {
+  } else if (fieldMeta.type === CmsMetaType.REF && fieldMeta.tableId) {
     const refTable = await tableCache.get(fieldMeta.tableId);
     return {
       path: fieldId,
@@ -317,7 +320,7 @@ async function iterateNestedUntilPartition(
 
     nestedFieldPath.push(fieldId);
 
-    if (fieldMeta.type === CmsMetaType.REF) {
+    if (fieldMeta.type === CmsMetaType.REF && fieldMeta.tableId) {
       return {
         path: `${rootFieldMeta.identifier}.${nestedFieldPath.join(".")}`,
         field: rootFieldMeta,
@@ -470,7 +473,7 @@ function getNestedPathsAndValues(
 }
 
 export function normalizeCmsData(
-  data: CmsRowData | undefined,
+  data: Dict<unknown> | null | undefined,
   fieldMetaMap: Record<string, CmsFieldMeta>,
   locales?: string[],
 ): CmsRowData {
@@ -496,9 +499,9 @@ export function normalizeCmsData(
             }
             if (
               typeof field === "object" &&
-              conformsToType(field![locale], meta.type)
+              conformsToType((field as Dict<unknown>)[locale], meta.type)
             ) {
-              return [key, field![locale]];
+              return [key, (field as Dict<unknown>)[locale]];
             }
             return undefined;
           }),

@@ -9,7 +9,7 @@ import { DbMgr, normalActor } from "@/wab/server/db/DbMgr";
 import { CmsRow, CmsTable, User } from "@/wab/server/entities/Entities";
 import { UniqueViolationError } from "@/wab/shared/ApiErrors/cms-errors";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
-import { CmsMetaType, CmsRowId } from "@/wab/shared/ApiSchema";
+import { CmsMetaType, CmsRowId, CmsTableSchema } from "@/wab/shared/ApiSchema";
 
 const ROWS = 10;
 
@@ -20,6 +20,7 @@ describe("CMS tests", () => {
 
   let user: User;
   let table: CmsTable;
+  let legacyTable: CmsTable;
   let published: CmsRow[];
   let published0Duplicate: CmsRow;
   let draft: CmsRow;
@@ -115,6 +116,19 @@ describe("CMS tests", () => {
           ],
         },
       });
+      legacyTable = await db.createCmsTable({
+        databaseId: database.id,
+        name: "Legacy",
+        identifier: "legacy",
+        schema: {
+          fields: [
+            { identifier: "title", type: CmsMetaType.TEXT },
+            { ...table.schema.fields[0], defaultValueByLocale: { "": 42 } },
+            { identifier: "author", type: CmsMetaType.REF },
+            { identifier: "category", type: CmsMetaType.ENUM },
+          ],
+        } as CmsTableSchema,
+      });
       published = await db.createCmsRows(
         table.id,
         new Array(ROWS).fill(0).map((_, i) => ({
@@ -155,6 +169,48 @@ describe("CMS tests", () => {
 
   afterAll(async () => {
     await cleanup();
+  });
+
+  it("creates a draft and resaves a stored model with incomplete field metadata", async () => {
+    const row = await api.createCmsRow(legacyTable.id, {
+      data: null,
+      draftData: null,
+    });
+    expect(row.draftData).toEqual({ "": { numField: 42 } });
+
+    const database = await api.getCmsDatabase(legacyTable.databaseId);
+    const { schema } = database.tables.find((t) => t.id === legacyTable.id)!;
+    expect(schema.fields[0].defaultValueByLocale).toEqual({});
+    expect(schema.fields[1].defaultValueByLocale).toEqual({ "": 42 });
+    expect(
+      (await api.updateCmsTable(legacyTable.id, { schema })).schema,
+    ).toEqual(schema);
+  });
+
+  it("responds with 400 if a table schema field lacks defaultValueByLocale", async () => {
+    const schema = {
+      fields: [{ identifier: "title", type: CmsMetaType.TEXT }],
+    } as CmsTableSchema;
+    await expect(
+      api.createCmsTable(table.databaseId, {
+        name: "invalid",
+        identifier: "invalid",
+        schema,
+      }),
+    ).rejects.toThrow(BadRequestError);
+    await expect(api.updateCmsTable(table.id, { schema })).rejects.toThrow(
+      BadRequestError,
+    );
+  });
+
+  it("deletes a table", async () => {
+    const created = await api.createCmsTable(table.databaseId, {
+      name: "to delete",
+      identifier: "toDelete",
+    });
+    expect(await api.deleteCmsTable(created.id)).toEqual({});
+    const db = await api.getCmsDatabase(table.databaseId);
+    expect(db.tables.map((t) => t.id)).not.toContain(created.id);
   });
 
   it("responds with 400 if missing unique fields", async () => {

@@ -366,6 +366,18 @@ export async function startTransaction<TCommit, TRollback>(
   }
 }
 
+/** Runs a ts-rest handler in a transaction before returning its response. */
+export function transactionalHandler<Args extends { req: Request }, Result>(
+  handler: (args: Args) => Promise<Result>,
+) {
+  return async (args: Args) => {
+    const { commit } = await startTransaction(args.req, async () =>
+      commitTransaction(await handler(args)),
+    );
+    return commit;
+  };
+}
+
 /** Sends the JSON response after the transaction commits. */
 export function sendJsonAfterCommit<T>(handler: (req: Request) => Promise<T>) {
   return async (req: Request, res: Response) => {

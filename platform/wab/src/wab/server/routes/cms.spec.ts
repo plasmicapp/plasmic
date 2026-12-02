@@ -268,6 +268,7 @@ describe("CMS public routes", () => {
               unique: false,
               type: CmsMetaType.LIST,
               fields: [
+                // @ts-expect-error Older API-created fields could omit defaults.
                 {
                   identifier: "ref",
                   name: "Ref",
@@ -278,7 +279,6 @@ describe("CMS public routes", () => {
                   unique: false,
                   type: CmsMetaType.REF,
                   tableId: humanTable.id,
-                  defaultValueByLocale: {},
                 },
               ],
               defaultValueByLocale: {},
@@ -1173,6 +1173,135 @@ describe("CMS public routes", () => {
       });
       expect(body).toHaveProperty("publicToken");
       expect(body).not.toHaveProperty("secretToken");
+
+      const { identifier, schema } = body.tables.find(
+        (t) => t.id === humanTable.id,
+      )!;
+      await api.put(`/cms/databases/${database.id}/tables`, {
+        tables: [{ identifier, schema }],
+      });
+    });
+  });
+
+  // Runs last since it adds a table to the database.
+  describe("publicCmsWritesContract", () => {
+    function secretHeaders() {
+      return {
+        "x-plasmic-api-cms-tokens": `${database.id}:${database.secretToken}`,
+      };
+    }
+
+    it("responds 400 if a table schema field lacks defaultValueByLocale", async () => {
+      const res =
+        await publicApi.tsRestClient.publicCmsWritesContract.upsertDatabaseTables(
+          {
+            params: { dbId: database.id },
+            body: {
+              tables: [
+                {
+                  identifier: "invalid",
+                  name: "Invalid",
+                  schema: {
+                    fields: [{ identifier: "title", type: CmsMetaType.TEXT }],
+                  },
+                },
+              ],
+            },
+            extraHeaders: secretHeaders(),
+          },
+        );
+      expect(expectStatus(res, 400).body.error.issues).toMatchObject({
+        body: [
+          expect.stringContaining(
+            "tables.0.schema.fields.0.defaultValueByLocale",
+          ),
+        ],
+      });
+    });
+
+    it("rolls back table deletions when a new table lacks a name", async () => {
+      await expect(
+        api.put(`/cms/databases/${database.id}/tables`, {
+          deleteUnspecified: true,
+          tables: [{ identifier: "unnamed" }],
+        }),
+      ).rejects.toThrow('Table "unnamed" must have a name');
+      const current = await api.getCmsDatabase(database.id);
+      expect(current.tables.map((t) => t.id)).toContain(table.id);
+    });
+
+    it("creates, updates, publishes, and deletes rows", async () => {
+      const client = publicApi.tsRestClient.publicCmsWritesContract;
+      await api.put(`/cms/databases/${database.id}/tables`, {
+        tables: [
+          {
+            name: "Notes",
+            identifier: "notes",
+            schema: {
+              fields: [
+                {
+                  identifier: "title",
+                  type: CmsMetaType.TEXT,
+                  defaultValueByLocale: { "": "Draft" },
+                },
+              ],
+            },
+          },
+        ],
+      });
+
+      const createRes = await client.createRows({
+        params: { dbId: database.id, tableIdentifier: "notes" },
+        query: {},
+        body: { rows: [{ identifier: "first", data: null }] },
+        extraHeaders: secretHeaders(),
+      });
+      const {
+        body: {
+          rows: [created],
+        },
+      } = expectStatus(createRes, 200);
+      expect(created).toMatchObject({
+        identifier: "first",
+        data: null,
+        draftData: { title: "Draft" },
+      });
+
+      const updateRes = await client.updateRow({
+        params: { rowId: created.id },
+        query: { publish: "1" },
+        body: { data: { title: "Published" } },
+        extraHeaders: secretHeaders(),
+      });
+      const { body: updated } = expectStatus(updateRes, 200);
+      expect(updated).toMatchObject({
+        id: created.id,
+        data: { title: "Published" },
+      });
+
+      const publishRes = await client.publishRow({
+        params: { rowId: created.id },
+        extraHeaders: secretHeaders(),
+      });
+      expectStatus(publishRes, 200);
+
+      const deleteRes = await client.deleteRow({
+        params: { rowId: created.id },
+        extraHeaders: secretHeaders(),
+      });
+      const { body: deleted } = expectStatus(deleteRes, 200);
+      expect(deleted).toEqual({});
+    });
+
+    it("responds 400 if rows is missing", async () => {
+      const res =
+        await publicApi.tsRestClient.publicCmsWritesContract.createRows({
+          params: { dbId: database.id, tableIdentifier: "notes" },
+          query: {},
+          body: {} as { rows: [] },
+          extraHeaders: secretHeaders(),
+        });
+      expectStatus(res, 400);
     });
   });
 });

@@ -1314,7 +1314,7 @@ export interface CmsTextLike {
 
 export interface CmsTypeRef {
   type: CmsMetaType.REF;
-  tableId: CmsTableId;
+  tableId?: CmsTableId;
 }
 
 export interface CmsTypeList {
@@ -1366,7 +1366,7 @@ export interface CmsTypeRichtext {
 
 export interface CmsTypeEnum {
   type: CmsMetaType.ENUM;
-  options: string[];
+  options?: string[];
 }
 
 ////

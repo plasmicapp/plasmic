@@ -7551,8 +7551,8 @@ export class DbMgr implements MigrationDbMgr {
       const schemaFields = traverseSchemaFields(
         table.schema.fields,
         (field) => {
-          if (field.type === "ref") {
-            field.tableId = tableIdMap.get(field.tableId)!;
+          if (field.type === "ref" && field.tableId) {
+            field.tableId = tableIdMap.get(field.tableId);
           }
         },
       );
@@ -7711,7 +7711,7 @@ export class DbMgr implements MigrationDbMgr {
   async createCmsRows(
     tableId: CmsTableId,
     rowInputs: {
-      identifier?: string;
+      identifier?: string | null;
       data?: CmsRowData | null;
       draftData?: CmsRowData | null;
     }[],
@@ -7836,7 +7836,7 @@ export class DbMgr implements MigrationDbMgr {
     rowId: CmsRowId,
     opts: {
       rank?: string;
-      identifier?: string;
+      identifier?: string | null;
       data?: CmsRowData;
       draftData?: CmsRowData | null;
       revision?: number;

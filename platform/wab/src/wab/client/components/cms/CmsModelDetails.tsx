@@ -170,10 +170,7 @@ function renderModelFieldForm(
               meta[key] = form.getFieldValue(fullFieldPath)[key];
             }
             meta.type = value;
-            // Reset all default values.
-            // Both Form.setFields and .setFieldsValues will merge, not overwrite, so we have to explicitly unset!
-            // (As well as L.set, but we don't have to use that.)
-            // defaultValues are the most important fields to reset.
+            // Ant merges form values, so clear each locale when the field type changes.
             meta.defaultValueByLocale = {
               "": undefined,
               ...(!isNested
@@ -184,6 +181,8 @@ function renderModelFieldForm(
             };
             if (NESTED_TYPES.includes(meta.type)) {
               meta.fields = [];
+            } else if (meta.type === CmsMetaType.ENUM) {
+              meta.options = [];
             }
             if (!ALLOWED_UNIQUE_TYPES.includes(meta.type)) {
               meta.unique = false;
@@ -410,16 +409,19 @@ export function CmsModelDetails_(
 
   const updateSchema = async () => {
     setSaving(true);
-    await api.updateCmsTable(tableId, {
-      name: form.getFieldValue("name"),
-      description: form.getFieldValue("description"),
-      schema: {
-        fields: form.getFieldValue(["schema", "fields"]),
-      },
-    });
-    await mutateTable(databaseId, tableId);
-    setSaving(false);
-    setHasChanged(false);
+    try {
+      await api.updateCmsTable(tableId, {
+        name: form.getFieldValue("name"),
+        description: form.getFieldValue("description"),
+        schema: {
+          fields: form.getFieldValue(["schema", "fields"]),
+        },
+      });
+      await mutateTable(databaseId, tableId);
+      setHasChanged(false);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const hasChanges = () => {

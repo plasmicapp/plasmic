@@ -59,23 +59,18 @@ import { getAppCtx } from "@/wab/server/routes/appctx";
 import {
   cachePublicCmsRead,
   publicCmsReadsServer,
-  publicCreateRows,
-  publicDeleteRow,
-  publicPublishRow,
-  publicUpdateRow,
-  upsertDatabaseTables,
+  publicCmsWritesServer,
 } from "@/wab/server/routes/cms";
 import {
   checkUniqueFields,
   cloneDatabase,
   cloneRow,
+  cmsEditorTablesServer,
   cmsFileUpload,
   createDatabase,
   createRows,
-  createTable,
   deleteDatabase,
   deleteRow,
-  deleteTable,
   getCmsDatabaseAndSecretTokenById,
   getRow as getCmseRow,
   getDatabaseMeta,
@@ -87,7 +82,6 @@ import {
   triggerTableWebhooks,
   updateDatabase,
   updateRow,
-  updateTable,
 } from "@/wab/server/routes/cmse";
 import { addCommentsRoutes } from "@/wab/server/routes/comments";
 import {
@@ -304,7 +298,11 @@ import {
   transformErrors,
 } from "@/wab/shared/ApiErrors/errors";
 import { CAPTCHA_TOKEN_HEADER } from "@/wab/shared/ApiSchema";
-import { publicCmsReadsContract } from "@/wab/shared/api/cms";
+import {
+  cmsEditorTablesContract,
+  publicCmsReadsContract,
+  publicCmsWritesContract,
+} from "@/wab/shared/api/cms";
 import { Bundler } from "@/wab/shared/bundler";
 import { safeCast, spawn } from "@/wab/shared/common";
 import { DataSourceError } from "@/wab/shared/data-sources-meta/data-sources";
@@ -677,18 +675,7 @@ export function addCmsPublicRoutes(app: express.Application) {
     globalMiddleware: [cors(), apiAuth, cachePublicCmsRead],
   });
 
-  app.put(
-    "/api/v1/cms/databases/:dbId/tables",
-    apiAuth,
-    withNext(upsertDatabaseTables),
-  );
-  app.post(
-    "/api/v1/cms/databases/:dbId/tables/:tableIdentifier/rows",
-    withNext(publicCreateRows),
-  );
-  app.post("/api/v1/cms/rows/:rowId/publish", withNext(publicPublishRow));
-  app.put("/api/v1/cms/rows/:rowId", withNext(publicUpdateRow));
-  app.delete("/api/v1/cms/rows/:rowId", withNext(publicDeleteRow));
+  createTsRestEndpoints(publicCmsWritesContract, publicCmsWritesServer, app);
 }
 
 export function addCmsEditorRoutes(app: express.Application) {
@@ -702,9 +689,7 @@ export function addCmsEditorRoutes(app: express.Application) {
   app.put("/api/v1/cmse/databases/:dbId", withNext(updateDatabase));
   app.delete("/api/v1/cmse/databases/:dbId", withNext(deleteDatabase));
 
-  app.post("/api/v1/cmse/databases/:dbId/tables", withNext(createTable));
-  app.put("/api/v1/cmse/tables/:tableId", withNext(updateTable));
-  app.delete("/api/v1/cmse/tables/:tableId", withNext(deleteTable));
+  createTsRestEndpoints(cmsEditorTablesContract, cmsEditorTablesServer, app);
 
   app.get("/api/v1/cmse/tables/:tableId/rows", listRows);
   app.post("/api/v1/cmse/tables/:tableId/rows", withNext(createRows));

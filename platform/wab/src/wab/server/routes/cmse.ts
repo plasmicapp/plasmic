@@ -3,9 +3,10 @@ import { uploadDataUriToS3 } from "@/wab/server/cdn/images";
 import { DbMgr } from "@/wab/server/db/DbMgr";
 import { CmsDatabase } from "@/wab/server/entities/Entities";
 import { getImageSize, isImageSupported } from "@/wab/server/image/metadata";
-import { userDbMgr } from "@/wab/server/routes/util";
+import { transactionalHandler, userDbMgr } from "@/wab/server/routes/util";
 import { mkApiWorkspaces } from "@/wab/server/routes/workspaces";
 import { triggerWebhookOnly } from "@/wab/server/trigger-webhooks";
+import { traverseSchemaFields } from "@/wab/server/util/cms-util";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import {
   ApiCmsDatabase,
@@ -22,7 +23,9 @@ import {
   TeamId,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
+import { cmsEditorTablesContract } from "@/wab/shared/api/cms";
 import { ensureArray, ensureString, ensureType } from "@/wab/shared/common";
+import { initServer } from "@ts-rest/express";
 import { UploadedFile } from "express-fileupload";
 import { Request, Response } from "express-serve-static-core";
 import { flatten, mapValues, pick } from "lodash";
@@ -125,6 +128,12 @@ export async function makeApiDatabase(
   includeArchived: boolean = false,
 ): Promise<ApiCmsDatabase> {
   const tables = await mgr.listCmsTables(database.id, includeArchived);
+  // Older API-created fields can omit defaults required when resaving the schema.
+  for (const table of tables) {
+    traverseSchemaFields(table.schema.fields, (field) => {
+      field.defaultValueByLocale ??= {};
+    });
+  }
   return {
     // eslint-disable-next-line @typescript-eslint/no-misused-spread -- flattens the entity into the API response
     ...database,
@@ -158,52 +167,46 @@ export async function cloneDatabase(req: Request, res: Response) {
   res.json(await makeApiDatabase(mgr, updatedDb));
 }
 
-export async function createTable(req: Request, res: Response) {
-  const databaseId = req.params.dbId;
-  const name = ensureString(req.body.name);
-  const identifier = ensureString(req.body.identifier);
-  const schema = req.body.schema as any;
-  const mgr = userDbMgr(req);
-  const table = await mgr.createCmsTable({
-    name,
-    identifier,
-    databaseId: databaseId as CmsDatabaseId,
-    schema,
-  });
-  req.analytics.track("Create cms table", {
-    tableId: table.id as CmsTableId,
-    tableName: name,
-    databaseId: databaseId,
-  });
-  res.json(table);
-}
-
-export async function updateTable(req: Request, res: Response) {
-  const mgr = userDbMgr(req);
-  const table = await mgr.updateCmsTable(
-    req.params.tableId as CmsTableId,
-    req.body,
-  );
-  req.analytics.track("Update cms table", {
-    tableId: table.id as CmsTableId,
-    tableName: table.name,
-    databaseId: table.databaseId,
-  });
-  res.json(table);
-}
-
-export async function deleteTable(req: Request, res: Response) {
-  const tableId = req.params.tableId;
-  const mgr = userDbMgr(req);
-  const table = await mgr.getCmsTableById(tableId as CmsTableId);
-  req.analytics.track("Delete cms table", {
-    tableId: table.id as CmsTableId,
-    tableName: table.name,
-    databaseId: table.databaseId,
-  });
-  await mgr.deleteCmsTable(tableId as CmsTableId);
-  res.json({});
-}
+const s = initServer();
+export const cmsEditorTablesServer = s.router(cmsEditorTablesContract, {
+  createTable: transactionalHandler(async ({ req, params, body }) => {
+    const { name, identifier, schema } = body;
+    const mgr = userDbMgr(req);
+    const table = await mgr.createCmsTable({
+      name,
+      identifier,
+      databaseId: params.dbId,
+      schema,
+    });
+    req.analytics.track("Create cms table", {
+      tableId: table.id,
+      tableName: name,
+      databaseId: params.dbId,
+    });
+    return { status: 200, body: table };
+  }),
+  updateTable: transactionalHandler(async ({ req, params, body }) => {
+    const mgr = userDbMgr(req);
+    const table = await mgr.updateCmsTable(params.tableId, body);
+    req.analytics.track("Update cms table", {
+      tableId: table.id,
+      tableName: table.name,
+      databaseId: table.databaseId,
+    });
+    return { status: 200, body: table };
+  }),
+  deleteTable: transactionalHandler(async ({ req, params }) => {
+    const mgr = userDbMgr(req);
+    const table = await mgr.getCmsTableById(params.tableId);
+    req.analytics.track("Delete cms table", {
+      tableId: table.id,
+      tableName: table.name,
+      databaseId: table.databaseId,
+    });
+    await mgr.deleteCmsTable(params.tableId);
+    return { status: 200, body: {} };
+  }),
+});
 
 export async function listRows(req: Request, res: Response) {
   const mgr = userDbMgr(req);
