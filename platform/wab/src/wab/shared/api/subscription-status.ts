@@ -1,6 +1,6 @@
 import { ApiTeamSubscription, ProjectId, TeamId } from "@/wab/shared/ApiSchema";
 import { cStandard4xxResponse } from "@/wab/shared/api/util";
-import { zOpaqueString } from "@/wab/shared/utils/zod-utils";
+import { zTaggedString } from "@/wab/shared/utils/zod-utils";
 import { initContract } from "@ts-rest/core";
 import { z } from "zod";
 
@@ -14,13 +14,13 @@ export const subscriptionStatusContract = c.router({
   team: {
     method: "GET",
     path: "/api/v1/teams/:teamId/subscription-status",
-    pathParams: z.object({ teamId: zOpaqueString<TeamId>() }),
+    pathParams: z.object({ teamId: zTaggedString<TeamId>() }),
     responses: { 200: c.type<ApiTeamSubscription>(), ...errors },
   },
   project: {
     method: "GET",
     path: "/api/v1/projects/:projectId/subscription-status",
-    pathParams: z.object({ projectId: zOpaqueString<ProjectId>() }),
+    pathParams: z.object({ projectId: zTaggedString<ProjectId>() }),
     responses: { 200: c.type<ApiTeamSubscription | null>(), ...errors },
   },
 });

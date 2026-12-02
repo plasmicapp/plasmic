@@ -1,6 +1,6 @@
 import { sequentially } from "@/wab/commons/asyncutil";
 import * as semver from "@/wab/commons/semver";
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import { createSiteForHostlessProject } from "@/wab/server/code-components/code-components";
 import { loadConfig } from "@/wab/server/config";
 import {
@@ -270,7 +270,7 @@ import { Draft, createDraft, finishDraft } from "immer";
 import * as _ from "lodash";
 import L, { fromPairs, omit, pick, uniq } from "lodash";
 import moment from "moment";
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 import {
   DeepPartial,
   EntityManager,
@@ -681,14 +681,14 @@ function getCommitChainFromBranch(
   return getCommitChainFromCommit(g, g.branches[branchSpec]);
 }
 
-export type ProofSafeDelete = Opaque<
+export type ProofSafeDelete = Tagged<
   | { SafeDelete: "SafeDelete" }
   | {
       SkipSafeDelete: "SkipSafeDelete";
     },
   "ProofSafeDelete"
 >;
-export const SkipSafeDelete: ProofSafeDelete = toOpaque({
+export const SkipSafeDelete: ProofSafeDelete = toTagged({
   SkipSafeDelete: "SkipSafeDelete",
 });
 

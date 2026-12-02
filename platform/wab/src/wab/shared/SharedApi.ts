@@ -1,4 +1,4 @@
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import type { ProjectRevision } from "@/wab/server/entities/Entities";
 import { AuthError } from "@/wab/shared/ApiErrors/errors";
 import {
@@ -431,7 +431,7 @@ export abstract class SharedApi {
     },
   ): Promise<GetProjectResponse> {
     return this.get(
-      `/projects/${showProjectBranchId(toOpaque(siteId), opts?.branchId)}`,
+      `/projects/${showProjectBranchId(toTagged(siteId), opts?.branchId)}`,
       {
         ...(opts?.revisionId !== undefined
           ? { revisionId: opts.revisionId }
@@ -517,7 +517,7 @@ export abstract class SharedApi {
     const { branchId, revisionNum, ...rest } = rev;
     return this.post(
       `/projects/${showProjectBranchId(
-        toOpaque(projectId),
+        toTagged(projectId),
         branchId,
       )}/revisions/${revisionNum}`,
       {
@@ -1897,7 +1897,7 @@ export abstract class SharedApi {
     projectId: ProjectId,
     branchId?: BranchId,
   ): Promise<GetCommentsResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.get(`/comments/${projectBranchId}`);
   }
 
@@ -1907,7 +1907,7 @@ export abstract class SharedApi {
     threadId: CommentThreadId,
     data: ThreadCommentData,
   ): Promise<PostCommentResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.post(
       `/comments/${projectBranchId}/thread/${threadId}`,
       ensureType<ThreadCommentData>(data),
@@ -1919,7 +1919,7 @@ export abstract class SharedApi {
     branchId: BranchId | undefined,
     data: RootCommentData,
   ): Promise<PostCommentResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.post(
       `/comments/${projectBranchId}`,
       ensureType<RootCommentData>(data),
@@ -1936,7 +1936,7 @@ export abstract class SharedApi {
   ): Promise<{}> {
     return this.put(
       `/comments/${showProjectBranchId(
-        toOpaque(projectId),
+        toTagged(projectId),
         branchId,
       )}/comment/${commentId}`,
       ensureType<EditCommentRequest>(data),
@@ -1954,7 +1954,7 @@ export abstract class SharedApi {
   ): Promise<{}> {
     return this.put(
       `/comments/${showProjectBranchId(
-        toOpaque(projectId),
+        toTagged(projectId),
         branchId,
       )}/thread/${commentThreadId}`,
       ensureType<ResolveThreadRequest>(data),
@@ -1966,7 +1966,7 @@ export abstract class SharedApi {
     branchId: BranchId | undefined,
     commentId: string,
   ): Promise<DeleteCommentResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.delete(`/comments/${projectBranchId}/comment/${commentId}`);
   }
 
@@ -1975,7 +1975,7 @@ export abstract class SharedApi {
     branchId: BranchId | undefined,
     threadId: string,
   ): Promise<DeleteCommentResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.delete(`/comments/${projectBranchId}/thread/${threadId}`);
   }
 
@@ -1984,7 +1984,7 @@ export abstract class SharedApi {
     branchId: BranchId | undefined,
     data: ApiNotificationSettings,
   ): Promise<PostCommentResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.put(
       `/comments/${projectBranchId}/notification-settings`,
       ensureType<UpdateNotificationSettingsRequest>(data),
@@ -1998,7 +1998,7 @@ export abstract class SharedApi {
     commentId: CommentId,
     data: CommentReactionData,
   ): Promise<AddCommentReactionResponse> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.post(
       `/comments/${projectBranchId}/comment/${encodeURIComponent(
         commentId,
@@ -2012,7 +2012,7 @@ export abstract class SharedApi {
     branchId: BranchId | undefined,
     reactionId: CommentReactionId,
   ): Promise<{}> {
-    const projectBranchId = showProjectBranchId(toOpaque(projectId), branchId);
+    const projectBranchId = showProjectBranchId(toTagged(projectId), branchId);
     return this.delete(
       `/comments/${projectBranchId}/reactions/${encodeURIComponent(reactionId)}`,
     );

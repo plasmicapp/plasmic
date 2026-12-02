@@ -1,7 +1,7 @@
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 import z, { RefinementCtx } from "zod";
 
-export function zOpaqueString<T extends Opaque<string, unknown>>() {
+export function zTaggedString<T extends Tagged<string, PropertyKey>>() {
   return z.string().transform((x) => x as T);
 }
 

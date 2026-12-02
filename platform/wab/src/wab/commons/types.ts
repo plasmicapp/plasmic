@@ -1,4 +1,4 @@
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 
 /**
  * Falsy (from utility-types)
@@ -35,8 +35,8 @@ export type ReplaceKey<T extends object, K extends keyof T, V> = Omit<T, K> & {
   [k in K]: V;
 };
 
-export function toOpaque<T, U>(x: T): Opaque<T, U> {
-  return x as Opaque<T, U>;
+export function toTagged<T, U extends PropertyKey>(x: T): Tagged<T, U> {
+  return x as Tagged<T, U>;
 }
 
 /**

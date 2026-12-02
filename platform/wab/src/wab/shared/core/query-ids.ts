@@ -5,9 +5,9 @@ import {
   CustomFunction,
   CustomFunctionExpr,
 } from "@/wab/shared/model/classes";
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 
-export type CustomFunctionId = Opaque<string, "CustomFunctionId">;
+export type CustomFunctionId = Tagged<string, "CustomFunctionId">;
 
 /**
  * The stable id for a custom function: `<namespace>.<importName>`

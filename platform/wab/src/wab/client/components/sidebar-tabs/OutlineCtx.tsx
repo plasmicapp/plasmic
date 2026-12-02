@@ -2,7 +2,7 @@ import { isElementWithComments } from "@/wab/client/components/comments/utils";
 import { Matcher } from "@/wab/client/components/view-common";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import { FrameViewMode } from "@/wab/shared/Arenas";
 import { isTplSlotVisible } from "@/wab/shared/cached-selectors";
 import { isPlainObjectPropType } from "@/wab/shared/code-components/code-components";
@@ -74,9 +74,9 @@ import {
   runInAction,
 } from "mobx";
 import { computedFn } from "mobx-utils";
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 
-export type OutlineNodeKey = Opaque<string, "OutlineNodeKey">;
+export type OutlineNodeKey = Tagged<string, "OutlineNodeKey">;
 
 export interface OutlineNodeData {
   key: OutlineNodeKey;
@@ -469,15 +469,15 @@ export function makeNodeKey(
   tpl: TplNode | SlotSelection | ArenaFrame,
 ): OutlineNodeKey {
   if (isKnownArenaFrame(tpl)) {
-    return toOpaque(`${tpl.uid}`);
+    return toTagged(`${tpl.uid}`);
   } else if (tpl instanceof SlotSelection) {
-    return toOpaque(
+    return toTagged(
       `${
         ensure(tpl.toTplSlotSelection().tpl, "SlotSelection.tpl must exist").uid
       }-${tpl.slotParam.uid}`,
     );
   } else {
-    return toOpaque(`${tpl.uid}`);
+    return toTagged(`${tpl.uid}`);
   }
 }
 

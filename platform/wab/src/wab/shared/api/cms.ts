@@ -7,7 +7,7 @@ import {
   CmsDatabaseId,
   CmsLocaleSpecificData,
 } from "@/wab/shared/ApiSchema";
-import { zOpaqueString, zParseJson } from "@/wab/shared/utils/zod-utils";
+import { zParseJson, zTaggedString } from "@/wab/shared/utils/zod-utils";
 import { initContract } from "@ts-rest/core";
 import { z } from "zod";
 
@@ -88,7 +88,7 @@ export const publicCmsReadsContract = c.router({
     method: "GET",
     path: "/api/v1/cms/databases/:dbId/tables/:tableIdentifier/query",
     pathParams: z.object({
-      dbId: zOpaqueString<CmsDatabaseId>(),
+      dbId: zTaggedString<CmsDatabaseId>(),
       tableIdentifier: z.string(),
     }),
     query: z.object({
@@ -109,7 +109,7 @@ export const publicCmsReadsContract = c.router({
     method: "GET",
     path: "/api/v1/cms/databases/:dbId/tables/:tableIdentifier/count",
     pathParams: z.object({
-      dbId: zOpaqueString<CmsDatabaseId>(),
+      dbId: zTaggedString<CmsDatabaseId>(),
       tableIdentifier: z.string(),
     }),
     query: z.object({
@@ -134,7 +134,7 @@ export const publicCmsReadsContract = c.router({
     method: "GET",
     path: "/api/v1/cms/databases/:dbId",
     pathParams: z.object({
-      dbId: zOpaqueString<CmsDatabaseId>(),
+      dbId: zTaggedString<CmsDatabaseId>(),
     }),
     responses: {
       200: c.type<ApiCmsDatabase>(),

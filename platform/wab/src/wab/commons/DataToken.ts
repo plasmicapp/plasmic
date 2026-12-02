@@ -17,11 +17,11 @@ import { makeDataTokenIdentifier } from "@/wab/shared/eval/expression-parser";
 import { DataToken, Site } from "@/wab/shared/model/classes";
 import { mkMetaName } from "@plasmicapp/host";
 import { upperFirst } from "lodash";
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 
 export const dataTokenTypes = ["string", "number", "code"] as const;
 export type DataTokenType = (typeof dataTokenTypes)[number];
-export type DataTokenValue = Opaque<string, "DataTokenValue">;
+export type DataTokenValue = Tagged<string, "DataTokenValue">;
 
 export interface DataTokenRef {
   token: DataToken;

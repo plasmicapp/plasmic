@@ -40,10 +40,10 @@ import {
 import { tokenTypes as cssTokens, tokenize } from "css-tree";
 import CSSEscape from "css.escape";
 import L from "lodash";
-import type { Opaque, SetOptional } from "type-fest";
+import type { SetOptional, Tagged } from "type-fest";
 
 /** A string that can be used as a CSS value. Could be a value or a reference to a token. */
-export type StyleTokenValue = Opaque<string, "StyleTokenValue">;
+export type StyleTokenValue = Tagged<string, "StyleTokenValue">;
 
 /**
  * Resolved CSS value and token.

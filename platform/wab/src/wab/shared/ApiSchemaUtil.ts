@@ -1,5 +1,5 @@
 import { DeepMergeable, deepMerged } from "@/wab/commons/collections";
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import {
   ApiBranch,
   ApiUser,
@@ -71,8 +71,8 @@ export function updateExtraDataJson(
 export function parseProjectBranchId(spec: string): ProjectAndBranchId {
   const [projectId, branchId] = spec.split("@");
   return {
-    projectId: toOpaque(projectId),
-    branchId: branchId !== undefined ? toOpaque(branchId) : undefined,
+    projectId: toTagged(projectId),
+    branchId: branchId !== undefined ? toTagged(branchId) : undefined,
   };
 }
 

@@ -55,7 +55,7 @@ import {
 import { ISession } from "connect-typeorm";
 import Cryptr from "cryptr";
 import _ from "lodash";
-import type { Opaque } from "type-fest";
+import type { Tagged } from "type-fest";
 import {
   BeforeInsert,
   BeforeUpdate,
@@ -101,9 +101,9 @@ export class ExpressSession implements ISession {
   json: string;
 }
 
-export abstract class Base<IdTag> {
+export abstract class Base<IdTag extends PropertyKey> {
   @PrimaryColumn({ type: "text" })
-  id: Opaque<string, IdTag>;
+  id: Tagged<string, IdTag>;
 
   @Column("timestamptz") createdAt: Date;
   @Column("timestamptz") updatedAt: Date;
@@ -135,7 +135,7 @@ export abstract class Base<IdTag> {
   }
 }
 
-abstract class OrgChild<IdTag> extends Base<IdTag> {
+abstract class OrgChild<IdTag extends PropertyKey> extends Base<IdTag> {
   @ManyToOne(() => Org, { eager: true })
   org: Org | null;
 
@@ -828,7 +828,7 @@ export class TemporaryTeamApiToken extends Base<"TemporaryTeamApiTokenId"> {
   token: string;
 }
 
-export type PermissionId = Opaque<string, "PermissionId">;
+export type PermissionId = Tagged<string, "PermissionId">;
 
 @Entity()
 @Check(`("userId" is not null) <> ("email" is not null)`)
@@ -1085,7 +1085,7 @@ export interface HostingHit {
   hit: boolean;
 }
 
-export type GenericKeyValueId = Opaque<string, "GenericKeyValueId">;
+export type GenericKeyValueId = Tagged<string, "GenericKeyValueId">;
 
 @Entity()
 @Index(["namespace", "key"])

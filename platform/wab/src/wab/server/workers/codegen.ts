@@ -1,4 +1,4 @@
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import { uploadDataUriToS3 } from "@/wab/server/cdn/images";
 import { DbMgr } from "@/wab/server/db/DbMgr";
 import { withSpan } from "@/wab/server/observability";
@@ -281,7 +281,7 @@ export async function doGenCode(
     projectConfig.teamId = project.workspace?.teamId;
   }
 
-  const projectDomains = await mgr.getDomainsForProject(toOpaque(projectId));
+  const projectDomains = await mgr.getDomainsForProject(toTagged(projectId));
   // This may not be accurate, it only means that the user registered a domain in the project
   const isPlasmicHosted = projectDomains.length > 0;
 

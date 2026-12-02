@@ -1,5 +1,5 @@
 import { ArenaRef, TeamId, arenaTypes } from "@/wab/shared/ApiSchema";
-import { zOpaqueString } from "@/wab/shared/utils/zod-utils";
+import { zTaggedString } from "@/wab/shared/utils/zod-utils";
 import { UIMessage } from "ai";
 import { z } from "zod";
 
@@ -13,7 +13,7 @@ export interface CopilotChat {
 
 export const copilotChatQuotaSchema = z.object({
   /** Null for the daily free limit of each user. */
-  baseTeamId: zOpaqueString<TeamId>().nullable(),
+  baseTeamId: zTaggedString<TeamId>().nullable(),
   baseResetInterval: z.enum(["day", "month"]),
   /** ISO instant. */
   baseResetsAt: z.string(),

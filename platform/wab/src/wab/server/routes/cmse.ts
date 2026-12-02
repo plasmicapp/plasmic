@@ -1,4 +1,4 @@
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import { uploadDataUriToS3 } from "@/wab/server/cdn/images";
 import { DbMgr } from "@/wab/server/db/DbMgr";
 import { CmsDatabase } from "@/wab/server/entities/Entities";
@@ -149,7 +149,7 @@ export async function createDatabase(req: Request, res: Response) {
 }
 
 export async function cloneDatabase(req: Request, res: Response) {
-  const databaseId: CmsDatabaseId = toOpaque(req.params.dbId);
+  const databaseId: CmsDatabaseId = toTagged(req.params.dbId);
   const databaseName = req.body.name as string;
 
   const mgr = userDbMgr(req);

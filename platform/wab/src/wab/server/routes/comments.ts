@@ -1,4 +1,4 @@
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import {
   commitTransaction,
   getUser,
@@ -71,7 +71,7 @@ async function getCommentsForProject(req: Request, res: Response) {
   const threads = await mgr.getThreadsForProject({ projectId, branchId });
   const reactions = await mgr.getReactionsForComments(threads);
   const selfNotificationSettings = req.user
-    ? await mgr.tryGetNotificationSettings(req.user.id, toOpaque(projectId))
+    ? await mgr.tryGetNotificationSettings(req.user.id, toTagged(projectId))
     : undefined;
 
   const permissions = await mgr.getPermissionsForProject(projectId);
@@ -226,7 +226,7 @@ async function addReactionToComment(req: Request, res: Response) {
     // Ensure the user has access to the project
     await mgr.getProjectById(projectId);
 
-    await mgr.addCommentReaction(id, toOpaque(req.params.commentId), data);
+    await mgr.addCommentReaction(id, toTagged(req.params.commentId), data);
 
     return commitTransaction();
   });
@@ -249,7 +249,7 @@ async function removeReactionFromComment(req: Request, res: Response) {
     // Ensure the user has access to the project
     await mgr.getProjectById(projectId);
 
-    await mgr.removeCommentReaction(toOpaque(req.params.reactionId));
+    await mgr.removeCommentReaction(toTagged(req.params.reactionId));
 
     return commitTransaction();
   });
@@ -325,7 +325,7 @@ async function updateNotificationSettings(req: Request, res: Response) {
 
     await mgr.updateNotificationSettings(
       getUser(req).id,
-      toOpaque(projectId),
+      toTagged(projectId),
       settings,
     );
 

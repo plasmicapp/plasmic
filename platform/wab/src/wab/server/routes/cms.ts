@@ -1,4 +1,4 @@
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import { CmsRow } from "@/wab/server/entities/Entities";
 import { makeApiDatabase } from "@/wab/server/routes/cmse";
 import { userDbMgr } from "@/wab/server/routes/util";
@@ -165,7 +165,7 @@ export const publicCmsReadsServer = s.router(publicCmsReadsContract, {
 });
 
 export async function upsertDatabaseTables(req: Request, res: Response) {
-  const databaseId: CmsDatabaseId = toOpaque(req.params.dbId);
+  const databaseId: CmsDatabaseId = toTagged(req.params.dbId);
   const deleteUnspecified = req.body?.deleteUnspecified as boolean;
   const tables: ApiCmsTable[] = req.body?.tables;
   if (!Array.isArray(tables)) {

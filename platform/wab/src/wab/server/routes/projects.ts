@@ -1,6 +1,6 @@
 import { addOrUpsertTokens } from "@/wab/commons/StyleToken";
 import * as semver from "@/wab/commons/semver";
-import { toOpaque } from "@/wab/commons/types";
+import { toTagged } from "@/wab/commons/types";
 import { ProjectVersionMeta, VersionResolution } from "@/wab/commons/versions";
 import { createBranchFromBase } from "@/wab/server/branch";
 import {
@@ -1752,7 +1752,7 @@ export async function updateHostUrl(req: Request, res: Response) {
   }
 }
 
-const _ProofSafeDelete: ProofSafeDelete = toOpaque({
+const _ProofSafeDelete: ProofSafeDelete = toTagged({
   SafeDelete: "SafeDelete",
 });
 
@@ -1773,7 +1773,7 @@ export async function doSafelyDeleteProject(
 
 export async function deleteProject(req: Request, res: Response) {
   const mgr = userDbMgr(req);
-  await doSafelyDeleteProject(mgr, toOpaque(req.params.projectId));
+  await doSafelyDeleteProject(mgr, toTagged(req.params.projectId));
   req.promLabels.projectId = req.params.projectId;
   res.json({ deletedId: req.params.projectId });
 }
@@ -2665,7 +2665,7 @@ async function makeProjectMeta(
       uniq(withoutNils(allVersions.map((v) => v.createdById))),
     ),
   );
-  const branches = await mgr.listBranchesForProject(toOpaque(projectId));
+  const branches = await mgr.listBranchesForProject(toTagged(projectId));
   return {
     id: project.id,
     name: project.name,
@@ -2720,7 +2720,7 @@ export async function updateProjectData(req: Request, res: Response) {
 
     const data = req.body as UpdateProjectReq;
     const branchId = data.branchId
-      ? toOpaque<string, "BranchId">(data.branchId)
+      ? toTagged<string, "BranchId">(data.branchId)
       : undefined;
 
     const latestRev = await dbMgr.getLatestProjectRev(
