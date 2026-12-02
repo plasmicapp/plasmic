@@ -1291,3 +1291,139 @@ describe("subscription routes", () => {
       });
     }));
 });
+
+describe("enterprise self-serve checkout", () => {
+  /** Stops a route at its first Stripe call, after its own checks. */
+  class ReachedStripe extends Error {}
+
+  function request(
+    fixture: Awaited<ReturnType<typeof setupTrial>>,
+    tier: { id: Team["featureTierId"] },
+    seats: number,
+  ) {
+    fixture.req.body = {
+      teamId: fixture.team.id,
+      featureTierId: tier.id,
+      billingFrequency: "month",
+      seats,
+    };
+    return fixture.req;
+  }
+
+  async function subscribeTo(
+    fixture: Awaited<ReturnType<typeof setupTrial>>,
+    tier: { id: Team["featureTierId"] },
+  ) {
+    await fixture.sudo.sudoUpdateTeam({
+      id: fixture.team.id,
+      featureTierId: tier.id,
+      seats: 30,
+      billingFrequency: "month",
+      stripeSubscriptionId: "sub_test" as StripeSubscriptionId,
+      stripeCustomerId: "cus_test" as StripeCustomerId,
+      trialStartDate: null,
+    });
+  }
+
+  function setAdmin(
+    fixture: Awaited<ReturnType<typeof setupTrial>>,
+    admin: boolean,
+  ) {
+    fixture.req.config = {
+      host: "https://studio.example.com",
+    } as Request["config"];
+    fixture.req.devflags = {
+      ...DEVFLAGS,
+      adminTeamDomain: admin
+        ? ensure(fixture.users[0].email.split("@")[1], "Email has a domain")
+        : "not-an-admin.example.com",
+    };
+  }
+
+  it("rejects checking out on an enterprise tier", () =>
+    withTrial(async (fixture) => {
+      const { enterpriseFt } = await findEnterpriseFt(fixture);
+      setAdmin(fixture, false);
+      const createCustomer = vi.spyOn(stripe.customers, "create");
+      await expect(
+        createSubscription(
+          request(fixture, enterpriseFt, 31),
+          mock<Response>(),
+        ),
+      ).rejects.toThrow("This feature tier cannot be used.");
+      expect(createCustomer).not.toHaveBeenCalled();
+    }));
+
+  it("lets admins check out on an enterprise tier", () =>
+    withTrial(async (fixture) => {
+      const { enterpriseFt } = await findEnterpriseFt(fixture);
+      setAdmin(fixture, true);
+      vi.spyOn(stripe.customers, "create").mockRejectedValue(
+        new ReachedStripe(),
+      );
+      await expect(
+        createSubscription(
+          request(fixture, enterpriseFt, 31),
+          mock<Response>(),
+        ),
+      ).rejects.toThrow(ReachedStripe);
+    }));
+
+  it("rejects switching a subscription onto an enterprise tier", () =>
+    withTrial(async (fixture) => {
+      const { enterpriseFt } = await findEnterpriseFt(fixture);
+      setAdmin(fixture, false);
+      await subscribeTo(fixture, fixture.teamFt);
+      const retrieve = vi.spyOn(stripe.subscriptions, "retrieve");
+      await expect(
+        changeSubscription(
+          request(fixture, enterpriseFt, 31),
+          mock<Response>(),
+        ),
+      ).rejects.toThrow("This feature tier cannot be used.");
+      expect(retrieve).not.toHaveBeenCalled();
+    }));
+
+  it("rejects changing seats on an enterprise tier", () =>
+    withTrial(async (fixture) => {
+      const { enterpriseFt } = await findEnterpriseFt(fixture);
+      setAdmin(fixture, false);
+      await subscribeTo(fixture, enterpriseFt);
+      const retrieve = vi.spyOn(stripe.subscriptions, "retrieve");
+      await expect(
+        changeSubscription(
+          request(fixture, enterpriseFt, 40),
+          mock<Response>(),
+        ),
+      ).rejects.toThrow("This feature tier cannot be used.");
+      expect(retrieve).not.toHaveBeenCalled();
+    }));
+
+  it("lets admins change a subscription onto an enterprise tier", () =>
+    withTrial(async (fixture) => {
+      const { enterpriseFt } = await findEnterpriseFt(fixture);
+      setAdmin(fixture, true);
+      await subscribeTo(fixture, fixture.teamFt);
+      vi.spyOn(stripe.subscriptions, "retrieve").mockRejectedValue(
+        new ReachedStripe(),
+      );
+      await expect(
+        changeSubscription(
+          request(fixture, enterpriseFt, 31),
+          mock<Response>(),
+        ),
+      ).rejects.toThrow(ReachedStripe);
+    }));
+
+  async function findEnterpriseFt(
+    fixture: Awaited<ReturnType<typeof setupTrial>>,
+  ) {
+    const tiers = await fixture.sudo.listAllFeatureTiers();
+    return {
+      enterpriseFt: ensure(
+        tiers.find((t) => t.name === "Enterprise"),
+        "Enterprise tier is seeded",
+      ),
+    };
+  }
+});
