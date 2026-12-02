@@ -13,7 +13,10 @@ export const initializePlasmicExtension = () => {
       { type: "plasmic-check-availability" },
       (response) => {
         if (response) {
-          assert(response.data === "plasmic-yes");
+          assert(
+            response.data === "plasmic-yes",
+            "Expected the screenshot extension to acknowledge the availability check",
+          );
           plasmicExtensionInstalled = true;
         }
       },

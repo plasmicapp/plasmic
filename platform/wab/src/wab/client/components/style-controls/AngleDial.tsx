@@ -45,7 +45,14 @@ export function AngleDial({ angle, onChange }: AngleDialProps) {
   const container = useRef<HTMLDivElement>(null);
 
   const track = (e: XDraggableEvent) => {
-    const containerOffset = ensure($(ensure(container.current)).offset());
+    const dial = ensure(
+      container.current,
+      "Expected the angle dial to be mounted while dragging",
+    );
+    const containerOffset = ensure(
+      $(dial).offset(),
+      "Expected the angle dial's page offset while dragging",
+    );
     const left = e.mouseEvent.pageX - containerOffset.left;
     const top = e.mouseEvent.pageY - containerOffset.top;
     // eslint-disable-next-line @typescript-eslint/no-shadow

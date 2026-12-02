@@ -1062,7 +1062,10 @@ function getElementsWITree(
         elt.getAttribute("viewBox") || "0 0 16 16"
       ).split(/\s+/);
 
-      const fallbackDimension = ensure(parseCssNumericNew("16"));
+      const fallbackDimension = ensure(
+        parseCssNumericNew("16"),
+        "Expected the default SVG dimension of 16 to parse as a CSS number",
+      );
       // Unparseable width/height attrs fallbacks to the viewBox size and then
       // to 16px (instead of crashing the whole import).
       const parsedWidth = parseCssNumericNew(

@@ -40,7 +40,10 @@ export const GeneralTokenEditModal = observer(
       : resolver(token, vsh);
 
     const onChange = async (val: string | undefined) => {
-      assert(val !== undefined);
+      assert(
+        val !== undefined,
+        () => `Expected a value for style token ${token.name}`,
+      );
       return studioCtx.changeUnsafe(() => {
         const result = updateStyleTokenValue(studioCtx.site, token, val, vsh);
         if (result.isErr()) {

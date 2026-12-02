@@ -406,26 +406,7 @@ export function todo(msg?: string): never {
 
 export type StringGen = string | (() => string);
 
-/**
- * @deprecated Please use the version with a message for better debugging info
- * and bug tracking on Sentry
- */
-export function assert<T>(cond: T): asserts cond;
-/**
- * Asserts condition
- * @param cond
- * @param msg
- */
-export function assert<T>(cond: T, msg: StringGen): asserts cond;
-/**
- * Asserts condition
- * @param cond
- * @param msg
- */
-export function assert<T>(
-  cond: T,
-  msg: StringGen = "Assertion failed",
-): asserts cond {
+export function assert<T>(cond: T, msg: StringGen): asserts cond {
   if (!cond) {
     // We always generate an non empty message so that it doesn't get swallowed
     // by the async library.
@@ -1033,23 +1014,7 @@ export function longestCommonPrefix<T, K = T>(
   ).map(([x, _y]) => x);
 }
 
-/**
- * @deprecated Please use the version with a message for better debugging info
- * and bug tracking on Sentry
- */
-export function ensure<T>(x: T | null | undefined): T;
-/**
- * Ensures value is not null or undefined
- * @param x
- * @param msg
- */
-export function ensure<T>(x: T | null | undefined, msg: StringGen): T;
-/**
- * Ensures value is not null or undefined
- * @param x
- * @param msg
- */
-export function ensure<T>(x: T | null | undefined, msg: StringGen = ""): T {
+export function ensure<T>(x: T | null | undefined, msg: StringGen): T {
   if (x === null || x === undefined) {
     debugger;
     msg = (typeof msg === "string" ? msg : msg()) || "";

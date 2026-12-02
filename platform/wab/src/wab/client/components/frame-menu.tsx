@@ -32,7 +32,10 @@ export function makeFrameMenu({
   onMenuClick?: () => void;
   frame?: ArenaFrame;
 }) {
-  const originArena = ensure(viewCtx.studioCtx.currentArena);
+  const originArena = ensure(
+    viewCtx.studioCtx.currentArena,
+    "Expected an active arena when opening the frame menu",
+  );
   const _canCreateComponentFromFrame = !frame.container.component.name;
 
   const isCombinationPageArenaFrame =

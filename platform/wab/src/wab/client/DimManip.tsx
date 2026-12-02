@@ -109,10 +109,16 @@ export function offsetPxAsUnits(
       offsetPx;
     newNum = (100 * offsetPx) / parentSize;
   } else if (unit === "vw") {
-    const parentSize = ensure(domElt.ownerDocument.defaultView).innerWidth;
+    const parentSize = ensure(
+      domElt.ownerDocument.defaultView,
+      "Expected a window to convert pixels to viewport width units",
+    ).innerWidth;
     newNum = (100 * offsetPx) / parentSize;
   } else if (unit === "vh") {
-    const parentSize = ensure(domElt.ownerDocument.defaultView).innerHeight;
+    const parentSize = ensure(
+      domElt.ownerDocument.defaultView,
+      "Expected a window to convert pixels to viewport height units",
+    ).innerHeight;
     newNum = (100 * offsetPx) / parentSize;
   }
 

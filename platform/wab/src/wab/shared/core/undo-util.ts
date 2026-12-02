@@ -9,7 +9,9 @@ import { omit, range } from "lodash";
  * have changed since (e.g. by concurrent edits).
  */
 export function undoChanges(changes: ModelChange[]) {
-  for (const change of arrayReversed(ensure(changes))) {
+  for (const change of arrayReversed(
+    ensure(changes, "Expected a list of model changes to undo"),
+  )) {
     const lastNode = change.changeNode;
     const { inst, field } = lastNode;
     if (change.type === "array-splice") {

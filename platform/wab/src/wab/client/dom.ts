@@ -20,7 +20,10 @@ export function range(
   start?: NodeAndOffset,
   end?: NodeAndOffset,
 ) {
-  const sel = ensure(doc.getSelection());
+  const sel = ensure(
+    doc.getSelection(),
+    "Expected a document selection to read the current range",
+  );
   if (sel.rangeCount === 0) {
     return null;
   }
@@ -124,7 +127,12 @@ export const isWrappedFlexItem = (elt: Element) => {
  */
 export function getOffsetRectOfHTMLElement(elt: HTMLElement): ClientRect {
   if (isWrappedFlexItem(elt)) {
-    return getOffsetRectOfHTMLElement(ensure(elt.parentElement));
+    return getOffsetRectOfHTMLElement(
+      ensure(
+        elt.parentElement,
+        "Expected a parent wrapper when measuring a wrapped flex item",
+      ),
+    );
   }
   const {
     offsetWidth: width,
@@ -149,11 +157,27 @@ export function getOffsetRectOfHTMLElement(elt: HTMLElement): ClientRect {
   let containerHeight: number | undefined;
 
   if (!offsetParent) {
-    containerWidth = ensure(ensure(elt.parentElement).offsetWidth);
-    containerHeight = ensure(ensure(elt.parentElement).offsetHeight);
+    const parent = ensure(
+      elt.parentElement,
+      "Expected a parent element when measuring without an offset parent",
+    );
+    containerWidth = ensure(
+      parent.offsetWidth,
+      "Expected a parent width to calculate the element's offset",
+    );
+    containerHeight = ensure(
+      parent.offsetHeight,
+      "Expected a parent height to calculate the element's offset",
+    );
   } else {
-    containerWidth = ensure($(ensure(offsetParent)).innerWidth());
-    containerHeight = ensure($(ensure(offsetParent)).innerHeight());
+    containerWidth = ensure(
+      $(offsetParent).innerWidth(),
+      "Expected the offset parent's inner width",
+    );
+    containerHeight = ensure(
+      $(offsetParent).innerHeight(),
+      "Expected the offset parent's inner height",
+    );
   }
 
   const [bottom, right] = [
@@ -170,6 +194,18 @@ export function getOffsetRectOfHTMLElement(elt: HTMLElement): ClientRect {
   };
 }
 
+function borderWidthPx(
+  style: CSSStyleDeclaration,
+  property: `border${"Left" | "Top" | "Right" | "Bottom"}Width`,
+) {
+  return parsePx(
+    ensure(
+      style[property],
+      () => `Expected a computed ${property} when measuring element bounds`,
+    ),
+  );
+}
+
 export function getOffsetRect(elt: Element): ClientRect {
   if (isHTMLElt(elt)) {
     return getOffsetRectOfHTMLElement(elt);
@@ -184,14 +220,16 @@ export function getOffsetRect(elt: Element): ClientRect {
     top:
       (parentBB &&
         parentStyle &&
-        bb.top - parentBB.top - parsePx(ensure(parentStyle.borderLeftWidth))) ??
+        bb.top -
+          parentBB.top -
+          borderWidthPx(parentStyle, "borderLeftWidth")) ??
       0,
     left:
       (parentBB &&
         parentStyle &&
         bb.left -
           parentBB.left -
-          parsePx(ensure(parentStyle.borderTopWidth))) ??
+          borderWidthPx(parentStyle, "borderTopWidth")) ??
       0,
     width: bb.width,
     height: bb.height,
@@ -200,21 +238,26 @@ export function getOffsetRect(elt: Element): ClientRect {
         parentStyle &&
         parentBB.bottom -
           bb.bottom -
-          parsePx(ensure(parentStyle.borderBottomWidth))) ??
+          borderWidthPx(parentStyle, "borderBottomWidth")) ??
       0,
     right:
       (parentBB &&
         parentStyle &&
         parentBB.right -
           bb.right -
-          parsePx(ensure(parentStyle.borderRightWidth))) ??
+          borderWidthPx(parentStyle, "borderRightWidth")) ??
       0,
   };
 }
 
 export function getEffectiveOffsetParent(domElt: Element): Element | null {
   if (isWrappedFlexItem(domElt)) {
-    return getEffectiveOffsetParent(ensure(domElt.parentElement));
+    return getEffectiveOffsetParent(
+      ensure(
+        domElt.parentElement,
+        "Expected a parent wrapper when finding a flex item's offset parent",
+      ),
+    );
   }
   if (isHTMLElt(domElt)) {
     return domElt.offsetParent;
@@ -240,12 +283,12 @@ export function getPaddingRect(elt: HTMLElement): ClientRect {
   const rect = getElementBounds($(elt));
   const sty = getComputedStyle(elt);
   return {
-    top: rect.top + parsePx(ensure(sty.borderTopWidth)),
-    left: rect.left + parsePx(ensure(sty.borderLeftWidth)),
+    top: rect.top + borderWidthPx(sty, "borderTopWidth"),
+    left: rect.left + borderWidthPx(sty, "borderLeftWidth"),
     width: elt.clientWidth,
     height: elt.clientHeight,
-    bottom: rect.top + rect.height - parsePx(ensure(sty.borderBottomWidth)),
-    right: rect.left + rect.width - parsePx(ensure(sty.borderRightWidth)),
+    bottom: rect.top + rect.height - borderWidthPx(sty, "borderBottomWidth"),
+    right: rect.left + rect.width - borderWidthPx(sty, "borderRightWidth"),
   };
 }
 
@@ -311,6 +354,7 @@ export function getContentOnlyRect(
 export function getBoundingClientRect(...elts: Element[]): ClientRect {
   return ensure(
     Box.mergeBBs(elts.map((x) => x.getBoundingClientRect())),
+    "Expected at least one element to calculate a bounding rectangle",
   ).rect();
 }
 

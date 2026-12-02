@@ -32,7 +32,10 @@ export const FontFamilyTokenEditModal = observer(
     } = props;
 
     const onChange = (val: string) => {
-      assert(val !== undefined);
+      assert(
+        val !== undefined,
+        () => `Expected a font family for token ${token.name}`,
+      );
       spawn(
         studioCtx.change(() => {
           const result = updateStyleTokenValue(studioCtx.site, token, val, vsh);

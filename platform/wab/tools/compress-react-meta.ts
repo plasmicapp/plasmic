@@ -42,7 +42,10 @@ async function main() {
   const freq2Keys: { [freq: number]: number[] } = {};
   // eslint-disable-next-line no-shadow
   for (const key of Object.keys(key2prop).map((key) => +key)) {
-    const freq = ensure(key2tags[key].length);
+    const freq = ensure(
+      key2tags[key],
+      () => `Expected tags for React prop key ${key}`,
+    ).length;
     if (!(freq in freq2Keys)) {
       freq2Keys[freq] = [];
     }
@@ -54,12 +57,19 @@ async function main() {
 
   // eslint-disable-next-line no-shadow
   for (const freq of Object.keys(freq2Keys).map((freq) => +freq)) {
-    const keys = ensure(freq2Keys[freq]);
+    const keys = ensure(
+      freq2Keys[freq],
+      () => `Expected prop keys for tag frequency ${freq}`,
+    );
     // Usually frequent props happen to be used by the same set of components
     if (freq * keys.length > 1000) {
       try {
         for (const key of keys) {
-          assert(arrayEqIgnoreOrder(key2tags[key], key2tags[keys[0]]));
+          assert(
+            arrayEqIgnoreOrder(key2tags[key], key2tags[keys[0]]),
+            () =>
+              `Expected prop keys ${key} and ${keys[0]} to apply to the same tags`,
+          );
         }
         console.log("Info: found clique of size " + freq * keys.length);
       } catch {

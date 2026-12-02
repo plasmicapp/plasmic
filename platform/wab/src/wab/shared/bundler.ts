@@ -919,7 +919,10 @@ export class Bundler {
         bundle.map[iid],
         () => `Missing reference (IID ${iid})`,
       );
-      const cls = ensure(this._rt.clsByName[record.__type]);
+      const cls = ensure(
+        this._rt.clsByName[record.__type],
+        () => `Unknown model type ${record.__type} for bundle record ${iid}`,
+      );
       assert(
         !this._rt.isAbstract(cls),
         () => `Unexpected abstract ${cls.name}`,
@@ -988,7 +991,10 @@ export class Bundler {
         bundle.map[iid],
         () => `Missing reference (IID ${iid})`,
       );
-      const cls = ensure(this._rt.clsByName[record.__type]);
+      const cls = ensure(
+        this._rt.clsByName[record.__type],
+        () => `Unknown model type ${record.__type} for bundle record ${iid}`,
+      );
       assert(
         !this._rt.isAbstract(cls),
         () => `Unexpected abstract ${cls.name}`,

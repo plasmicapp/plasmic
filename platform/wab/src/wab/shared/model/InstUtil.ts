@@ -32,7 +32,10 @@ export class InstUtil {
   }
 
   getInstClass(inst: classes.ObjInst) {
-    return ensure(this.tryGetInstClass(inst));
+    return ensure(
+      this.tryGetInstClass(inst),
+      () => `Unregistered model class ${inst.constructor.name}`,
+    );
   }
 
   tryGetInstClass(inst: classes.ObjInst) {

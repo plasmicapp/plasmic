@@ -86,7 +86,10 @@ type MeasureToolProps = {
 
 class _MeasureTool extends ViewComponentBase<MeasureToolProps, {}> {
   viewCtx() {
-    return ensure(this.viewCtxMaybe());
+    return ensure(
+      this.viewCtxMaybe(),
+      "Expected a focused view for the measurement tool",
+    );
   }
   viewCtxMaybe() {
     return this.props.studioCtx.focusedViewCtx();

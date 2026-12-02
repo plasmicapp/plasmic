@@ -472,7 +472,13 @@ function UpsellForm(
             }
             onManageSeats={
               hasActiveSubscription && team.featureTier
-                ? async () => setTier(ensure(team.featureTier))
+                ? async () =>
+                    setTier(
+                      ensure(
+                        team.featureTier,
+                        "Expected the team's current plan when managing seats",
+                      ),
+                    )
                 : undefined
             }
             canStartFreeTrial={allowFreeTrial && !!teamMeta?.canStartFreeTrial}

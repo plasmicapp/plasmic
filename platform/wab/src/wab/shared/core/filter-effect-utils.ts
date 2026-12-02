@@ -127,7 +127,10 @@ export const fromFilterStringToObj = (rawFilter: string): FilterEffect => {
     return defaultFilterEffects.blur;
   }
 
-  const elements = ensure(rawFilter.match(FILTER_SPLIT_PATTERN));
+  const elements = ensure(
+    rawFilter.match(FILTER_SPLIT_PATTERN),
+    () => `Could not split filter into its name and arguments: ${rawFilter}`,
+  );
   const filterType = elements[0].slice(0, -1).split("#");
   return {
     type: filterType.slice(-1)[0] as FilterEffectType,

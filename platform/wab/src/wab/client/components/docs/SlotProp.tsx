@@ -28,8 +28,7 @@ const SlotProp = observer(function SlotProp(props: SlotPropProps) {
   const component = docsCtx.getFocusedComponent();
   const isText = isPlainTextTplSlot(slot);
   const value = docsCtx.getComponentToggle(component, param) as
-    | string
-    | undefined;
+    string | undefined;
   return (
     <PlasmicSlotProp label={name} isNonText={!isText}>
       {isText && (
@@ -61,7 +60,10 @@ const SlotProp = observer(function SlotProp(props: SlotPropProps) {
 
 function getDefaultText(slot: TplSlot, docsCtx: DocsPortalCtx) {
   const textNode = ensureKnownTplTag(slot.defaultContents[0]);
-  const vs = ensure(tryGetBaseVariantSetting(textNode));
+  const vs = ensure(
+    tryGetBaseVariantSetting(textNode),
+    "Expected a base variant setting for the slot's default text",
+  );
   const viewCtx = ensure(
     docsCtx.studioCtx.focusedOrFirstViewCtx(),
     "Missing viewCtx in docs portal",

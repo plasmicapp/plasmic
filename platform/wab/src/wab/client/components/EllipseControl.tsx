@@ -24,9 +24,17 @@ export class EllipseControl extends React.Component<EllipseControlProps> {
   initEllipse: Ellipse | null = null;
 
   private getDragPcts(e: XDraggableEvent) {
-    const orig = ensure(this.initEllipse);
+    const orig = ensure(
+      this.initEllipse,
+      "Expected the initial ellipse when tracking a drag",
+    );
     const area = (
-      ReactDOM.findDOMNode(ensure(this.svg)) as SVGElement
+      ReactDOM.findDOMNode(
+        ensure(
+          this.svg,
+          "Expected the ellipse SVG to be mounted while dragging",
+        ),
+      ) as SVGElement
     ).getBoundingClientRect();
     const dx = (e.data.deltaX / area.width) * 100;
     const dy = (e.data.deltaY / area.height) * 100;

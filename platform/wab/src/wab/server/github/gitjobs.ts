@@ -38,8 +38,15 @@ export async function runGitJob(
 
   const { projectId, directory, scheme, platform, language } =
     projectRepository;
-  const project = ensure(projectRepository.project);
-  const installationId = ensure(projectRepository.installationId);
+  const project = ensure(
+    projectRepository.project,
+    () => `Expected project ${projectId} to be loaded for the GitHub job`,
+  );
+  const installationId = ensure(
+    projectRepository.installationId,
+    () =>
+      `Expected a GitHub installation ID for ${projectRepository.repository}`,
+  );
   const [owner, repo] = projectRepository.repository.split("/");
   const branch = args.branch ?? projectRepository.defaultBranch;
   const action = args.action ?? projectRepository.defaultAction;

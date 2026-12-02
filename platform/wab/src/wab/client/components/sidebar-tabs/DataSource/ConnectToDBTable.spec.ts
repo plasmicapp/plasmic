@@ -65,6 +65,7 @@ it.each([
               tpl.vsettings[0].args.find(
                 (arg) => arg.param.variable.name === "layout",
               ),
+              "Expected a layout argument on the test form",
             ).expr = code('"horizontal"');
           } else if (targetState === "deleted") {
             site.components = site.components.filter(

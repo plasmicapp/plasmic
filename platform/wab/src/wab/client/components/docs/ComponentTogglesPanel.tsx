@@ -152,7 +152,11 @@ const ComponentTogglesPanel = observer(function ComponentTogglesPanel(
             key={node.uuid}
             docsCtx={docsCtx}
             node={node as TplNamable}
-            name={ensure(nodeNamer(node))}
+            name={ensure(
+              nodeNamer(node),
+              () =>
+                `Expected a prop name for element ${node.uuid} in the docs panel`,
+            )}
             isRoot={node === component.tplTree}
           />
         ))}

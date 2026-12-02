@@ -28,7 +28,7 @@ function mkDeps(site: Site, component: Component): Record<string, Component> {
   const deps: Record<string, Component> = {};
   for (const comp of depsForComponent(site, component)) {
     if (comp?.plumeInfo) {
-      deps[ensure(comp.plumeInfo).type] = comp;
+      deps[comp.plumeInfo.type] = comp;
     }
   }
   return deps;
@@ -55,7 +55,11 @@ function mkInstances(
 
     let forceName: string | undefined;
     if (isSubComponent(comp) && instance.plumeType) {
-      const superComp = ensure(comp.superComp);
+      const superComp = ensure(
+        comp.superComp,
+        () =>
+          `Expected a parent component for the code preview of ${comp.name}`,
+      );
       const superPlugin = getPlumeDocsPlugin(superComp);
       if (superPlugin?.subs?.[instance.plumeType]) {
         forceName = `${getExportedComponentName(superComp)}.${

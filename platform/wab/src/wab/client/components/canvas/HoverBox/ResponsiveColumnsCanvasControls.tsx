@@ -48,9 +48,12 @@ export const ResponsiveColumnsCanvasControls = observer(
 
     const zoom = viewCtx.studioCtx.zoom;
 
-    const elt = viewCtx.focusedDomElt();
-    const rect = getElementBounds(ensure(elt));
-    const contentRect = getContentOnlyRect(ensure(elt), {
+    const elt = ensure(
+      viewCtx.focusedDomElt(),
+      "Expected a focused element to position the column controls",
+    );
+    const rect = getElementBounds(elt);
+    const contentRect = getContentOnlyRect(elt, {
       origin: {
         top: 0,
         left: 0,

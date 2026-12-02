@@ -15,7 +15,12 @@ import { instFieldValues } from "@/wab/shared/model/model-meta";
 import { clamp, isEqual, isUndefined, range, sum } from "lodash";
 
 export const hasMaxWidthVariant = (variant: Variant): boolean => {
-  const spec = parseScreenSpec(ensure(variant.mediaQuery));
+  const spec = parseScreenSpec(
+    ensure(
+      variant.mediaQuery,
+      () => `Expected a media query for screen variant ${variant.uuid}`,
+    ),
+  );
   return !!spec.maxWidth;
 };
 
@@ -59,7 +64,11 @@ export function isTplColumnsVariantReversed(
   variants: VariantCombo,
   vtm: VariantTplMgr,
 ) {
-  const tplVs = ensure(vtm.ensureVariantSetting(tpl, variants));
+  const tplVs = ensure(
+    vtm.ensureVariantSetting(tpl, variants),
+    () =>
+      `Expected a variant setting to read the column direction of ${tpl.uuid}`,
+  );
   const rsh = RSH(tplVs.rs, tpl);
   const isReversed =
     isReverseValue(rsh.get("flex-direction")) ||
@@ -105,7 +114,10 @@ export function updateCurrentTplColumns(
   newConfig: Partial<ColumnsConfigParams>,
   vtm: VariantTplMgr,
 ) {
-  const currentConfig = ensure(vtm.effectiveVariantSetting(tpl).columnsConfig);
+  const currentConfig = ensure(
+    vtm.effectiveVariantSetting(tpl).columnsConfig,
+    () => `Expected a columns configuration when updating ${tpl.uuid}`,
+  );
   const variants = vtm.ensureCurrentVariantSetting(tpl).variants;
   adjustVariantTplColumns(
     tpl,
