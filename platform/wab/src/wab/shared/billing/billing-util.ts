@@ -8,6 +8,7 @@ import {
 import { assert } from "@/wab/shared/common";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
 import { DEVFLAGS, DevFlagsType } from "@/wab/shared/devflags";
+import { formatDateLong } from "@/wab/shared/utils/date-utils";
 import { isPgInteger } from "@/wab/shared/utils/pg-utils";
 import { Temporal } from "temporal-polyfill";
 import { MakeADT } from "ts-adt/MakeADT";
@@ -114,7 +115,7 @@ export function getSubscriptionStatus(
             ? "Editing is paused until payment is made."
             : !lastDay
               ? "Please update your payment method."
-              : `Editing is available through ${lastDay.toLocaleString(undefined, { dateStyle: "long" })}. Update your payment method to keep editing.`;
+              : `Editing is available through ${formatDateLong(lastDay)}. Update your payment method to keep editing.`;
       return {
         type: "invalid",
         errorMsg: `Payment failed. ${editing}`,

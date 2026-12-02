@@ -1,6 +1,7 @@
 import {
   displayTimeZone,
   formatDateFullTimeShort,
+  formatDateLong,
   formatDateMediumTimeShort,
   formatDateShortTimeShort,
   formatRelative,
@@ -15,9 +16,19 @@ const TEST_ZONED = Temporal.ZonedDateTime.from(
 );
 const TEST_INSTANT = Temporal.Instant.from("2027-01-01T07:34:45Z");
 
-describe("date-utils.spec.ts", () => {
-  it("runs in en-US locale", () => {
-    expect(new Intl.DateTimeFormat().resolvedOptions().locale).toEqual("en-US");
+// Pin the locale so the tests pass whatever the system locale is.
+const locale = "en-US";
+
+describe("default locale", () => {
+  it("uses the system locale", () => {
+    // eslint-disable-next-line no-restricted-properties
+    const systemLocale = new Intl.DateTimeFormat().resolvedOptions().locale;
+    expect(formatDateMediumTimeShort(TEST_ZONED)).toEqual(
+      formatDateMediumTimeShort(TEST_ZONED, { locale: systemLocale }),
+    );
+    expect(formatRelative(TEST_INSTANT, { now: TEST_ZONED })).toEqual(
+      formatRelative(TEST_INSTANT, { now: TEST_ZONED, locale: systemLocale }),
+    );
   });
 });
 
@@ -53,18 +64,21 @@ describe("displayTimeZone", () => {
 
 describe("formatDateMediumTimeShort", () => {
   it("formats a ZonedDateTime in its own zone", () => {
-    expect(formatDateMediumTimeShort(TEST_ZONED)).toEqual(
+    expect(formatDateMediumTimeShort(TEST_ZONED, { locale })).toEqual(
       "Dec 31, 2026, 11:34 PM",
     );
   });
 
   it("formats in the given zone", () => {
-    expect(formatDateMediumTimeShort(TEST_ZONED, "UTC")).toEqual(
-      "Jan 1, 2027, 7:34 AM",
-    );
-    expect(formatDateMediumTimeShort(TEST_INSTANT, "Asia/Tokyo")).toEqual(
-      "Jan 1, 2027, 4:34 PM",
-    );
+    expect(
+      formatDateMediumTimeShort(TEST_ZONED, { locale, timeZone: "UTC" }),
+    ).toEqual("Jan 1, 2027, 7:34 AM");
+    expect(
+      formatDateMediumTimeShort(TEST_INSTANT, {
+        locale,
+        timeZone: "Asia/Tokyo",
+      }),
+    ).toEqual("Jan 1, 2027, 4:34 PM");
   });
 
   it("formats an Instant in the viewer's zone", () => {
@@ -78,34 +92,49 @@ describe("formatDateMediumTimeShort", () => {
 
 describe("formatDateShortTimeShort", () => {
   it("formats date with short date and short time", () => {
-    expect(formatDateShortTimeShort(TEST_ZONED)).toEqual("12/31/26, 11:34 PM");
+    expect(formatDateShortTimeShort(TEST_ZONED, { locale })).toEqual(
+      "12/31/26, 11:34 PM",
+    );
   });
 });
 
 describe("formatDateFullTimeShort", () => {
   it("formats date with full date and short time", () => {
-    expect(formatDateFullTimeShort(TEST_ZONED)).toEqual(
+    expect(formatDateFullTimeShort(TEST_ZONED, { locale })).toEqual(
       "Thursday, December 31, 2026 at 11:34 PM",
     );
-    expect(formatDateFullTimeShort(TEST_ZONED, "UTC")).toEqual(
-      "Friday, January 1, 2027 at 7:34 AM",
+    expect(
+      formatDateFullTimeShort(TEST_ZONED, { locale, timeZone: "UTC" }),
+    ).toEqual("Friday, January 1, 2027 at 7:34 AM");
+  });
+});
+
+describe("formatDateLong", () => {
+  it("formats a calendar date with a long date", () => {
+    const date = Temporal.PlainDate.from("2026-12-31");
+    expect(formatDateLong(date, { locale })).toEqual("December 31, 2026");
+    expect(formatDateLong(date, { locale: "fr-FR" })).toEqual(
+      "31 décembre 2026",
     );
   });
 });
 
 describe("formatZoneShort", () => {
   it("formats only the short zone name", () => {
-    expect(formatZoneShort(TEST_ZONED)).toEqual("PST");
-    expect(formatZoneShort(TEST_ZONED.withTimeZone("UTC"))).toEqual("UTC");
-    expect(formatZoneShort(TEST_ZONED.withTimeZone("Asia/Tokyo"))).toEqual(
-      "GMT+9",
+    expect(formatZoneShort(TEST_ZONED, { locale })).toEqual("PST");
+    expect(formatZoneShort(TEST_ZONED.withTimeZone("UTC"), { locale })).toEqual(
+      "UTC",
     );
+    expect(
+      formatZoneShort(TEST_ZONED.withTimeZone("Asia/Tokyo"), { locale }),
+    ).toEqual("GMT+9");
   });
 
   it("reflects daylight saving time at the value's moment", () => {
     expect(
       formatZoneShort(
         Temporal.ZonedDateTime.from("2026-07-01T12:00[America/Los_Angeles]"),
+        { locale },
       ),
     ).toEqual("PDT");
   });
@@ -114,9 +143,9 @@ describe("formatZoneShort", () => {
 describe("formatRelative", () => {
   const now = TEST_ZONED;
   const ago = (duration: Temporal.DurationLike) =>
-    formatRelative(now.subtract(duration), now);
+    formatRelative(now.subtract(duration), { locale, now });
   const fromNow = (duration: Temporal.DurationLike) =>
-    formatRelative(now.add(duration), now);
+    formatRelative(now.add(duration), { locale, now });
 
   it("formats past times in the largest whole unit", () => {
     expect(ago({ milliseconds: 0 })).toEqual("now");
@@ -152,12 +181,12 @@ describe("formatRelative", () => {
 
   it("accepts a value with a different calendar", () => {
     const value = now.subtract({ hours: 2 }).withCalendar("gregory");
-    expect(formatRelative(value, now)).toEqual("2 hours ago");
+    expect(formatRelative(value, { locale, now })).toEqual("2 hours ago");
   });
 
   it("accepts an Instant", () => {
-    expect(formatRelative(TEST_INSTANT.subtract({ hours: 2 }), now)).toEqual(
-      "2 hours ago",
-    );
+    expect(
+      formatRelative(TEST_INSTANT.subtract({ hours: 2 }), { locale, now }),
+    ).toEqual("2 hours ago");
   });
 });

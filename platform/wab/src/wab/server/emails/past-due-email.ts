@@ -3,6 +3,7 @@ import { Mailer } from "@/wab/server/emails/Mailer";
 import { Team } from "@/wab/server/entities/Entities";
 import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
+import { formatDateLong } from "@/wab/shared/utils/date-utils";
 import { Temporal } from "temporal-polyfill";
 
 export async function sendPastDueEmail(
@@ -14,7 +15,7 @@ export async function sendPastDueEmail(
     lastDay: Temporal.PlainDate;
   },
 ) {
-  const date = args.lastDay.toLocaleString("en-US", { dateStyle: "long" });
+  const date = formatDateLong(args.lastDay, { locale: "en-US" });
   await mailer.sendMail({
     from: config.mailFrom,
     to: args.toEmails,

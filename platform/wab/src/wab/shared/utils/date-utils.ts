@@ -25,14 +25,22 @@ export function displayTimeZone(value: ExactTime): string {
     : localTimeZone();
 }
 
-/** Make a formatter. Cached per time zone for performance. */
+type LocaleOption = { locale?: string };
+type TimeZoneOption = { timeZone?: string };
+
+/** Make a formatter. Cached per locale and time zone for performance. */
 function mkDateTimeFormat(options: Intl.DateTimeFormatOptions) {
-  const formatsByTimeZone = new Map<string, Intl.DateTimeFormat>();
-  return (timeZone: string): Intl.DateTimeFormat => {
-    let format = formatsByTimeZone.get(timeZone);
+  const formats = new Map<string, Intl.DateTimeFormat>();
+  return (
+    locale: string | undefined,
+    timeZone: string,
+  ): Intl.DateTimeFormat => {
+    const key = `${locale ?? ""}|${timeZone}`;
+    let format = formats.get(key);
     if (!format) {
-      format = new Intl.DateTimeFormat(undefined, { ...options, timeZone });
-      formatsByTimeZone.set(timeZone, format);
+      // eslint-disable-next-line no-restricted-properties
+      format = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+      formats.set(key, format);
     }
     return format;
   };
@@ -56,9 +64,14 @@ const dateMediumTimeShortFormat = mkDateTimeFormat({
  */
 export function formatDateMediumTimeShort(
   value: ExactTime,
-  timeZone = displayTimeZone(value),
+  {
+    locale,
+    timeZone = displayTimeZone(value),
+  }: LocaleOption & TimeZoneOption = {},
 ): string {
-  return dateMediumTimeShortFormat(timeZone).format(value.epochMilliseconds);
+  return dateMediumTimeShortFormat(locale, timeZone).format(
+    value.epochMilliseconds,
+  );
 }
 
 const dateFullTimeShortFormat = mkDateTimeFormat({
@@ -80,9 +93,14 @@ const dateFullTimeShortFormat = mkDateTimeFormat({
  */
 export function formatDateFullTimeShort(
   value: ExactTime,
-  timeZone = displayTimeZone(value),
+  {
+    locale,
+    timeZone = displayTimeZone(value),
+  }: LocaleOption & TimeZoneOption = {},
 ): string {
-  return dateFullTimeShortFormat(timeZone).format(value.epochMilliseconds);
+  return dateFullTimeShortFormat(locale, timeZone).format(
+    value.epochMilliseconds,
+  );
 }
 
 const dateShortTimeShortFormat = mkDateTimeFormat({
@@ -103,9 +121,33 @@ const dateShortTimeShortFormat = mkDateTimeFormat({
  */
 export function formatDateShortTimeShort(
   value: ExactTime,
-  timeZone = displayTimeZone(value),
+  {
+    locale,
+    timeZone = displayTimeZone(value),
+  }: LocaleOption & TimeZoneOption = {},
 ): string {
-  return dateShortTimeShortFormat(timeZone).format(value.epochMilliseconds);
+  return dateShortTimeShortFormat(locale, timeZone).format(
+    value.epochMilliseconds,
+  );
+}
+
+const dateLongFormat = mkDateTimeFormat({ dateStyle: "long" });
+
+/**
+ * Formats a calendar date with a long date (no weekday).
+ *
+ * Example output for 2026-12-31 by locale:
+ * - en-US: "December 31, 2026"
+ * - fr-FR: "31 décembre 2026"
+ * - ja-JP: "2026年12月31日"
+ */
+export function formatDateLong(
+  date: Temporal.PlainDate,
+  { locale }: LocaleOption = {},
+): string {
+  return dateLongFormat(locale, "UTC").format(
+    date.toZonedDateTime("UTC").epochMilliseconds,
+  );
 }
 
 const zoneShortFormat = mkDateTimeFormat({ timeZoneName: "short" });
@@ -118,8 +160,11 @@ const zoneShortFormat = mkDateTimeFormat({ timeZoneName: "short" });
  * - fr-FR: "UTC−8"
  * - ja-JP: "GMT-8"
  */
-export function formatZoneShort(value: Temporal.ZonedDateTime): string {
-  const parts = zoneShortFormat(value.timeZoneId).formatToParts(
+export function formatZoneShort(
+  value: Temporal.ZonedDateTime,
+  { locale }: LocaleOption = {},
+): string {
+  const parts = zoneShortFormat(locale, value.timeZoneId).formatToParts(
     value.epochMilliseconds,
   );
   return (
@@ -128,9 +173,18 @@ export function formatZoneShort(value: Temporal.ZonedDateTime): string {
   );
 }
 
-const relativeTimeFormat = new Intl.RelativeTimeFormat(undefined, {
-  numeric: "auto",
-});
+/** Cached per locale for performance. */
+const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
+function relativeTimeFormat(locale: string | undefined) {
+  const key = locale ?? "";
+  let format = relativeTimeFormats.get(key);
+  if (!format) {
+    // eslint-disable-next-line no-restricted-properties
+    format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    relativeTimeFormats.set(key, format);
+  }
+  return format;
+}
 
 /** Largest first. Valid as both Temporal and Intl.RelativeTimeFormat units. */
 const RELATIVE_TIME_UNITS = [
@@ -150,7 +204,10 @@ const RELATIVE_TIME_UNITS = [
  */
 export function formatRelative(
   value: ExactTime,
-  now: Temporal.ZonedDateTime = Temporal.Now.zonedDateTimeISO(),
+  {
+    locale,
+    now = Temporal.Now.zonedDateTimeISO(),
+  }: LocaleOption & { now?: Temporal.ZonedDateTime } = {},
 ): string {
   const duration = toInstant(value).since(now.toInstant());
 
@@ -159,7 +216,7 @@ export function formatRelative(
     RELATIVE_TIME_UNITS.find(
       (u) => Math.abs(duration.total({ unit: u, relativeTo: now })) >= 1,
     ) ?? "second";
-  return relativeTimeFormat.format(
+  return relativeTimeFormat(locale).format(
     Math.trunc(duration.total({ unit, relativeTo: now })),
     unit,
   );

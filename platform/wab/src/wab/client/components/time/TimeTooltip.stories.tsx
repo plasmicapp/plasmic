@@ -63,7 +63,7 @@ export const Instant: Story = {
     await waitFor(() => expect(tooltip).toBeVisible());
     const details = within(tooltip).getByRole("group");
     await expect(time).toHaveAttribute("aria-describedby", details.id);
-    const utcDate = formatDateFullTimeShort(NOW, "UTC");
+    const utcDate = formatDateFullTimeShort(NOW, { timeZone: "UTC" });
     await expect(details.getAttribute("aria-label")).toContain(
       `${utcDate}, UTC`,
     );
@@ -96,8 +96,10 @@ export const ZonedDateTime: Story = {
     const description = within(tooltip)
       .getByRole("group")
       .getAttribute("aria-label");
-    const fijiDate = formatDateFullTimeShort(NOW_FIJI, "Pacific/Fiji");
-    const utcDate = formatDateFullTimeShort(NOW, "UTC");
+    const fijiDate = formatDateFullTimeShort(NOW_FIJI, {
+      timeZone: "Pacific/Fiji",
+    });
+    const utcDate = formatDateFullTimeShort(NOW, { timeZone: "UTC" });
     // The accessible description pairs each value with its label in row order.
     await expect(description).toContain(`, Relative. ${fijiDate}, GMT+12. `);
     await expect(description?.endsWith(`${utcDate}, UTC`)).toBe(true);

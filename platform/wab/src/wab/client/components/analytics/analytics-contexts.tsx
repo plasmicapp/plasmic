@@ -2,6 +2,7 @@ import { getFormattedRange } from "@/wab/client/components/analytics/utils";
 import { useApi } from "@/wab/client/contexts/AppContexts";
 import { ApiAnalyticsQueryType, TeamId } from "@/wab/shared/ApiSchema";
 import { omitNils } from "@/wab/shared/common";
+import { localTimeZone } from "@/wab/shared/utils/date-utils";
 import { Dayjs } from "dayjs";
 import useSWR from "swr";
 
@@ -45,7 +46,7 @@ export function useAnalyticsData(opts: {
         to,
         period as "day" | "month",
       );
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const timezone = localTimeZone();
       if (!projectId) {
         const result = await api.getTeamAnalytics(teamId, {
           from: formattedFrom,

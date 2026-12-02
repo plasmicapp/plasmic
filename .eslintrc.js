@@ -136,6 +136,52 @@ const restrictedSyntaxRules = [
   restrictedTestonlySyntaxRule,
 ];
 
+const restrictedProperties = [
+  {
+    object: "L",
+    property: "remove",
+    message:
+      "Please use common.removeWhere() instead; L.remove() does not work well with mobx arrays",
+  },
+  {
+    object: "L",
+    property: "pull",
+    message:
+      "Please use common.remove() instead; L.pull() does not work well with mobx arrays",
+  },
+  {
+    object: "req",
+    property: "login",
+    message: "Please use doLogin() instead",
+  },
+  {
+    object: "req",
+    property: "logIn",
+    message: "Please use doLogin() instead",
+  },
+  {
+    object: "req",
+    property: "logout",
+    message: "Please use doLogout() instead",
+  },
+  {
+    object: "req",
+    property: "logOut",
+    message: "Please use doLogout() instead",
+  },
+  {
+    object: "window",
+    property: "prompt",
+    message:
+      "Please use reactPrompt() instead; window.prompt() does not work well with app hosting",
+  },
+  {
+    property: "findOneOrFail",
+    message:
+      "Please prefer `findExactlyOne` instead, to ensure no more than one row will match",
+  },
+];
+
 // Only test files may import from `__testonly__/`.
 const noTestImportPattern = {
   group: ["**/__testonly__/*"],
@@ -167,52 +213,7 @@ module.exports = {
   ],
   rules: {
     curly: "error",
-    "no-restricted-properties": [
-      "error",
-      {
-        object: "L",
-        property: "remove",
-        message:
-          "Please use common.removeWhere() instead; L.remove() does not work well with mobx arrays",
-      },
-      {
-        object: "L",
-        property: "pull",
-        message:
-          "Please use common.remove() instead; L.pull() does not work well with mobx arrays",
-      },
-      {
-        object: "req",
-        property: "login",
-        message: "Please use doLogin() instead",
-      },
-      {
-        object: "req",
-        property: "logIn",
-        message: "Please use doLogin() instead",
-      },
-      {
-        object: "req",
-        property: "logout",
-        message: "Please use doLogout() instead",
-      },
-      {
-        object: "req",
-        property: "logOut",
-        message: "Please use doLogout() instead",
-      },
-      {
-        object: "window",
-        property: "prompt",
-        message:
-          "Please use reactPrompt() instead; window.prompt() does not work well with app hosting",
-      },
-      {
-        property: "findOneOrFail",
-        message:
-          "Please prefer `findExactlyOne` instead, to ensure no more than one row will match",
-      },
-    ],
+    "no-restricted-properties": ["error", ...restrictedProperties],
     "no-restricted-globals": [
       "error",
       {
@@ -300,6 +301,23 @@ module.exports = {
         "@typescript-eslint/switch-exhaustiveness-check": [
           "error",
           { considerDefaultExhaustiveForUnions: true },
+        ],
+        "no-restricted-properties": [
+          "error",
+          ...restrictedProperties,
+          ...["toLocaleString", "toLocaleDateString", "toLocaleTimeString"].map(
+            (property) => ({
+              property,
+              message:
+                "Please use a function from `@/wab/shared/utils/date-utils` (or add one there) to format dates. For numbers, use Intl.NumberFormat.",
+            }),
+          ),
+          ...["DateTimeFormat", "RelativeTimeFormat"].map((property) => ({
+            object: "Intl",
+            property,
+            message:
+              "Please use a function from `@/wab/shared/utils/date-utils` (or add one there) to format dates. For the local time zone, use localTimeZone().",
+          })),
         ],
         "no-shadow": "off",
         "no-extra-boolean-cast": "off",

@@ -9,6 +9,7 @@ import {
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { assert, ensure } from "@/wab/shared/common";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
+import { formatDateLong } from "@/wab/shared/utils/date-utils";
 import { createPath } from "history";
 import React, { useEffect } from "react";
 import { Temporal } from "temporal-polyfill";
@@ -125,9 +126,9 @@ export const AlertSpec = {
       if (!subscription?.pastDueLastDay) {
         return undefined;
       }
-      const lastDay = Temporal.PlainDate.from(
-        subscription.pastDueLastDay,
-      ).toLocaleString(undefined, { dateStyle: "long" });
+      const lastDay = formatDateLong(
+        Temporal.PlainDate.from(subscription.pastDueLastDay),
+      );
       return `Payment failed. Update your payment method by ${lastDay} to keep editing.`;
     },
   },
