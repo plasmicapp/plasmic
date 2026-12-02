@@ -14345,8 +14345,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-parallax-tilt@1.7.361:
-    resolution: {integrity: sha512-fq3W0duU0lVE6Ks8vYjP756f6YcJ04Em03y4UYAEx1XMQKQX5DNeylitOO0ObSZUYrLciFjBalsM/7cNpgydnA==}
+  react-parallax-tilt@1.7.363:
+    resolution: {integrity: sha512-/RI2pt5bp+tDffjTxyPZi/w8FP1g09Dd1a1gf6CZ//FQZhNK3OTohs8dD7H6y3+TLSI9yBDZAEutx8ntOsL6sw==}
     peerDependencies:
       react: ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -20631,7 +20631,7 @@ snapshots:
       '@plasmicapp/host': 2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
-      react-parallax-tilt: 1.7.361(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-parallax-tilt: 1.7.363(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
   '@plasmicpkgs/react-quill@1.0.127(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
@@ -31597,7 +31597,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  react-parallax-tilt@1.7.361(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  react-parallax-tilt@1.7.363(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
