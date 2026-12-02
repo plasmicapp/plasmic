@@ -23,7 +23,10 @@ import {
   User,
 } from "@/wab/server/entities/Entities";
 import { createTeam as createTeamRoute } from "@/wab/server/routes/teams";
-import { UnauthorizedError } from "@/wab/shared/ApiErrors/errors";
+import {
+  BadRequestError,
+  UnauthorizedError,
+} from "@/wab/shared/ApiErrors/errors";
 import {
   CmsMetaType,
   CmsTableId,
@@ -950,21 +953,14 @@ describe("DbMgr.CMS", () => {
         true,
       );
 
-      await expect(
-        db1().queryCmsRows(people.id, {
-          where: whereBlueAndBetween30And70,
-          order: [{ field: "age", dir: "asc" }],
-          limit: -1,
-        }),
-      ).rejects.toThrowError(new Error("limit field cannot be negative"));
-
-      await expect(
-        db1().queryCmsRows(people.id, {
-          where: whereBlueAndBetween30And70,
-          order: [{ field: "age", dir: "asc" }],
-          offset: -1,
-        }),
-      ).rejects.toThrowError(new Error("offset field cannot be negative"));
+      for (const field of ["limit", "offset"] as const) {
+        await expect(
+          db1().queryCmsRows(people.id, { [field]: -1 }),
+        ).rejects.toMatchObject({
+          constructor: BadRequestError,
+          message: `${field} field cannot be negative`,
+        });
+      }
     }));
 
   it("can publish rows", () =>

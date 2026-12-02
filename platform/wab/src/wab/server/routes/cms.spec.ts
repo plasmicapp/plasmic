@@ -8,6 +8,7 @@ import {
   createBackend,
   createDatabase,
 } from "@/wab/server/__testonly__/backend-util";
+import { getDefaultConnection } from "@/wab/server/db/DbCon";
 import { seedTestUserAndProjects } from "@/wab/server/db/DbInit";
 import { DbMgr, normalActor } from "@/wab/server/db/DbMgr";
 import {
@@ -16,7 +17,7 @@ import {
   CmsTable,
   User,
 } from "@/wab/server/entities/Entities";
-import { CmsMetaType } from "@/wab/shared/ApiSchema";
+import { CmsDatabaseId, CmsMetaType } from "@/wab/shared/ApiSchema";
 
 describe("CMS public routes", () => {
   let api: SharedApiTester;
@@ -42,6 +43,8 @@ describe("CMS public routes", () => {
   let animalHater: CmsRow;
   let dogLover1: CmsRow;
   let dogLover2: CmsRow;
+
+  let otherDatabase: CmsDatabase;
 
   beforeAll(async () => {
     const {
@@ -392,6 +395,29 @@ describe("CMS public routes", () => {
             friends: [{ ref: dogLover1.id }],
           },
         },
+      });
+
+      const archived = await db.createCmsTable({
+        databaseId: database.id,
+        identifier: "archived",
+        name: "Archived",
+      });
+      await db.updateCmsTable(archived.id, { isArchived: true });
+      const deleted = await db.createCmsTable({
+        databaseId: database.id,
+        identifier: "deleted",
+        name: "Deleted",
+      });
+      await db.deleteCmsTable(deleted.id);
+
+      otherDatabase = await db.createCmsDatabase({
+        name: "Other database",
+        workspaceId: workspace.id,
+      });
+      await db.createCmsTable({
+        databaseId: otherDatabase.id,
+        identifier: "other",
+        name: "Other",
       });
     });
 
@@ -1135,6 +1161,71 @@ describe("CMS public routes", () => {
       });
     });
   });
+
+  describe.each(["queryTable", "countTable"] as const)(
+    "%s table and database access",
+    (route) => {
+      const request = (
+        dbId: CmsDatabaseId,
+        tableIdentifier: string,
+        opts: { token?: string; draft?: boolean } = {},
+      ) =>
+        publicApi.tsRestClient.publicCmsReadsContract[route]({
+          params: { dbId, tableIdentifier },
+          query: opts.draft ? { draft: "1" } : {},
+          ...(opts.token
+            ? { extraHeaders: { "x-plasmic-api-cms-tokens": opts.token } }
+            : {}),
+        });
+
+      it("uses at most four CMS reads for a token-authenticated request", async () => {
+        const { logger } = await getDefaultConnection();
+        const queries = vi.spyOn(logger, "logQuery");
+        expectStatus(
+          await request(otherDatabase.id, "other", {
+            token: `${otherDatabase.id}:${otherDatabase.publicToken}`,
+          }),
+          200,
+        );
+        // Shared request middleware also reads dev_flag_overrides.
+        const reads = queries.mock.calls.filter(
+          ([sql]) =>
+            /^SELECT/i.test(sql) && !sql.includes('FROM "dev_flag_overrides"'),
+        );
+        expect(reads.length).toBeGreaterThan(0);
+        expect(reads.length).toBeLessThanOrEqual(4);
+      });
+
+      it("rejects a token for a different database", async () => {
+        expectStatus(await request(otherDatabase.id, "other"), 401);
+      });
+
+      it("scopes table identifiers to the requested database", async () => {
+        expectStatus(await request(database.id, "other"), 404);
+      });
+
+      it.each(["archived", "deleted", "nonexistent"])(
+        "returns 404 for the %s table with published or draft access",
+        async (identifier) => {
+          expectStatus(await request(database.id, identifier), 404);
+          expectStatus(
+            await request(database.id, identifier, {
+              token: `${database.id}:${database.secretToken}`,
+              draft: true,
+            }),
+            404,
+          );
+        },
+      );
+
+      it("checks draft access before looking up a missing table", async () => {
+        expectStatus(
+          await request(database.id, "nonexistent", { draft: true }),
+          403,
+        );
+      });
+    },
+  );
 
   describe("getDatabase", () => {
     it("returns public database info", async () => {

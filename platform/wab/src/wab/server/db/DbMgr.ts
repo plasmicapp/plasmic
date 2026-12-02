@@ -7607,15 +7607,13 @@ export class DbMgr implements MigrationDbMgr {
     return table;
   }
 
-  /**
-   * Gets CMS table by table identifier.
-   *
-   * Note that table identifiers are not currently enforced to be unique.
-   * For consistency, we always return the most oldest table that has not been
-   * deleted nor archived.
-   */
-  async getCmsTableByIdentifier(dbId: CmsDatabaseId, identifier: string) {
-    await this.checkCmsDatabasePerms(dbId, "viewer");
+  /** Duplicate identifiers resolve to the oldest active table. */
+  async getCmsTableByIdentifier(
+    dbId: CmsDatabaseId,
+    identifier: string,
+    accessLevel: "viewer" | "content" = "viewer",
+  ) {
+    await this.checkCmsDatabasePerms(dbId, accessLevel);
     return ensureFound(
       await this.cmsTables()
         .createQueryBuilder("t")
@@ -7632,7 +7630,10 @@ export class DbMgr implements MigrationDbMgr {
     );
   }
 
-  async getCmsTableById(id: CmsTableId) {
+  async getCmsTableById(
+    id: CmsTableId,
+    accessLevel: "viewer" | "content" = "viewer",
+  ) {
     const table = ensureFound(
       await this.cmsTables().findOne({
         id,
@@ -7640,7 +7641,7 @@ export class DbMgr implements MigrationDbMgr {
       }),
       `Table with id ${id}`,
     );
-    await this.checkCmsDatabasePerms(table.databaseId, "viewer");
+    await this.checkCmsDatabasePerms(table.databaseId, accessLevel);
     return table;
   }
 
@@ -7998,40 +7999,43 @@ export class DbMgr implements MigrationDbMgr {
     query: ApiCmsQuery,
     opts: { useDraft?: boolean } = {},
   ) {
-    if (query.offset && query.offset < 0) {
-      throw new Error("offset field cannot be negative");
-    }
-    if (query.limit && query.limit < 0) {
-      throw new Error("limit field cannot be negative");
-    }
-
-    const table = await this.getCmsTableById(tableId);
-    await this.checkCmsDatabasePerms(
-      table.databaseId,
+    const table = await this.getCmsTableById(
+      tableId,
       opts.useDraft ? "content" : "viewer",
     );
+    return this.queryCmsRowsForTable(table, query, opts);
+  }
 
-    let builder = this.cmsRows()
-      .createQueryBuilder("r")
-      .where("r.tableId = :tableId", { tableId })
-      .andWhere("r.deletedAt IS NULL");
+  async queryCmsRowsByIdentifier(
+    dbId: CmsDatabaseId,
+    identifier: string,
+    query: ApiCmsQuery,
+    opts: { useDraft?: boolean } = {},
+  ) {
+    const table = await this.getCmsTableByIdentifier(
+      dbId,
+      identifier,
+      opts.useDraft ? "content" : "viewer",
+    );
+    const rows = await this.queryCmsRowsForTable(table, query, opts);
+    return { table, rows };
+  }
 
-    if (!opts.useDraft) {
-      // only allow published rows
-      builder = builder.andWhere("r.data IS NOT NULL");
+  private async queryCmsRowsForTable(
+    table: CmsTable,
+    query: ApiCmsQuery,
+    opts: { useDraft?: boolean },
+  ) {
+    if (query.offset && query.offset < 0) {
+      throw new BadRequestError("offset field cannot be negative");
+    }
+    if (query.limit && query.limit < 0) {
+      throw new BadRequestError("limit field cannot be negative");
     }
 
-    if (query.where) {
-      const { condition, params: valParams } = makeSqlCondition(
-        table,
-        query.where,
-        opts,
-      );
-      builder = builder.andWhere(condition);
-      builder = builder.setParameters(valParams);
-    }
-
-    builder = builder.limit(query.limit ?? 100);
+    let builder = this.cmsRowsQuery(table, query, opts).limit(
+      query.limit ?? 100,
+    );
 
     if (query.offset) {
       builder = builder.offset(query.offset);
@@ -8065,14 +8069,35 @@ export class DbMgr implements MigrationDbMgr {
     query: Pick<ApiCmsQuery, "where">,
     opts: { useDraft?: boolean } = {},
   ) {
-    const table = await this.getCmsTableById(tableId);
-    await this.checkCmsDatabasePerms(
-      table.databaseId,
+    const table = await this.getCmsTableById(
+      tableId,
       opts.useDraft ? "content" : "viewer",
     );
+    return this.cmsRowsQuery(table, query, opts).getCount();
+  }
+
+  async countCmsRowsByIdentifier(
+    dbId: CmsDatabaseId,
+    identifier: string,
+    query: Pick<ApiCmsQuery, "where">,
+    opts: { useDraft?: boolean } = {},
+  ) {
+    const table = await this.getCmsTableByIdentifier(
+      dbId,
+      identifier,
+      opts.useDraft ? "content" : "viewer",
+    );
+    return this.cmsRowsQuery(table, query, opts).getCount();
+  }
+
+  private cmsRowsQuery(
+    table: CmsTable,
+    query: Pick<ApiCmsQuery, "where">,
+    opts: { useDraft?: boolean },
+  ) {
     let builder = this.cmsRows()
       .createQueryBuilder("r")
-      .where("r.tableId = :tableId", { tableId })
+      .where("r.tableId = :tableId", { tableId: table.id })
       .andWhere("r.deletedAt IS NULL");
 
     if (!opts.useDraft) {
@@ -8090,7 +8115,7 @@ export class DbMgr implements MigrationDbMgr {
       builder = builder.setParameters(valParams);
     }
 
-    return await builder.getCount();
+    return builder;
   }
 
   private async checkCmsRowPerms(rowId: CmsRowId, accessLevel: AccessLevel) {

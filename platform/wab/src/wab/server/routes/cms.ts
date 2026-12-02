@@ -30,16 +30,16 @@ const s = initServer();
 export const publicCmsReadsServer = s.router(publicCmsReadsContract, {
   queryTable: async ({ params, query, req }) => {
     const dbMgr = userDbMgr(req);
-    const table = await dbMgr.getCmsTableByIdentifier(
-      params.dbId,
-      params.tableIdentifier,
-    );
-
     const cmsQuery = query.q || {};
     const locale = fixLocale(query.locale ?? "");
     const useDraft = query.draft === "1";
     const queryOpts = { useDraft };
-    const rows = await dbMgr.queryCmsRows(table.id, cmsQuery, queryOpts);
+    const { table, rows } = await dbMgr.queryCmsRowsByIdentifier(
+      params.dbId,
+      params.tableIdentifier,
+      cmsQuery,
+      queryOpts,
+    );
 
     const rowCache = new CmsRowCache(dbMgr, queryOpts);
     rowCache.fill(table.id, rows);
@@ -136,14 +136,14 @@ export const publicCmsReadsServer = s.router(publicCmsReadsContract, {
   },
   countTable: async ({ params, query, req }) => {
     const dbMgr = userDbMgr(req);
-    const table = await dbMgr.getCmsTableByIdentifier(
-      params.dbId,
-      params.tableIdentifier,
-    );
-
     const cmsQuery = query.q || {};
     const useDraft = query.draft === "1";
-    const count = await dbMgr.countCmsRows(table.id, cmsQuery, { useDraft });
+    const count = await dbMgr.countCmsRowsByIdentifier(
+      params.dbId,
+      params.tableIdentifier,
+      cmsQuery,
+      { useDraft },
+    );
     return {
       status: 200,
       body: {
