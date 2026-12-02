@@ -83,7 +83,12 @@ export const VariableValueEditor = observer(function VariableValueEditor({
   const initialValue = viewCtx.getStateCurrentInitialValue(state);
   const currentValue = viewCtx.getCanvasStateValue(state);
   const hasTempValue = initialValue !== currentValue;
-  const previewExpr = previewDraft ?? codeLit(currentValue);
+  const previewValue =
+    state.variableType === "text" &&
+    (typeof currentValue === "number" || typeof currentValue === "boolean")
+      ? String(currentValue)
+      : currentValue;
+  const previewExpr = previewDraft ?? codeLit(previewValue);
   const propType = wabTypeToPropType(
     convertVariableTypeToWabType(state.variableType),
   );

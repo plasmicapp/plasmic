@@ -11,6 +11,7 @@ import {
   CopilotChatOpenOpts,
 } from "@/wab/shared/ApiSchema";
 import { DataSourceType } from "@/wab/shared/data-sources-meta/data-source-registry";
+import { ExperimentKey } from "@/wab/shared/experiments";
 import { LocalizationConfig } from "@/wab/shared/localization";
 import { Listener } from "history";
 
@@ -84,10 +85,29 @@ export interface TopFrameApi {
   setStudioModalOpen(val: boolean): Promise<void>;
   setOnboardingTour(val: TopFrameTourState): Promise<void>;
   toggleAdminMode(val: boolean): Promise<void>;
+  getExperimentOverrides(): Promise<ExperimentOverrides>;
+  /** Stores a value for the experiment, or removes it if `value` is null. */
+  setExperimentOverride(
+    key: ExperimentKey,
+    value: boolean | null,
+  ): Promise<void>;
+  applyExperiments(): Promise<void>;
   toggleCopilotChat(): Promise<void>;
   openCopilotChat(opts: CopilotChatOpenOpts): Promise<void>;
   onFileDragEventInHost(event: RemoteFileDragEvent): Promise<void>;
 }
+
+export type ExperimentOverrides = Partial<
+  Record<
+    ExperimentKey,
+    {
+      /** Value without client overrides. */
+      base: boolean;
+      url: boolean | undefined;
+      stored: boolean | undefined;
+    }
+  >
+>;
 
 export type TopFrameApiArgs<Method extends keyof TopFrameApi> = Parameters<
   TopFrameApi[Method]

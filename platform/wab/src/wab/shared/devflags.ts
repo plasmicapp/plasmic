@@ -9,6 +9,10 @@ import {
 import { assert, ensureType, mergeSane } from "@/wab/shared/common";
 import { ModelProviderOpts } from "@/wab/shared/copilot/provider";
 import { DEFAULT_DEVFLAG_OVERRIDES } from "@/wab/shared/devflag-overrides";
+import type {
+  ExperimentDefinition,
+  ExperimentKey,
+} from "@/wab/shared/experiments";
 import {
   featureTiers,
   newFeatureTiers,
@@ -500,6 +504,8 @@ const DEFAULT_DEVFLAGS = {
   hostUrl: "",
   globalTrustedHosts: ["https://example123.fake"],
   previewSteps: false,
+  // List only boolean flags that are safe to override in the browser.
+  experiments: ensureType<ExperimentDefinition[]>([]),
 
   // Permanently disabled, just internal tools/scripts.
   allowPlasmicTeamEdits: false,
@@ -596,6 +602,10 @@ Object.assign(DEFAULT_DEVFLAGS, DEFAULT_DEVFLAG_OVERRIDES);
 
 export type DevFlagsType = typeof DEFAULT_DEVFLAGS;
 export const DEVFLAGS = cloneDeep(DEFAULT_DEVFLAGS);
+
+export function isBooleanDevFlag(key: string): key is ExperimentKey {
+  return typeof DEFAULT_DEVFLAGS[key] === "boolean";
+}
 
 function normalizeDevFlags(flags: DevFlagsType) {
   if (flags.debug) {

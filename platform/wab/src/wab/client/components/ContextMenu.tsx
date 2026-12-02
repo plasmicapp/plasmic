@@ -148,11 +148,8 @@ export default class ContextMenu extends React.Component<ContextMenuProps, {}> {
     );
   }
 
-  // We need to do this because in React 17, something in rc-dropdown stops propagating the click events.
-  // Also if we immediately call onHide then the actual menu item action won't have a chance to fire *its* onClick, so
-  // we wait to hide until after everything is done (since this is firing in the capture phase).
-  //
-  // This whole anomaly happens only in the main canvas right-clicks.
+  // rc-dropdown stops canvas menu clicks from bubbling, so this runs in the capture phase.
+  // Defer onHide so the item's own onClick still fires.
   onClick = () => {
     setTimeout(() => this.props.onHide?.(), 0);
   };

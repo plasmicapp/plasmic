@@ -8,6 +8,7 @@ import { PlasmicMenuButton } from "@/wab/client/plasmic/plasmic_kit_design_syste
 import * as React from "react";
 
 interface MenuButtonProps {
+  autoFocusMenu?: boolean;
   menu?: React.ReactNode | MenuMaker;
   className?: string;
   style?: React.CSSProperties;
@@ -18,6 +19,7 @@ interface MenuButtonProps {
 
 function MenuButton(props: MenuButtonProps) {
   const {
+    autoFocusMenu,
     menu,
     className,
     style,
@@ -43,7 +45,11 @@ function MenuButton(props: MenuButtonProps) {
   return onContextMenu ? (
     button
   ) : (
-    <IFrameAwareDropdownMenu menu={menu} onVisibleChange={onVisibleChange}>
+    <IFrameAwareDropdownMenu
+      autoFocus={autoFocusMenu}
+      menu={menu}
+      onVisibleChange={onVisibleChange}
+    >
       {button}
     </IFrameAwareDropdownMenu>
   );

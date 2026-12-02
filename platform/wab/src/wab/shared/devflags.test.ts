@@ -7,6 +7,13 @@ import {
 } from "@/wab/shared/devflags";
 
 describe("devflags", () => {
+  it.each([{}, { experiments: [] }])(
+    "has no experiments when the list is omitted or empty",
+    (config) => {
+      expect(applyDevFlagOverridesToDefaults(config).experiments).toEqual([]);
+    },
+  );
+
   describe("applyDevFlagOverridesToTarget", () => {
     it("merges objects properly", () => {
       const devflags = {

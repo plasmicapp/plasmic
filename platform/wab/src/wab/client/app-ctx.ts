@@ -25,6 +25,7 @@ import {
   applyDevFlagOverridesToTarget,
   applyPlasmicUserDevFlagOverrides,
 } from "@/wab/shared/devflags";
+import { ExperimentKey, getVisibleExperiments } from "@/wab/shared/experiments";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { notification } from "antd";
 import { History } from "history";
@@ -156,6 +157,8 @@ export class AppCtx {
   appConfig: typeof DEVFLAGS;
   /** App config overrides only. */
   appConfigOverrides: Partial<typeof DEVFLAGS>;
+  /** Experiment defaults before browser overrides. */
+  experimentDefaults: Pick<DevFlagsType, ExperimentKey>;
 
   readonly lastBundleVersion: string;
 
@@ -474,9 +477,16 @@ export async function loadAppCtx(
       applyPlasmicUserDevFlagOverrides(appConfigOverrides);
     }
 
+    const experimentDefaults = L.pick(
+      appConfigOverrides,
+      getVisibleExperiments(appConfigOverrides.experiments, true).map(
+        (e) => e.key,
+      ),
+    );
+
     // Next apply client-specified overrides, via url params and
     // localStorage
-    const clientConfigOverrides = getClientDevFlagOverrides();
+    const clientConfigOverrides = getClientDevFlagOverrides(appConfigOverrides);
     applyDevFlagOverridesToTarget(appConfigOverrides, clientConfigOverrides);
 
     // Apply to DEVFLAGS
@@ -490,6 +500,7 @@ export async function loadAppCtx(
         : null,
       appConfig: DEVFLAGS,
       appConfigOverrides,
+      experimentDefaults,
       starters,
       teams,
       workspaces,

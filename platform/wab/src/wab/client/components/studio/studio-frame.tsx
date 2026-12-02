@@ -69,15 +69,18 @@ export function StudioFrame({
     () => setFetchProjectCount(fetchProjectCount + 1),
     [fetchProjectCount],
   );
+  const reloadStudioConfig = React.useCallback(async () => {
+    await appCtx.reloadAll();
+    await refreshStudio();
+  }, [appCtx, refreshStudio]);
   const toggleAdminMode = React.useCallback(
     async (newMode: boolean) => {
       await appCtx.api.updateSelfAdminMode({
         adminModeDisabled: newMode,
       });
-      await appCtx.reloadAll();
-      await refreshStudio();
+      await reloadStudioConfig();
     },
-    [appCtx, refreshStudio],
+    [appCtx, reloadStudioConfig],
   );
 
   const fetchBranches = React.useCallback(
@@ -216,6 +219,7 @@ export function StudioFrame({
     project,
     forceUpdate,
     toggleAdminMode,
+    applyExperiments: reloadStudioConfig,
   });
 
   useBrowserNotification();

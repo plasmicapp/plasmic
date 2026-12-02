@@ -1,5 +1,10 @@
 import { AppCtx } from "@/wab/client/app-ctx";
 import { isPlasmicPath } from "@/wab/client/cli-routes";
+import {
+  getStoredDevFlagOverrides,
+  getUrlDevFlagOverrides,
+  setStoredDevFlag,
+} from "@/wab/client/client-dev-flags";
 import { HostConfig } from "@/wab/client/components/HostConfig";
 import { DataSourcePicker } from "@/wab/client/components/TopFrame/DataSourcePicker";
 import CloneProjectModal from "@/wab/client/components/TopFrame/TopBar/CloneProjectModal";
@@ -24,6 +29,7 @@ import { IconButton } from "@/wab/client/components/widgets/IconButton";
 import { isAnyModalOpen } from "@/wab/client/components/widgets/open-modals";
 import { fileDragMonitor } from "@/wab/client/file-drag/file-drag-monitor";
 import {
+  ExperimentOverrides,
   TopFrameApi,
   TopFrameApiArgs,
   TopFrameApiResolveType,
@@ -54,6 +60,7 @@ import {
 import { canUseChatCopilot } from "@/wab/shared/billing/billing-util";
 import { assert, asyncWrapper, mkUuid, spawn } from "@/wab/shared/common";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
+import { getVisibleExperiments } from "@/wab/shared/experiments";
 import { LocalizationConfig } from "@/wab/shared/localization";
 import { getAccessLevelToResource } from "@/wab/shared/perms";
 import {
@@ -527,11 +534,13 @@ export function useTopFrameState({
   project,
   forceUpdate,
   toggleAdminMode,
+  applyExperiments,
 }: {
   appCtx: AppCtx;
   project: ApiProject | undefined;
   forceUpdate: () => void;
   toggleAdminMode: (val: boolean) => Promise<void>;
+  applyExperiments: () => Promise<void>;
 }) {
   const history = useHistory();
   const currentLocation = useLocation();
@@ -618,6 +627,11 @@ export function useTopFrameState({
     },
   );
 
+  const visibleExperiments = () =>
+    getVisibleExperiments(
+      appCtx.appConfig.experiments,
+      isAdminTeamEmail(appCtx.selfInfo?.email, appCtx.appConfig),
+    );
   const topFrameApi = React.useMemo<TopFrameApi>(
     () => ({
       pushLocation(path, query, hash) {
@@ -713,6 +727,35 @@ export function useTopFrameState({
         ) as TopFrameApiReturnType<"pickDataSource">;
       },
       toggleAdminMode,
+      getExperimentOverrides: async () => {
+        const url = getUrlDevFlagOverrides();
+        const experiments = visibleExperiments();
+        const stored = getStoredDevFlagOverrides(
+          experiments.map(({ key }) => key),
+        );
+        return Object.fromEntries(
+          experiments.map(({ key }) => [
+            key,
+            {
+              base: appCtx.experimentDefaults[key],
+              url: url[key],
+              stored: stored[key],
+            },
+          ]),
+        ) as ExperimentOverrides;
+      },
+      setExperimentOverride: async (key, value) => {
+        assert(
+          visibleExperiments().some((experiment) => experiment.key === key),
+          `Unavailable experiment: ${key}`,
+        );
+        assert(
+          value === null || typeof value === "boolean",
+          "Experiment value must be a boolean",
+        );
+        setStoredDevFlag(key, value ?? undefined);
+      },
+      applyExperiments,
       getCurrentTeam: async () => {
         if (!project) {
           return undefined;
@@ -739,7 +782,7 @@ export function useTopFrameState({
         await promptTeamUpgrade(appCtx, team);
       },
     }),
-    [appCtx, project],
+    [appCtx, project, applyExperiments, toggleAdminMode],
   );
 
   return {

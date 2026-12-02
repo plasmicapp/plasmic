@@ -1,6 +1,5 @@
 /** @format */
 
-import { useContextMenu } from "@/wab/client/components/ContextMenu";
 import { PublicLink } from "@/wab/client/components/PublicLink";
 import { usePreviewCtx } from "@/wab/client/components/live/PreviewCtx";
 import {
@@ -8,6 +7,8 @@ import {
   TextAndShortcut,
 } from "@/wab/client/components/menu-builder";
 import { AvatarGallery } from "@/wab/client/components/studio/Avatar";
+import { ExperimentsMenu } from "@/wab/client/components/top-bar/ExperimentsMenu";
+import { ExperimentsState } from "@/wab/client/components/top-bar/ExperimentsState";
 import { Icon } from "@/wab/client/components/widgets/Icon";
 import Select from "@/wab/client/components/widgets/Select";
 import { useAppCtx, useTopFrameApi } from "@/wab/client/contexts/AppContexts";
@@ -28,6 +29,7 @@ import {
   isReusableComponent,
 } from "@/wab/shared/core/components";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
+import { getVisibleExperiments } from "@/wab/shared/experiments";
 import { pruneUnusedImageAssets } from "@/wab/shared/prune-site";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { naturalSort } from "@/wab/shared/sort";
@@ -67,6 +69,20 @@ function _TopBar({ preview }: TopBarProps) {
   const isObserver = appCtx.selfInfo?.isObserver;
 
   const uiConfig = studioCtx.getCurrentUiConfig();
+
+  const isAdmin = isAdminTeamEmail(appCtx.selfInfo?.email, appCtx.appConfig);
+  const experimentsState = React.useMemo(
+    () =>
+      new ExperimentsState(
+        studioCtx,
+        getVisibleExperiments(appCtx.appConfig.experiments, isAdmin),
+      ),
+    [studioCtx, appCtx.appConfig.experiments, isAdmin],
+  );
+  const showExperiments =
+    !isWhiteLabelUser &&
+    !studioCtx.contentEditorMode &&
+    experimentsState.experiments.length > 0;
 
   const menu = canEditProjectConfig(uiConfig)
     ? () => {
@@ -175,10 +191,17 @@ function _TopBar({ preview }: TopBarProps) {
               }
             });
 
-            const isAdmin = isAdminTeamEmail(
-              appCtx.selfInfo?.email,
-              appCtx.appConfig,
-            );
+            if (showExperiments) {
+              builder.genSection(undefined, (push2) => {
+                push2(
+                  <ExperimentsMenu
+                    key="experiments"
+                    state={experimentsState}
+                  />,
+                );
+              });
+            }
+
             if (isAdmin || appCtx.appConfig.debug) {
               builder.genSection("Debug", (push2) => {
                 builder.genSub("Optimization", (push3) => {
@@ -323,11 +346,10 @@ function _TopBar({ preview }: TopBarProps) {
 
         return builder.build({
           menuName: "project-menu",
+          keepSubMenusOpen: showExperiments,
         });
       }
     : undefined;
-
-  const contextMenuProps = useContextMenu({ menu });
 
   const brand =
     uiConfig.brand ??
@@ -383,7 +405,11 @@ function _TopBar({ preview }: TopBarProps) {
           children: studioCtx.siteInfo.name,
         }}
         projectMenu={{
-          props: { ...contextMenuProps, "data-test-id": "project-menu-btn" },
+          props: {
+            menu,
+            autoFocusMenu: true,
+            "data-test-id": "project-menu-btn",
+          },
           wrap: (n) =>
             studioCtx.canEditProject() && canEditProjectConfig(uiConfig)
               ? n
@@ -533,10 +559,7 @@ function _TopBar({ preview }: TopBarProps) {
             : null
         }
         variantsComboSelect={{}}
-        plasmicAdminMode={
-          isAdminTeamEmail(appCtx.selfInfo?.email, appCtx.appConfig) &&
-          appCtx.selfInfo?.adminModeDisabled
-        }
+        plasmicAdminMode={isAdmin && appCtx.selfInfo?.adminModeDisabled}
       />
     </>
   );

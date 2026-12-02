@@ -1,0 +1,51 @@
+@import "src/wab/styles/tokens";
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: $blue3;
+  color: $blue11;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: $blue11;
+}
+
+.name {
+  flex: 1;
+}
+
+.hint {
+  color: $sand10;
+  font-size: 11px;
+}
+
+.apply {
+  color: $blue11;
+  font-weight: 500;
+}

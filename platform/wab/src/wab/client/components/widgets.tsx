@@ -752,7 +752,10 @@ export function PopupFocuser(props: {
   return null;
 }
 
+export const KEEP_MENU_OPEN_ATTR = "data-keep-menu-open";
+
 export const IFrameAwareDropdownMenu = (props: {
+  autoFocus?: boolean;
   menu: React.ReactNode | MenuMaker;
   children?: ReactNode;
   disabled?: boolean;
@@ -784,14 +787,27 @@ export const IFrameAwareDropdownMenu = (props: {
     <Dropdown
       disabled={props.disabled}
       placement={props.placement}
+      autoFocus={props.autoFocus}
       overlay={() => {
         const { menu } = props;
         const effectiveMenu = (
           L.isFunction(menu) ? menu(() => setMenuVisible(false)) : menu
         ) as React.ReactElement;
         return React.cloneElement(effectiveMenu, {
+          onKeyDownCapture: (e: React.KeyboardEvent) => {
+            effectiveMenu.props.onKeyDownCapture?.(e);
+            if (e.key === "Escape" && !e.defaultPrevented) {
+              setMenuVisible(false);
+            }
+          },
           onClick: (e) => {
-            setMenuVisible(false);
+            const target = e.domEvent.target;
+            if (!(
+              target instanceof Element &&
+              target.closest(`[${KEEP_MENU_OPEN_ATTR}]`)
+            )) {
+              setMenuVisible(false);
+            }
             if (effectiveMenu.props.onClick) {
               effectiveMenu.props.onClick(e);
             }

@@ -104,6 +104,7 @@ export class MenuBuilder {
       onMenuClick?: onMenuClick;
       subMenuCloseDelay?: number;
       menuName?: string;
+      keepSubMenusOpen?: boolean;
     } = {},
   ) {
     while (this.stack.length > 1) {
@@ -122,6 +123,8 @@ export class MenuBuilder {
           opts.onMenuClick?.(event);
         }}
         subMenuCloseDelay={opts.subMenuCloseDelay}
+        // rc-menu closes submenus on item click unless `multiple` is set
+        multiple={opts.keepSubMenusOpen}
       >
         {this.curFrame().items}
       </Menu>
