@@ -3,7 +3,7 @@ import { VERT_CONTAINER_CAP } from "../../src/wab/shared/Labels";
 import { test } from "../fixtures/test";
 import { modifierKey } from "../utils/key-utils";
 import { setSelection } from "../utils/set-selection";
-import { goToProject } from "../utils/studio-utils";
+import { dblclickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("data-binding", () => {
   let projectId: string;
@@ -272,7 +272,7 @@ test.describe("data-binding", () => {
 
     await models.studio.leftPanel.insertNode("Text");
     await compFrame.locator(".__wab_editor").waitFor({ state: "visible" });
-    await compFrame.locator(".__wab_editor").dblclick({ force: true });
+    await dblclickInCanvas(compFrame.locator(".__wab_editor"));
     const contentEditable = compFrame.locator('[contenteditable="true"]');
     await contentEditable.waitFor({ state: "visible" });
     await page.waitForTimeout(500);

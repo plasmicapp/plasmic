@@ -1,5 +1,80 @@
-import { Frame, FrameLocator, Page, expect } from "@playwright/test";
+import { Frame, FrameLocator, Locator, Page, expect } from "@playwright/test";
 import { E2E_DEVFLAGS_COOKIE_NAME } from "../../src/wab/shared/e2e";
+
+// In design mode Studio receives clicks on the overlay and selects the element
+// underneath, even when the element is disabled.
+export async function clickInCanvas(
+  target: Locator,
+  options?: Parameters<Locator["click"]>[0],
+) {
+  const timeout = await waitForCanvasTarget(target, options?.timeout);
+  await target.click({ force: true, ...options, timeout });
+}
+
+export function rightclickInCanvas(target: Locator) {
+  return clickInCanvas(target, { button: "right" });
+}
+
+export async function dblclickInCanvas(
+  target: Locator,
+  options?: Parameters<Locator["dblclick"]>[0],
+) {
+  const timeout = await waitForCanvasTarget(target, options?.timeout);
+  await target.dblclick({ force: true, ...options, timeout });
+}
+
+async function waitForCanvasTarget(target: Locator, timeout = 10_000) {
+  const deadline = Date.now() + timeout;
+  function remaining() {
+    if (timeout === 0) {
+      return 0;
+    }
+    const left = deadline - Date.now();
+    if (left <= 0) {
+      throw new Error(
+        `Timed out waiting for ${target} to stabilize within ${timeout}ms`,
+      );
+    }
+    return left;
+  }
+
+  const inCanvas = await target.evaluate(
+    (el) =>
+      el.ownerDocument.defaultView?.frameElement?.matches(
+        ".canvas-editor__viewport",
+      ),
+    undefined,
+    { timeout },
+  );
+  if (!inCanvas) {
+    throw new Error(`${target} is not in a canvas frame`);
+  }
+  await target.waitFor({ state: "visible", timeout: remaining() });
+  await target.scrollIntoViewIfNeeded({ timeout: remaining() });
+
+  // Page coordinates include movement of the artboard during zoom and scroll.
+  const page = target.page();
+  let prev = await target.boundingBox({ timeout: remaining() });
+  for (;;) {
+    await page.waitForFunction(
+      () => new Promise<number>(requestAnimationFrame),
+      undefined,
+      { timeout: remaining() },
+    );
+    const box = await target.boundingBox({ timeout: remaining() });
+    if (
+      box &&
+      prev &&
+      box.x === prev.x &&
+      box.y === prev.y &&
+      box.width === prev.width &&
+      box.height === prev.height
+    ) {
+      return remaining();
+    }
+    prev = box;
+  }
+}
 
 export interface ExpectedFormItem {
   label: string;

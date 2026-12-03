@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
 import { modifierKey } from "../utils/key-utils";
 import { setSelection } from "../utils/set-selection";
-import { goToProject } from "../utils/studio-utils";
+import { dblclickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("dynamic-pages", () => {
   let projectId: string;
@@ -44,7 +44,7 @@ test.describe("dynamic-pages", () => {
       await models.studio.rightPanel.setPageParamPreviewValue("...more", "a/b");
 
       await models.studio.leftPanel.insertText();
-      await greeterFrame.locator(".__wab_editor").dblclick({ force: true });
+      await dblclickInCanvas(greeterFrame.locator(".__wab_editor"));
       const contentEditable = greeterFrame.locator('[contenteditable="true"]');
       await contentEditable.fill("");
       await contentEditable.fill("Hello XXX!");
@@ -78,7 +78,7 @@ test.describe("dynamic-pages", () => {
     await test.step("repeated links with a dynamic path param", async () => {
       await models.studio.focusFrameRoot(indexFrame);
       await models.studio.leftPanel.insertText();
-      await indexFrame.locator(".__wab_editor").dblclick({ force: true });
+      await dblclickInCanvas(indexFrame.locator(".__wab_editor"));
       const indexContentEditable = indexFrame.locator(
         '[contenteditable="true"]',
       );

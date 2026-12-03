@@ -1,7 +1,11 @@
 import { expect, FrameLocator, Locator, Page } from "@playwright/test";
 import { PageModels, test } from "../fixtures/test";
 import { modifierKey } from "../utils/key-utils";
-import { goToProject, waitForFrameToLoad } from "../utils/studio-utils";
+import {
+  dblclickInCanvas,
+  goToProject,
+  waitForFrameToLoad,
+} from "../utils/studio-utils";
 
 test.describe("routing", () => {
   let projectId: string;
@@ -42,7 +46,7 @@ test.describe("routing", () => {
     async function setCanvasText(frame: Locator | FrameLocator, value: string) {
       const fl = "contentFrame" in frame ? frame.contentFrame() : frame;
       const editor = fl.locator(".__wab_editor").first();
-      await editor.dblclick({ force: true });
+      await dblclickInCanvas(editor);
       const editing = fl.locator(".__wab_editing").first();
       await editing.waitFor({ state: "visible", timeout: 10_000 });
       const contentEditable = editing.locator('[contenteditable="true"]');

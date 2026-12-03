@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
-import { goToProject } from "../utils/studio-utils";
+import { dblclickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("arena", () => {
   let projectId: string;
@@ -67,10 +67,9 @@ test.describe("arena", () => {
 
     // Assert value in both variants
     await artboardBody.click();
-    await artboardBody
-      .locator("span")
-      .first()
-      .dblclick({ delay: 200, force: true });
+    await dblclickInCanvas(artboardBody.locator("span").first(), {
+      delay: 200,
+    });
 
     await models.studio.rightPanel.fontSizeInput.waitFor({
       state: "visible",
@@ -91,9 +90,9 @@ test.describe("arena", () => {
     const textSpan = artboardBody.locator("span").first();
     await textSpan.waitFor({ state: "visible", timeout: 10000 });
     await textSpan.hover();
-    await textSpan.dblclick({ delay: 500, force: true });
+    await dblclickInCanvas(textSpan, { delay: 500 });
     await page.keyboard.press("Escape");
-    await textSpan.dblclick({ delay: 300, force: true });
+    await dblclickInCanvas(textSpan, { delay: 300 });
     await page.waitForTimeout(1500);
     await models.studio.rightPanel.fontSizeInput.waitFor({
       state: "visible",

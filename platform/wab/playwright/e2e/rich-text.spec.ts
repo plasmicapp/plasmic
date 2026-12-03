@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
 import { modifierKey } from "../utils/key-utils";
-import { goToProject } from "../utils/studio-utils";
+import { dblclickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("rich-text", () => {
   let projectId: string;
@@ -31,7 +31,7 @@ test.describe("rich-text", () => {
     await models.studio.leftPanel.insertNode("Text");
 
     const textEditor = artboardFrame.locator(".__wab_editor");
-    await textEditor.dblclick({ force: true });
+    await dblclickInCanvas(textEditor);
 
     const contentEditable = textEditor.locator('[contenteditable="true"]');
     await contentEditable.press(`${modifierKey}+a`);
@@ -89,7 +89,7 @@ test.describe("rich-text", () => {
     await models.studio.leftPanel.insertNode("Text");
 
     const textEditor = artboardFrame.locator(".__wab_editor");
-    await textEditor.dblclick({ force: true });
+    await dblclickInCanvas(textEditor);
 
     const contentEditable = textEditor.locator('[contenteditable="true"]');
     await contentEditable.press(`${modifierKey}+a`);
@@ -131,7 +131,7 @@ test.describe("rich-text", () => {
     await models.studio.leftPanel.insertNode("Text");
 
     const textEditor = artboardFrame.locator(".__wab_editor");
-    await textEditor.dblclick({ force: true });
+    await dblclickInCanvas(textEditor);
 
     const contentEditable = textEditor.locator('[contenteditable="true"]');
     await contentEditable.press(`${modifierKey}+a`);
@@ -167,7 +167,7 @@ test.describe("rich-text", () => {
     const textElement = artboardFrame.locator(".__wab_text");
 
     const editText = async (text: string) => {
-      await textEditor.dblclick({ force: true });
+      await dblclickInCanvas(textEditor);
       await contentEditable.press(`${modifierKey}+a`);
       await page.keyboard.insertText(text);
     };
@@ -239,7 +239,7 @@ test.describe("rich-text", () => {
       await models.studio.leftPanel.insertNode("Text");
 
       const textEditor = artboardFrame.locator(".__wab_editor");
-      await textEditor.dblclick({ force: true });
+      await dblclickInCanvas(textEditor);
       const contentEditable = textEditor.locator('[contenteditable="true"]');
       await contentEditable.press(`${modifierKey}+a`);
       await page.keyboard.insertText("onetwo");
@@ -282,7 +282,7 @@ test.describe("rich-text", () => {
     const contentEditable = textEditor.locator('[contenteditable="true"]');
     const textElement = artboardFrame.locator(".__wab_text");
 
-    await textEditor.dblclick({ force: true });
+    await dblclickInCanvas(textEditor);
     const initialText = (await contentEditable.textContent()) ?? "";
 
     await contentEditable.press(`${modifierKey}+a`);
@@ -330,7 +330,7 @@ test.describe("rich-text", () => {
 
     // Redo with empty undo and redo stacks ends the session and redoes the
     // last studio operation.
-    await textEditor.dblclick({ force: true });
+    await dblclickInCanvas(textEditor);
     await expect(contentEditable).toHaveCount(1);
     await page.keyboard.press(redoKey);
     await expect(contentEditable).toHaveCount(0);
@@ -338,7 +338,7 @@ test.describe("rich-text", () => {
 
     // Undo with an empty undo stack ends the session and undoes the last
     // studio operation.
-    await textEditor.dblclick({ force: true });
+    await dblclickInCanvas(textEditor);
     await expect(contentEditable).toHaveCount(1);
     await page.keyboard.press(`${modifierKey}+z`);
     await expect(contentEditable).toHaveCount(0);

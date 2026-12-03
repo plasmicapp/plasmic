@@ -1,6 +1,10 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
-import { goToProject } from "../utils/studio-utils";
+import {
+  clickInCanvas,
+  goToProject,
+  rightclickInCanvas,
+} from "../utils/studio-utils";
 import { undoAndRedo } from "../utils/undo-and-redo";
 
 test.describe("generic-slots", () => {
@@ -37,51 +41,27 @@ test.describe("generic-slots", () => {
     await models.studio.rightPanel.componentNameInput.fill("widget1");
     await models.studio.addNodeToSelectedFrame("Widget", 10, 150);
     await models.studio.rightPanel.componentNameInput.fill("widget2");
-    await widgetFrame
-      .getByText("vertical stack", { exact: true })
-      .click({ button: "right", force: true });
+    await rightclickInCanvas(
+      widgetFrame.getByText("vertical stack", { exact: true }),
+    );
     await models.studio.convertToSlotButton.click();
-    await artboardFrame
-      .locator("body")
-      .getByText("Widget Slot")
-      .first()
-      .click({ force: true });
+    const firstWidgetSlot = artboardFrame.getByText("Widget Slot").first();
+    await clickInCanvas(firstWidgetSlot);
     await models.studio.insertTextNodeWithContent("so rough");
-    await artboardFrame
-      .locator("body")
-      .getByText("Widget Slot")
-      .first()
-      .click({ force: true });
+    await clickInCanvas(firstWidgetSlot);
     await models.studio.insertTextNodeWithContent("so tough");
-    await artboardFrame
-      .locator("body")
-      .getByText("so tough")
-      .click({ button: "right", force: true });
+    await rightclickInCanvas(artboardFrame.getByText("so tough"));
     await models.studio.revertSlotToDefaultButton.click();
-    await widgetFrame
-      .locator("body")
-      .getByText("Widget Slot")
-      .click({ force: true });
+    await clickInCanvas(widgetFrame.getByText("Widget Slot"));
     await models.studio.leftPanel.insertNode("Free box");
-    await artboardFrame
-      .locator("body")
-      .getByText("free box")
-      .click({ force: true });
+    await clickInCanvas(artboardFrame.getByText("free box"));
     await models.studio.leftPanel.insertNode("Text");
 
-    await expect(
-      artboardFrame.locator("body").getByText("so rough"),
-    ).toBeVisible();
-    await expect(
-      artboardFrame.locator("body").getByText("Enter some text"),
-    ).toBeVisible();
+    await expect(artboardFrame.getByText("so rough")).toBeVisible();
+    await expect(artboardFrame.getByText("Enter some text")).toBeVisible();
     await undoAndRedo(page);
-    await expect(
-      artboardFrame.locator("body").getByText("so rough"),
-    ).toBeVisible();
-    await expect(
-      artboardFrame.locator("body").getByText("Enter some text"),
-    ).toBeVisible();
+    await expect(artboardFrame.getByText("so rough")).toBeVisible();
+    await expect(artboardFrame.getByText("Enter some text")).toBeVisible();
     await models.studio.withinLiveMode(async (liveFrame) => {
       await expect(liveFrame.locator("body")).toBeVisible();
       await expect(liveFrame.getByText("so rough")).toBeVisible();

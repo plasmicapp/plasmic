@@ -1,6 +1,10 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
-import { goToProject } from "../utils/studio-utils";
+import {
+  clickInCanvas,
+  goToProject,
+  rightclickInCanvas,
+} from "../utils/studio-utils";
 import { undoAndRedo } from "../utils/undo-and-redo";
 
 test.describe("image-slots", () => {
@@ -72,7 +76,7 @@ test.describe("image-slots", () => {
     const widgetCanvas = widgetFrame;
     const widgetRootChildren = widgetCanvas.locator(".__wab_instance > *");
     await widgetRootChildren.last().waitFor({ state: "visible" });
-    await widgetRootChildren.last().click({ force: true });
+    await clickInCanvas(widgetRootChildren.last());
     await models.studio.convertToSlot();
     await page.waitForTimeout(300);
 
@@ -102,7 +106,7 @@ test.describe("image-slots", () => {
       const slotContent = getSecondImageSlotContent();
       await slotContent.waitFor({ state: "visible", timeout: 15000 });
       await slotContent.scrollIntoViewIfNeeded();
-      await slotContent.click({ force: true });
+      await clickInCanvas(slotContent);
     }
 
     await selectSecondImageSlotContent();
@@ -112,7 +116,7 @@ test.describe("image-slots", () => {
     const selectionTag = artboardFrame2
       .contentFrame()
       .locator(".__wab_img_instance");
-    await selectionTag.click({ button: "right", force: true });
+    await rightclickInCanvas(selectionTag);
     const revertButton = models.studio.frame.getByText("Revert to");
     await revertButton.scrollIntoViewIfNeeded();
     await revertButton.click();

@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 import { test } from "../fixtures/test";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("hostless-sanity-io", () => {
   let projectId: string;
@@ -159,7 +159,7 @@ test.describe("hostless-sanity-io", () => {
       .filter({ hasText: /^Please specify a valid path or select a field\.$/ })
       .first();
     await fieldPlaceholder.waitFor({ state: "visible", timeout: 5000 });
-    await fieldPlaceholder.click({ force: true });
+    await clickInCanvas(fieldPlaceholder);
 
     const fieldSelector = models.studio.rightPanel.frame.locator(
       '[data-plasmic-prop="field"]',

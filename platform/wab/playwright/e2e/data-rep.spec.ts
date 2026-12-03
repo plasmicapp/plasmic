@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
 import { modifierKey } from "../utils/key-utils";
-import { goToProject } from "../utils/studio-utils";
+import { dblclickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("data-rep", () => {
   let projectId: string;
@@ -181,7 +181,7 @@ test.describe("data-rep", () => {
     await page.waitForTimeout(500);
 
     const editor = frame.locator(".__wab_editor").first();
-    await editor.dblclick({ force: true });
+    await dblclickInCanvas(editor);
     await page.waitForTimeout(500);
 
     const contentEditable = frame.locator('[contenteditable="true"]').first();

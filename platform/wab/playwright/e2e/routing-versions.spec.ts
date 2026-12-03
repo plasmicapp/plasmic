@@ -1,7 +1,11 @@
 import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
 import { modifierKey } from "../utils/key-utils";
-import { goToProject, waitForFrameToLoad } from "../utils/studio-utils";
+import {
+  dblclickInCanvas,
+  goToProject,
+  waitForFrameToLoad,
+} from "../utils/studio-utils";
 
 test.describe("routing", () => {
   let projectId: string;
@@ -32,7 +36,7 @@ test.describe("routing", () => {
     await models.studio.leftPanel.insertNode("Text");
     await models.studio.renameTreeNode("text");
     await models.studio.rightPanel.chooseFontSize("60px");
-    await framed.getByText("Enter some text").dblclick({ force: true });
+    await dblclickInCanvas(framed.getByText("Enter some text"));
     await page.waitForTimeout(100);
     await page.keyboard.type("Main v1");
     await page.waitForTimeout(100);
@@ -61,7 +65,7 @@ test.describe("routing", () => {
       .click();
     await expect(framed.getByText("Main v1")).toBeVisible();
 
-    await framed.getByText("Main v1").dblclick({ force: true });
+    await dblclickInCanvas(framed.getByText("Main v1"));
 
     await page.waitForTimeout(100);
     await page.keyboard.press(`${modifierKey}+a`);
@@ -92,7 +96,7 @@ test.describe("routing", () => {
     await models.studio.frame.getByRole("button", { name: "Confirm" }).click();
     await page.waitForTimeout(2000);
 
-    await framed.getByText("Main v2").dblclick({ force: true });
+    await dblclickInCanvas(framed.getByText("Main v2"));
 
     await page.waitForTimeout(100);
     await page.keyboard.press(`${modifierKey}+a`);

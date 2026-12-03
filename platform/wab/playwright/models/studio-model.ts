@@ -1,5 +1,6 @@
 import { expect, FrameLocator, Locator, Page, test } from "@playwright/test";
 import {
+  clickInCanvas,
   getStudioWindowFrame,
   waitForArenaFrames,
   waitForFrameToLoad,
@@ -270,7 +271,7 @@ export class StudioModel extends BaseModel {
         .filter({ hasText: text })
         .first();
       if (await candidate.count()) {
-        await candidate.click({ force: true });
+        await clickInCanvas(candidate);
         return;
       }
     }

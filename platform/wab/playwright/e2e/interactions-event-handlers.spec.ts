@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { test } from "../fixtures/test";
 
 import bundles from "../bundles";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 const BUNDLE_NAME = "state-management";
 
@@ -36,9 +36,7 @@ test.describe("interactions-event-handlers", () => {
       { name: "message", type: "text" },
     ]);
 
-    await contentFrame
-      .locator("text=invoke event handler")
-      .click({ force: true });
+    await clickInCanvas(contentFrame.locator("text=invoke event handler"));
 
     await models.studio.rightPanel.addComplexInteraction("onClick", [
       {
@@ -62,9 +60,7 @@ test.describe("interactions-event-handlers", () => {
       .contentFrame();
 
     await page.waitForTimeout(2_000);
-    await contentFrame2
-      .locator(':text("invoke event handler")')
-      .click({ force: true });
+    await clickInCanvas(contentFrame2.locator(':text("invoke event handler")'));
 
     await models.studio.rightPanel.addComplexInteraction("onIncrement", [
       {

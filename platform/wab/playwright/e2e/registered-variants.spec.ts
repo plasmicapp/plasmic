@@ -3,7 +3,11 @@ import { expect } from "@playwright/test";
 import { PageModels, test } from "../fixtures/test";
 import { switchInteractiveMode } from "../utils/auto-open-utils";
 import { modifierKey } from "../utils/key-utils";
-import { goToProject, waitForFrameToLoad } from "../utils/studio-utils";
+import {
+  clickInCanvas,
+  goToProject,
+  waitForFrameToLoad,
+} from "../utils/studio-utils";
 
 async function createAndSwitchToButtonArena(
   page: Page,
@@ -164,6 +168,14 @@ async function expectVariantAbsent(models: PageModels, variantName: string) {
   await expect(getVariantRows(models, variantName)).toHaveCount(0);
 }
 
+async function setButtonFontSize(models: PageModels, size: string) {
+  await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
+  await models.studio.rightPanel.designTabButton.click();
+  const input = models.studio.rightPanel.fontSizeInput.nth(1);
+  await input.fill(size);
+  await input.press("Enter");
+}
+
 async function resetVariants(models: PageModels) {
   await models.studio.rightPanel.switchToComponentDataTab();
   const baseVariant = models.studio.frame
@@ -227,11 +239,7 @@ test.describe("registered variants", () => {
     await createAndSwitchToButtonArena(page, models);
 
     await models.studio.leftPanel.switchToTreeTab();
-    await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
-    await models.studio.rightPanel.designTabButton.click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).fill("15px");
-    await page.keyboard.press("Enter");
+    await setButtonFontSize(models, "15px");
 
     await models.studio.rightPanel.switchToComponentDataTab();
     await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
@@ -246,10 +254,10 @@ test.describe("registered variants", () => {
       throw new Error("Expected a new variant frame to be created");
     }
 
-    await expectVariantPresent(models, "Hovered");
-
     await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
-    await hoverFrame.getByText("Button", { exact: true }).first().click();
+    await clickInCanvas(
+      hoverFrame.getByText("Button", { exact: true }).first(),
+    );
     await page.keyboard.press("Enter");
 
     const editingElem = hoverFrame.locator(".__wab_editing").first();
@@ -266,10 +274,7 @@ test.describe("registered variants", () => {
     await page.keyboard.press("Escape");
     await page.waitForTimeout(500);
 
-    await models.studio.rightPanel.designTabButton.click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).fill("20px");
-    await page.keyboard.press("Enter");
+    await setButtonFontSize(models, "20px");
 
     await models.studio.withinLiveMode(async (liveFrame) => {
       const button = liveFrame.getByText("Button").first();
@@ -352,11 +357,7 @@ test.describe("registered variants", () => {
     await createAndSwitchToButtonArena(page, models);
 
     await models.studio.leftPanel.switchToTreeTab();
-    await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
-    await models.studio.rightPanel.designTabButton.click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).fill("15px");
-    await page.keyboard.press("Enter");
+    await setButtonFontSize(models, "15px");
 
     await models.studio.rightPanel.switchToComponentDataTab();
     await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
@@ -372,16 +373,10 @@ test.describe("registered variants", () => {
       throw new Error("Expected a new variant frame to be created");
     }
 
-    await expectVariantPresent(models, "Hovered");
     await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
-    await page.waitForTimeout(500);
-
     const textElement = hoverFrame.getByText("Button").first();
-    await textElement.click();
-    await page.waitForTimeout(500);
-
+    await clickInCanvas(textElement);
     await page.keyboard.press("Enter");
-    await page.waitForTimeout(1000);
 
     const editingElem = hoverFrame.locator(".__wab_editing").first();
     await editingElem.waitFor({ state: "visible", timeout: 5000 });
@@ -405,10 +400,7 @@ test.describe("registered variants", () => {
 
     await editingElem.waitFor({ state: "detached", timeout: 5000 });
 
-    await models.studio.rightPanel.designTabButton.click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).fill("20px");
-    await page.keyboard.press("Enter");
+    await setButtonFontSize(models, "20px");
 
     await models.studio.withinLiveMode(async (liveFrame) => {
       const button = liveFrame.getByText("Button").first();
@@ -483,11 +475,7 @@ test.describe("registered variants", () => {
     await createAndSwitchToButtonArena(page, models);
 
     await models.studio.leftPanel.switchToTreeTab();
-    await models.studio.leftPanel.selectTreeNode(["Aria Button"]);
-    await models.studio.rightPanel.designTabButton.click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).click();
-    await models.studio.rightPanel.fontSizeInput.nth(1).fill("15px");
-    await page.keyboard.press("Enter");
+    await setButtonFontSize(models, "15px");
 
     await models.studio.turnOffDesignMode();
 

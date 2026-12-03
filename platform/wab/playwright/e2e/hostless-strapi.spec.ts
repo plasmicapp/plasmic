@@ -4,7 +4,7 @@ import * as path from "path";
 import { VERT_CONTAINER_CAP } from "../../src/wab/shared/Labels";
 import { PageModels, test } from "../fixtures/test";
 import { ApiClient } from "../utils/api-client";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 interface RunTestProps {
   apiClient: ApiClient;
@@ -158,7 +158,7 @@ test.describe("hostless-strapi", () => {
           hasText: /^StrapiField must specify a field name\.$/,
         })
         .first();
-      await fieldPlaceholder.click({ force: true });
+      await clickInCanvas(fieldPlaceholder);
 
       const pathSelector = models.studio.rightPanel.frame.locator(
         '[data-plasmic-prop="path"]',
@@ -260,7 +260,7 @@ test.describe("hostless-strapi", () => {
           hasText: /^StrapiField must specify a field name\.?$/,
         })
         .first();
-      await strapiFieldWithError.click({ force: true });
+      await clickInCanvas(strapiFieldWithError);
 
       await page.keyboard.press("Delete");
 

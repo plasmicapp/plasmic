@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { PageModels, test } from "../fixtures/test";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 test.describe("variants", () => {
   let projectId: string;
@@ -155,10 +155,10 @@ test.describe("variants", () => {
       .locator('[data-test-class="variant-record-button-start"]')
       .click();
 
-    await frame.locator("body").click({ force: true });
+    await clickInCanvas(frame.locator("body"));
     await models.studio.leftPanel.insertNode("Horizontal stack");
 
-    await frame.getByText("Horizontal stack").click({ force: true });
+    await clickInCanvas(frame.getByText("Horizontal stack"));
 
     await models.studio.leftPanel.insertNode("More HTML elements", {
       expectDrawerToClose: false,
@@ -231,11 +231,9 @@ test.describe("variants", () => {
       .locator(".ant-dropdown-menu-item", { hasText: "Delete" })
       .click();
 
-    await frame
-      .locator("span")
-      .filter({ hasText: "hello" })
-      .first()
-      .click({ force: true });
+    await clickInCanvas(
+      frame.locator("span").filter({ hasText: "hello" }).first(),
+    );
     await page.keyboard.press("Delete");
 
     await expect(models.studio.frame.getByText("Delete instead")).toBeVisible();
@@ -258,11 +256,9 @@ test.describe("variants", () => {
     await page.keyboard.press("ControlOrMeta+z");
     await page.keyboard.press("ControlOrMeta+z");
     await page.keyboard.press("ControlOrMeta+z");
-    await frame
-      .locator("span")
-      .filter({ hasText: "hello" })
-      .first()
-      .click({ force: true });
+    await clickInCanvas(
+      frame.locator("span").filter({ hasText: "hello" }).first(),
+    );
     await page.keyboard.press("Delete");
     await models.studio.frame.getByText("Delete instead").first().click();
 

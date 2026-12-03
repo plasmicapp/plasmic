@@ -3,7 +3,7 @@ import { test } from "../fixtures/test";
 
 import bundles from "../bundles";
 import { NumberInteractionsArena } from "../models/arenas/number-interactions";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 const BUNDLE_NAME = "state-management";
 
@@ -30,7 +30,7 @@ test.describe("state-management-numbers-interactions", () => {
     await models.studio.switchArena("number interactions");
     const arena = await NumberInteractionsArena.init(page);
 
-    await arena.setToButton.click({ force: true });
+    await clickInCanvas(arena.setToButton);
     await models.studio.rightPanel.switchToSettingsTab();
     await page.waitForTimeout(300);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
@@ -44,7 +44,7 @@ test.describe("state-management-numbers-interactions", () => {
       },
     ]);
 
-    await arena.incrementButton.click({ force: true });
+    await clickInCanvas(arena.incrementButton);
     await models.studio.rightPanel.switchToSettingsTab();
     await page.waitForTimeout(300);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
@@ -57,7 +57,7 @@ test.describe("state-management-numbers-interactions", () => {
       },
     ]);
 
-    await arena.decrementButton.click({ force: true });
+    await clickInCanvas(arena.decrementButton);
     await models.studio.rightPanel.switchToSettingsTab();
     await page.waitForTimeout(300);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
@@ -70,7 +70,7 @@ test.describe("state-management-numbers-interactions", () => {
       },
     ]);
 
-    await arena.clearButton.click({ force: true });
+    await clickInCanvas(arena.clearButton);
     await models.studio.rightPanel.switchToSettingsTab();
     await page.waitForTimeout(300);
     await models.studio.rightPanel.addComplexInteraction("onClick", [

@@ -1,7 +1,7 @@
 import { expect, Locator } from "@playwright/test";
 import bundles from "../bundles";
 import { test } from "../fixtures/test";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 const BUNDLE_NAME = "state-management";
 
@@ -32,7 +32,7 @@ test.describe("interactions-variants", () => {
       .first();
 
     let button = arenaFrame.locator("button:has-text('toggle')").first();
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -75,7 +75,7 @@ test.describe("interactions-variants", () => {
       name: "activate variant",
       exact: true,
     });
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -115,7 +115,7 @@ test.describe("interactions-variants", () => {
       name: "deactivate variant",
       exact: true,
     });
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -200,7 +200,7 @@ test.describe("interactions-variants", () => {
       .locator("button")
       .filter({ hasText: "Set to red" })
       .first();
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -224,7 +224,7 @@ test.describe("interactions-variants", () => {
     button = allFrames
       .nth(2)
       .getByRole("button", { name: "Set to green", exact: true });
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -254,7 +254,7 @@ test.describe("interactions-variants", () => {
     button = allFrames
       .nth(2)
       .getByRole("button", { name: "Set to blue", exact: true });
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -284,7 +284,7 @@ test.describe("interactions-variants", () => {
     button = allFrames
       .nth(2)
       .getByRole("button", { name: "clear variant", exact: true });
-    await button.click({ force: true });
+    await clickInCanvas(button);
 
     await models.studio.rightPanel.switchToSettingsTab();
 
@@ -366,7 +366,7 @@ test.describe("interactions-variants", () => {
         const button = multiFrame
           .locator(`[data-test-id="${op}"]`)
           .getByText(buttonText, { exact: true });
-        await button.click({ force: true });
+        await clickInCanvas(button);
 
         await models.studio.rightPanel.switchToSettingsTab();
         await models.studio.rightPanel.addInteractionButton.click();
@@ -424,7 +424,7 @@ test.describe("interactions-variants", () => {
     const clearButton = multiFrame
       .locator('[data-test-id="clearValue"]')
       .locator('button:has-text("Clear variant")');
-    await clearButton.click({ force: true });
+    await clickInCanvas(clearButton);
 
     await models.studio.rightPanel.switchToSettingsTab();
     await models.studio.rightPanel.addInteractionButton.click();

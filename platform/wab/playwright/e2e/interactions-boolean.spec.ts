@@ -3,7 +3,7 @@ import { test } from "../fixtures/test";
 
 import bundles from "../bundles";
 import { BooleanInteractionsArena } from "../models/arenas/boolean-interactions";
-import { goToProject } from "../utils/studio-utils";
+import { clickInCanvas, goToProject } from "../utils/studio-utils";
 
 const BUNDLE_NAME = "state-management";
 
@@ -30,7 +30,7 @@ test.describe("state-management-boolean-interactions", () => {
     await models.studio.switchArena("boolean interactions");
     const arena = await BooleanInteractionsArena.init(page);
 
-    await arena.setToTrueButton.click({ force: true });
+    await clickInCanvas(arena.setToTrueButton);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
       {
         actionName: "updateVariable",
@@ -42,7 +42,7 @@ test.describe("state-management-boolean-interactions", () => {
       },
     ]);
 
-    await arena.setToFalseButton.click({ force: true });
+    await clickInCanvas(arena.setToFalseButton);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
       {
         actionName: "updateVariable",
@@ -54,7 +54,7 @@ test.describe("state-management-boolean-interactions", () => {
       },
     ]);
 
-    await arena.toggleButton.click({ force: true });
+    await clickInCanvas(arena.toggleButton);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
       {
         actionName: "updateVariable",
@@ -65,7 +65,7 @@ test.describe("state-management-boolean-interactions", () => {
       },
     ]);
 
-    await arena.clearButton.click({ force: true });
+    await clickInCanvas(arena.clearButton);
     await models.studio.rightPanel.addComplexInteraction("onClick", [
       {
         actionName: "updateVariable",
