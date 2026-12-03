@@ -336,7 +336,14 @@ export async function maybeUploadImage(
     const blob = imageDataUriToBlob(res.dataUri);
     const [uploadedImage, imageDescription] = await Promise.all([
       appCtx.api.uploadImageFile({ imageFile: blob }),
-      autoDescribe ? describeImage(appCtx, image, blob) : undefined,
+      autoDescribe
+        ? describeImage(appCtx, {
+            type: "blob",
+            blob,
+            width: image.width,
+            height: image.height,
+          })
+        : undefined,
     ]);
     description = imageDescription;
     if (uploadedImage.warning) {

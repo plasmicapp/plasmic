@@ -14,28 +14,56 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicLink as PlasmicLink__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  SingleChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import DataPickerCodeEditorLayout from "../../components/sidebar-tabs/DataBinding/DataPickerCodeEditorLayout"; // plasmic-import: yN9xaawDlts/component
+import Searchbox from "../../components/widgets/Searchbox"; // plasmic-import: po7gr0PX4_gWo/component
 import DataPickerColumn from "../../components/sidebar-tabs/DataBinding/DataPickerColumn"; // plasmic-import: xmF37LmWYE/component
 import DataPickerColumnItem from "../../components/sidebar-tabs/DataBinding/DataPickerColumnItem"; // plasmic-import: fa3uzsyXr0/component
 import DataPickerGlobalSearchResults from "../../components/sidebar-tabs/DataBinding/DataPickerGlobalSearchResults"; // plasmic-import: GDvL7J9P5V4/component
 import DataPickerGlobalSearchResultsItem from "../../components/sidebar-tabs/DataBinding/DataPickerGlobalSearchResultsItem"; // plasmic-import: nD2Ql_rEk6/component
+import DataPickerCodeEditorLayout from "../../components/sidebar-tabs/DataBinding/DataPickerCodeEditorLayout"; // plasmic-import: yN9xaawDlts/component
 import DataPickerSelectedItem from "../../components/sidebar-tabs/DataBinding/DataPickerSelectedItem"; // plasmic-import: PZbWryjVVD/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
-import Searchbox from "../../components/widgets/Searchbox"; // plasmic-import: po7gr0PX4_gWo/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -43,9 +71,9 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "./plasmic_plasmic_kit_data_binding.css"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectcss
 import sty from "./PlasmicDataPicker.module.css"; // plasmic-import: cbEBf9RLgx/css
 
-import PlaySvgIcon from "../plasmic_kit/PlasmicIcon__PlaySvg"; // plasmic-import: j39GoLwZnf7-v/icon
 import ArrowRightSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ArrowRightSvg"; // plasmic-import: 9Jv8jb253/icon
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
+import PlaySvgIcon from "../plasmic_kit/PlasmicIcon__PlaySvg"; // plasmic-import: j39GoLwZnf7-v/icon
 
 createPlasmicElementProxy;
 
@@ -169,7 +197,7 @@ function PlasmicDataPicker__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -183,82 +211,81 @@ function PlasmicDataPicker__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withSearchResult,
+          $props.withSearchResult
       },
       {
         path: "codeEditing",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.codeEditing,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.codeEditing
       },
       {
         path: "empty",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.empty,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.empty
       },
       {
         path: "withUnlink",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.withUnlink,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.withUnlink
       },
       {
         path: "hasExpectedValues",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.hasExpectedValues,
+          $props.hasExpectedValues
       },
       {
         path: "withAddQuery",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withAddQuery,
+          $props.withAddQuery
       },
       {
         path: "withAddVariable",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withAddVariable,
+          $props.withAddVariable
       },
       {
         path: "withDeleteButton",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withDeleteButton,
+          $props.withDeleteButton
       },
       {
         path: "withoutStateSwitch",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withoutStateSwitch,
+          $props.withoutStateSwitch
       },
       {
         path: "copilot",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.copilot,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.copilot
       },
       {
         path: "advancedToggle",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.advancedToggle,
+          $props.advancedToggle
       },
       {
         path: "isRunCodeInteraction",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.isRunCodeInteraction,
-      },
+          $props.isRunCodeInteraction
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -268,7 +295,7 @@ function PlasmicDataPicker__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -296,7 +323,7 @@ function PlasmicDataPicker__RenderFunc(props: {
             $state,
             "withSearchResult",
             "withSearchResult"
-          ),
+          )
         }
       )}
     >
@@ -341,7 +368,7 @@ function PlasmicDataPicker__RenderFunc(props: {
             $state,
             "withoutStateSwitch",
             "withoutStateSwitch"
-          ),
+          )
         })}
       >
         <div
@@ -353,7 +380,7 @@ function PlasmicDataPicker__RenderFunc(props: {
               "codeEditing",
               "codeEditing"
             ),
-            [sty.titleempty]: hasVariant($state, "empty", "empty"),
+            [sty.titleempty]: hasVariant($state, "empty", "empty")
           })}
         >
           {hasVariant($state, "codeEditing", "codeEditing")
@@ -376,7 +403,7 @@ function PlasmicDataPicker__RenderFunc(props: {
               $state,
               "withUnlink",
               "withUnlink"
-            ),
+            )
           })}
         >
           {(
@@ -428,7 +455,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "withoutStateSwitch",
                     "withoutStateSwitch"
-                  ),
+                  )
                 }
               )}
               platform={"react"}
@@ -459,7 +486,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withoutStateSwitch",
                   "withoutStateSwitch"
-                ),
+                )
               })}
             >
               {"|"}
@@ -469,10 +496,10 @@ function PlasmicDataPicker__RenderFunc(props: {
             hasVariant($state, "advancedToggle", "hide")
               ? true
               : hasVariant($state, "advancedToggle", "show")
-              ? true
-              : hasVariant($state, "withoutStateSwitch", "withoutStateSwitch")
-              ? false
-              : false
+                ? true
+                : hasVariant($state, "withoutStateSwitch", "withoutStateSwitch")
+                  ? false
+                  : false
           ) ? (
             <PlasmicLink__
               data-plasmic-name={"advancedSwitch"}
@@ -518,7 +545,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "withoutStateSwitch",
                     "withoutStateSwitch"
-                  ),
+                  )
                 }
               )}
               platform={"react"}
@@ -532,10 +559,10 @@ function PlasmicDataPicker__RenderFunc(props: {
             hasVariant($state, "advancedToggle", "hide")
               ? true
               : hasVariant($state, "advancedToggle", "show")
-              ? true
-              : hasVariant($state, "withoutStateSwitch", "withoutStateSwitch")
-              ? false
-              : false
+                ? true
+                : hasVariant($state, "withoutStateSwitch", "withoutStateSwitch")
+                  ? false
+                  : false
           ) ? (
             <div
               className={classNames("all", "__wab_text", sty.text__nHa90, {
@@ -558,7 +585,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withoutStateSwitch",
                   "withoutStateSwitch"
-                ),
+                )
               })}
             >
               {"|"}
@@ -589,7 +616,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "withUnlink",
                     "withUnlink"
-                  ),
+                  )
                 }
               )}
               platform={"react"}
@@ -614,7 +641,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withUnlink",
                   "withUnlink"
-                ),
+                )
               })}
             >
               {"|"}
@@ -649,7 +676,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withUnlink",
                   "withUnlink"
-                ),
+                )
               }
             )}
             platform={"react"}
@@ -675,7 +702,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withUnlink",
                   "withUnlink"
-                ),
+                )
               })}
             >
               {"|"}
@@ -715,7 +742,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withUnlink",
                   "withUnlink"
-                ),
+                )
               }
             )}
             platform={"react"}
@@ -740,7 +767,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                 $state,
                 "withUnlink",
                 "withUnlink"
-              ),
+              )
             })}
           >
             {"|"}
@@ -794,7 +821,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withoutStateSwitch",
                   "withoutStateSwitch"
-                ),
+                )
               }
             )}
             href={"https://docs.plasmic.app/learn/dynamic-values/"}
@@ -809,8 +836,8 @@ function PlasmicDataPicker__RenderFunc(props: {
         hasVariant($state, "empty", "empty")
           ? false
           : hasVariant($state, "codeEditing", "codeEditing")
-          ? false
-          : true
+            ? false
+            : true
       ) ? (
         <div
           className={classNames("all", sty.freeBox___3RfRi, {
@@ -823,7 +850,7 @@ function PlasmicDataPicker__RenderFunc(props: {
               $state,
               "empty",
               "empty"
-            ),
+            )
           })}
         >
           <Searchbox
@@ -858,15 +885,15 @@ function PlasmicDataPicker__RenderFunc(props: {
             $state,
             "withoutStateSwitch",
             "withoutStateSwitch"
-          ),
+          )
         })}
       >
         {(
           hasVariant($state, "empty", "empty")
             ? false
             : hasVariant($state, "codeEditing", "codeEditing")
-            ? false
-            : true
+              ? false
+              : true
         )
           ? renderPlasmicSlot({
               defaultContents: (
@@ -1087,17 +1114,17 @@ function PlasmicDataPicker__RenderFunc(props: {
                   </DataPickerColumn>
                 </React.Fragment>
               ),
-              value: args.children,
+              value: args.children
             })
           : null}
         {(
           hasVariant($state, "empty", "empty")
             ? false
             : hasVariant($state, "codeEditing", "codeEditing")
-            ? false
-            : hasVariant($state, "withSearchResult", "withSearchResult")
-            ? false
-            : true
+              ? false
+              : hasVariant($state, "withSearchResult", "withSearchResult")
+                ? false
+                : true
         ) ? (
           <div
             className={classNames("all", sty.freeBox__eexDd, {
@@ -1115,7 +1142,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                 $state,
                 "withSearchResult",
                 "withSearchResult"
-              ),
+              )
             })}
           />
         ) : null}
@@ -1132,7 +1159,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                 $state,
                 "withSearchResult",
                 "withSearchResult"
-              ),
+              )
             })}
           >
             <DataPickerColumnItem
@@ -1146,7 +1173,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "withSearchResult",
                     "withSearchResult"
-                  ),
+                  )
                 }
               )}
               variableType={"string"}
@@ -1158,7 +1185,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withSearchResult",
                   "withSearchResult"
-                ),
+                )
               })}
             >
               {"More results"}
@@ -1224,7 +1251,7 @@ function PlasmicDataPicker__RenderFunc(props: {
               ),
               [sty.codeEditorcodeEditing_copilot]:
                 hasVariant($state, "copilot", "copilot") &&
-                hasVariant($state, "codeEditing", "codeEditing"),
+                hasVariant($state, "codeEditing", "codeEditing")
             })}
             codeEditor={
               <div
@@ -1233,7 +1260,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "codeEditing",
                     "codeEditing"
-                  ),
+                  )
                 })}
               >
                 {"$ctx.strapiItem.name"}
@@ -1257,7 +1284,7 @@ function PlasmicDataPicker__RenderFunc(props: {
         {(hasVariant($state, "empty", "empty") ? true : false) ? (
           <div
             className={classNames("all", "__wab_text", sty.text__qiatw, {
-              [sty.textempty__qiatw6WvzY]: hasVariant($state, "empty", "empty"),
+              [sty.textempty__qiatw6WvzY]: hasVariant($state, "empty", "empty")
             })}
           >
             {"No dynamic data available"}
@@ -1294,7 +1321,7 @@ function PlasmicDataPicker__RenderFunc(props: {
             $state,
             "withSearchResult",
             "withSearchResult"
-          ),
+          )
         })}
       >
         <div
@@ -1319,15 +1346,15 @@ function PlasmicDataPicker__RenderFunc(props: {
               $state,
               "withSearchResult",
               "withSearchResult"
-            ),
+            )
           })}
         >
           {(
             hasVariant($state, "empty", "empty")
               ? true
               : hasVariant($state, "codeEditing", "codeEditing")
-              ? false
-              : true
+                ? false
+                : true
           ) ? (
             <div
               className={classNames("all", sty.freeBox__ruRlY, {
@@ -1350,7 +1377,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withSearchResult",
                   "withSearchResult"
-                ),
+                )
               })}
             >
               {(hasVariant($state, "empty", "empty") ? false : true) ? (
@@ -1375,7 +1402,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                       $state,
                       "withSearchResult",
                       "withSearchResult"
-                    ),
+                    )
                   })}
                 >
                   {"Selected:"}
@@ -1388,7 +1415,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                       $state,
                       "empty",
                       "empty"
-                    ),
+                    )
                   })}
                 >
                   {renderPlasmicSlot({
@@ -1410,7 +1437,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                         />
                       </React.Fragment>
                     ),
-                    value: args.selectedItem,
+                    value: args.selectedItem
                   })}
                 </div>
               ) : null}
@@ -1442,7 +1469,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withSearchResult",
                   "withSearchResult"
-                ),
+                )
               })}
             >
               <div
@@ -1461,7 +1488,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "withSearchResult",
                     "withSearchResult"
-                  ),
+                  )
                 })}
               >
                 {"Expected values:"}
@@ -1470,7 +1497,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                 {renderPlasmicSlot({
                   defaultContents: '"isBold", "softBlue", true',
                   value: args.expectedValues,
-                  className: classNames(sty.slotTargetExpectedValues),
+                  className: classNames(sty.slotTargetExpectedValues)
                 })}
               </div>
             </div>
@@ -1492,7 +1519,7 @@ function PlasmicDataPicker__RenderFunc(props: {
               $state,
               "isRunCodeInteraction",
               "isRunCodeInteraction"
-            ),
+            )
           })}
         >
           {(
@@ -1514,7 +1541,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withSearchResult",
                   "withSearchResult"
-                ),
+                )
               })}
               endIcon={
                 <ChevronDownSvgIcon
@@ -1563,7 +1590,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                   $state,
                   "withSearchResult",
                   "withSearchResult"
-                ),
+                )
               })}
               color={"darkRed"}
               endIcon={
@@ -1587,7 +1614,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                     $state,
                     "isRunCodeInteraction",
                     "isRunCodeInteraction"
-                  ),
+                  )
                 })}
               >
                 {hasVariant(
@@ -1619,7 +1646,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                 $state,
                 "withSearchResult",
                 "withSearchResult"
-              ),
+              )
             })}
             endIcon={
               <ChevronDownSvgIcon
@@ -1652,7 +1679,7 @@ function PlasmicDataPicker__RenderFunc(props: {
                 $state,
                 "withSearchResult",
                 "withSearchResult"
-              ),
+              )
             })}
             endIcon={
               <ChevronDownSvgIcon
@@ -1697,7 +1724,7 @@ const PlasmicDescendants = {
     "deleteButton",
     "runButton",
     "cancelButton",
-    "saveButton",
+    "saveButton"
   ],
   header: [
     "header",
@@ -1707,7 +1734,7 @@ const PlasmicDescendants = {
     "unlinkButton",
     "addQueryBtn",
     "addVariableBtn",
-    "link",
+    "link"
   ],
   title: ["title"],
   stateSwitch: ["stateSwitch"],
@@ -1725,7 +1752,7 @@ const PlasmicDescendants = {
   deleteButton: ["deleteButton"],
   runButton: ["runButton"],
   cancelButton: ["cancelButton"],
-  saveButton: ["saveButton"],
+  saveButton: ["saveButton"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -1763,8 +1790,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicDataPicker__VariantsArgs;
     args?: PlasmicDataPicker__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicDataPicker__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicDataPicker__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicDataPicker__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -1789,7 +1817,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicDataPicker__ArgProps,
-          internalVariantPropNames: PlasmicDataPicker__VariantProps,
+          internalVariantPropNames: PlasmicDataPicker__VariantProps
         }),
       [props, nodeName]
     );
@@ -1797,7 +1825,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -1834,7 +1862,7 @@ export const PlasmicDataPicker = Object.assign(
 
     // Metadata about props expected for PlasmicDataPicker
     internalVariantProps: PlasmicDataPicker__VariantProps,
-    internalArgProps: PlasmicDataPicker__ArgProps,
+    internalArgProps: PlasmicDataPicker__ArgProps
   }
 );
 

@@ -253,7 +253,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
           <div
             data-plasmic-name={"code"}
             data-plasmic-override={overrides.code}
-
             className={classNames("all", "__wab_text", sty.code, {
               [sty.codeuserPrompt]: hasVariant(
                 $state,
@@ -270,7 +269,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
             <div
               data-plasmic-name={"prompt"}
               data-plasmic-override={overrides.prompt}
-
               className={classNames("all", "__wab_text", sty.prompt, {
                 [sty.promptuserPrompt]: hasVariant(
                   $state,
@@ -313,7 +311,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
             <CopilotLikeDislike
               data-plasmic-name={"copilotLikeDislike"}
               data-plasmic-override={overrides.copilotLikeDislike}
-
               className={classNames("__wab_instance", sty.copilotLikeDislike, {
                 [sty.copilotLikeDislikefeedback_submit]: hasVariant(
                   $state,
@@ -336,7 +333,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
             <div
               data-plasmic-name={"applyBtn"}
               data-plasmic-override={overrides.applyBtn}
-
               className={classNames("all", "__wab_text", sty.applyBtn, {
                 [sty.applyBtnfeedback_submitted]: hasVariant(
                   $state,
@@ -371,7 +367,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
         <Textbox
           data-plasmic-name={"feedbackTextbox"}
           data-plasmic-override={overrides.feedbackTextbox}
-
           className={classNames("__wab_instance", sty.feedbackTextbox, {
             [sty.feedbackTextboxfeedback_submit]: hasVariant(
               $state,
@@ -402,7 +397,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
         <Button
           data-plasmic-name={"submitFeedbackBtn"}
           data-plasmic-override={overrides.submitFeedbackBtn}
-
           caption={"Caption"}
           className={classNames("__wab_instance", sty.submitFeedbackBtn, {
             [sty.submitFeedbackBtnfeedback_submit]: hasVariant(
@@ -444,7 +438,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
         <div
           data-plasmic-name={"feedbackSubmittedContainer"}
           data-plasmic-override={overrides.feedbackSubmittedContainer}
-
           className={classNames("all", sty.feedbackSubmittedContainer, {
             [sty.feedbackSubmittedContainerfeedback_submitted]: hasVariant(
               $state,
@@ -456,7 +449,6 @@ function PlasmicCopilotMsg__RenderFunc(props: {
           <CheckCircleIcon
             data-plasmic-name={"svg"}
             data-plasmic-override={overrides.svg}
-
             className={classNames("all", sty.svg, {
               [sty.svgfeedback_submitted]: hasVariant(
                 $state,

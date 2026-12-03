@@ -143,6 +143,14 @@ describe("Matcher", () => {
         const result = getTextWithScrolling(text, 30, matcher);
         expect(result).toBe("... consectetur adipiscing eli...");
       });
+
+      it("scrolls to the earliest query word when the words are apart", () => {
+        const text =
+          "A tall office building with a wide view of the blue brick wall";
+        const matcher = new Matcher("wall blue", { anyOrder: true });
+        const result = getTextWithScrolling(text, 40, matcher);
+        expect(result).toBe("...th a wide view of the blue brick wall");
+      });
     });
 
     describe("edge cases", () => {
@@ -404,6 +412,23 @@ describe("Matcher", () => {
           matcher.boldSnippetsWithScrolling(code, 30) as React.ReactElement,
         ),
       ).toBe("<span>const <strong>itemsCount</strong> = $props....</span>");
+    });
+
+    it("scrolls to and highlights words in any order, ignoring a stray symbol", () => {
+      const text =
+        "A tall office building - with a wide view of the blue brick wall";
+      const snippet =
+        "<span>...th a wide view of the <strong>blue</strong> brick <strong>wall</strong></span>";
+      const renderSnippet = (query: string) =>
+        renderToStaticMarkup(
+          new Matcher(query, { anyOrder: true }).boldSnippetsWithScrolling(
+            text,
+            40,
+          ) as React.ReactElement,
+        );
+
+      expect(renderSnippet("wall / blue")).toBe(snippet);
+      expect(renderSnippet("wall - blue")).toBe(snippet);
     });
 
     it("truncates normally without a match", () => {

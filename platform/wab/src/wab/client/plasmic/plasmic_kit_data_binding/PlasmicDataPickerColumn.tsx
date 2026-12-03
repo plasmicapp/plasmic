@@ -190,7 +190,6 @@ function PlasmicDataPickerColumn__RenderFunc(props: {
       <Button
         data-plasmic-name={"runAllSteps"}
         data-plasmic-override={overrides.runAllSteps}
-
         className={classNames("__wab_instance", sty.runAllSteps, {
           [sty.runAllStepspreviewSteps]: hasVariant(
             $state,
@@ -202,7 +201,6 @@ function PlasmicDataPickerColumn__RenderFunc(props: {
           <PlaySvgIcon
             data-plasmic-name={"svg"}
             data-plasmic-override={overrides.svg}
-
             className={classNames("all", sty.svg)}
             role={"img"}
           />
@@ -213,7 +211,6 @@ function PlasmicDataPickerColumn__RenderFunc(props: {
         <div
           data-plasmic-name={"text"}
           data-plasmic-override={overrides.text}
-
           className={classNames("all", "__wab_text", sty.text)}
         >
           {"Run all previous steps"}
@@ -222,7 +219,6 @@ function PlasmicDataPickerColumn__RenderFunc(props: {
       <div
         data-plasmic-name={"freeBox"}
         data-plasmic-override={overrides.freeBox}
-
         className={classNames("all", sty.freeBox, {
           [sty.freeBoxisWide]: hasVariant($state, "isWide", "isWide"),
           [sty.freeBoxpreviewSteps]: hasVariant(

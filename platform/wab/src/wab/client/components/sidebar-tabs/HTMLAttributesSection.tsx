@@ -146,7 +146,7 @@ export function getEditableTagAttrs(viewCtx: ViewCtx, tpl: TplTag) {
 
 function getHiddenTagAttrs(tag: string) {
   if (tag === "img") {
-    return ["width", "height"];
+    return ["width", "height", "alt", "loading"];
   } else if (tag === "a") {
     // These are edited in the Link section instead
     return LINK_ATTRS;
@@ -616,7 +616,7 @@ interface HTMLAttributePropEditorProps {
   expsProvider: TplExpsProvider;
   attr: string;
   onChange?: (newExpr: Expr | undefined) => void;
-  about?: string;
+  about?: React.ReactNode;
 }
 
 export const HTMLAttributePropEditor = observer(
@@ -633,7 +633,8 @@ export const HTMLAttributePropEditor = observer(
 
     const expr = effectiveVs.attrs[attr];
     const attrSource = effectiveVs.getAttrSource(attr);
-    const propType = inferPropTypeFromAttr(viewCtx, tpl, attr) ?? "string";
+    const propType =
+      inferPropTypeFromAttr(viewCtx, tpl, attr, effectiveVs) ?? "string";
     const defined = computeDefinedIndicator(
       viewCtx.site,
       viewCtx.currentComponent(),

@@ -203,6 +203,7 @@ export const TemplatedTextEditor = React.forwardRef<
 
     const [validSqlString, setValidSqlString] = React.useState(true);
     const [moved, setMoved] = useState(false);
+    const [placeholderTruncated, setPlaceholderTruncated] = useState(false);
     const studioCtx = useStudioCtx();
     const viewCtx = studioCtx.focusedViewCtx();
 
@@ -373,47 +374,58 @@ export const TemplatedTextEditor = React.forwardRef<
 
     return (
       <div {...getComboboxProps()} className="flex-col fill-width">
-        <div
-          ref={slateContainerRef}
-          onPointerMove={() => setMoved(true)}
-          onPointerLeave={() => setMoved(false)}
-          data-plasmic-prop={dataPlasmicProp}
+        <Tooltip
+          title={placeholderTruncated && !queryText ? placeholder : undefined}
+          placement="topLeft"
         >
-          <Slate
-            editor={editor}
-            initialValue={value as SlateDescendant[]}
-            onValueChange={onSlateChange}
+          <div
+            ref={slateContainerRef}
+            onPointerEnter={() => {
+              const el = slateContainerRef.current?.querySelector(
+                "[data-slate-placeholder]",
+              );
+              setPlaceholderTruncated(!!el && el.scrollWidth > el.clientWidth);
+            }}
+            onPointerMove={() => setMoved(true)}
+            onPointerLeave={() => setMoved(false)}
+            data-plasmic-prop={dataPlasmicProp}
           >
-            <CustomCaret
-              slateContainerRef={slateContainerRef}
-              scrollerContainerClassName={scrollerContainerClassName}
-              onCaretClick={insertDynamicValue}
-            />
-            <Editable
-              className={cx(
-                {
-                  "templated-string-input": true,
-                  "templated-string-input--multiLine": multiLine === "always",
-                  "templated-string-input--moved": moved,
-                  "fill-width": true,
-                  code: !!sql,
-                },
-                className,
-              )}
-              renderElement={renderElementFn}
-              renderLeaf={sql ? renderSqlLeaf : renderLeaf}
-              renderPlaceholder={renderPlaceholder}
-              decorate={sql ? decorate : undefined}
-              placeholder={placeholder}
-              readOnly={readOnly || disabled}
-              disabled={disabled}
-              {...getInputProps({
-                onKeyDown,
-                onBlur: (event) => onBlur?.(event),
-              })}
-            />
-          </Slate>
-        </div>
+            <Slate
+              editor={editor}
+              initialValue={value as SlateDescendant[]}
+              onValueChange={onSlateChange}
+            >
+              <CustomCaret
+                slateContainerRef={slateContainerRef}
+                scrollerContainerClassName={scrollerContainerClassName}
+                onCaretClick={insertDynamicValue}
+              />
+              <Editable
+                className={cx(
+                  {
+                    "templated-string-input": true,
+                    "templated-string-input--multiLine": multiLine === "always",
+                    "templated-string-input--moved": moved,
+                    "fill-width": true,
+                    code: !!sql,
+                  },
+                  className,
+                )}
+                renderElement={renderElementFn}
+                renderLeaf={sql ? renderSqlLeaf : renderLeaf}
+                renderPlaceholder={renderPlaceholder}
+                decorate={sql ? decorate : undefined}
+                placeholder={placeholder}
+                readOnly={readOnly || disabled}
+                disabled={disabled}
+                {...getInputProps({
+                  onKeyDown,
+                  onBlur: (event) => onBlur?.(event),
+                })}
+              />
+            </Slate>
+          </div>
+        </Tooltip>
         {menu}
         <div className="flex-row fill-width">
           {sql && !validSqlString && (

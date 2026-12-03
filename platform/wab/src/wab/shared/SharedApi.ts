@@ -1644,6 +1644,10 @@ export abstract class SharedApi {
   async describeImage(
     req: DescribeImageRequest,
   ): Promise<DescribeImageResponse> {
+    if ("imageUrl" in req) {
+      return this.post("/copilot/describe-image", { url: req.imageUrl });
+    }
+
     const data = new FormData();
     data.append("file", req.imageFile);
     return this.post("/copilot/describe-image", data);

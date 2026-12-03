@@ -6,6 +6,7 @@ import { ComponentPropModal } from "@/wab/client/components/modals/ComponentProp
 import { DataPickerEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/DataPickerEditor";
 import { FallbackEditor } from "@/wab/client/components/sidebar-tabs/ComponentPropsSection";
 import { acceptDataDrop } from "@/wab/client/components/sidebar-tabs/DataBinding/data-drop";
+import { HTMLAttributePropEditor } from "@/wab/client/components/sidebar-tabs/HTMLAttributesSection";
 import { ContentPanelSection } from "@/wab/client/components/sidebar-tabs/image-content-section";
 import {
   LinkToPropMenuItem,
@@ -22,6 +23,8 @@ import {
   StylePanelSection,
   TplExpsProvider,
 } from "@/wab/client/components/style-controls/StyleComponent";
+import { ImageAltTextTooltip } from "@/wab/client/components/widgets/DetailedTooltips";
+import { mkSiteScopedUiId } from "@/wab/client/studio-ctx/ui/studio-ui-ids";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { isCodeComponentSlot } from "@/wab/shared/SlotUtils";
 import { unsetTplVariantableAttr } from "@/wab/shared/TplMgr";
@@ -406,9 +409,35 @@ export const ImageSection = observer(function ImageSection(props: {
       )}
       {!isIcon && (
         <>
+          <HTMLAttributePropEditor
+            viewCtx={viewCtx}
+            tpl={tpl}
+            expsProvider={expsProvider}
+            attr="alt"
+            about={
+              <ImageAltTextTooltip
+                onShowDescription={
+                  studioCtx.appCtx.appConfig.enableImageDescriptions &&
+                  isKnownImageAssetRef(expr)
+                    ? () =>
+                        studioCtx.uiActionBus.dispatch(
+                          mkSiteScopedUiId(expr.asset),
+                          "jump",
+                        )
+                    : undefined
+                }
+              />
+            }
+          />
           <ContentPanelSection
             expsProvider={expsProvider}
             shouldShowSizeProps={shouldShowSizeProps}
+          />
+          <HTMLAttributePropEditor
+            viewCtx={viewCtx}
+            tpl={tpl}
+            expsProvider={expsProvider}
+            attr="loading"
           />
         </>
       )}

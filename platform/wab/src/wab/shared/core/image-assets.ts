@@ -1,3 +1,4 @@
+import { DESCRIBABLE_IMAGE_TYPES } from "@/wab/shared/ApiSchema";
 import { getArenaFrames } from "@/wab/shared/Arenas";
 import { isBaseVariant } from "@/wab/shared/Variants";
 import { isReadonlyArray, tryArrayWithout } from "@/wab/shared/collections";
@@ -39,6 +40,7 @@ import {
   VariantSetting,
   isKnownImageAssetRef,
 } from "@/wab/shared/model/classes";
+import { SearchSpec } from "@/wab/shared/search";
 import L from "lodash";
 
 export function cloneImageAsset(asset: ImageAsset) {
@@ -74,6 +76,37 @@ export function mkImageAsset(opts: {
     description: opts.description ?? null,
   });
 }
+
+/**
+ * Returns the URL of the asset's image if AI can describe it.
+ */
+export function getDescribableImageUrl(asset: ImageAsset) {
+  if (asset.type !== ImageAssetType.Picture || !asset.dataUri) {
+    return undefined;
+  }
+  // A site asset's file extension is its type's name, with JPEG as .jpg.
+  const ext = /\.(\w+)$/.exec(asset.dataUri)?.[1].toLowerCase();
+  const type = ext && `image/${ext === "jpg" ? "jpeg" : ext}`;
+  return type && DESCRIBABLE_IMAGE_TYPES.includes(type)
+    ? asset.dataUri
+    : undefined;
+}
+
+export const IMAGE_SEARCH: SearchSpec<{
+  name: string;
+  description?: string | null;
+}> = {
+  name: (image) => image.name,
+  also: [
+    {
+      key: "description",
+      get: (image) => image.description ?? undefined,
+      // Descriptions are prose. Comparing as words would join "tea made"
+      // into "teamade", so "team" would match.
+      compareAs: "literal",
+    },
+  ],
+};
 
 /** Returns an img's default alt per variant setting, from its image's description. */
 export function getImageAssetAlts(vsettings: ReadonlyArray<VariantSetting>) {

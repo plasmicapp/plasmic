@@ -1,19 +1,78 @@
 import { logger } from "@/wab/server/observability";
 import { md5 } from "@/wab/server/util/hash";
 import { makeS3Client } from "@/wab/server/util/s3-util";
-import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
+import { BadRequestError, NotFoundError } from "@/wab/shared/ApiErrors/errors";
 import { ensure } from "@/wab/shared/common";
 import { parseDataUrl } from "@/wab/shared/data-urls";
 import { isSVG } from "@/wab/shared/svg-utils";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import * as Sentry from "@sentry/node";
+import { UploadedFile } from "express-fileupload";
 import FileType from "file-type";
 import { extension } from "mime-types";
-import { err, ok, Result } from "neverthrow";
+import { Result, err, ok } from "neverthrow";
 import sharp from "sharp";
+import { Readable } from "stream";
 
 const siteAssetsBucket = process.env.SITE_ASSETS_BUCKET as string;
 const siteAssetsBaseUrl = process.env.SITE_ASSETS_BASE_URL as string;
+
+export interface ImageBuffer {
+  buffer: Buffer;
+  /** The media type read from the bytes such as "image/png". */
+  type: string;
+}
+
+export async function loadSiteAssetUrl(
+  url: string,
+  opts: { maxBytes: number },
+): Promise<Result<ImageBuffer, Error>> {
+  if (!siteAssetsBaseUrl || !url.startsWith(siteAssetsBaseUrl)) {
+    return err(new BadRequestError("Expected a site asset URL"));
+  }
+
+  try {
+    const res = await makeS3Client().send(
+      new GetObjectCommand({
+        Bucket: siteAssetsBucket,
+        Key: url.slice(siteAssetsBaseUrl.length),
+      }),
+    );
+    const body = ensure(res.Body, "Site asset has no body");
+    if ((res.ContentLength ?? Infinity) > opts.maxBytes) {
+      // Close the download without reading it.
+      if (body instanceof Readable) {
+        body.destroy();
+      }
+      return err(new BadRequestError("Image is too large"));
+    }
+
+    const buffer = Buffer.from(await body.transformToByteArray());
+    const type = (await getFileType(buffer))?.mime;
+    return type?.startsWith("image/")
+      ? ok({ buffer, type })
+      : err(new BadRequestError("Expected an image"));
+  } catch (e: unknown) {
+    if (e instanceof Error && e.name === "NoSuchKey") {
+      return err(new NotFoundError("Site asset not found"));
+    }
+    throw e;
+  }
+}
+
+export async function loadUploadedImage(
+  upload: UploadedFile,
+): Promise<Result<ImageBuffer, Error>> {
+  if (upload.truncated) {
+    return err(new BadRequestError("Image is too large"));
+  }
+
+  const type = (await getFileType(upload.data))?.mime;
+  return type?.startsWith("image/")
+    ? ok({ buffer: upload.data, type })
+    : err(new BadRequestError("Expected an image"));
+}
 
 async function getFileType(buffer: Buffer | ArrayBuffer) {
   let fileType = await FileType.fromBuffer(buffer);

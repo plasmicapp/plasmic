@@ -203,7 +203,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
         <div
           data-plasmic-name={"envLabel"}
           data-plasmic-override={overrides.envLabel}
-
           className={classNames("all", sty.envLabel, {
             [sty.envLabelenvPanel_collapsed]: hasVariant(
               $state,
@@ -247,7 +246,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
           <div
             data-plasmic-name={"envLabelText"}
             data-plasmic-override={overrides.envLabelText}
-
             className={classNames("all", "__wab_text", sty.envLabelText, {
               [sty.envLabelTextenvPanel_hidden]: hasVariant(
                 $state,
@@ -264,7 +262,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
         <div
           data-plasmic-name={"envPanelContainer"}
           data-plasmic-override={overrides.envPanelContainer}
-
           className={classNames("all", sty.envPanelContainer, {
             [sty.envPanelContainerenvPanel_collapsed]: hasVariant(
               $state,
@@ -286,7 +283,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
           <button
             data-plasmic-name={"envToggleButton"}
             data-plasmic-override={overrides.envToggleButton}
-
             aria-label={"Toggle data context preview"}
             className={classNames(
               "all",
@@ -311,7 +307,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
             <div
               data-plasmic-name={"envPreviewContainer"}
               data-plasmic-override={overrides.envPreviewContainer}
-
               className={classNames("all", sty.envPreviewContainer, {
                 [sty.envPreviewContainercopilot]: hasVariant(
                   $state,
@@ -347,7 +342,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
       <div
         data-plasmic-name={"codePanel"}
         data-plasmic-override={overrides.codePanel}
-
         className={classNames("all", sty.codePanel, {
           [sty.codePanelcopilot]: hasVariant($state, "copilot", "copilot"),
           [sty.codePanelcopilot_envPanel_collapsed]:
@@ -372,7 +366,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
           <CopilotCodePrompt
             data-plasmic-name={"copilotCodePrompt"}
             data-plasmic-override={overrides.copilotCodePrompt}
-
             className={classNames("__wab_instance", sty.copilotCodePrompt, {
               [sty.copilotCodePromptcopilot]: hasVariant(
                 $state,
@@ -390,7 +383,6 @@ function PlasmicDataPickerCodeEditorLayout__RenderFunc(props: {
         <div
           data-plasmic-name={"previewPanel"}
           data-plasmic-override={overrides.previewPanel}
-
           className={classNames("all", sty.previewPanel, {
             [sty.previewPanelcopilot]: hasVariant($state, "copilot", "copilot"),
             [sty.previewPanelcopilot_envPanel_collapsed]:

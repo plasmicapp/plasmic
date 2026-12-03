@@ -87,18 +87,23 @@ export function getSearchHits<T>(
     .map((field, fieldIndex) => ({ ...field, fieldIndex }))
     .filter((field) => !query.in || query.in.includes(field.key));
 
-  const terms = query.terms
+  const allTerms = query.terms
     .map((term) => term.trim())
     .filter((term) => term !== "")
     .flatMap((term) => {
       const termWords = splitWords(term);
-      // A term without words, such as "_", stays whole and matches no name.
+      // A term without words, such as "_", stays whole.
       return query.tokenizeTerms && termWords.length > 0 ? termWords : [term];
     })
     .map((term) => ({
       compact: splitWords(term).join(""),
       literal: term.toLowerCase(),
     }));
+
+  // A term without words, such as the "-" in "Logo - Dark", only counts when
+  // no term has words.
+  const wordTerms = allTerms.filter((term) => term.compact !== "");
+  const terms = wordTerms.length > 0 ? wordTerms : allTerms;
 
   const getContextScore = getContextScorer(query.context ?? []);
 
@@ -207,6 +212,7 @@ function getLiteralMatcher(text: string) {
 function getWordsMatcher(text: string, matchWholeWords: boolean) {
   const textWords = splitWords(text);
   const compact = textWords.join("");
+  const getLiteralLevel = getLiteralMatcher(text);
 
   // Where each word starts and ends in the compact text.
   const bounds = new Set([0]);
@@ -215,7 +221,12 @@ function getWordsMatcher(text: string, matchWholeWords: boolean) {
     bounds.add((end += word.length));
   }
 
-  return ({ compact: term }: PreparedTerm): MatchLevel | undefined => {
+  return (preparedTerm: PreparedTerm): MatchLevel | undefined => {
+    const term = preparedTerm.compact;
+    if (term === "") {
+      return matchWholeWords ? undefined : getLiteralLevel(preparedTerm);
+    }
+
     const starts = getIndexes(compact, term).filter(
       (start) =>
         !matchWholeWords ||

@@ -116,6 +116,7 @@ const majorProps = new Set([
 
 const expandedLabels: { [key: string]: string } = {
   title: "Hover text",
+  alt: "Alt text",
   href: "Destination",
   children: "Contents",
   target: "Open in new tab?",

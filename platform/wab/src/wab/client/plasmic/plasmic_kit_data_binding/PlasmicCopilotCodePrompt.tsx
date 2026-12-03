@@ -142,7 +142,6 @@ function PlasmicCopilotCodePrompt__RenderFunc(props: {
       <Button
         data-plasmic-name={"openCopilotBtn"}
         data-plasmic-override={overrides.openCopilotBtn}
-
         caption={"Caption"}
         className={classNames("__wab_instance", sty.openCopilotBtn)}
         size={"small"}
@@ -151,13 +150,11 @@ function PlasmicCopilotCodePrompt__RenderFunc(props: {
         <div
           data-plasmic-name={"freeBox"}
           data-plasmic-override={overrides.freeBox}
-
           className={classNames("all", sty.freeBox)}
         >
           <div
             data-plasmic-name={"text"}
             data-plasmic-override={overrides.text}
-
             className={classNames("all", "__wab_text", sty.text)}
           >
             {"Generate design"}
@@ -165,7 +162,6 @@ function PlasmicCopilotCodePrompt__RenderFunc(props: {
           <Sparkles3Icon
             data-plasmic-name={"svg"}
             data-plasmic-override={overrides.svg}
-
             className={classNames("all", sty.svg)}
             role={"img"}
           />

@@ -109,9 +109,18 @@ export class Matcher {
   _boldPattern: RegExp;
   private readonly wordPatterns: RegExp[];
   private readonly matchCode: boolean;
+  private readonly anyOrder: boolean;
   constructor(
     rawQuery: string,
-    opts: { matchMiddleOfWord?: boolean; matchCode?: boolean } = {},
+    opts: {
+      matchMiddleOfWord?: boolean;
+      matchCode?: boolean;
+      /**
+       * Each query word is found on its own, in any order, so "wall blue"
+       * matches "blue brick wall". The match starts at the earliest word found.
+       */
+      anyOrder?: boolean;
+    } = {},
   ) {
     const matchMiddleOfWord = opts.matchMiddleOfWord ?? true;
     this._query = rawQuery.trim();
@@ -121,6 +130,7 @@ export class Matcher {
       patPrefix +
       (opts.matchCode ? codeWordPattern(word) : L.escapeRegExp(word));
     this.matchCode = opts.matchCode ?? false;
+    this.anyOrder = opts.anyOrder ?? false;
     this.wordPatterns = words.map((word) => new RegExp(toPattern(word), "gi"));
     // Bold words separately so a snippet that cuts off the full match still shows.
     const boldWords = words.some((word) => word.length > 1)
@@ -139,6 +149,9 @@ export class Matcher {
   findMatchIndex(text: string = ""): number {
     if (!this.hasQuery()) {
       return 0;
+    }
+    if (this.anyOrder) {
+      return text.search(this._boldPattern);
     }
     // Scan each word once in order, without backtracking over earlier matches.
     // Outside code search, query words must match within a single line.

@@ -301,7 +301,6 @@ function PlasmicDataPickerColumnItem__RenderFunc(props: {
         <TextSvgIcon
           data-plasmic-name={"icon"}
           data-plasmic-override={overrides.icon}
-
           className={classNames("all", sty.icon)}
           role={"img"}
         />
@@ -352,7 +351,6 @@ function PlasmicDataPickerColumnItem__RenderFunc(props: {
             <div
               data-plasmic-name={"itemName"}
               data-plasmic-override={overrides.itemName}
-
               className={classNames("all", "__wab_text", sty.itemName, {
                 [sty.itemNameisSelected]: hasVariant(
                   $state,
@@ -393,7 +391,6 @@ function PlasmicDataPickerColumnItem__RenderFunc(props: {
           <div
             data-plasmic-name={"previewValue"}
             data-plasmic-override={overrides.previewValue}
-
             className={classNames("all", "__wab_text", sty.previewValue, {
               [sty.previewValueisSelected_variableType_array]:
                 hasVariant($state, "isSelected", "isSelected") &&
@@ -497,7 +494,6 @@ function PlasmicDataPickerColumnItem__RenderFunc(props: {
         <IconButton
           data-plasmic-name={"link"}
           data-plasmic-override={overrides.link}
-
           className={classNames("__wab_instance", sty.link, {
             [sty.linkhasLink]: hasVariant($state, "hasLink", "hasLink"),
             [sty.linkvariableType_object]: hasVariant(
@@ -537,7 +533,6 @@ function PlasmicDataPickerColumnItem__RenderFunc(props: {
         <IconButton
           data-plasmic-name={"play"}
           data-plasmic-override={overrides.play}
-
           children2={
             <svg
               className={classNames("all", sty.svg__n3XOl, {
@@ -589,7 +584,6 @@ function PlasmicDataPickerColumnItem__RenderFunc(props: {
         <IconButton
           data-plasmic-name={"iconButton"}
           data-plasmic-override={overrides.iconButton}
-
           className={classNames("__wab_instance", sty.iconButton, {
             [sty.iconButtonvariableType_array]: hasVariant(
               $state,

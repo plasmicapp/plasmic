@@ -164,7 +164,6 @@ function PlasmicPopoverFrameTitle__RenderFunc(props: {
         <IconButton
           data-plasmic-name={"back"}
           data-plasmic-override={overrides.back}
-
           className={classNames("__wab_instance", sty.back)}
         >
           <ArrowLeftSvgIcon
@@ -176,7 +175,6 @@ function PlasmicPopoverFrameTitle__RenderFunc(props: {
       <div
         data-plasmic-name={"titleWrap"}
         data-plasmic-override={overrides.titleWrap}
-
         className={classNames("all", sty.titleWrap)}
       >
         {renderPlasmicSlot({
@@ -188,7 +186,6 @@ function PlasmicPopoverFrameTitle__RenderFunc(props: {
       <IconButton
         data-plasmic-name={"close"}
         data-plasmic-override={overrides.close}
-
         className={classNames("__wab_instance", sty.close)}
       >
         <CloseSvgIcon

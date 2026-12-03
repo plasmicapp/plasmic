@@ -14,18 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -37,13 +67,7 @@ createPlasmicElementProxy;
 
 export type PlasmicDataPickerGlobalSearchResultsItem__VariantMembers = {
   variableType:
-    | "string"
-    | "number"
-    | "boolean"
-    | "object"
-    | "array"
-    | "undefined"
-    | "func";
+    "string" | "number" | "boolean" | "object" | "array" | "undefined" | "func";
 };
 export type PlasmicDataPickerGlobalSearchResultsItem__VariantsArgs = {
   variableType?: SingleChoiceArg<
@@ -99,7 +123,7 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -113,8 +137,8 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.variableType,
-      },
+          $props.variableType
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -124,7 +148,7 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -162,7 +186,7 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
             $state,
             "variableType",
             "undefined"
-          ),
+          )
         }
       )}
     >
@@ -179,13 +203,13 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
             $state,
             "variableType",
             "object"
-          ),
+          )
         })}
       >
         {renderPlasmicSlot({
           defaultContents: "Path / To / Item / Name",
           value: args.label,
-          className: classNames(sty.slotTargetLabel),
+          className: classNames(sty.slotTargetLabel)
         })}
       </div>
       <div
@@ -226,22 +250,22 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
             $state,
             "variableType",
             "undefined"
-          ),
+          )
         })}
       >
         {hasVariant($state, "variableType", "func")
           ? "function"
           : hasVariant($state, "variableType", "undefined")
-          ? "undefined"
-          : hasVariant($state, "variableType", "array")
-          ? "3 items"
-          : hasVariant($state, "variableType", "object")
-          ? "3 items"
-          : hasVariant($state, "variableType", "boolean")
-          ? "false"
-          : hasVariant($state, "variableType", "number")
-          ? "123"
-          : '"preview value"'}
+            ? "undefined"
+            : hasVariant($state, "variableType", "array")
+              ? "3 items"
+              : hasVariant($state, "variableType", "object")
+                ? "3 items"
+                : hasVariant($state, "variableType", "boolean")
+                  ? "false"
+                  : hasVariant($state, "variableType", "number")
+                    ? "123"
+                    : '"preview value"'}
       </div>
     </div>
   ) as React.ReactElement | null;
@@ -250,7 +274,7 @@ function PlasmicDataPickerGlobalSearchResultsItem__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "freeBox", "previewValue"],
   freeBox: ["freeBox"],
-  previewValue: ["previewValue"],
+  previewValue: ["previewValue"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -272,11 +296,12 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicDataPickerGlobalSearchResultsItem__VariantsArgs;
     args?: PlasmicDataPickerGlobalSearchResultsItem__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<
-    PlasmicDataPickerGlobalSearchResultsItem__VariantsArgs,
-    ReservedPropsType
-  > &
+  } &
+    // Specify variants directly as props
+    Omit<
+      PlasmicDataPickerGlobalSearchResultsItem__VariantsArgs,
+      ReservedPropsType
+    > &
     // Specify args directly as props
     Omit<
       PlasmicDataPickerGlobalSearchResultsItem__ArgsType,
@@ -306,7 +331,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           internalArgPropNames:
             PlasmicDataPickerGlobalSearchResultsItem__ArgProps,
           internalVariantPropNames:
-            PlasmicDataPickerGlobalSearchResultsItem__VariantProps,
+            PlasmicDataPickerGlobalSearchResultsItem__VariantProps
         }),
       [props, nodeName]
     );
@@ -314,7 +339,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -336,7 +361,7 @@ export const PlasmicDataPickerGlobalSearchResultsItem = Object.assign(
     // Metadata about props expected for PlasmicDataPickerGlobalSearchResultsItem
     internalVariantProps:
       PlasmicDataPickerGlobalSearchResultsItem__VariantProps,
-    internalArgProps: PlasmicDataPickerGlobalSearchResultsItem__ArgProps,
+    internalArgProps: PlasmicDataPickerGlobalSearchResultsItem__ArgProps
   }
 );
 

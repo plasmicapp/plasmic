@@ -166,7 +166,6 @@ function PlasmicCopilotLikeDislike__RenderFunc(props: {
       <IconButton
         data-plasmic-name={"likeBtn"}
         data-plasmic-override={overrides.likeBtn}
-
         className={classNames("__wab_instance", sty.likeBtn, {
           [sty.likeBtnstate_dislike]: hasVariant($state, "state", "dislike"),
           [sty.likeBtnstate_like]: hasVariant($state, "state", "like")
@@ -189,7 +188,6 @@ function PlasmicCopilotLikeDislike__RenderFunc(props: {
       <IconButton
         data-plasmic-name={"dislikeBtn"}
         data-plasmic-override={overrides.dislikeBtn}
-
         className={classNames("__wab_instance", sty.dislikeBtn, {
           [sty.dislikeBtnstate_dislike]: hasVariant($state, "state", "dislike"),
           [sty.dislikeBtnstate_like]: hasVariant($state, "state", "like")

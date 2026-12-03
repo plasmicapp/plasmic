@@ -133,6 +133,7 @@ import {
   computeDefinedIndicator,
   DefinedIndicatorType,
 } from "@/wab/shared/defined-indicator";
+import { EffectiveVariantSetting } from "@/wab/shared/effective-variant-setting";
 import { tryEvalExpr } from "@/wab/shared/eval";
 import { makeDataTokenIdentifier } from "@/wab/shared/eval/expression-parser";
 import { getFolderDisplayName } from "@/wab/shared/folders/folders-util";
@@ -160,6 +161,7 @@ import {
   isKnownClassNamePropType,
   isKnownCustomCode,
   isKnownExpr,
+  isKnownImageAssetRef,
   isKnownObjectPath,
   isKnownQueryData,
   isKnownRenderExpr,
@@ -407,6 +409,7 @@ export const inferPropTypeFromAttr = (
   viewCtx: ViewCtx,
   tpl: TplTag | TplComponent,
   attr: string,
+  effectiveVs: EffectiveVariantSetting,
 ) => {
   if (isTplTag(tpl)) {
     if (tpl.tag === "input" && attr === "type") {
@@ -449,6 +452,15 @@ export const inferPropTypeFromAttr = (
         ],
         defaultValueHint: "webp",
       };
+    } else if (tpl.tag === "img" && attr === "alt") {
+      // An unset alt falls back to the image's description.
+      const src = effectiveVs.attrs["src"];
+      if (isKnownImageAssetRef(src) && src.asset.description) {
+        return {
+          type: "string" as const,
+          defaultValueHint: src.asset.description,
+        };
+      }
     } else if (attr === "style") {
       return {
         type: "object" as const,
@@ -651,7 +663,7 @@ interface PropEditorRowProps {
   bindingTarget?: BindingIdentity;
   onChange: (expr: Expr | undefined) => void;
   onDelete?: () => void;
-  about?: string;
+  about?: React.ReactNode;
   propType: StudioPropType<any>;
   layout?: "horizontal" | "vertical";
   attr: string;

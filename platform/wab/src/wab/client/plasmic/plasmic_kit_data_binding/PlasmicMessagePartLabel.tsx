@@ -14,19 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicIcon as PlasmicIcon__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -34,10 +63,10 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "./plasmic_plasmic_kit_data_binding.css"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectcss
 import sty from "./PlasmicMessagePartLabel.module.css"; // plasmic-import: Ht1M6qhEEAnx/css
 
-import CheckCircleIcon from "../plasmic_kit/PlasmicIcon__CheckCircle"; // plasmic-import: gU-8UYs9RllyJ/icon
-import InfoIcon from "../plasmic_kit/PlasmicIcon__Info"; // plasmic-import: BjAly3N4fWuWe/icon
 import Sparkles3Icon from "./icons/PlasmicIcon__Sparkles3"; // plasmic-import: udef47udLQ/icon
 import SpinnerIcon from "./icons/PlasmicIcon__Spinner"; // plasmic-import: EfDOV4MDLj/icon
+import CheckCircleIcon from "../plasmic_kit/PlasmicIcon__CheckCircle"; // plasmic-import: gU-8UYs9RllyJ/icon
+import InfoIcon from "../plasmic_kit/PlasmicIcon__Info"; // plasmic-import: BjAly3N4fWuWe/icon
 
 createPlasmicElementProxy;
 
@@ -92,7 +121,7 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -105,8 +134,8 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
         path: "state",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.state,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.state
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -116,7 +145,7 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -137,7 +166,7 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
         {
           [sty.rootstate_done]: hasVariant($state, "state", "done"),
           [sty.rootstate_error]: hasVariant($state, "state", "error"),
-          [sty.rootstate_loading]: hasVariant($state, "state", "loading"),
+          [sty.rootstate_loading]: hasVariant($state, "state", "loading")
         }
       )}
     >
@@ -148,15 +177,15 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
           hasVariant($state, "state", "error")
             ? InfoIcon
             : hasVariant($state, "state", "done")
-            ? CheckCircleIcon
-            : hasVariant($state, "state", "loading")
-            ? SpinnerIcon
-            : Sparkles3Icon
+              ? CheckCircleIcon
+              : hasVariant($state, "state", "loading")
+                ? SpinnerIcon
+                : Sparkles3Icon
         }
         className={classNames("all", sty.svg, {
           [sty.svgstate_done]: hasVariant($state, "state", "done"),
           [sty.svgstate_error]: hasVariant($state, "state", "error"),
-          [sty.svgstate_loading]: hasVariant($state, "state", "loading"),
+          [sty.svgstate_loading]: hasVariant($state, "state", "loading")
         })}
         role={"img"}
       />
@@ -167,7 +196,7 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
             {"Text"}
           </div>
         ),
-        value: args.label,
+        value: args.label
       })}
     </div>
   ) as React.ReactElement | null;
@@ -175,7 +204,7 @@ function PlasmicMessagePartLabel__RenderFunc(props: {
 
 const PlasmicDescendants = {
   root: ["root", "svg"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -196,8 +225,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicMessagePartLabel__VariantsArgs;
     args?: PlasmicMessagePartLabel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicMessagePartLabel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicMessagePartLabel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicMessagePartLabel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -222,7 +252,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicMessagePartLabel__ArgProps,
-          internalVariantPropNames: PlasmicMessagePartLabel__VariantProps,
+          internalVariantPropNames: PlasmicMessagePartLabel__VariantProps
         }),
       [props, nodeName]
     );
@@ -230,7 +260,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -250,7 +280,7 @@ export const PlasmicMessagePartLabel = Object.assign(
 
     // Metadata about props expected for PlasmicMessagePartLabel
     internalVariantProps: PlasmicMessagePartLabel__VariantProps,
-    internalArgProps: PlasmicMessagePartLabel__ArgProps,
+    internalArgProps: PlasmicMessagePartLabel__ArgProps
   }
 );
 

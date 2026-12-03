@@ -142,7 +142,6 @@ function PlasmicCopilotChatDialog__RenderFunc(props: {
           <div
             data-plasmic-name={"chatContent"}
             data-plasmic-override={overrides.chatContent}
-
             className={classNames("all", sty.chatContent)}
           />
 
@@ -150,7 +149,6 @@ function PlasmicCopilotChatDialog__RenderFunc(props: {
             <IconButton
               data-plasmic-name={"scrollToBottomButton"}
               data-plasmic-override={overrides.scrollToBottomButton}
-
               className={classNames("__wab_instance", sty.scrollToBottomButton)}
               shadow={"extraSmall"}
               size={"medium"}
@@ -169,7 +167,6 @@ function PlasmicCopilotChatDialog__RenderFunc(props: {
           <CopilotPromptInput
             data-plasmic-name={"copilotPromptInput"}
             data-plasmic-override={overrides.copilotPromptInput}
-
             placeholder={"What can I build for you today?"}
           />
         </div>
@@ -178,12 +175,10 @@ function PlasmicCopilotChatDialog__RenderFunc(props: {
         <DialogHeader
           data-plasmic-name={"dialogHeader"}
           data-plasmic-override={overrides.dialogHeader}
-
           actions={
             <IconButton
               data-plasmic-name={"closeBtn"}
               data-plasmic-override={overrides.closeBtn}
-
               className={classNames("__wab_instance", sty.closeBtn)}
               withBackgroundHover={true}
             >
@@ -204,7 +199,6 @@ function PlasmicCopilotChatDialog__RenderFunc(props: {
               <div
                 data-plasmic-name={"text"}
                 data-plasmic-override={overrides.text}
-
                 className={classNames("all", "__wab_text", sty.text)}
               >
                 {"Plasmic AI"}

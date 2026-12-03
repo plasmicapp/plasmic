@@ -619,3 +619,37 @@ export function StylePreviewTooltip() {
     </div>
   );
 }
+
+const IMG_ALT_DOCS_URL =
+  "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#alt";
+
+export function ImageAssetDescriptionTooltip() {
+  return (
+    <>
+      The default{" "}
+      <a target="_blank" href={IMG_ALT_DOCS_URL}>
+        alt text
+      </a>{" "}
+      for this image. Image elements use it unless they set their own.
+    </>
+  );
+}
+
+export function ImageAltTextTooltip(props: { onShowDescription?: () => void }) {
+  return (
+    <>
+      The{" "}
+      <a target="_blank" href={IMG_ALT_DOCS_URL}>
+        alt text
+      </a>{" "}
+      for this image.
+      {props.onShowDescription && (
+        <>
+          {" "}
+          If it's unset, it defaults to the{" "}
+          <a onClick={props.onShowDescription}>image's description</a>.
+        </>
+      )}
+    </>
+  );
+}

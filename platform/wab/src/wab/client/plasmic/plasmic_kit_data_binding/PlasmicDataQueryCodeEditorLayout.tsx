@@ -14,19 +14,49 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import { CopilotCodePrompt } from "../../components/copilot/CopilotCodePrompt"; // plasmic-import: SdMPiPjcB9G/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -96,7 +126,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -109,15 +139,14 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
         path: "hidePreview",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.hidePreview,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.hidePreview
       },
       {
         path: "copilot",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.copilot,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.copilot
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -127,7 +156,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -157,7 +186,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
             $state,
             "hidePreview",
             "hidePreview"
-          ),
+          )
         })}
       >
         <div
@@ -169,7 +198,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
               $state,
               "hidePreview",
               "hidePreview"
-            ),
+            )
           })}
         >
           {
@@ -182,7 +211,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
               $state,
               "copilot",
               "copilot"
-            ),
+            )
           })}
         >
           {renderPlasmicSlot({
@@ -191,7 +220,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
                 {"Monaco Editor here"}
               </div>
             ),
-            value: args.codeEditor,
+            value: args.codeEditor
           })}
         </div>
       </div>
@@ -208,7 +237,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
             $state,
             "hidePreview",
             "hidePreview"
-          ),
+          )
         })}
       >
         <div
@@ -217,7 +246,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
               $state,
               "copilot",
               "copilot"
-            ),
+            )
           })}
         >
           <h4
@@ -235,7 +264,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
                   $state,
                   "hidePreview",
                   "hidePreview"
-                ),
+                )
               }
             )}
           >
@@ -250,7 +279,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
                   $state,
                   "copilot",
                   "copilot"
-                ),
+                )
               })}
             />
           ) : null}
@@ -261,7 +290,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
               $state,
               "copilot",
               "copilot"
-            ),
+            )
           })}
         >
           {renderPlasmicSlot({
@@ -272,7 +301,7 @@ function PlasmicDataQueryCodeEditorLayout__RenderFunc(props: {
                 {"Env preview here..."}
               </div>
             ),
-            value: args.env,
+            value: args.env
           })}
         </div>
       </div>
@@ -287,13 +316,13 @@ const PlasmicDescendants = {
     "text",
     "envPreviewContainer",
     "h4",
-    "copilotCodePrompt",
+    "copilotCodePrompt"
   ],
   codePanel: ["codePanel", "text"],
   text: ["text"],
   envPreviewContainer: ["envPreviewContainer", "h4", "copilotCodePrompt"],
   h4: ["h4"],
-  copilotCodePrompt: ["copilotCodePrompt"],
+  copilotCodePrompt: ["copilotCodePrompt"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -318,8 +347,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicDataQueryCodeEditorLayout__VariantsArgs;
     args?: PlasmicDataQueryCodeEditorLayout__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicDataQueryCodeEditorLayout__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicDataQueryCodeEditorLayout__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicDataQueryCodeEditorLayout__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -345,7 +375,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicDataQueryCodeEditorLayout__ArgProps,
           internalVariantPropNames:
-            PlasmicDataQueryCodeEditorLayout__VariantProps,
+            PlasmicDataQueryCodeEditorLayout__VariantProps
         }),
       [props, nodeName]
     );
@@ -353,7 +383,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -377,7 +407,7 @@ export const PlasmicDataQueryCodeEditorLayout = Object.assign(
 
     // Metadata about props expected for PlasmicDataQueryCodeEditorLayout
     internalVariantProps: PlasmicDataQueryCodeEditorLayout__VariantProps,
-    internalArgProps: PlasmicDataQueryCodeEditorLayout__ArgProps,
+    internalArgProps: PlasmicDataQueryCodeEditorLayout__ArgProps
   }
 );
 

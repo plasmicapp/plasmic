@@ -14,16 +14,49 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import DataPickerGlobalSearchResultsItem from "../../components/sidebar-tabs/DataBinding/DataPickerGlobalSearchResultsItem"; // plasmic-import: nD2Ql_rEk6/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -80,7 +113,7 @@ function PlasmicDataPickerGlobalSearchResults__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -172,7 +205,7 @@ function PlasmicDataPickerGlobalSearchResults__RenderFunc(props: {
               />
             </React.Fragment>
           ),
-          value: args.children,
+          value: args.children
         })}
       </div>
     </div>
@@ -182,7 +215,7 @@ function PlasmicDataPickerGlobalSearchResults__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "text", "freeBox"],
   text: ["text"],
-  freeBox: ["freeBox"],
+  freeBox: ["freeBox"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -204,8 +237,12 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicDataPickerGlobalSearchResults__VariantsArgs;
     args?: PlasmicDataPickerGlobalSearchResults__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicDataPickerGlobalSearchResults__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<
+      PlasmicDataPickerGlobalSearchResults__VariantsArgs,
+      ReservedPropsType
+    > &
     // Specify args directly as props
     Omit<PlasmicDataPickerGlobalSearchResults__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -231,7 +268,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicDataPickerGlobalSearchResults__ArgProps,
           internalVariantPropNames:
-            PlasmicDataPickerGlobalSearchResults__VariantProps,
+            PlasmicDataPickerGlobalSearchResults__VariantProps
         }),
       [props, nodeName]
     );
@@ -239,7 +276,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -260,7 +297,7 @@ export const PlasmicDataPickerGlobalSearchResults = Object.assign(
 
     // Metadata about props expected for PlasmicDataPickerGlobalSearchResults
     internalVariantProps: PlasmicDataPickerGlobalSearchResults__VariantProps,
-    internalArgProps: PlasmicDataPickerGlobalSearchResults__ArgProps,
+    internalArgProps: PlasmicDataPickerGlobalSearchResults__ArgProps
   }
 );
 

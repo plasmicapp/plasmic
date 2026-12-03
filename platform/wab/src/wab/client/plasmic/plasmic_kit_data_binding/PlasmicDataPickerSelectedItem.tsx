@@ -14,17 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -82,7 +113,7 @@ function PlasmicDataPickerSelectedItem__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -95,8 +126,8 @@ function PlasmicDataPickerSelectedItem__RenderFunc(props: {
         path: "lastItem",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.lastItem,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.lastItem
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -106,7 +137,7 @@ function PlasmicDataPickerSelectedItem__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -131,7 +162,7 @@ function PlasmicDataPickerSelectedItem__RenderFunc(props: {
         data-plasmic-name={"itemName"}
         data-plasmic-override={overrides.itemName}
         className={classNames("all", "__wab_text", sty.itemName, {
-          [sty.itemNamelastItem]: hasVariant($state, "lastItem", "lastItem"),
+          [sty.itemNamelastItem]: hasVariant($state, "lastItem", "lastItem")
         })}
       >
         {"Current"}
@@ -140,7 +171,7 @@ function PlasmicDataPickerSelectedItem__RenderFunc(props: {
         data-plasmic-name={"slash"}
         data-plasmic-override={overrides.slash}
         className={classNames("all", "__wab_text", sty.slash, {
-          [sty.slashlastItem]: hasVariant($state, "lastItem", "lastItem"),
+          [sty.slashlastItem]: hasVariant($state, "lastItem", "lastItem")
         })}
       >
         {"/"}
@@ -152,7 +183,7 @@ function PlasmicDataPickerSelectedItem__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "itemName", "slash"],
   itemName: ["itemName"],
-  slash: ["slash"],
+  slash: ["slash"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -174,8 +205,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicDataPickerSelectedItem__VariantsArgs;
     args?: PlasmicDataPickerSelectedItem__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicDataPickerSelectedItem__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicDataPickerSelectedItem__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicDataPickerSelectedItem__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -200,7 +232,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicDataPickerSelectedItem__ArgProps,
-          internalVariantPropNames: PlasmicDataPickerSelectedItem__VariantProps,
+          internalVariantPropNames: PlasmicDataPickerSelectedItem__VariantProps
         }),
       [props, nodeName]
     );
@@ -208,7 +240,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -229,7 +261,7 @@ export const PlasmicDataPickerSelectedItem = Object.assign(
 
     // Metadata about props expected for PlasmicDataPickerSelectedItem
     internalVariantProps: PlasmicDataPickerSelectedItem__VariantProps,
-    internalArgProps: PlasmicDataPickerSelectedItem__ArgProps,
+    internalArgProps: PlasmicDataPickerSelectedItem__ArgProps
   }
 );
 

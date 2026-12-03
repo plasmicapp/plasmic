@@ -1,6 +1,7 @@
 import ListItem from "@/wab/client/components/ListItem";
 import { MenuBuilder } from "@/wab/client/components/menu-builder";
 import { FindReferencesModal } from "@/wab/client/components/sidebar/FindReferencesModal";
+import { ImageAssetDescription } from "@/wab/client/components/sidebar/ImageAssetDescription";
 import MultiAssetsActions, {
   useMultiAssetsActions,
 } from "@/wab/client/components/sidebar/MultiAssetsActions";
@@ -41,15 +42,20 @@ import {
 import { mkSiteScopedUiId } from "@/wab/client/studio-ctx/ui/studio-ui-ids";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { ImageAssetType } from "@/wab/shared/core/image-asset-type";
-import { extractImageAssetUsages } from "@/wab/shared/core/image-assets";
+import {
+  IMAGE_SEARCH,
+  extractImageAssetUsages,
+  getDescribableImageUrl,
+} from "@/wab/shared/core/image-assets";
 import {
   isHostLessPackage,
   tryGetImageAssetByUuid,
 } from "@/wab/shared/core/sites";
 import { ImageAsset, ProjectDependency } from "@/wab/shared/model/classes";
+import { getSearchHits } from "@/wab/shared/search";
 import { naturalSort } from "@/wab/shared/sort";
 import { canRead, canWrite } from "@/wab/shared/ui-config-utils";
-import { Menu } from "antd";
+import { Menu, Tooltip } from "antd";
 import { observer } from "mobx-react";
 import { ok } from "neverthrow";
 import React from "react";
@@ -73,11 +79,15 @@ export const ImageAssetsPanel = observer(function ImageAssetsPanel() {
   const { canReadIcons, canWriteIcons, canReadImages, canWriteImages } =
     getImageAssetsPermissions(studioCtx);
 
-  const matcher = new Matcher(query);
+  // getSearchHits matches each word on its own, so the highlight does too.
+  const matcher = new Matcher(query, { anyOrder: true });
+  const enableImageDescriptions =
+    studioCtx.appCtx.appConfig.enableImageDescriptions;
 
   const [editAsset, setEditAsset] = React.useState<ImageAsset | undefined>(
     undefined,
   );
+  const [autoDescribe, setAutoDescribe] = React.useState(false);
 
   const [justAdded, setJustAdded] = React.useState<ImageAsset | undefined>(
     undefined,
@@ -131,6 +141,12 @@ export const ImageAssetsPanel = observer(function ImageAssetsPanel() {
 
   const onSelect = (asset: ImageAsset) => {
     setEditAsset(asset);
+    setAutoDescribe(false);
+  };
+
+  const onDescribe = (asset: ImageAsset) => {
+    setEditAsset(asset);
+    setAutoDescribe(true);
   };
 
   const onFindReferences = (asset: ImageAsset) => {
@@ -150,14 +166,32 @@ export const ImageAssetsPanel = observer(function ImageAssetsPanel() {
     }
 
     const editableAssets = new Set(studioCtx.site.imageAssets);
+    const matchedDescriptions = new Map<ImageAsset, string>();
 
     const makeAssetsItems = (allAssets: ReadonlyArray<ImageAsset>) => {
-      let assets = allAssets.filter(
-        (asset) =>
-          asset.type === type &&
-          (matcher.matches(asset.name) || justAdded === asset),
+      const hits = getSearchHits(
+        allAssets.filter((asset) => asset.type === type),
+        IMAGE_SEARCH,
+        {
+          terms: query.split(/\s+/),
+          in: enableImageDescriptions ? undefined : ["name"],
+        },
       );
-      assets = naturalSort(assets, (asset) => asset.name);
+
+      for (const hit of hits) {
+        if (hit.match?.field === "description") {
+          matchedDescriptions.set(hit.item, hit.match.text);
+        }
+      }
+
+      const assets = hits.map((hit) => hit.item);
+      if (
+        justAdded?.type === type &&
+        allAssets.includes(justAdded) &&
+        !assets.includes(justAdded)
+      ) {
+        assets.push(justAdded);
+      }
       return assets.map((asset) => ({
         type: "item" as const,
         item: asset,
@@ -225,8 +259,10 @@ export const ImageAssetsPanel = observer(function ImageAssetsPanel() {
               studioCtx={studioCtx}
               asset={asset}
               matcher={matcher}
+              matchedDescription={matchedDescriptions.get(asset)}
               editable={editable && editableAssets.has(asset)}
               onFindReferences={() => onFindReferences(asset)}
+              onDescribe={() => onDescribe(asset)}
               onClick={
                 editableAssets.has(asset) ? () => onSelect(asset) : undefined
               }
@@ -319,9 +355,11 @@ export const ImageAssetsPanel = observer(function ImageAssetsPanel() {
           editable={editAsset.type === "icon" ? canWriteIcons : canWriteImages}
           onClose={() => {
             setEditAsset(undefined);
+            setAutoDescribe(false);
             setJustAdded(undefined);
           }}
-          autoFocusTitle={true}
+          autoFocusTitle={!autoDescribe}
+          autoDescribe={autoDescribe}
         />
       )}
 
@@ -351,24 +389,30 @@ const ImageAssetControl = observer(function ImageAssetControl(props: {
   studioCtx: StudioCtx;
   asset: ImageAsset;
   matcher: Matcher;
+  matchedDescription?: string;
   editable: boolean;
   isDragging?: boolean;
   dragHandleProps?: DraggableProvidedDragHandleProps;
   onFindReferences: () => void;
+  onDescribe: () => void;
   onClick?: () => void;
 }) {
   const {
     studioCtx,
     asset,
     matcher,
+    matchedDescription,
     editable,
     isDragging,
     dragHandleProps,
     onFindReferences,
+    onDescribe,
     onClick,
   } = props;
 
   const multiAssetsActions = useMultiAssetsActions();
+  const enableImageDescriptions =
+    studioCtx.appCtx.appConfig.enableImageDescriptions;
 
   const renderMenu = () => {
     const builder = new MenuBuilder();
@@ -386,6 +430,17 @@ const ImageAssetControl = observer(function ImageAssetControl(props: {
         );
       }
       if (editable) {
+        if (
+          enableImageDescriptions &&
+          getDescribableImageUrl(asset) &&
+          !asset.description
+        ) {
+          push(
+            <Menu.Item key="describe" onClick={onDescribe}>
+              Describe with AI
+            </Menu.Item>,
+          );
+        }
         if (!multiAssetsActions.isSelecting) {
           push(
             <Menu.Item
@@ -436,32 +491,39 @@ const ImageAssetControl = observer(function ImageAssetControl(props: {
         type: AddItemType.tpl,
       }}
     >
-      <ListItem
-        isDragging={isDragging}
-        isDraggable={editable}
-        icon={
-          <>
-            {multiAssetsActions.isSelecting && (
-              <Checkbox isChecked={isSelected}> </Checkbox>
-            )}
-            <ImagePreview
-              uri={asset.dataUri || undefined}
-              className="mr-ch"
-              style={{
-                width: 28,
-                height: 28,
-              }}
-            />
-          </>
-        }
-        dragHandleProps={dragHandleProps}
-        menu={renderMenu}
-        onClick={multiAssetsActions.isSelecting ? onToggle : onClick}
-        rightContent={size}
-        hasRightContents={!!size}
+      <Tooltip
+        title={enableImageDescriptions ? asset.description : undefined}
+        mouseEnterDelay={0.5}
       >
-        {matcher.boldSnippets(asset.name)}
-      </ListItem>
+        <ListItem
+          isDragging={isDragging}
+          isDraggable={editable}
+          icon={
+            <>
+              {multiAssetsActions.isSelecting && (
+                <Checkbox isChecked={isSelected}> </Checkbox>
+              )}
+              <ImagePreview
+                uri={asset.dataUri || undefined}
+                className="mr-ch"
+                style={{
+                  width: 28,
+                  height: 28,
+                }}
+              />
+            </>
+          }
+          dragHandleProps={dragHandleProps}
+          menu={renderMenu}
+          onClick={multiAssetsActions.isSelecting ? onToggle : onClick}
+          rightContent={size}
+          hasRightContents={!!size}
+        >
+          {matchedDescription
+            ? matcher.boldSnippetsWithScrolling(matchedDescription, 40)
+            : matcher.boldSnippets(asset.name)}
+        </ListItem>
+      </Tooltip>
       <UiActionsOverlay uiId={mkSiteScopedUiId(asset)} />
     </DraggableInsertable>
   );
@@ -474,8 +536,20 @@ export const ImageAssetSidebarPopup = observer(
     editable: boolean;
     onClose: () => void;
     autoFocusTitle?: boolean;
+    autoDescribe?: boolean;
   }) {
-    const { studioCtx, asset, editable, onClose, autoFocusTitle } = props;
+    const {
+      studioCtx,
+      asset,
+      editable,
+      onClose,
+      autoFocusTitle,
+      autoDescribe,
+    } = props;
+    const showDescription =
+      !!asset.dataUri &&
+      asset.type === ImageAssetType.Picture &&
+      studioCtx.appCtx.appConfig.enableImageDescriptions;
 
     const handleUploaded = async (image: ResizableImage, file?: File) => {
       const { imageResult, opts } = await studioCtx.app.withSpinner(
@@ -555,6 +629,14 @@ export const ImageAssetSidebarPopup = observer(
 
           {editable && (
             <div className="panel-content dimfg flex-col">
+              {showDescription && (
+                <ImageAssetDescription
+                  key={asset.uuid}
+                  studioCtx={studioCtx}
+                  asset={asset}
+                  autoDescribe={autoDescribe}
+                />
+              )}
               <div className="mb-sm">Upload a new image</div>
               <ImageUploader
                 accept={asset.type === ImageAssetType.Picture ? "image" : "svg"}

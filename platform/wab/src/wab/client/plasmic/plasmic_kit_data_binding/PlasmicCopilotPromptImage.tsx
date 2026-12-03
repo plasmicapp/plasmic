@@ -14,17 +14,49 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
-  PlasmicImg as PlasmicImg__,
-  StrictProps,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import { Tooltip } from "../../components/plexus/Tooltip"; // plasmic-import: EBbuUzYSewBk/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -84,7 +116,7 @@ function PlasmicCopilotPromptImage__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -98,7 +130,7 @@ function PlasmicCopilotPromptImage__RenderFunc(props: {
   );
   const triggers = {
     hover_root: isRootHover,
-    focusWithin_root: isRootFocusWithin,
+    focusWithin_root: isRootFocusWithin
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -119,7 +151,7 @@ function PlasmicCopilotPromptImage__RenderFunc(props: {
       )}
       data-plasmic-trigger-props={[
         triggerRootHoverProps,
-        triggerRootFocusWithinProps,
+        triggerRootFocusWithinProps
       ]}
     >
       <Tooltip
@@ -151,7 +183,7 @@ function PlasmicCopilotPromptImage__RenderFunc(props: {
                 src: imageUYmVmRYjy,
                 fullWidth: 1,
                 fullHeight: 1,
-                aspectRatio: undefined,
+                aspectRatio: undefined
               }}
             />
 
@@ -189,7 +221,7 @@ const PlasmicDescendants = {
     "img",
     "deleteOverlay",
     "deleteBackground",
-    "svg",
+    "svg"
   ],
   tooltip: [
     "tooltip",
@@ -197,13 +229,13 @@ const PlasmicDescendants = {
     "img",
     "deleteOverlay",
     "deleteBackground",
-    "svg",
+    "svg"
   ],
   button: ["button", "img", "deleteOverlay", "deleteBackground", "svg"],
   img: ["img"],
   deleteOverlay: ["deleteOverlay", "deleteBackground", "svg"],
   deleteBackground: ["deleteBackground"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -229,7 +261,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicCopilotPromptImage__VariantsArgs;
     args?: PlasmicCopilotPromptImage__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & Omit<PlasmicCopilotPromptImage__VariantsArgs, ReservedPropsType> & // Specify variants directly as props
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicCopilotPromptImage__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicCopilotPromptImage__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -254,7 +288,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicCopilotPromptImage__ArgProps,
-          internalVariantPropNames: PlasmicCopilotPromptImage__VariantProps,
+          internalVariantPropNames: PlasmicCopilotPromptImage__VariantProps
         }),
       [props, nodeName]
     );
@@ -262,7 +296,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -287,7 +321,7 @@ export const PlasmicCopilotPromptImage = Object.assign(
 
     // Metadata about props expected for PlasmicCopilotPromptImage
     internalVariantProps: PlasmicCopilotPromptImage__VariantProps,
-    internalArgProps: PlasmicCopilotPromptImage__ArgProps,
+    internalArgProps: PlasmicCopilotPromptImage__ArgProps
   }
 );
 

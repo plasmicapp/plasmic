@@ -14,15 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -81,7 +114,7 @@ function PlasmicMessagePartPopoverContentBlock__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -109,7 +142,7 @@ function PlasmicMessagePartPopoverContentBlock__RenderFunc(props: {
         {renderPlasmicSlot({
           defaultContents: "INPUT",
           value: args.title,
-          className: classNames(sty.slotTargetTitle),
+          className: classNames(sty.slotTargetTitle)
         })}
       </div>
       <div className={classNames("all", sty.freeBox__nWwxe)}>
@@ -122,7 +155,7 @@ function PlasmicMessagePartPopoverContentBlock__RenderFunc(props: {
             defaultContents:
               '{\n  "project": {\n    "components": true,\n    "screenBreakpoints": false,\n    "globalVariants": false,\n    "tokens": false\n  },\n  "components": [],\n  "elements": [],\n  "tokens": []\n}',
             value: args.content,
-            className: classNames(sty.slotTargetContent),
+            className: classNames(sty.slotTargetContent)
           })}
         </pre>
       </div>
@@ -132,7 +165,7 @@ function PlasmicMessagePartPopoverContentBlock__RenderFunc(props: {
 
 const PlasmicDescendants = {
   root: ["root", "pre"],
-  pre: ["pre"],
+  pre: ["pre"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -153,8 +186,12 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicMessagePartPopoverContentBlock__VariantsArgs;
     args?: PlasmicMessagePartPopoverContentBlock__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicMessagePartPopoverContentBlock__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<
+      PlasmicMessagePartPopoverContentBlock__VariantsArgs,
+      ReservedPropsType
+    > &
     // Specify args directly as props
     Omit<PlasmicMessagePartPopoverContentBlock__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -180,7 +217,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicMessagePartPopoverContentBlock__ArgProps,
           internalVariantPropNames:
-            PlasmicMessagePartPopoverContentBlock__VariantProps,
+            PlasmicMessagePartPopoverContentBlock__VariantProps
         }),
       [props, nodeName]
     );
@@ -188,7 +225,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -208,7 +245,7 @@ export const PlasmicMessagePartPopoverContentBlock = Object.assign(
 
     // Metadata about props expected for PlasmicMessagePartPopoverContentBlock
     internalVariantProps: PlasmicMessagePartPopoverContentBlock__VariantProps,
-    internalArgProps: PlasmicMessagePartPopoverContentBlock__ArgProps,
+    internalArgProps: PlasmicMessagePartPopoverContentBlock__ArgProps
   }
 );
 

@@ -1248,9 +1248,10 @@ export const DESCRIBABLE_IMAGE_TYPES: readonly string[] = [
   "image/gif",
 ];
 
-export interface DescribeImageRequest {
-  imageFile: Blob;
-}
+export const DESCRIBE_IMAGE_MAX_DIM = 512;
+
+/** Either the image itself, or the URL of an image in site assets. */
+export type DescribeImageRequest = { imageFile: Blob } | { imageUrl: string };
 
 export type DescribeImageResponse = {
   description: string;

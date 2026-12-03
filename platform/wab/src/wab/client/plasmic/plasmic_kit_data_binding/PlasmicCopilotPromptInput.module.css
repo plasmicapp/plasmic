@@ -103,7 +103,9 @@
   width: 100%;
   pointer-events: none;
   bottom: auto;
+  height: 32px;
   min-width: 0;
+  flex-shrink: 0;
 }
 .root:focus-within .freeBox__ahFq {
   outline: none;

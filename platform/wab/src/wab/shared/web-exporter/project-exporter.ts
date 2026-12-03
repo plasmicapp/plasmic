@@ -9,12 +9,13 @@ import { makeShortProjectId, toVarName } from "@/wab/shared/codegen/util";
 import { withoutUndefinedFields } from "@/wab/shared/common";
 import { isPageComponent } from "@/wab/shared/core/components";
 import { ImageAssetType } from "@/wab/shared/core/image-asset-type";
-import { isIcon } from "@/wab/shared/core/image-assets";
+import { IMAGE_SEARCH, isIcon } from "@/wab/shared/core/image-assets";
 import { siteFinalStyleTokensAllDeps } from "@/wab/shared/core/site-style-tokens";
 import { generateKeyframesRule } from "@/wab/shared/core/styles";
 import { getSelectableThemesWithLegacyActive } from "@/wab/shared/core/theme-styles";
 import { FinalToken, toFinalToken } from "@/wab/shared/core/tokens";
 import { parseScreenSpec } from "@/wab/shared/css-size";
+import { DEVFLAGS } from "@/wab/shared/devflags";
 import { makeDataTokenIdentifier } from "@/wab/shared/eval/expression-parser";
 import { BASE_THEMABLE_TAG } from "@/wab/shared/html";
 import {
@@ -224,7 +225,7 @@ export function buildProjectResource(
               (asset) => asset.type === ImageAssetType.Picture && asset.dataUri,
             ),
           buildImageSummary,
-          NAME_SEARCH,
+          IMAGE_SEARCH,
         ),
         "images",
       ),
@@ -260,7 +261,14 @@ export function buildProjectResource(
 }
 
 function buildImageSummary(asset: ImageAsset): ImageJson {
-  return { __type: "Image", name: asset.name, uuid: asset.uuid };
+  return {
+    __type: "Image",
+    name: asset.name,
+    uuid: asset.uuid,
+    ...(DEVFLAGS.enableImageDescriptions && asset.description
+      ? { description: asset.description }
+      : {}),
+  };
 }
 
 function buildIconSummary(asset: ImageAsset): IconJson {

@@ -68,6 +68,21 @@ describe("getSearchHits", () => {
     ).toEqual(["arrow-right", "right-arrow", "chevron-right"]);
   });
 
+  it("ignores a symbol-only term next to a term with words", () => {
+    expect(
+      search(["Logo - Dark", "Logo Dark", "Logo - Light"], {
+        terms: ["Logo", "-", "Dark"],
+      }),
+    ).toEqual(["Logo - Dark", "Logo Dark"]);
+  });
+
+  it("compares terms as typed when no term has words", () => {
+    const items = ["Terms & Conditions", "Terms and Conditions"];
+    expect(search(items, { terms: ["&"] })).toEqual(["Terms & Conditions"]);
+    // A term without words covers no whole word.
+    expect(search(items, { terms: ["&"], matchWholeWords: true })).toEqual([]);
+  });
+
   it("matches literal values with their punctuation", () => {
     const tokens = [
       { name: "overlay", value: "rgba(0, 0, 0, 0.5)" },

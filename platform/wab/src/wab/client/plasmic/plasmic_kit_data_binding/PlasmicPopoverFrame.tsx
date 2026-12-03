@@ -14,16 +14,49 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import PopoverFrameTitle from "../../components/sidebar/PopoverFrameTitle"; // plasmic-import: _qAXa8aqLB77/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: w2GXN278dkQ2gQTVQnPehW/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -74,7 +107,7 @@ function PlasmicPopoverFrame__RenderFunc(props: {
     () =>
       Object.assign(
         {
-          showTitle: true,
+          showTitle: true
         },
         Object.fromEntries(
           Object.entries(props.args).filter(([_, v]) => v !== undefined)
@@ -85,7 +118,7 @@ function PlasmicPopoverFrame__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -122,7 +155,7 @@ function PlasmicPopoverFrame__RenderFunc(props: {
       >
         {renderPlasmicSlot({
           defaultContents: null,
-          value: args.popoverContent,
+          value: args.popoverContent
         })}
       </div>
     </div>
@@ -132,7 +165,7 @@ function PlasmicPopoverFrame__RenderFunc(props: {
 const PlasmicDescendants = {
   popoverFrame: ["popoverFrame", "propTitle", "contentWrap"],
   propTitle: ["propTitle"],
-  contentWrap: ["contentWrap"],
+  contentWrap: ["contentWrap"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -154,8 +187,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicPopoverFrame__VariantsArgs;
     args?: PlasmicPopoverFrame__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicPopoverFrame__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicPopoverFrame__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicPopoverFrame__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -180,7 +214,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicPopoverFrame__ArgProps,
-          internalVariantPropNames: PlasmicPopoverFrame__VariantProps,
+          internalVariantPropNames: PlasmicPopoverFrame__VariantProps
         }),
       [props, nodeName]
     );
@@ -188,7 +222,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "popoverFrame") {
@@ -209,7 +243,7 @@ export const PlasmicPopoverFrame = Object.assign(
 
     // Metadata about props expected for PlasmicPopoverFrame
     internalVariantProps: PlasmicPopoverFrame__VariantProps,
-    internalArgProps: PlasmicPopoverFrame__ArgProps,
+    internalArgProps: PlasmicPopoverFrame__ArgProps
   }
 );
 

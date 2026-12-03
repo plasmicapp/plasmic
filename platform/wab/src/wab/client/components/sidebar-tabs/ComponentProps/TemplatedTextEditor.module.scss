@@ -37,6 +37,12 @@
 
 .placeholder {
   top: 7px !important;
+  // Keeps the placeholder inside the input's padding.
+  left: 6px;
+  right: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 1 !important;
   color: $sand9 !important;
   width: initial !important;

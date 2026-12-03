@@ -230,7 +230,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
       <div
         data-plasmic-name={"sizerContainer"}
         data-plasmic-override={overrides.sizerContainer}
-
         className={classNames("all", sty.sizerContainer, {
           [sty.sizerContainerstate_error]: hasVariant($state, "state", "error"),
           [sty.sizerContainerstate_history]: hasVariant(
@@ -259,7 +258,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
         <div
           data-plasmic-name={"promptDialog"}
           data-plasmic-override={overrides.promptDialog}
-
           className={classNames("all", sty.promptDialog, {
             [sty.promptDialogstate_historyEmpty]: hasVariant(
               $state,
@@ -287,7 +285,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
           <div
             data-plasmic-name={"headerContainer"}
             data-plasmic-override={overrides.headerContainer}
-
             className={classNames("all", sty.headerContainer, {
               [sty.headerContainerstate_quotaExceeded]: hasVariant(
                 $state,
@@ -305,7 +302,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <div
               data-plasmic-name={"promptLabel"}
               data-plasmic-override={overrides.promptLabel}
-
               className={classNames("all", "__wab_text", sty.promptLabel, {
                 [sty.promptLabelstate_historyEmpty]: hasVariant(
                   $state,
@@ -324,7 +320,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <h6
               data-plasmic-name={"history"}
               data-plasmic-override={overrides.history}
-
               className={classNames(
                 "all",
                 "h6",
@@ -351,13 +346,11 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <div
               data-plasmic-name={"rightButtons"}
               data-plasmic-override={overrides.rightButtons}
-
               className={classNames("all", sty.rightButtons)}
             >
               <IconButton
                 data-plasmic-name={"historyBtn"}
                 data-plasmic-override={overrides.historyBtn}
-
                 className={classNames("__wab_instance", sty.historyBtn)}
                 size={"small"}
               >
@@ -380,7 +373,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
               <IconButton
                 data-plasmic-name={"cancelBtn"}
                 data-plasmic-override={overrides.cancelBtn}
-
                 className={classNames("__wab_instance", sty.cancelBtn)}
                 size={"small"}
               >
@@ -394,7 +386,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
           <div
             data-plasmic-name={"contents"}
             data-plasmic-override={overrides.contents}
-
             className={classNames("all", sty.contents, {
               [sty.contentsstate_historyEmpty]: hasVariant(
                 $state,
@@ -419,7 +410,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
               <div
                 data-plasmic-name={"historyContainer"}
                 data-plasmic-override={overrides.historyContainer}
-
                 className={classNames("all", sty.historyContainer, {
                   [sty.historyContainerstate_historyEmpty]: hasVariant(
                     $state,
@@ -441,7 +431,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
                 <div
                   data-plasmic-name={"historyEmptyMsg"}
                   data-plasmic-override={overrides.historyEmptyMsg}
-
                   className={classNames(
                     "all",
                     "__wab_text",
@@ -467,7 +456,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
                 <div
                   data-plasmic-name={"historyContents"}
                   data-plasmic-override={overrides.historyContents}
-
                   className={classNames("all", sty.historyContents, {
                     [sty.historyContentsstate_historyEmpty]: hasVariant(
                       $state,
@@ -531,7 +519,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
                 <div
                   data-plasmic-name={"historyBottomDiv"}
                   data-plasmic-override={overrides.historyBottomDiv}
-
                   className={classNames("all", sty.historyBottomDiv, {
                     [sty.historyBottomDivstate_history]: hasVariant(
                       $state,
@@ -549,7 +536,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
                   <PlasmicImg__
                     data-plasmic-name={"onLoadTrigger"}
                     data-plasmic-override={overrides.onLoadTrigger}
-
                     alt={""}
                     className={classNames(sty.onLoadTrigger, {
                       [sty.onLoadTriggerstate_historyEmpty]: hasVariant(
@@ -636,7 +622,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <CopilotPromptInput
               data-plasmic-name={"promptInput"}
               data-plasmic-override={overrides.promptInput}
-
               className={classNames("__wab_instance", sty.promptInput, {
                 [sty.promptInputstate_loading]: hasVariant(
                   $state,
@@ -685,7 +670,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <div
               data-plasmic-name={"errorMessage"}
               data-plasmic-override={overrides.errorMessage}
-
               className={classNames("all", "__wab_text", sty.errorMessage, {
                 [sty.errorMessagestate_error]: hasVariant(
                   $state,
@@ -704,7 +688,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <div
               data-plasmic-name={"quotaExceededMsg"}
               data-plasmic-override={overrides.quotaExceededMsg}
-
               className={classNames("all", "__wab_text", sty.quotaExceededMsg, {
                 [sty.quotaExceededMsgstate_quotaExceeded]: hasVariant(
                   $state,
@@ -728,7 +711,6 @@ function PlasmicCopilotPromptDialog__RenderFunc(props: {
             <CopilotMsg
               data-plasmic-name={"reply"}
               data-plasmic-override={overrides.reply}
-
               className={classNames("__wab_instance", sty.reply, {
                 [sty.replystate_quotaExceeded]: hasVariant(
                   $state,

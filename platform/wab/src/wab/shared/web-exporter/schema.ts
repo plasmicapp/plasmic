@@ -924,6 +924,10 @@ export function imageSchema() {
     uuid: z
       .string()
       .describe("Image asset UUID, referenced as var(--image-<uuid>)."),
+    description: z
+      .string()
+      .optional()
+      .describe("What the image shows, and its default alt text."),
   });
 }
 export type ImageJson = z.infer<ReturnType<typeof imageSchema>>;
