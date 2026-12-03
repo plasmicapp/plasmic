@@ -266,11 +266,10 @@ const PropValueEditor_ = (
   if (isCustomControlType(propType)) {
     // Custom control
     const impl = isPlainObjectPropType(propType) ? propType.control : propType;
-    ensure(isKnownTplComponent(tpl), "Custom control requires a tpl component");
     return (
       <CustomPropEditor
         value={value ?? defaultValueHint}
-        tpl={tpl as TplComponent}
+        tpl={tpl}
         onChange={onChange}
         viewCtx={viewCtx}
         impl={impl}

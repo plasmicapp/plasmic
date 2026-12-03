@@ -31,7 +31,6 @@ import {
 import {
   arrayEqIgnoreOrder,
   assert,
-  check,
   ensure,
   ensureArray,
   last,
@@ -164,7 +163,7 @@ export class VariantTplMgr {
 
   tryGetBaseVariantSetting(tpl: TplNode) {
     const variant = this.getBaseVariantForNode(tpl);
-    check(isBaseVariant(variant));
+    assert(isBaseVariant(variant), "Expected a base variant");
     return tpl.vsettings.find((v) => isBaseVariant(v.variants));
   }
 

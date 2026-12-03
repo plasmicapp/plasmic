@@ -1,6 +1,6 @@
 import { useRerenderEverySecond } from "@/wab/client/hooks/useRerenderEverySecond";
 import { PlasmicTimeTooltip } from "@/wab/client/plasmic/plasmic_kit_design_system/PlasmicTimeTooltip";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import {
   ExactTime,
   displayTimeZone,
@@ -40,7 +40,8 @@ export function TimeTooltip({
         : { zoned: undefined, local: undefined, utc: undefined },
     [open, value],
   );
-  const description = withoutNils([relative, zoned, local, utc])
+  const description = [relative, zoned, local, utc]
+    .filter(isNonNil)
     .map(({ text, label }) => `${text}, ${label}`)
     .join(". ");
 

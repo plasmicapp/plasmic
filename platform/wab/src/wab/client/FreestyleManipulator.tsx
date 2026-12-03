@@ -17,7 +17,6 @@ import {
   ifEmpty,
   maybe,
   parsePx,
-  safeCast,
   spawn,
   tuple,
 } from "@/wab/shared/common";
@@ -222,11 +221,9 @@ export class FreestyleManipulator {
     };
 
     function getInitDims() {
-      return safeCast(
-        Object.fromEntries(
-          dimProps.map((prop) => tuple(prop, getAtomicSize(getSmartDim(prop)))),
-        ) as Dims,
-      );
+      return Object.fromEntries(
+        dimProps.map((prop) => tuple(prop, getAtomicSize(getSmartDim(prop)))),
+      ) as Dims;
     }
 
     const initOffsetRect = getOffsetRect(domElt);

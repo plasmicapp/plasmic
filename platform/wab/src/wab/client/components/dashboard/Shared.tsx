@@ -8,7 +8,7 @@ import {
   PlasmicShared,
 } from "@/wab/client/plasmic/plasmic_kit_dashboard/PlasmicShared";
 import { ApiPermission, ApiResource } from "@/wab/shared/ApiSchema";
-import { filterMapTruthy } from "@/wab/shared/common";
+import { isTruthy } from "@/wab/shared/common";
 import {
   convertToTaggedResourceId,
   filterDirectResourcePerms,
@@ -33,7 +33,7 @@ function Shared_(props: SharedProps, ref: HTMLElementRefOf<"button">) {
     convertToTaggedResourceId(resource),
   );
   const directUsers = L.uniqBy(
-    filterMapTruthy(directPerms, (p) => p.user),
+    directPerms.map((p) => p.user).filter(isTruthy),
     (u) => u.id,
   );
 

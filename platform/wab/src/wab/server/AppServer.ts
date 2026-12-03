@@ -304,7 +304,7 @@ import {
   publicCmsWritesContract,
 } from "@/wab/shared/api/cms";
 import { Bundler } from "@/wab/shared/bundler";
-import { safeCast, spawn } from "@/wab/shared/common";
+import { ensureType, spawn } from "@/wab/shared/common";
 import { DataSourceError } from "@/wab/shared/data-sources-meta/data-sources";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
 import { DEVFLAGS, applyDevFlagOverridesToTarget } from "@/wab/shared/devflags";
@@ -445,7 +445,7 @@ export function addPromMetricsMiddleware(app: express.Application) {
   const name = app.get("name");
 
   app.use(
-    safeCast<RequestHandler>(async (req: Request, res, next) => {
+    ensureType<RequestHandler>(async (req: Request, res, next) => {
       // Live requests for all routes after this middleware will be tracked.
       const liveRequestsGauge = new WabPromLiveRequestsGauge(name);
       liveRequestsGauge.onReqStart(req);
@@ -518,7 +518,7 @@ function addMiddlewares(
   // NOTE: We intentionally create a new instance for each request to avoid
   // accidental cross-request state leakage (for example via `setUser`).
   app.use(
-    safeCast<RequestHandler>(async (req, _res, next) => {
+    ensureType<RequestHandler>(async (req, _res, next) => {
       req.analytics = analyticsFactory();
       req.analytics.appendBaseEventProperties({
         host: config.host,
@@ -570,7 +570,7 @@ function addMiddlewares(
 
   // Set up basic request configuration without universal transaction
   app.use(
-    safeCast<RequestHandler>(async (req, res, next) => {
+    ensureType<RequestHandler>(async (req, res, next) => {
       const connectionPool = getConnection();
       req.config = config;
       req.con = connectionPool;
@@ -581,7 +581,7 @@ function addMiddlewares(
     }),
   );
   app.use(
-    safeCast<ErrorRequestHandler>(
+    ensureType<ErrorRequestHandler>(
       async (err: Error, req: Request, res: Response, next: NextFunction) => {
         if (err) {
           // Gracefully logout/reset session if bad session
@@ -593,7 +593,7 @@ function addMiddlewares(
       },
     ),
   );
-  app.use(safeCast<RequestHandler>(authRoutes.authApiTokenMiddleware));
+  app.use(ensureType<RequestHandler>(authRoutes.authApiTokenMiddleware));
   if (!opts?.skipSession) {
     const csrf = lusca.csrf();
     app.use((req, res, next) => {
@@ -628,7 +628,7 @@ function addMiddlewares(
     next();
   });
   app.use(
-    safeCast<RequestHandler>(async (req, res, next) => {
+    ensureType<RequestHandler>(async (req, res, next) => {
       const mgr = superDbMgr(req);
       const merged = await getDevFlagsMergedWithOverrides(mgr);
       req.devflags = merged;
@@ -642,7 +642,7 @@ function addMiddlewares(
 
   const workerpool = createWorkerPool(config);
   app.use(
-    safeCast<RequestHandler>(async (req, res, next) => {
+    ensureType<RequestHandler>(async (req, res, next) => {
       req.workerpool = workerpool;
       next();
     }),
@@ -724,17 +724,17 @@ export function addCmsEditorRoutes(app: express.Application) {
 export function addWhiteLabelRoutes(app: express.Application) {
   app.post(
     "/api/v1/wl/:whiteLabelName/users",
-    safeCast<RequestHandler>(authRoutes.teamApiAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiAuth),
     withNext(createWhiteLabelUser),
   );
   app.get(
     "/api/v1/wl/:whiteLabelName/users/:externalUserId",
-    safeCast<RequestHandler>(authRoutes.teamApiAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiAuth),
     getWhiteLabelUser,
   );
   app.delete(
     "/api/v1/wl/:whiteLabelName/users/:externalUserId",
-    safeCast<RequestHandler>(authRoutes.teamApiAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiAuth),
     withNext(deleteWhiteLabelUser),
   );
   app.get("/api/v1/wl/:whiteLabelName/open", openJwt);
@@ -1438,7 +1438,7 @@ export function addMainAppServerRoutes(
    */
   app.get(
     "/api/v1/projects",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(listProjects),
   );
   app.post("/api/v1/projects", sendJsonAfterCommit(createProject));
@@ -1449,7 +1449,7 @@ export function addMainAppServerRoutes(
   app.post("/api/v1/projects/:projectId/clone", withNext(cloneProject));
   app.post(
     "/api/v1/templates/:projectId/clone",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(clonePublishedTemplate),
   );
   // Import includes capabilities to keep the project id, allow data source op issuing,
@@ -1461,28 +1461,28 @@ export function addMainAppServerRoutes(
   );
   app.get(
     "/api/v1/projects/:projectId/meta",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     getProjectMeta,
   );
   app.put(
     "/api/v1/projects/:projectId/meta",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     updateProjectMeta,
   );
   app.get("/api/v1/projects/:projectId/branches", listBranchesForProject);
   app.post(
     "/api/v1/projects/:projectId/branches",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(createBranch),
   );
   app.put(
     "/api/v1/projects/:projectId/branches/:branchId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(updateBranch),
   );
   app.delete(
     "/api/v1/projects/:projectId/branches/:branchId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(deleteBranch),
   );
   app.post(
@@ -1501,7 +1501,7 @@ export function addMainAppServerRoutes(
   app.put("/api/v1/projects/:projectId", updateProject);
   app.delete(
     "/api/v1/projects/:projectId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(deleteProject),
   );
   app.put("/api/v1/projects/:projectId/revert-to-version", revertToVersion);
@@ -1515,7 +1515,7 @@ export function addMainAppServerRoutes(
   app.get("/api/v1/projects/:projectId/pkg", getPkgByProjectId);
   app.post(
     "/api/v1/projects/:projectId/publish",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     publishProject,
   );
   app.post(
@@ -1539,13 +1539,13 @@ export function addMainAppServerRoutes(
   app.post(
     "/api/v1/projects/:projectId",
     cors(),
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     apiAuth,
     updateProjectData,
   );
   app.get(
     "/api/v1/projects/:projectId/versions",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(listProjectVersionsWithoutData),
   );
 
@@ -1559,41 +1559,41 @@ export function addMainAppServerRoutes(
   app.get("/api/v1/users/:userIds", getUsersById);
   app.get(
     "/api/v1/teams",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(teamRoutes.listTeams),
   );
   app.post(
     "/api/v1/teams",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(teamRoutes.createTeam),
   );
   app.get(
     "/api/v1/teams/:teamId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     teamRoutes.getTeamById,
   );
   app.get(
     "/api/v1/teams/:teamId/meta",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     teamRoutes.getTeamMeta,
   );
   app.get("/api/v1/teams/:teamId/projects", teamRoutes.getTeamProjects);
   app.get(
     "/api/v1/teams/:teamId/workspaces",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     teamRoutes.getTeamWorkspaces,
   );
   app.put("/api/v1/teams/:teamId", withNext(teamRoutes.updateTeam));
   app.delete(
     "/api/v1/teams/:teamId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(teamRoutes.deleteTeam),
   );
   app.post("/api/v1/teams/purgeUsers", withNext(teamRoutes.purgeUsersFromTeam));
   app.post("/api/v1/teams/:teamId/join", teamRoutes.joinTeam);
   app.post(
     "/api/v1/grant-revoke",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     authedSensitiveRateLimiter,
     teamRoutes.changeResourcePermissions,
   );
@@ -1617,7 +1617,7 @@ export function addMainAppServerRoutes(
    */
   app.post(
     "/api/v1/workspaces",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     createWorkspace,
   );
   app.get("/api/v1/workspaces/:workspaceId", getWorkspace);
@@ -1625,13 +1625,13 @@ export function addMainAppServerRoutes(
   app.put("/api/v1/workspaces/:workspaceId", updateWorkspace);
   app.delete(
     "/api/v1/workspaces/:workspaceId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(deleteWorkspace),
   );
 
   app.get(
     "/api/v1/workspaces",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(getWorkspaces),
   );
 
@@ -1645,17 +1645,17 @@ export function addMainAppServerRoutes(
   app.get("/api/v1/projects/:projectId/webhooks", getProjectWebhooks);
   app.post(
     "/api/v1/projects/:projectId/webhooks",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(createProjectWebhook),
   );
   app.put(
     "/api/v1/projects/:projectId/webhooks/:webhookId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(updateProjectWebhook),
   );
   app.delete(
     "/api/v1/projects/:projectId/webhooks/:webhookId",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(deleteProjectWebhook),
   );
   app.get(
@@ -1736,12 +1736,12 @@ export function addMainAppServerRoutes(
    */
   app.get(
     "/api/v1/hosts",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     getTrustedHostsForSelf,
   );
   app.post(
     "/api/v1/hosts",
-    safeCast<RequestHandler>(authRoutes.teamApiUserAuth),
+    ensureType<RequestHandler>(authRoutes.teamApiUserAuth),
     withNext(addTrustedHost),
   );
   app.delete("/api/v1/hosts/:trustedHostId", withNext(deleteTrustedHost));
@@ -1818,7 +1818,7 @@ export function addEndErrorHandlers(app: express.Application) {
   // This transforms certain known errors into proper response codes and JSON.
   // This is only called if there was previously a next(error).
   app.use(
-    safeCast<ErrorRequestHandler>(
+    ensureType<ErrorRequestHandler>(
       async (
         origErr: Error,
         req: Request,
@@ -1998,7 +1998,7 @@ function corsPreflight() {
     allowedHeaders: "*",
   });
 
-  const handler: express.RequestHandler = safeCast<RequestHandler>(
+  const handler: express.RequestHandler = ensureType<RequestHandler>(
     async (req, res, next) => {
       res.set(
         "Cache-Control",

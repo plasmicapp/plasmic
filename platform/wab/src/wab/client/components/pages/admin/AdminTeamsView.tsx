@@ -20,7 +20,7 @@ import {
   TeamWhiteLabelInfo,
 } from "@/wab/shared/ApiSchema";
 import { isValidMonthlyAllowance } from "@/wab/shared/billing/billing-util";
-import { notNil, tryParseNumLit, uncheckedCast } from "@/wab/shared/common";
+import { isNonNil, tryParseNumLit, uncheckedCast } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   BASE_URL,
@@ -337,7 +337,7 @@ function QuickLinks({ team }: TeamProps) {
       `https://dashboard.stripe.com/customers/${team.stripeCustomerId}`,
     team.stripeSubscriptionId &&
       `https://dashboard.stripe.com/subscriptions/${team.stripeSubscriptionId}`,
-  ].filter(notNil);
+  ].filter(isNonNil);
   return (
     <div className="flex-col gap-m">
       {links.map((link) => (

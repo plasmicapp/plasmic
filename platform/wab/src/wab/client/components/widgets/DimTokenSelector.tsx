@@ -30,7 +30,7 @@ import {
 import {
   assert,
   ensure,
-  filterFalsy,
+  isTruthy,
   precisionRound,
   spawn,
   unexpected,
@@ -308,7 +308,7 @@ export const DimTokenSpinner = observer(
       const selectedToken =
         editableTokens.length > 0 ? editableTokens[0] : undefined;
 
-      return filterFalsy([
+      return [
         // Always show create token option
         { type: "add-token" } as const,
         // Only show edit token option if , and
@@ -337,16 +337,16 @@ export const DimTokenSpinner = observer(
             .map((token) => ({ type: "token", token }) as const),
           (item) => item.token.name,
         ),
-      ]);
+      ].filter(isTruthy);
     };
 
-    const rawItems: RealItem[] = filterFalsy([
+    const rawItems: RealItem[] = [
       // Always show clear option
       !noClear && ({ type: "clear" } as const),
       ...makeExtraOptions(),
       ...makeUnitOptions(),
       ...makeTokenOptions(),
-    ]);
+    ].filter(isTruthy);
 
     const hasOptions =
       rawItems.length > 0 || !!tokenType || !noClear || extraOptions.length > 0;
@@ -368,10 +368,10 @@ export const DimTokenSpinner = observer(
       virtualItems.splice(
         addTokenIndex,
         canCreateToken ? 0 : 1,
-        ...filterFalsy([
+        ...[
           addTokenIndex > 0 && ({ type: "separator" } as const),
           { type: "header" } as const,
-        ]),
+        ].filter(isTruthy),
       );
     }
 

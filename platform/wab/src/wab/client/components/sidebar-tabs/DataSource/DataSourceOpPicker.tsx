@@ -120,6 +120,7 @@ import {
   ensureArray,
   ensureInstance,
   ensureString,
+  isTruthy,
   maybe,
   maybes,
   randUint16,
@@ -128,7 +129,6 @@ import {
   spawn,
   swallow,
   unreachable,
-  withoutFalsy,
 } from "@/wab/shared/common";
 import {
   asCode,
@@ -2120,7 +2120,7 @@ function DataSourceOpDataPreview(props: {
           tabClassName="hilite-tab"
           activeTabClassName="hilite-tab--active"
           tabBarExtraContent={extraContent}
-          tabs={withoutFalsy([
+          tabs={[
             !hideDataTab &&
               opResults &&
               new Tab({
@@ -2230,7 +2230,7 @@ function DataSourceOpDataPreview(props: {
                   </React.Suspense>
                 ),
               }),
-          ])}
+          ].filter(isTruthy)}
         />
       )}
     </div>

@@ -2,7 +2,7 @@ import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { DataTokenType, DataTokenValue } from "@/wab/commons/DataToken";
 import { StyleTokenType, StyleTokenValue } from "@/wab/commons/StyleToken";
 import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
-import { assert, notNil } from "@/wab/shared/common";
+import { assert, isNonNil } from "@/wab/shared/common";
 import {
   StyleTokenValueError,
   setStyleTokenValue,
@@ -163,7 +163,7 @@ export const getTokenIndicatorType = (
     if (token instanceof MutableToken) {
       return undefined;
     } else {
-      if (notNil(token.override?.value)) {
+      if (isNonNil(token.override?.value)) {
         return "set";
       } else {
         return "inherited";

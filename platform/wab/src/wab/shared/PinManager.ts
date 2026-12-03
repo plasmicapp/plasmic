@@ -9,10 +9,10 @@ import {
   ensure,
   ensureArray,
   isObjectEmpty,
+  mergeMaps,
   objsEq,
   partitions,
   tuple,
-  xExtend,
   xOmit,
 } from "@/wab/shared/common";
 import { getStateVarName } from "@/wab/shared/core/states";
@@ -275,8 +275,7 @@ export class PinStateManager {
       } else {
         return {
           ...state,
-          pinnedVariants: xExtend(
-            new Map<Variant, boolean>(),
+          pinnedVariants: mergeMaps(
             state.pinnedVariants,
             new Map<Variant, boolean>([[variant, pin]]),
           ),

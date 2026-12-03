@@ -10,11 +10,11 @@ import { arrayInsertAt, arrayRemoveAt } from "@/wab/shared/collections";
 import {
   ensure,
   ensureHTMLElt,
+  isNonNil,
   maybe,
   maybes,
   spawn,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { mkRuleSet } from "@/wab/shared/core/styles";
 import { AnimationSequence, KeyFrame } from "@/wab/shared/model/classes";
@@ -140,7 +140,7 @@ const KeyFrameStops_ = (props: KeyFrameStopsProps) => {
     ...sequence.keyframes,
     maybes(ghostLeftPct)((g) => createKeyFrame(g))((x) => x.keyframe)(),
   );
-  const keyframes = withoutNils(keyframez);
+  const keyframes = keyframez.filter(isNonNil);
 
   return (
     <div className={sty.keyframeStops}>

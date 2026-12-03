@@ -236,10 +236,9 @@ import {
   AsyncCallable,
   arrayEqIgnoreOrder,
   assert,
-  assertNever,
   asyncMaxAtATime,
   asyncOneAtATime,
-  asyncTimeout,
+  delay,
   ensure,
   ensureHTMLElt,
   ensureType,
@@ -253,8 +252,8 @@ import {
   swallow,
   switchType,
   tuple,
+  unreachable,
   withTimeout,
-  withoutNils,
   xDifference,
   xGroupBy,
 } from "@/wab/shared/common";
@@ -802,7 +801,7 @@ export class StudioCtx extends WithDbCtx {
                 this.switchRightTab(RightTabKey.component);
                 break;
               default:
-                assertNever(parsed.section);
+                unreachable(parsed.section);
             }
             break;
           case "SiteScoped":
@@ -851,7 +850,7 @@ export class StudioCtx extends WithDbCtx {
                 break;
               }
               default:
-                assertNever(parsed);
+                unreachable(parsed);
             }
             break;
           case "ComponentScoped": {
@@ -903,12 +902,12 @@ export class StudioCtx extends WithDbCtx {
                 this.switchRightTab(RightTabKey.component);
                 break;
               default:
-                assertNever(parsed);
+                unreachable(parsed);
             }
             break;
           }
           default:
-            assertNever(parsed);
+            unreachable(parsed);
         }
       }).dispose,
       autorun(
@@ -1702,7 +1701,7 @@ export class StudioCtx extends WithDbCtx {
           const viewCtx = this.activeCanvasViewCtx();
           if (viewCtx) {
             while (viewCtx.isStale() && !viewCtx.isDisposed) {
-              await asyncTimeout(50);
+              await delay(50);
               await viewCtx.awaitSync();
             }
             if (!viewCtx.isDisposed) {
@@ -1714,7 +1713,7 @@ export class StudioCtx extends WithDbCtx {
           ) {
             return;
           }
-          await asyncTimeout(100);
+          await delay(100);
         }
       })(),
       "Timed out waiting for the studio and active canvas to be ready",
@@ -5476,7 +5475,7 @@ export class StudioCtx extends WithDbCtx {
     });
     return {
       $$: `{
-        ${withoutNils([
+        ${[
           ...[
             ...allCustomFunctions(this.site)
               .map(({ customFunction }) => customFunction)
@@ -5503,7 +5502,9 @@ export class StudioCtx extends WithDbCtx {
           ...allCodeLibraries(this.site).map(({ codeLibrary }) =>
             getCodeLibraryDeclaration(codeLibrary),
           ),
-        ]).join(";\n")}}`,
+        ]
+          .filter(isNonNil)
+          .join(";\n")}}`,
       [extraTsFilesSymbol]: this.getRegisteredLibraries().flatMap(
         (lib) => lib.meta.files,
       ),
@@ -6957,11 +6958,9 @@ export class StudioCtx extends WithDbCtx {
 
           updateSummaryFromDeletedInstances(
             this._serverUpdatesSummary,
-            withoutNils(
-              deletedIids.map((iid) =>
-                this.bundler().objByAddr({ uuid: projectId, iid }),
-              ),
-            ),
+            deletedIids
+              .map((iid) => this.bundler().objByAddr({ uuid: projectId, iid }))
+              .filter(isNonNil),
           );
 
           // Then, apply new changes from the server
@@ -7581,7 +7580,7 @@ export class StudioCtx extends WithDbCtx {
           (async () => {
             // eslint-disable-next-line no-constant-condition
             while (true) {
-              await asyncTimeout(100);
+              await delay(100);
               if (done) {
                 // Great!
                 return "done";

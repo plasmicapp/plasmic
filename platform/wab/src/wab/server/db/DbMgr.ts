@@ -183,14 +183,13 @@ import { toVarName } from "@/wab/shared/codegen/util";
 import { Dict, arrayRemove, mkIdMap, safeHas } from "@/wab/shared/collections";
 import {
   assert,
-  assertNever,
   assignAllowEmpty,
-  check,
   ensure,
   ensureString,
-  filterMapTruthy,
   generate,
+  isNonNil,
   isShortUuidV4,
+  isTruthy,
   isUuidV4,
   jsonClone,
   last,
@@ -204,7 +203,6 @@ import {
   tuple,
   unexpected,
   unreachable,
-  withoutNils,
   xor,
 } from "@/wab/shared/common";
 import { ModelProviderOpts } from "@/wab/shared/copilot/provider";
@@ -1564,7 +1562,7 @@ export class DbMgr implements MigrationDbMgr {
       select: ["teamId"],
       where: { userId, ...excludeDeleted() },
     });
-    const teamIds = _.uniq(withoutNils(permissions.map((p) => p.teamId)));
+    const teamIds = _.uniq(permissions.map((p) => p.teamId).filter(isNonNil));
     if (teamIds.length === 0) {
       return [];
     }
@@ -1737,8 +1735,10 @@ export class DbMgr implements MigrationDbMgr {
 
   async getTeamMembers(teamId: TeamId): Promise<TeamMember[]> {
     const effectiveUsers = await this.getEffectiveUsersForTeam(teamId, false);
-    const emails = filterMapTruthy(effectiveUsers, (u) => !u.userId && u.email);
-    const userIds = filterMapTruthy(effectiveUsers, (u) => u.userId);
+    const emails = effectiveUsers
+      .map((u) => !u.userId && u.email)
+      .filter(isTruthy);
+    const userIds = effectiveUsers.map((u) => u.userId).filter(isTruthy);
     const users = (await this.tryGetUsersById(userIds)).filter(
       (u) => u,
     ) as User[];
@@ -1837,7 +1837,7 @@ export class DbMgr implements MigrationDbMgr {
           return;
         }
         default:
-          return assertNever(capability);
+          return unreachable(capability);
       }
     },
     (...args) => JSON.stringify(args.slice(0, 2)),
@@ -1887,7 +1887,7 @@ export class DbMgr implements MigrationDbMgr {
   async tryGetUsersById(ids: string[]) {
     await this.checkUsersPerms(ids, "read", "get");
     const users = await sequentially(ids.map((id) => this.tryGetUserById(id)));
-    return withoutNils(users);
+    return users.filter(isNonNil);
   }
 
   async getUsersById(ids: string[]) {
@@ -2556,9 +2556,9 @@ export class DbMgr implements MigrationDbMgr {
       where: { userId, accessLevel: Not("blocked"), ...excludeDeleted() },
     });
     const workspaceIds = _.uniq(
-      withoutNils(permissions.map((p) => p.workspaceId)),
+      permissions.map((p) => p.workspaceId).filter(isNonNil),
     );
-    const teamIds = _.uniq(withoutNils(permissions.map((p) => p.teamId)));
+    const teamIds = _.uniq(permissions.map((p) => p.teamId).filter(isNonNil));
     const childTeams = teamIds.length
       ? await this.teams().find({
           select: ["id"],
@@ -3122,7 +3122,9 @@ export class DbMgr implements MigrationDbMgr {
       select: ["projectId"],
       where: { userId, accessLevel: Not("blocked"), ...excludeDeleted() },
     });
-    const projectIds = _.uniq(withoutNils(permissions.map((p) => p.projectId)));
+    const projectIds = _.uniq(
+      permissions.map((p) => p.projectId).filter(isNonNil),
+    );
     if (workspaces.length === 0 && projectIds.length === 0) {
       return [];
     }
@@ -3362,7 +3364,7 @@ export class DbMgr implements MigrationDbMgr {
           ]),
     ];
 
-    const branchIds = withoutNils(versionedBranches.map(({ id }) => id));
+    const branchIds = versionedBranches.map(({ id }) => id).filter(isNonNil);
     const commitGraph = await this.getCommitGraphForProject(
       projectId,
       versionedBranchesIncludingMain.map(
@@ -3377,12 +3379,12 @@ export class DbMgr implements MigrationDbMgr {
     // Branches that have never been published have no head in
     // commitGraph.branches, so there may be no pkgVersion to load for them.
     const pkgVersionsIds = uniq(
-      withoutNils(
-        versionedBranchesIncludingMain.map(
+      versionedBranchesIncludingMain
+        .map(
           ({ id: branchId, version }) =>
             version ?? commitGraph.branches[branchId ?? MainBranchId],
-        ),
-      ),
+        )
+        .filter(isNonNil),
     );
 
     const pkgVersions = await Promise.all(
@@ -4013,10 +4015,10 @@ export class DbMgr implements MigrationDbMgr {
     await this.updateCommitGraphForProject(
       projectId as ProjectId,
       (g) => {
-        g.parents[pkgVersion.id] = withoutNils([
+        g.parents[pkgVersion.id] = [
           g.branches[branchSpec],
           secondMergeParentPkgVersionId,
-        ]);
+        ].filter(isNonNil);
         g.branches[branchSpec] = pkgVersion.id;
       },
       [branchSpec],
@@ -4306,10 +4308,9 @@ export class DbMgr implements MigrationDbMgr {
           fromProjectBranch?.id,
         );
 
-    const nameSuffixDetails = withoutNils([
-      opts?.branchName,
-      opts?.revisionNum,
-    ]);
+    const nameSuffixDetails = [opts?.branchName, opts?.revisionNum].filter(
+      isNonNil,
+    );
     const nameSuffix =
       nameSuffixDetails.length > 0 ? ` (${nameSuffixDetails.join(", ")})` : "";
     return await this.cloneSiteAsNewProject(
@@ -4856,12 +4857,12 @@ export class DbMgr implements MigrationDbMgr {
       );
     }
     const availablePkgVersions = await availablePkgVersionsQuery.getRawMany();
-    const availableVersions = withoutNils(
-      availablePkgVersions.map((v) => v.version),
-    );
+    const availableVersions = availablePkgVersions
+      .map((v) => v.version)
+      .filter(isNonNil);
     let version = availableVersions.find((v) => v === range);
     if (!version) {
-      const coerced = withoutNils(availableVersions.map(semver.coerce));
+      const coerced = availableVersions.map(semver.coerce).filter(isNonNil);
       const match = semver.maxSatisfying(coerced, range);
       version = availableVersions.find((v) => semver.coerce(v) === match);
     }
@@ -5864,11 +5865,11 @@ export class DbMgr implements MigrationDbMgr {
               { userId },
             );
         }
-        const teamIds = withoutNils(
-          (await teamQb.setParameters(qb.getParameters()).getRawMany()).flatMap(
-            (r) => [r.teamId, r.parentTeamId],
-          ),
-        );
+        const teamIds = (
+          await teamQb.setParameters(qb.getParameters()).getRawMany()
+        )
+          .flatMap((r) => [r.teamId, r.parentTeamId])
+          .filter(isNonNil);
         if (teamIds.length > 0) {
           qb = qb
             .orWhere(`perm.deletedAt is null and perm.teamId in (:...teamId)`)
@@ -5901,9 +5902,9 @@ export class DbMgr implements MigrationDbMgr {
         const result = await teamQb
           .setParameters(qb.getParameters())
           .getRawMany();
-        const teamIds = withoutNils(
-          result.flatMap((r) => [r.teamId, r.parentTeamId]),
-        );
+        const teamIds = result
+          .flatMap((r) => [r.teamId, r.parentTeamId])
+          .filter(isNonNil);
         if (teamIds.length > 0) {
           qb = qb
             .orWhere(`perm.deletedAt is null and perm.teamId in (:...teamId)`)
@@ -7930,7 +7931,7 @@ export class DbMgr implements MigrationDbMgr {
       : undefined;
 
     await this.entMgr.save(
-      withoutNils([row, draftRevision, publishedRevision]),
+      [row, draftRevision, publishedRevision].filter(isNonNil),
     );
 
     return row;
@@ -8752,7 +8753,7 @@ export class DbMgr implements MigrationDbMgr {
     }: MergeArgs,
     { mode }: { mode: "preview" | "try" },
   ): Promise<MergeResult> {
-    check(from !== to, "Cannot merge a branch into itself");
+    assert(from !== to, "Cannot merge a branch into itself");
 
     const tryGetProjectId = async (maybeBranchId: BranchId | MainBranchId) => {
       if (!isMainBranchId(maybeBranchId)) {
@@ -8764,11 +8765,11 @@ export class DbMgr implements MigrationDbMgr {
     };
 
     // At least one of these has to be a BranchId to find the corresponding Project.
-    const projectIds = withoutNils([
+    const projectIds = [
       await tryGetProjectId(from),
       await tryGetProjectId(to),
-    ]);
-    check(
+    ].filter(isNonNil);
+    assert(
       new Set(projectIds).size === 1,
       `Can only merge branches from the same project, but merging branch  ${from} to ${to} spans projects ${projectIds}`,
     );
@@ -9147,7 +9148,7 @@ export class DbMgr implements MigrationDbMgr {
       },
       relations: ["project"],
     });
-    return withoutNils(appConfigs.map((appConfig) => appConfig.project));
+    return appConfigs.map((appConfig) => appConfig.project).filter(isNonNil);
   }
 
   async updateEndUserDirectory(

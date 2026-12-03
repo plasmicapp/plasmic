@@ -24,11 +24,11 @@ import { getBundle } from "@/wab/shared/bundles";
 import {
   ensure,
   ensureType,
+  isNonNil,
   mkUuid,
   spawn,
   spawnWrapper,
   tuple,
-  withoutNils,
   xGroupBy,
 } from "@/wab/shared/common";
 import { getComponentDisplayName } from "@/wab/shared/core/components";
@@ -490,8 +490,8 @@ function MergeFlow_(
       change.conflictType === "generic"
         ? change.leftRootPath
         : JSON.parse(change.pathStr);
-    const descriptionsAndTypes = withoutNils(
-      [...matchAllGroupings(path)].map(({ grouping, key }, i) => {
+    const descriptionsAndTypes = [...matchAllGroupings(path)]
+      .map(({ grouping, key }, i) => {
         const isFirst = i === 0;
         if (!grouping.name && !isFirst) {
           return null;
@@ -519,17 +519,17 @@ function MergeFlow_(
           </>,
           semverItem,
         );
-      }),
-    );
+      })
+      .filter(isNonNil);
 
     const innermostIcon =
-      withoutNils(
-        descriptionsAndTypes.map(([_, semverItem]) =>
+      descriptionsAndTypes
+        .map(([_, semverItem]) =>
           semverItem && semverItem.type !== "Element"
             ? objIcon(semverItem)
             : undefined,
-        ),
-      )[0] ?? null;
+        )
+        .filter(isNonNil)[0] ?? null;
 
     return (
       <Conflict

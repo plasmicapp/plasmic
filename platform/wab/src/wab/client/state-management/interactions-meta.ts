@@ -7,12 +7,7 @@ import {
   StudioPropType,
 } from "@/wab/shared/code-components/code-components";
 import { toVarName } from "@/wab/shared/codegen/util";
-import {
-  assert,
-  ensure,
-  ensureInstance,
-  filterFalsy,
-} from "@/wab/shared/common";
+import { assert, ensure, ensureInstance, isTruthy } from "@/wab/shared/common";
 import { getContextDependentValue } from "@/wab/shared/context-dependent-value";
 import {
   codeLit,
@@ -412,7 +407,7 @@ export const ACTIONS_META: Record<(typeof ACTIONS)[number], ActionType<any>> = {
       }
       const dataOpExpr = ensureKnownDataSourceOpExpr(dataOp);
       return startCase(
-        filterFalsy([ctx?.sourceMeta?.source, dataOpExpr.opName]).join(" "),
+        [ctx?.sourceMeta?.source, dataOpExpr.opName].filter(isTruthy).join(" "),
       );
     },
     getDefaultArgs: () => ({}),
@@ -444,10 +439,9 @@ export const ACTIONS_META: Record<(typeof ACTIONS)[number], ActionType<any>> = {
       }
       const expr = ensureKnownCustomFunctionExpr(customFunctionOp);
       return startCase(
-        filterFalsy([
-          expr.func.namespace,
-          expr.func.displayName ?? expr.func.importName,
-        ]).join(" "),
+        [expr.func.namespace, expr.func.displayName ?? expr.func.importName]
+          .filter(isTruthy)
+          .join(" "),
       );
     },
     getDefaultArgs: () => ({}),

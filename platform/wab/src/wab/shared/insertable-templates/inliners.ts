@@ -12,9 +12,9 @@ import {
   arrayEqIgnoreOrder,
   assert,
   ensure,
+  isNonNil,
   isSubList,
   strictFind,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   PlumeComponent,
@@ -518,15 +518,15 @@ const adjustInsertableTemplateComponentArgs = (
       return;
     }
     if (isKnownVariantsRef(arg.expr)) {
-      const argVariants = withoutNils(
-        arg.expr.variants.map((v) => {
+      const argVariants = arg.expr.variants
+        .map((v) => {
           return allComponentVariants.find(
             (v2) =>
               v2.name === v.name &&
               arrayEqIgnoreOrder(v2.selectors || [], v.selectors || []),
           );
-        }),
-      );
+        })
+        .filter(isNonNil);
       const sourceVs = sourceTpl.vsettings[0];
       sourceVs.args = [
         ...sourceVs.args,
@@ -553,8 +553,8 @@ const adjustInsertableTemplateComponentArgs = (
       // If we are dealing with RenderExpr (slot content) we have to adjust the parent
       // to be the sourceTpl instead of any previous ref. Plume components/sub-components
       // and host less components keep their behavior, the rest is inlined.
-      const renderTpl = withoutNils(
-        arg.expr.tpl.map((tpl) => {
+      const renderTpl = arg.expr.tpl
+        .map((tpl) => {
           if (isTplComponent(tpl) && isPlumeComponent(tpl.component)) {
             // If the component of sourceTpl is a plume component we try to check
             // by sub components
@@ -614,8 +614,8 @@ const adjustInsertableTemplateComponentArgs = (
             // tpl slot
             return null;
           }
-        }),
-      );
+        })
+        .filter(isNonNil);
       const sourceVs = sourceTpl.vsettings[0];
       sourceVs.args = [
         ...sourceVs.args,

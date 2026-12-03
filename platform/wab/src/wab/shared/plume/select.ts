@@ -23,7 +23,7 @@ import {
   paramToVarName,
   toVarName,
 } from "@/wab/shared/codegen/util";
-import { ensure, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil } from "@/wab/shared/common";
 import { codeLit } from "@/wab/shared/core/exprs";
 import {
   Component,
@@ -433,10 +433,10 @@ export const SelectPlugin: PlumePlugin = {
         (c) => c.plumeInfo?.type === "select-option-group",
       );
       return typeFactory.renderable({
-        params: withoutNils([
+        params: [
           option ? typeFactory.instance(option) : undefined,
           group ? typeFactory.instance(group) : undefined,
-        ]),
+        ].filter(isNonNil),
         allowRootWrapper: undefined,
       });
     }

@@ -3,7 +3,7 @@ import { TopFrameApi } from "@/wab/client/frame-ctx/top-frame-api";
 import { withProvider } from "@/wab/commons/components/ContextUtil";
 import { ApiPermission, ApiProject, ApiUser } from "@/wab/shared/ApiSchema";
 import { mkIdMap } from "@/wab/shared/collections";
-import { ensure, filterMapTruthy } from "@/wab/shared/common";
+import { ensure, isTruthy } from "@/wab/shared/common";
 import * as React from "react";
 import useSWR from "swr";
 
@@ -33,7 +33,7 @@ export function useAllProjectsData() {
     "/projects",
     async () => {
       const { projects, perms } = await api.getProjects();
-      const users = filterMapTruthy(perms, (p) => p.user);
+      const users = perms.map((p) => p.user).filter(isTruthy);
       return { usersById: mkIdMap(users), projects, perms };
     },
     {

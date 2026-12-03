@@ -3,7 +3,7 @@ import {
   ReadonlyIRuleSetHelpers,
   readonlyRSH,
 } from "@/wab/shared/RuleSetHelpers";
-import { ensure } from "@/wab/shared/common";
+import { assert, ensure } from "@/wab/shared/common";
 import { CssVarResolver, expandRuleSets } from "@/wab/shared/core/styles";
 import { isTplTag } from "@/wab/shared/core/tpls";
 import { NumericSize, Size } from "@/wab/shared/css-size";
@@ -26,9 +26,7 @@ export interface Track {
 
 export interface GridSpec {
   readonly gridTemplateColumns?:
-    | ReadonlyArray<Track>
-    | FlexibleSize
-    | FixedSize;
+    ReadonlyArray<Track> | FlexibleSize | FixedSize;
 }
 
 export const GRID_DEFAULT_TEMPLATE: FixedSize = {
@@ -49,7 +47,7 @@ export function parseGridCssPropsToSpec(
       startRule,
     });
   };
-  ensure(
+  assert(
     rsh.get("display") === "grid",
     "Grid element is expected to have display:grid",
   );

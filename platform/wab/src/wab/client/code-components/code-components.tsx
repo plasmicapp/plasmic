@@ -48,7 +48,7 @@ import {
   assignReadonly,
   ensure,
   ensureInstance,
-  safeCast,
+  ensureType,
   switchType,
   unexpected,
   xDifference,
@@ -280,7 +280,7 @@ export async function syncCodeComponentsAndHandleErrors(
     () => {
       /**/
     },
-    safeCast<(err: Error) => void>((err) => {
+    ensureType<(err: Error) => void>((err) => {
       switchType(err)
         .when(DuplicateCodeComponentError, (duplicatedCompErr) => {
           notification.error({

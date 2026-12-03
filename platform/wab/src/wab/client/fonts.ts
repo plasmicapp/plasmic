@@ -1,7 +1,7 @@
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { derefTokenRefs } from "@/wab/commons/StyleToken";
 import { extractUsedFontsFromComponents } from "@/wab/shared/codegen/fonts";
-import { assertNever, spawn } from "@/wab/shared/common";
+import { spawn, unreachable } from "@/wab/shared/common";
 import { walkDependencyTree } from "@/wab/shared/core/project-deps";
 import { siteFinalStyleTokensAllDeps } from "@/wab/shared/core/site-style-tokens";
 import {
@@ -331,7 +331,7 @@ export class FontManager {
       });
       return;
     } else {
-      assertNever(fontSpec);
+      unreachable(fontSpec);
     }
   };
 

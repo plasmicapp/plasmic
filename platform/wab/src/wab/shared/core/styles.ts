@@ -61,11 +61,10 @@ import {
   capCamelCase,
   ensure,
   ensureInstance,
+  isNonNil,
   mkShortId,
-  notNil,
   tuple,
   unreachable,
-  withoutNils,
   xMapValues,
   xpickBy,
   xpickExists,
@@ -534,7 +533,7 @@ export function mkThemeStyleRule(
   // are usually loaded after global styles and so have higher precedence),
   // and we only target Plasmic-generated tags (`.plasmic-a`) so we avoid styling
   // tags rendered by code components.
-  const selectors = withoutNils([
+  const selectors = [
     // all tags under .root-reset
     `:where(.${rootRuleName}) ${tag}:where(.${defaultTagClassName})${pseudoSelector}`,
 
@@ -552,7 +551,7 @@ export function mkThemeStyleRule(
     // in code components
     `:where(.${rootRuleName}_tags) ${tag}${pseudoSelector}`,
     `${tag}:where(.${rootRuleName}_tags)${pseudoSelector}`,
-  ]);
+  ].filter(isNonNil);
   return `
     ${selectors.join(", ")} {
       ${showStyles(m) ?? ""}
@@ -1601,7 +1600,7 @@ export const showSimpleCssRuleSet = (
     );
   }
 
-  return withoutNils(rules);
+  return rules.filter(isNonNil);
 };
 
 type RuleNamer = {
@@ -1889,7 +1888,7 @@ export function getTriggerableSelectors(sv: Variant) {
     () => `Expected variant ${sv.name} (${sv.uuid}) to have selectors`,
   )
     .map(getPseudoSelector)
-    .filter(notNil)
+    .filter(isNonNil)
     .filter((opt) => !!opt.trigger);
 }
 

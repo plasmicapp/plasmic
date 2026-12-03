@@ -53,7 +53,3 @@ export async function waitElementToBeVisible(selector: string) {
     maxTimeout: VISIBILITY_MAX_WAIT,
   });
 }
-
-export async function sleep(ms: number) {
-  await new Promise((resolve) => setTimeout(resolve, ms));
-}

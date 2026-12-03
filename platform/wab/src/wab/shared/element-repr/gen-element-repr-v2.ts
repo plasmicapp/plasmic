@@ -17,12 +17,7 @@ import { isKnownRawText, isKnownRenderExpr } from "@/wab/shared/model/classes";
  * - Data bindings/dynamic values
  */
 
-import {
-  ensureType,
-  switchType,
-  tuple,
-  withoutNils,
-} from "@/wab/shared/common";
+import { ensureType, isNonNil, switchType, tuple } from "@/wab/shared/common";
 import { tryExtractJson } from "@/wab/shared/core/exprs";
 import {
   isTplComponent,
@@ -52,9 +47,9 @@ export function tplToPlasmicElements(tpl: TplNode): PlasmicElement | undefined {
   if (isTplContainer(tpl)) {
     return ensureType<PlasmicElement>({
       type: "box",
-      children: withoutNils(
-        tpl.children.map((child) => tplToPlasmicElements(child)),
-      ),
+      children: tpl.children
+        .map((child) => tplToPlasmicElements(child))
+        .filter(isNonNil),
     });
   }
   if (isTplComponent(tpl)) {
@@ -66,9 +61,9 @@ export function tplToPlasmicElements(tpl: TplNode): PlasmicElement | undefined {
           tuple(
             arg.param.variable.name,
             isKnownRenderExpr(arg.expr)
-              ? withoutNils(
-                  arg.expr.tpl.map((child) => tplToPlasmicElements(child)),
-                )
+              ? arg.expr.tpl
+                  .map((child) => tplToPlasmicElements(child))
+                  .filter(isNonNil)
               : (tryExtractJson(arg.expr) as PlasmicElement | PlasmicElement[]),
           ),
         ),
@@ -84,8 +79,8 @@ export function tplToPlasmicElements(tpl: TplNode): PlasmicElement | undefined {
         ...(text.markers.length === 0
           ? {}
           : {
-              markers: withoutNils(
-                text.markers.map((marker) =>
+              markers: text.markers
+                .map((marker) =>
                   switchType(marker)
                     .when(StyleMarker, (sm) =>
                       ensureType<StyleMarkerElement>({
@@ -108,8 +103,8 @@ export function tplToPlasmicElements(tpl: TplNode): PlasmicElement | undefined {
                       });
                     })
                     .result(),
-                ),
-              ),
+                )
+                .filter(isNonNil),
             }),
       };
     } else {

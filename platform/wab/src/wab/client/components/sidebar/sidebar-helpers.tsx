@@ -34,9 +34,9 @@ import {
   cx,
   ensure,
   ensureArray,
+  isNonNil,
   maybe,
   spawn,
-  withoutNils,
 } from "@/wab/shared/common";
 import { siteFinalStyleTokensAllDeps } from "@/wab/shared/core/site-style-tokens";
 import { parseCssNumericNew, roundedCssNumeric } from "@/wab/shared/css";
@@ -133,11 +133,13 @@ export function LabeledItem(props: {
       noContent={noContent}
       nesting={indentLabel ? "labelOnly" : undefined}
       contentAlignment={contentAlignment}
-      padding={withoutNils([
-        "noContent",
-        "noHorizontal",
-        alignment === "center" ? "noLabel" : undefined,
-      ])}
+      padding={(
+        [
+          "noContent",
+          "noHorizontal",
+          alignment === "center" ? "noLabel" : undefined,
+        ] as const
+      ).filter(isNonNil)}
       withIcon={!!icon}
       icon={icon}
       menu={menu}

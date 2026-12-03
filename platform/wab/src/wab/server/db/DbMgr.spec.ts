@@ -39,7 +39,7 @@ import {
 } from "@/wab/shared/ApiSchema";
 import { AccessLevel } from "@/wab/shared/EntUtil";
 import { ApiCmsQuery, FilterClause } from "@/wab/shared/api/cms";
-import { ensure, filterMapTruthy } from "@/wab/shared/common";
+import { ensure, isTruthy } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { Request, Response } from "express-serve-static-core";
 import L from "lodash";
@@ -1203,10 +1203,11 @@ describe("DbMgr", () => {
   it("can get indirectly associated users for a team", () =>
     withDb(async (sudo, [user1, user2, user3], [db1], project) => {
       async function expectEffectiveTeam(users: User[]) {
-        const effectiveUserIds = filterMapTruthy(
-          await db1().getEffectiveUsersForTeam(team.id, false),
-          (u) => u.userId,
-        );
+        const effectiveUserIds = (
+          await db1().getEffectiveUsersForTeam(team.id, false)
+        )
+          .map((u) => u.userId)
+          .filter(isTruthy);
         const effectiveUsers = await db1().getUsersById(effectiveUserIds);
         expect(L.sortBy(effectiveUsers.map((u) => u.email))).toEqual(
           L.sortBy(users.map((u) => u.email)),

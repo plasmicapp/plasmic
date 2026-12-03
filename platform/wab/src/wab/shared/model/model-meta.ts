@@ -1,8 +1,8 @@
 import {
   assert,
   ensure,
-  filterMapTruthy,
   isEqualWithoutKeys,
+  isTruthy,
   multimap,
   tuple,
 } from "@/wab/shared/common";
@@ -150,10 +150,9 @@ export class MetaRuntime {
       this.schema.map((cls: Class) => tuple(cls.name, cls)),
     );
     this.class2subclasses = multimap(
-      filterMapTruthy(
-        schema,
-        (cls) => cls.base && tuple(this.clsByName[cls.base], cls),
-      ),
+      schema
+        .map((cls) => cls.base && tuple(this.clsByName[cls.base], cls))
+        .filter(isTruthy),
     );
 
     this.initializers = Object.fromEntries(

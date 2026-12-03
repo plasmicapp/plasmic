@@ -1,4 +1,4 @@
-import { ensure, ensureTruthy } from "@/wab/shared/common";
+import { assert, ensure } from "@/wab/shared/common";
 import L from "lodash";
 import urljoin from "url-join";
 
@@ -40,7 +40,8 @@ export function getPublicUrl() {
       PUBLIC_URL = process.env.REACT_APP_PUBLIC_URL ?? "http://localhost:3003";
     }
   }
-  return ensureTruthy(PUBLIC_URL!).replace(/\/$/, "");
+  assert(PUBLIC_URL, "Studio public URL must be non-empty");
+  return PUBLIC_URL.replace(/\/$/, "");
 }
 
 export function getStaticUrl() {

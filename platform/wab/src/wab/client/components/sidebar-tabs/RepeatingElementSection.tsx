@@ -11,7 +11,7 @@ import PlusIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Plus";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { isBaseVariant } from "@/wab/shared/Variants";
 import { toVarName } from "@/wab/shared/codegen/util";
-import { ensure, uniqueName, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, uniqueName } from "@/wab/shared/common";
 import { extractValueSavedFromDataPicker } from "@/wab/shared/core/exprs";
 import { mkVar } from "@/wab/shared/core/lang";
 import { tryGetTplOwnerComponent } from "@/wab/shared/core/tpls";
@@ -158,7 +158,7 @@ export const RepeatingElementSection = observer(function (props: {
                   // Ensure element name doesn't collide with index name
                   dataRep.element = mkVar(
                     uniqueName(
-                      withoutNils([dataRep.index?.name]),
+                      [dataRep.index?.name].filter(isNonNil),
                       newElementName || defaultElementName,
                       {
                         separator: "",

@@ -6,7 +6,7 @@ import { AppCtx } from "@/wab/client/app-ctx";
 import { isExpectedApiError } from "@/wab/client/observability/expected-errors";
 import type { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { UserError } from "@/wab/shared/UserError";
-import { CustomError, hackyCast, withoutFalsy } from "@/wab/shared/common";
+import { CustomError, hackyCast, isTruthy } from "@/wab/shared/common";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
 import { getMaximumTier } from "@/wab/shared/pricing/pricing-utils";
 import * as Sentry from "@sentry/browser";
@@ -28,7 +28,7 @@ export function initSentryBrowser(opts: {
   Sentry.init({
     dsn: opts.dsn,
     release: opts.commitHash,
-    integrations: withoutFalsy([
+    integrations: [
       new Integrations.Dedupe(),
       opts.posthog &&
         new opts.posthog.SentryIntegration(
@@ -36,7 +36,7 @@ export function initSentryBrowser(opts: {
           opts.orgId,
           opts.projId,
         ),
-    ]),
+    ].filter(isTruthy),
     ignoreErrors: ERROR_PATTERNS_TO_IGNORE,
     beforeSend(event, hint) {
       if (
@@ -111,9 +111,9 @@ export function initSentryBrowser(opts: {
       ) {
         event.tags.tier = "plasmic";
       } else {
-        const userTiers = withoutFalsy(
-          appCtx?.teams.map((t) => t.featureTier?.name) ?? [],
-        );
+        const userTiers = (
+          appCtx?.teams.map((t) => t.featureTier?.name) ?? []
+        ).filter(isTruthy);
         event.tags.tier = getMaximumTier(userTiers);
       }
 

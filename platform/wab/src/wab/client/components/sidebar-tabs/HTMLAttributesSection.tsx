@@ -20,7 +20,7 @@ import TriangleBottomIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Tr
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { isAllowedDefaultExprForPropType } from "@/wab/shared/code-components/code-components";
 import { arrayRemove } from "@/wab/shared/collections";
-import { ensure, spawn, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, spawn } from "@/wab/shared/common";
 import {
   clone,
   codeLit,
@@ -276,7 +276,7 @@ function isRequiredAttr(tag: string, attr: string) {
 function getEditableTagParams(viewCtx: ViewCtx, tpl: TplTag) {
   const attrs = getEditableTagAttrs(viewCtx, tpl).sort();
   const params = keyBy(viewCtx.tagMeta().paramsForTag(tpl.tag), (p) => p.name);
-  return withoutNils(attrs.map((a) => params[a]));
+  return attrs.map((a) => params[a]).filter(isNonNil);
 }
 
 /**

@@ -27,8 +27,8 @@ import {
   arrayEqIgnoreOrder,
   assert,
   ensure,
+  isNonNil,
   isTruthy,
-  withoutNils,
 } from "@/wab/shared/common";
 import { clone } from "@/wab/shared/core/exprs";
 import { inheritableTypographyCssProps } from "@/wab/shared/core/style-props";
@@ -779,8 +779,8 @@ export class EffectiveVariantSetting {
 
   getArgSource(param: Param): ArgSource[] | undefined {
     const vsettings = this.variantSettings;
-    const argSource = withoutNils(
-      vsettings.map((vs) => {
+    const argSource = vsettings
+      .map((vs) => {
         const arg = vs.args.find((a) => a.param === param);
         if (arg) {
           return {
@@ -791,15 +791,15 @@ export class EffectiveVariantSetting {
           };
         }
         return undefined;
-      }),
-    );
+      })
+      .filter(isNonNil);
     return argSource.length > 0 ? argSource : undefined;
   }
 
   getColumnsConfigSource(): ColumnsConfigSource[] | undefined {
     const vsettings = this.variantSettings;
-    const sources = withoutNils(
-      vsettings.map((vs) => {
+    const sources = vsettings
+      .map((vs) => {
         if (vs.columnsConfig) {
           return {
             type: "columnsConfig" as const,
@@ -810,8 +810,8 @@ export class EffectiveVariantSetting {
           };
         }
         return undefined;
-      }),
-    );
+      })
+      .filter(isNonNil);
     return sources.length > 0 ? sources : undefined;
   }
 
@@ -821,8 +821,8 @@ export class EffectiveVariantSetting {
 
   getVisibilitySource(): VisibilitySource[] | undefined {
     const vsettings = this.variantSettings;
-    const sources = withoutNils(
-      vsettings.map((vs) => {
+    const sources = vsettings
+      .map((vs) => {
         if (hasVisibilitySetting(vs)) {
           return {
             type: "visibility" as const,
@@ -832,8 +832,8 @@ export class EffectiveVariantSetting {
         } else {
           return undefined;
         }
-      }),
-    );
+      })
+      .filter(isNonNil);
     return sources.length > 0 ? sources : undefined;
   }
 

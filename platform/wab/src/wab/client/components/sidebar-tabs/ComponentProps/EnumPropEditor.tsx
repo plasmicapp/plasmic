@@ -1,6 +1,6 @@
 import { ValueSetState } from "@/wab/client/components/sidebar/sidebar-helpers";
 import StyleSelect from "@/wab/client/components/style-controls/StyleSelect";
-import { ensureArray, filterMapTruthy } from "@/wab/shared/common";
+import { ensureArray, isTruthy } from "@/wab/shared/common";
 import { ChoiceOptions, ChoiceValue } from "@plasmicapp/host";
 import { Select } from "antd";
 import { isArray, isObject } from "lodash";
@@ -148,30 +148,32 @@ export function EnumPropEditor<T extends ChoiceValue>(props: {
 
   const options = React.useMemo(
     () => [
-      ...filterMapTruthy(propOptions, (option) =>
-        typeof option === "string" || typeof option === "number"
-          ? {
-              value: option.toString(),
-              label: option.toString(),
-              isDisabled: false,
-            }
-          : isObject(option) && "value" in option
+      ...propOptions
+        .map((option) =>
+          typeof option === "string" || typeof option === "number"
             ? {
-                value: option.value,
-                label: option.label,
-                isDisabled: option.isDisabled,
+                value: option.toString(),
+                label: option.toString(),
+                isDisabled: false,
               }
-            : isObject(option) && "values" in option
+            : isObject(option) && "value" in option
               ? {
+                  value: option.value,
                   label: option.label,
-                  values: option.values.map((v) => ({
-                    label: v.label,
-                    value: v.value,
-                    isDisabled: v.isDisabled,
-                  })),
+                  isDisabled: option.isDisabled,
                 }
-              : null,
-      ),
+              : isObject(option) && "values" in option
+                ? {
+                    label: option.label,
+                    values: option.values.map((v) => ({
+                      label: v.label,
+                      value: v.value,
+                      isDisabled: v.isDisabled,
+                    })),
+                  }
+                : null,
+        )
+        .filter(isTruthy),
       ...(onDelete ? [UNSET_SELECT] : []),
     ],
     [propOptions, onDelete],

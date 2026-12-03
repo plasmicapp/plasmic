@@ -221,6 +221,7 @@ function TeamBilling_(props: TeamBillingProps, ref: HTMLElementRefOf<"div">) {
       seatsUsed={`${seatsUsed}`}
       seatsPurchased={`${team.seats ?? appCtx.appConfig.freeTier.maxUsers}`}
       changeCreditCardButton={{
+        disabled,
         onClick: async () => {
           await updateCreditCard();
         },

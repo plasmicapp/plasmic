@@ -77,14 +77,14 @@ import {
   assert,
   ensure,
   ensureInstance,
-  filterFalsy,
   hackyCast,
+  isNonNil,
   isOneOf,
+  isTruthy,
   maybe,
   swallow,
   switchType,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { inferPropTypeFromParam } from "@/wab/shared/component-props";
 import { getContextDependentValue } from "@/wab/shared/context-dependent-value";
@@ -632,7 +632,7 @@ function PropEditorRowWrapper_(props: {
 }
 
 const isMenuEmpty = (menu: React.ReactElement) => {
-  return filterFalsy(menu.props.children).length === 0;
+  return menu.props.children.filter(isTruthy).length === 0;
 };
 
 export type HighlightOptions = {
@@ -1763,7 +1763,7 @@ function PropEditorRow_(
   return (
     <PropValueEditorContext.Provider
       value={{
-        paramOwnerNames: withoutNils([
+        paramOwnerNames: [
           tpl.name,
           isKnownTplComponent(tpl)
             ? getComponentDisplayName(tpl.component)
@@ -1771,7 +1771,7 @@ function PropEditorRow_(
           owningComponent
             ? getComponentDisplayName(owningComponent)
             : undefined,
-        ]),
+        ].filter(isNonNil),
         tpl,
         viewCtx,
         componentPropValues: componentPropValues ?? {},

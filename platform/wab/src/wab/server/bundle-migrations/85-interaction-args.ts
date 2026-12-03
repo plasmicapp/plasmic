@@ -5,7 +5,7 @@ import {
 import { UnbundledMigrationFn } from "@/wab/server/db/BundleMigrator";
 import { Bundler } from "@/wab/shared/bundler";
 import { arrayRemove } from "@/wab/shared/collections";
-import { ensureArray, withoutNils } from "@/wab/shared/common";
+import { ensureArray, isNonNil } from "@/wab/shared/common";
 import { findVariantSettingsUnderTpl } from "@/wab/shared/core/tpls";
 import {
   isKnownCustomCode,
@@ -73,11 +73,11 @@ export const migrate: UnbundledMigrationFn = async (bundle, db, entity) => {
                 const variantNames = ensureArray(
                   JSON.parse(valueArg.expr.code),
                 );
-                const variants = withoutNils(
-                  variantNames.map((vname) =>
+                const variants = variantNames
+                  .map((vname) =>
                     component.variants.find((v) => v.name === vname),
-                  ),
-                );
+                  )
+                  .filter(isNonNil);
                 valueArg.expr = new VariantsRef({ variants });
               }
             }
@@ -90,11 +90,11 @@ export const migrate: UnbundledMigrationFn = async (bundle, db, entity) => {
                 const variantNames = ensureArray(
                   JSON.parse(variantArg.expr.code),
                 );
-                const variants = withoutNils(
-                  variantNames.map((vname) =>
+                const variants = variantNames
+                  .map((vname) =>
                     component.variants.find((v) => v.name === vname),
-                  ),
-                );
+                  )
+                  .filter(isNonNil);
                 variantArg.expr = new VariantsRef({ variants });
               }
             }

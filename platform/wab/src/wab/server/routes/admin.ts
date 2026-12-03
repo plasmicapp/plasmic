@@ -45,8 +45,8 @@ import { Bundle } from "@/wab/shared/bundler";
 import {
   ensure,
   ensureType,
+  isNonNil,
   uncheckedCast,
-  withoutNils,
 } from "@/wab/shared/common";
 import { isEnterprise } from "@/wab/shared/pricing/pricing-utils";
 import { PG_INTEGER_MAX } from "@/wab/shared/utils/pg-utils";
@@ -577,7 +577,7 @@ export async function getProjectBranchesMetadata(req: Request, res: Response) {
   });
   const project = await mgr.getProjectById(projectId);
   const commitGraph = await mgr.getCommitGraphForProject(projectId);
-  const usersIds = withoutNils(uniq(pkgVersions.map((v) => v.createdById)));
+  const usersIds = uniq(pkgVersions.map((v) => v.createdById)).filter(isNonNil);
   const users = await mgr.getUsersById(usersIds);
 
   res.json({

@@ -18,9 +18,9 @@ import {
 import {
   assert,
   ensure,
+  isNonNil,
   maybe,
   tuple,
-  withoutNils,
   xSetDefault,
 } from "@/wab/shared/common";
 import { getAnimationSequenceIdentifier } from "@/wab/shared/core/animation-sequences";
@@ -497,9 +497,9 @@ export class StyleMgr {
       // If A is using component from B which uses component from C, we would need to include Site C active theme as well.
       [
         ...site.themes,
-        ...withoutNils(
-          walkDependencyTree(site, "all").map((dep) => dep.site.activeTheme),
-        ),
+        ...walkDependencyTree(site, "all")
+          .map((dep) => dep.site.activeTheme)
+          .filter(isNonNil),
       ],
       site.imageAssets,
       site.activeTheme ?? null,

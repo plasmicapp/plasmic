@@ -1,7 +1,6 @@
 import { PropsOf } from "@/wab/commons/ComponentTypes";
 import {
   assert,
-  check,
   ensure,
   ensureArray,
   ensureHTMLElt,
@@ -294,7 +293,7 @@ export function uncontrollable<
 }
 export function findDOMElt(x: any): Element | null {
   const res = ReactDOM.findDOMNode(x) as Element | null;
-  check(!res || L.isElement(res));
+  assert(!res || L.isElement(res), "Expected a DOM element");
   return res;
 }
 

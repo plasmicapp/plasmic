@@ -31,7 +31,7 @@ import {
   toClassName,
   toJsIdentifier,
 } from "@/wab/shared/codegen/util";
-import { tuple, withoutNils } from "@/wab/shared/common";
+import { isNonNil, tuple } from "@/wab/shared/common";
 import { defaultStyleClassNames } from "@/wab/shared/core/styles";
 import {
   isTplCodeComponent,
@@ -294,7 +294,7 @@ export function serializeClassNames(
   }
 
   if (additionalClassExpr) {
-    unconditionalClassExprs.push(...withoutNils(additionalClassExpr));
+    unconditionalClassExprs.push(...additionalClassExpr.filter(isNonNil));
   }
 
   return serializeClassNamesCall(
@@ -355,16 +355,16 @@ export function serializeComponentRootResetClasses(
     );
 
     unconditionalClassExprs.push(
-      ...withoutNils(
-        cssProjectDependencies.map((dep) =>
+      ...cssProjectDependencies
+        .map((dep) =>
           serializeGlobalCssClass(
             makePlasmicTokensClassName(
               dep.projectId as ProjectId,
               ctx.exportOpts,
             ),
           ),
-        ),
-      ),
+        )
+        .filter(isNonNil),
     );
 
     // Context global variants require className to render their CSS changes.

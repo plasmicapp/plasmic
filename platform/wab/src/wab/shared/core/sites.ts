@@ -32,13 +32,13 @@ import { Dict, arrayReplaceAt, arrayWithout } from "@/wab/shared/collections";
 import {
   assert,
   ensure,
+  isNonNil,
   maybe,
   mergeMaps,
   mkShortId,
   strictZip,
   switchType,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { ensureComponentArenaColsOrder } from "@/wab/shared/component-arenas";
 import { ColorFill } from "@/wab/shared/core/bg-styles";
@@ -809,13 +809,13 @@ export function cloneSite(fromSite: Site) {
   );
   const oldToNewArgType = new Map<ArgType, ArgType>(
     [
-      ...withoutNils(
-        [...oldToNewParam.entries()].map(([param1, param2]) =>
+      ...[...oldToNewParam.entries()]
+        .map(([param1, param2]) =>
           isKnownFunctionType(param1.type) && isKnownFunctionType(param2.type)
             ? ([param1.type, param2.type] as const)
             : null,
-        ),
-      ),
+        )
+        .filter(isNonNil),
       ...oldToNewCustomFunction,
     ].flatMap(([func1, func2]) => strictZip(func1.params, func2.params)),
   );

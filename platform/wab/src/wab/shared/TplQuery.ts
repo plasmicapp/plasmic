@@ -2,13 +2,12 @@ import { isReadonlyArray, tryArrayWithout } from "@/wab/shared/collections";
 import * as common from "@/wab/shared/common";
 import {
   assert,
-  check,
   clampedAt,
   ensure,
   ensureArray,
-  filterMapNils,
   insert,
   InvalidCodePathError,
+  isNonNil,
   maybe,
   only,
   remove,
@@ -305,7 +304,10 @@ export class TplQuery {
     const children = getChildren();
     const removedChildren = L.difference(origChildren, children);
     const actualNewChildren = L.difference(children, origChildren);
-    check(L.xor(actualNewChildren, newChildren).length === 0);
+    assert(
+      L.xor(actualNewChildren, newChildren).length === 0,
+      "Reordering children must preserve their membership",
+    );
 
     for (const child of removedChildren) {
       // Detach removed child from its current parent
@@ -580,10 +582,11 @@ export class TplQuery {
   }
 
   clear() {
-    common.check(
+    common.assert(
       this.nodes.every(
         (node) => isKnownTplTag(node) || isKnownTplComponent(node),
       ),
+      "Expected a tag or component",
     );
     for (const node of [...this.nodes]) {
       for (const child of $$$(node).children().toArray()) {
@@ -728,12 +731,14 @@ export class TplQuery {
   }
 
   parent() {
-    return $$$(filterMapNils(this.nodes, (n) => ensureKnownTplNode(n).parent));
+    return $$$(
+      this.nodes.map((n) => ensureKnownTplNode(n).parent).filter(isNonNil),
+    );
   }
 
   parentOrSlotSelection() {
     return $$$(
-      filterMapNils(this.nodes, (n) => getParentTplOrSlotSelection(n)),
+      this.nodes.map((n) => getParentTplOrSlotSelection(n)).filter(isNonNil),
     );
   }
 
@@ -812,9 +817,12 @@ export class TplQuery {
             () => `Expected tpl-backed SlotSelection`,
           )
         : wrapper;
-    common.check(this.nodes.length === 1);
-    common.check(wrappeds.length > 0);
-    common.check($$$(tplWrapper).children().isEmpty());
+    common.assert(this.nodes.length === 1, "Expected one wrapper");
+    common.assert(wrappeds.length > 0, "Expected a node to wrap");
+    common.assert(
+      $$$(tplWrapper).children().isEmpty(),
+      "Expected an empty wrapper",
+    );
     $$$(tplWrapper).tryRemove({ deep: true });
     const wrapped = wrappeds[0];
 
@@ -942,7 +950,7 @@ export class TplQuery {
   }
 
   getSlotArgForParam(param: Param) {
-    check(this.isSlotParam(param));
+    assert(this.isSlotParam(param), "Expected a slot parameter");
     return getSlotArgs(this.getTplComponent()).find(
       (arg) => arg.param === param,
     );
@@ -984,8 +992,7 @@ export class TplQuery {
   }
 
   delSlotArg(argName) {
-    check(this.isSlot(argName));
-    return check(this.tryDelSlotArg(argName));
+    return this.tryDelSlotArg(argName);
   }
 
   setSlotArg(argName, expr: Expr) {
@@ -997,7 +1004,7 @@ export class TplQuery {
     expr: Expr,
     opts?: { skipCycleCheck?: boolean },
   ) {
-    check(this.isSlotParam(param));
+    assert(this.isSlotParam(param), "Expected a slot parameter");
     return this.updateSlotArgForParam(
       param,
       (arg) => {
@@ -1034,7 +1041,7 @@ export class TplQuery {
     func: (arg: Arg) => UpdateSlotArgSpec,
     opts: { deepRemove: boolean; skipCycleCheck?: boolean },
   ) {
-    check(this.isSlotParam(param));
+    assert(this.isSlotParam(param), "Expected a slot parameter");
     const maybeArg = this.getSlotArgForParam(param);
     const arg =
       maybeArg != null ? maybeArg : new Arg({ param, expr: null as any });
@@ -1055,7 +1062,7 @@ export class TplQuery {
   }
 
   tryDelSlotArg(argName) {
-    check(this.isSlot(argName));
+    assert(this.isSlot(argName), "Expected a slot");
     const vs = this.getBaseComponentVariantSetting();
     vs.args = vs.args.filter((arg) => arg.param.variable.name !== argName);
     return vs.args;

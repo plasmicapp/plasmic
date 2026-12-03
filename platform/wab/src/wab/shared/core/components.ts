@@ -55,8 +55,8 @@ import {
   checkUnique,
   ensure,
   ensureInstance,
-  filterFalsy,
   insert,
+  isTruthy,
   mergeMaps,
   mkShortId,
   strictZip,
@@ -682,10 +682,6 @@ export function cloneComponent(
     oldToNewVar.set(p.variable, newParam.variable);
     const oldTypes = findTypes(p.type);
     const newTypes = findTypes(newParam.type);
-    ensure(
-      oldTypes.length === newTypes.length,
-      "Every old type should be mapped to a new type",
-    );
     strictZip(oldTypes, newTypes).forEach(([oldType, newType]) =>
       oldToNewType.set(oldType, newType),
     );
@@ -1034,30 +1030,23 @@ export function findObjectsUsedInExprs(
     info.usesUnknownDollarVarKeys.$props || info.usesUnknownDollarVarKeys.$state
       ? component.params
       : uniq(
-          filterFalsy(
-            [
-              ...info.usedDollarVarKeys.$props,
-              ...info.usedDollarVarKeys.$state,
-            ].map((key) => getParamByVarName(component, key)),
-          ),
+          [...info.usedDollarVarKeys.$props, ...info.usedDollarVarKeys.$state]
+            .map((key) => getParamByVarName(component, key))
+            .filter(isTruthy),
         );
   const queries = info.usesUnknownDollarVarKeys.$queries
     ? component.dataQueries
     : uniq(
-        filterFalsy(
-          [...info.usedDollarVarKeys.$queries].map((key) =>
-            getComponentDataQueryByVarName(component, key),
-          ),
-        ),
+        [...info.usedDollarVarKeys.$queries]
+          .map((key) => getComponentDataQueryByVarName(component, key))
+          .filter(isTruthy),
       );
   const serverQueries = info.usesUnknownDollarVarKeys.$q
     ? component.serverQueries
     : uniq(
-        filterFalsy(
-          [...info.usedDollarVarKeys.$q].map((key) =>
-            getComponentServerQueryByVarName(component, key),
-          ),
-        ),
+        [...info.usedDollarVarKeys.$q]
+          .map((key) => getComponentServerQueryByVarName(component, key))
+          .filter(isTruthy),
       );
 
   return { params, queries, serverQueries, vars: [...info.usedFreeVars] };
@@ -1621,15 +1610,14 @@ export function extractComponent({
 
   // Create props for dataRep vars that are being used in tree rooted in tpl.
   // Since tpl was already replaced with tplComponent, we go up the tplComponent tree.
-  const reps = filterFalsy(
-    Tpls.ancestorsUp(tplComponent).map(
-      (t) => isTplVariantable(t) && t.vsettings[0].dataRep,
-    ),
-  );
+  const reps = Tpls.ancestorsUp(tplComponent)
+    .map((t) => isTplVariantable(t) && t.vsettings[0].dataRep)
+    .filter(isTruthy);
   const dataRepVars = new Set<string>(
-    filterFalsy(reps.flatMap((r) => [r.element.name, r.index?.name])).map((v) =>
-      toVarName(v),
-    ),
+    reps
+      .flatMap((r) => [r.element.name, r.index?.name])
+      .filter(isTruthy)
+      .map((v) => toVarName(v)),
   );
   for (const varName of varsUsedInExprs) {
     if (!dataRepVars.has(varName)) {

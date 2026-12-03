@@ -1,6 +1,6 @@
 import { elementSchemaToTplAndLogErrors } from "@/wab/client/code-components/code-components";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import {
   CodeComponent,
   getComponentDisplayName,
@@ -22,8 +22,8 @@ export const getComponentPresets = computedFn(function getComponentPresets(
 ): Preset[] {
   const meta = studioCtx.getCodeComponentMeta(component);
   const schemas = meta?.templates ?? {};
-  return withoutNils(
-    [...Object.entries(schemas)].map(([name, template]): Preset | undefined => {
+  return [...Object.entries(schemas)]
+    .map(([name, template]): Preset | undefined => {
       if (typeof template !== "object") {
         notification.error({
           message: "Type error while registering code templates",
@@ -56,6 +56,6 @@ export const getComponentPresets = computedFn(function getComponentPresets(
         screenshot: template.previewImg,
         tpl,
       };
-    }),
-  );
+    })
+    .filter(isNonNil);
 });

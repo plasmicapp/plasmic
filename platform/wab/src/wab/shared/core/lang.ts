@@ -1,8 +1,8 @@
 import {
-  assertNever,
   mkShortId,
   switchType,
   unexpected,
+  unreachable,
 } from "@/wab/shared/common";
 import * as exprs from "@/wab/shared/core/exprs";
 import { UNINITIALIZED_VALUE } from "@/wab/shared/core/sites";
@@ -254,7 +254,7 @@ export function mkParam(opts: mkParamProps<Param, ParamTypes>) {
       });
     }
     default:
-      assertNever(opts.paramType);
+      unreachable(opts.paramType);
       unexpected();
   }
 }

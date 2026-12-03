@@ -9,7 +9,7 @@ import {
 import type { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { isSlotVar } from "@/wab/shared/SlotUtils";
 import { getBaseVariant } from "@/wab/shared/Variants";
-import { assertNever, ensure, ensureInstance } from "@/wab/shared/common";
+import { ensure, ensureInstance, unreachable } from "@/wab/shared/common";
 import { inferPropTypeFromParam } from "@/wab/shared/component-props";
 import {
   clone,
@@ -86,7 +86,7 @@ export function modelBindingTarget(
       case "collection":
         return vs?.dataRep?.collection;
       default:
-        return assertNever(field);
+        return unreachable(field);
     }
   };
   const identity = bindingTarget(viewCtx, tpl, combo, fieldKey, read);
@@ -159,7 +159,7 @@ export function modelBindingTarget(
           ensureInstance(expr, CustomCode, ObjectPath);
         break;
       default:
-        assertNever(field);
+        unreachable(field);
     }
   };
   return {

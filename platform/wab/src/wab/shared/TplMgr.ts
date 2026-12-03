@@ -76,10 +76,10 @@ import {
 import {
   arrayEqIgnoreOrder,
   assert,
-  check,
   ensure,
   ensureArray,
   ensureArrayOfInstances,
+  isNonNil,
   leftZip,
   maybe,
   maybeInstance,
@@ -87,7 +87,6 @@ import {
   strictFind,
   tuple,
   uniqueName,
-  withoutNils,
   xDifference,
   xGroupBy,
 } from "@/wab/shared/common";
@@ -1066,7 +1065,7 @@ export class TplMgr {
   }
 
   delArg(tpl: TplComponent, vs: VariantSetting, argVar: Var) {
-    return check(this.tryDelArg(tpl, vs, argVar));
+    return this.tryDelArg(tpl, vs, argVar);
   }
 
   tryDelArg(tpl: TplComponent, vs: VariantSetting, argVar: Var) {
@@ -1352,8 +1351,8 @@ export class TplMgr {
       (c) => c.serverQueries,
     );
     const removedUuidToReplacement = new Map(
-      withoutNils(
-        removedQueries.map((removed) => {
+      removedQueries
+        .map((removed) => {
           const id = serverQueryId(removed);
           const replacement = id
             ? survivingQueries.find((q) => serverQueryId(q) === id)
@@ -1361,8 +1360,8 @@ export class TplMgr {
           return replacement
             ? ([removed.uuid, replacement] as const)
             : undefined;
-        }),
-      ),
+        })
+        .filter(isNonNil),
     );
     const removedUuids = new Set(removedQueries.map((q) => q.uuid));
     const queryInvalidationExprs = findQueryInvalidationExprWithRefs(
@@ -1370,8 +1369,8 @@ export class TplMgr {
       [...removedUuids],
     );
     queryInvalidationExprs.forEach(({ expr }) => {
-      expr.invalidationQueries = withoutNils(
-        expr.invalidationQueries.map((key) => {
+      expr.invalidationQueries = expr.invalidationQueries
+        .map((key) => {
           if (typeof key === "string" || !removedUuids.has(key.ref.uuid)) {
             return key;
           }
@@ -1381,8 +1380,8 @@ export class TplMgr {
           }
           key.ref = replacement;
           return key;
-        }),
-      );
+        })
+        .filter(isNonNil);
     });
   }
 
@@ -2469,12 +2468,11 @@ export class TplMgr {
     component: Component,
     nodeToExclude?: TplNamable,
   ): string[] {
-    return withoutNils(
-      flattenTpls(component.tplTree)
-        .filter(isTplNamable)
-        .filter((n) => n !== nodeToExclude)
-        .map((n) => n.name),
-    );
+    return flattenTpls(component.tplTree)
+      .filter(isTplNamable)
+      .filter((n) => n !== nodeToExclude)
+      .map((n) => n.name)
+      .filter(isNonNil);
   }
 
   getExistingParamNames(
@@ -2631,12 +2629,12 @@ export class TplMgr {
         (v) => v.uuid,
       );
       newFrame.pinnedVariants = Object.fromEntries(
-        withoutNils(
-          Object.entries(newFrame.pinnedVariants).map(([key, val]) => {
+        Object.entries(newFrame.pinnedVariants)
+          .map(([key, val]) => {
             const newVariant = res.oldToNewVariant.get(oldVariantsByUuid[key]);
             return newVariant ? tuple(newVariant.uuid, val) : undefined;
-          }),
-        ),
+          })
+          .filter(isNonNil),
       );
     }
     ensureVariantSetting(newFrame.container, [this.site().globalVariant]);

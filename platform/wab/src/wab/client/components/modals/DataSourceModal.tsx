@@ -16,7 +16,7 @@ import {
   ListAuthIntegrationsResponse,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
-import { ensure, notNil } from "@/wab/shared/common";
+import { ensure, isNonNil } from "@/wab/shared/common";
 import {
   DataSourceType,
   getAllPublicDataSourceMetas,
@@ -495,7 +495,7 @@ export function DataSourceModal({
             isDisabled={isDisabled}
           />
         )}
-        {sourceMeta && (!hasOauthIntegration || notNil(integrationList)) && (
+        {sourceMeta && (!hasOauthIntegration || isNonNil(integrationList)) && (
           <>
             <CredentialsAndSettingsSection
               form={form}

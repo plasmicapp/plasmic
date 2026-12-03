@@ -8,10 +8,10 @@ import { toVarName } from "@/wab/shared/codegen/util";
 import { isReadonlyArray } from "@/wab/shared/collections";
 import {
   ensure,
+  isNonNil,
   mkShortId,
   tuple,
   unexpected,
-  withoutNils,
 } from "@/wab/shared/common";
 import { DependencyWalkScope } from "@/wab/shared/core/project-deps";
 import { siteFinalStyleTokensOfType } from "@/wab/shared/core/site-style-tokens";
@@ -357,15 +357,15 @@ export function tryParseAllTokenRefs(
   str: string,
   tokens: StyleToken[] | Record<string, StyleToken>,
 ) {
-  return withoutNils(
-    extractAllReferencedTokenIds(str).map((id) => {
+  return extractAllReferencedTokenIds(str)
+    .map((id) => {
       if (L.isArray(tokens)) {
         return tokens.find((t) => t.uuid === id);
       } else {
         return Object.hasOwn(tokens, id) ? tokens[id] : undefined;
       }
-    }),
-  );
+    })
+    .filter(isNonNil);
 }
 
 export function extractAllReferencedTokenIds(str: string) {

@@ -17,7 +17,7 @@ import TextInputIcon from "@/wab/client/plasmic/plasmic_kit_design_system/Plasmi
 import VariantIcon from "@/wab/client/plasmic/plasmic_kit_design_system/PlasmicIcon__Variant";
 import RocketsvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__RocketSvg";
 import { MIXIN_CAP } from "@/wab/shared/Labels";
-import { ensure, withoutNils, xSetDefault } from "@/wab/shared/common";
+import { ensure, isNonNil, xSetDefault } from "@/wab/shared/common";
 import { SplitType } from "@/wab/shared/core/splits";
 import type {
   ChangeLogEntry,
@@ -199,8 +199,8 @@ export const SplitStatusUpdateSummarySection = observer(
       }
     };
     const splitTypesChanged = uniq(
-      withoutNils(
-        diffs.map((f) => {
+      diffs
+        .map((f) => {
           if (
             f.description === "split-status-update" &&
             f.newValue?.type === "Split Status"
@@ -208,8 +208,8 @@ export const SplitStatusUpdateSummarySection = observer(
             return getTypeText(f.newValue.splitType);
           }
           return null;
-        }),
-      ),
+        })
+        .filter(isNonNil),
     ).sort();
     if (splitTypesChanged.length === 0) {
       return null;

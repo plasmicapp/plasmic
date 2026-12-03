@@ -1,9 +1,9 @@
 import {
   assert,
   ensure,
+  isNonNil,
   removeWhere,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   getCssInitial,
@@ -534,7 +534,7 @@ export class Stop {
       this.dim.unit !== STOP_DIM_MISSING_IDENTIFIER,
       `Dim.unit cannot be ${STOP_DIM_MISSING_IDENTIFIER}.`,
     );
-    return withoutNils(tuple(this.color, this.dim.showCss())).join(" ");
+    return tuple(this.color, this.dim.showCss()).filter(isNonNil).join(" ");
   }
 }
 

@@ -3,12 +3,12 @@ import { arrayReversed } from "@/wab/shared/collections";
 import {
   assert,
   ensure,
+  isNonNil,
   last,
   mkShortId,
   pairwise,
   setEquals,
   switchType,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   deriveDefaultFrameSize,
@@ -241,26 +241,25 @@ export function getArenaFrames(
   arena: AnyArena | null | undefined,
   includeAll = false,
 ): ArenaFrame[] {
-  return withoutNils(
-    switchType(arena)
-      .when(Arena, (it) => it.children)
-      .when([ComponentArena, PageArena], (it) => {
-        if (includeAll) {
-          return [
-            it._focusedFrame,
+  return switchType(arena)
+    .when(Arena, (it) => it.children)
+    .when([ComponentArena, PageArena], (it) => {
+      if (includeAll) {
+        return [
+          it._focusedFrame,
+          ...getArenaFramesInGrid(it.matrix),
+          ...getArenaFramesInGrid(it.customMatrix),
+        ];
+      }
+      return it._focusedFrame
+        ? [it._focusedFrame]
+        : [
             ...getArenaFramesInGrid(it.matrix),
             ...getArenaFramesInGrid(it.customMatrix),
           ];
-        }
-        return it._focusedFrame
-          ? [it._focusedFrame]
-          : [
-              ...getArenaFramesInGrid(it.matrix),
-              ...getArenaFramesInGrid(it.customMatrix),
-            ];
-      })
-      .elseUnsafe(() => []),
-  );
+    })
+    .elseUnsafe(() => [])
+    .filter(isNonNil);
 }
 
 export const getArenaFrameDesc = (

@@ -21,17 +21,16 @@ import {
   UserId,
 } from "@/wab/shared/ApiSchema";
 import { accessLevelRank } from "@/wab/shared/EntUtil";
-import { ensure, withoutNils, xGroupBy } from "@/wab/shared/common";
+import { ensure, isNonNil, xGroupBy } from "@/wab/shared/common";
 import { Connection } from "typeorm";
 
 function getUniqueUsersWithCommentAccess(permissions: Permission[]): User[] {
-  const users = withoutNils(
-    permissions
-      .filter(
-        (p) => accessLevelRank(p.accessLevel) >= accessLevelRank("commenter"),
-      )
-      .map((permission) => permission.user),
-  );
+  const users = permissions
+    .filter(
+      (p) => accessLevelRank(p.accessLevel) >= accessLevelRank("commenter"),
+    )
+    .map((permission) => permission.user)
+    .filter(isNonNil);
   return [...new Map(users.map((user) => [user.id, user])).values()];
 }
 

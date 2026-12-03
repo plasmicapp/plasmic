@@ -8,10 +8,13 @@ import {
   arrayEq,
   assert,
   ensure,
+  intersectSets,
   isJsonScalar,
   isLiteralObject,
+  isNonNil,
   isPrimitive,
   maybe,
+  mergeSets,
   mkShortId,
   pathGet,
   sortBy,
@@ -20,11 +23,8 @@ import {
   tuple,
   unexpected,
   uniqueName,
-  withoutNils,
   xGroupBy,
-  xIntersect,
   xKeyBy,
-  xUnion,
 } from "@/wab/shared/common";
 import {
   PageComponent,
@@ -576,9 +576,9 @@ export function getInstUpdates(
         const getKey = deriveKeyFunc(fieldMeta, bundler, { cls, field });
         const origMap = xKeyBy(origValue ?? [], getKey);
         const updatedMap = xKeyBy(updatedValue ?? [], getKey);
-        const allKeys = xUnion(
-          new Set(origMap.keys()),
+        const allKeys = mergeSets(
           new Set(updatedMap.keys()),
+          new Set(origMap.keys()),
         );
         for (const key of allKeys) {
           const origChild = origMap.get(key);
@@ -603,9 +603,9 @@ export function getInstUpdates(
         const getKey = deriveKeyFunc(fieldMeta, bundler, { cls, field });
         const origMap = xKeyBy(origValue ?? [], getKey);
         const updatedMap = xKeyBy(updatedValue ?? [], getKey);
-        const allKeys = xUnion(
-          new Set(origMap.keys()),
+        const allKeys = mergeSets(
           new Set(updatedMap.keys()),
+          new Set(origMap.keys()),
         );
         for (const key of allKeys) {
           const origChild = origMap.get(key);
@@ -1249,7 +1249,7 @@ export function getDirectConflicts({
                 const rightMap = xKeyBy(rightVal, getKey);
                 const leftSet = new Set(leftMap.keys());
                 const rightSet = new Set(rightMap.keys());
-                const commonMembers = xIntersect(leftSet, rightSet);
+                const commonMembers = intersectSets(leftSet, rightSet);
                 const ancSet = new Set(ancVal?.map(getKey) ?? []);
 
                 /**
@@ -1335,7 +1335,7 @@ export function getDirectConflicts({
               ) {
                 const leftKeys = new Set(Object.keys(leftVal));
                 const rightKeys = new Set(Object.keys(rightVal));
-                const commonKeys = [...xIntersect(leftKeys, rightKeys)];
+                const commonKeys = [...intersectSets(leftKeys, rightKeys)];
                 const leftKeysExclusive = difference(
                   [...leftKeys],
                   [...rightKeys],
@@ -1789,10 +1789,10 @@ function preFixTplNames(
       nodes: Object.fromEntries(
         nodes.map((node) => [bundler.addrOfUnsafe(node).iid, node]),
       ),
-      names: withoutNils([
+      names: [
         ...nodes.filter(isTplNamable).map((node) => node.name),
         ...params.map((param) => param.variable.name),
-      ]),
+      ].filter(isNonNil),
     };
   };
 

@@ -52,9 +52,9 @@ import {
   ensure,
   ensureArray,
   ensureInstance,
+  isNonNil,
   maybe,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   SQ,
@@ -182,11 +182,9 @@ function DndTentativeContainerMarker_(props: { viewCtx: ViewCtx }) {
   function getContainerRect(insertion: InsertionSpec) {
     if (insertion.type === "SiblingInsertion") {
       const containerVal = getContainerVal(insertion);
-      const dom = withoutNils(
-        ensureArray(
-          vc.renderState.sel2dom(containerVal as ValNode, vc.canvasCtx),
-        ),
-      );
+      const dom = ensureArray(
+        vc.renderState.sel2dom(containerVal as ValNode, vc.canvasCtx),
+      ).filter(isNonNil);
       if (dom.length === 0) {
         return undefined;
       }
@@ -1347,8 +1345,8 @@ export class NodeTargeter {
     );
     const adoptees: Adoptee[] = noAdopt
       ? []
-      : withoutNils(
-          nodeBoxes.map((nb) => {
+      : nodeBoxes
+          .map((nb) => {
             if (
               (nb.selectable instanceof ValTag ||
                 nb.selectable instanceof ValComponent) &&
@@ -1365,8 +1363,8 @@ export class NodeTargeter {
             } else {
               return undefined;
             }
-          }),
-        );
+          })
+          .filter(isNonNil);
 
     // // Even though we allow the root to be a parent in this special way, we
     // // choose not to highlight it.

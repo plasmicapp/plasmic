@@ -3,12 +3,12 @@ import { shouldBypassS3, uploadFilesToS3 } from "@/wab/server/util/s3-util";
 import { ComponentReference } from "@/wab/server/workers/codegen";
 import { LoaderEsbuildFatalError } from "@/wab/shared/ApiErrors/errors";
 import {
-  asyncTimeout,
+  delay,
   ensure,
+  isNonNil,
   mkShortUuid,
   omitNils,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import * as Sentry from "@sentry/node";
 import { promises as fs } from "fs";
@@ -45,7 +45,7 @@ export function buildMissingComponentErrors(
   const projects = uniqBy(
     [
       ...errors.map((err) => err.importingComponent),
-      ...withoutNils(errors.map((err) => err.missingComponent)),
+      ...errors.map((err) => err.missingComponent).filter(isNonNil),
     ],
     (c) => c.projectId,
   );
@@ -178,7 +178,7 @@ export async function checkEsbuildFatalError(msg: string) {
 
   if (isFatal) {
     Sentry.captureException(new LoaderEsbuildFatalError(msg));
-    await asyncTimeout(1000); // Give some time for the error to be logged
+    await delay(1000); // Give some time for the error to be logged
     process.exit(1); // Exit the process to force a restart
   }
 }

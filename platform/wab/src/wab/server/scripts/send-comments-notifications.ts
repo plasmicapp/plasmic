@@ -29,7 +29,7 @@ import {
   extractMentionedEmails,
   hasUserParticipatedInThread,
 } from "@/wab/shared/comments-utils";
-import { ensure, withoutNils, xGroupBy, xMapValues } from "@/wab/shared/common";
+import { ensure, isNonNil, xGroupBy, xMapValues } from "@/wab/shared/common";
 
 const COMMENTS_NOTIFICATION_LOCK = "comments_notification_lock";
 
@@ -457,13 +457,12 @@ function filterOutUserCommentThreads(
 export function getUniqueUsersWithCommentAccess(
   permissions: Permission[],
 ): User[] {
-  const users = withoutNils(
-    permissions
-      .filter(
-        (p) => accessLevelRank(p.accessLevel) >= accessLevelRank("commenter"),
-      )
-      .map((permission) => permission.user),
-  );
+  const users = permissions
+    .filter(
+      (p) => accessLevelRank(p.accessLevel) >= accessLevelRank("commenter"),
+    )
+    .map((permission) => permission.user)
+    .filter(isNonNil);
   return [...new Map(users.map((user) => [user.id, user])).values()];
 }
 

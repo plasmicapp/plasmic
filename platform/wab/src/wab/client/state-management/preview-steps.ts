@@ -18,7 +18,7 @@ import {
   TplComponent,
   TplTag,
 } from "@/wab/shared/model/classes";
-import { isValidJavaScriptCode, parseJsCode } from "@/wab/shared/parser-utils";
+import { parseJsCode } from "@/wab/shared/parser-utils";
 import { matchesQueryCacheKey } from "@plasmicapp/data-sources";
 import { ancestor as traverse } from "acorn-walk";
 import { notification } from "antd";
@@ -150,11 +150,6 @@ export function runInteractionCode(
   viewCtx: ViewCtx,
   tpl: TplComponent | TplTag,
 ) {
-  ensure(
-    isValidJavaScriptCode(interactionCode),
-    "Invalid javascript code for interaction",
-  );
-
   const exprCtx: ExprCtx = {
     projectFlags: viewCtx.projectFlags(),
     component: viewCtx.currentComponent(),

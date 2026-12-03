@@ -6,11 +6,11 @@ import {
 } from "@/wab/shared/codegen/util";
 import {
   arrayEq,
-  filterFalsy,
+  isTruthy,
+  mergeSets,
   switchType,
   unexpected,
   xDifference,
-  xUnion,
 } from "@/wab/shared/common";
 import {
   asCode,
@@ -482,12 +482,12 @@ export function mergeParsedExprInfos(infos: ParsedExprInfo[]): ParsedExprInfo {
       full.usesUnknownDollarVarKeys[key] =
         full.usesUnknownDollarVarKeys[key] ||
         info.usesUnknownDollarVarKeys[key];
-      full.usedDollarVarKeys[key] = xUnion(
-        full.usedDollarVarKeys[key],
+      full.usedDollarVarKeys[key] = mergeSets(
         info.usedDollarVarKeys[key],
+        full.usedDollarVarKeys[key],
       );
     }
-    full.usedFreeVars = xUnion(full.usedFreeVars, info.usedFreeVars);
+    full.usedFreeVars = mergeSets(info.usedFreeVars, full.usedFreeVars);
   });
 
   return full;
@@ -976,7 +976,7 @@ export function transformDataTokens(
         return;
       }
       // parts[0] is the flat identifier, parts[1..] are nested properties
-      const nestedProps = filterFalsy(parts.slice(1));
+      const nestedProps = parts.slice(1).filter(isTruthy);
       visitor(node, parsed, nestedProps);
     },
     Identifier: (node) => {

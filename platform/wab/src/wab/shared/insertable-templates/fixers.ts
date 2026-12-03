@@ -19,9 +19,9 @@ import { arrayWithout } from "@/wab/shared/collections";
 import {
   arrayEqIgnoreOrder,
   assert,
+  isNonNil,
   switchType,
   unexpected,
-  withoutNils,
 } from "@/wab/shared/common";
 import { code, isFallbackableExpr } from "@/wab/shared/core/exprs";
 import { ImageAssetType } from "@/wab/shared/core/image-asset-type";
@@ -118,8 +118,8 @@ export function fixGlobalVariants(
   },
 ) {
   if (vs.variants.some((v) => isGlobalVariant(v))) {
-    vs.variants = withoutNils(
-      vs.variants.map((v) => {
+    vs.variants = vs.variants
+      .map((v) => {
         if (isScreenVariant(v) && opts.screenVariant) {
           return opts.screenVariant;
         } else if (isGlobalVariant(v)) {
@@ -127,8 +127,8 @@ export function fixGlobalVariants(
         } else {
           return v;
         }
-      }),
-    );
+      })
+      .filter(isNonNil);
 
     // If we end up with a empty variants list,
     // or one with duplicates, then we remove from the list of vsettings
@@ -172,8 +172,8 @@ export const fixBackgroundImage = (
       "background",
       joinCssValues(
         "background",
-        withoutNils(
-          backgrounds.map((bg) => {
+        backgrounds
+          .map((bg) => {
             if (!bg.startsWith("var(--image-")) {
               return bg;
             }
@@ -191,8 +191,8 @@ export const fixBackgroundImage = (
               }
             }
             return null;
-          }),
-        ),
+          })
+          .filter(isNonNil),
       ),
     );
   }

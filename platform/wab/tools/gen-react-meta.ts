@@ -4,7 +4,7 @@
 
 import * as fs from "fs";
 import L from "lodash";
-import { check } from "../src/wab/shared/common";
+import { assert } from "../src/wab/shared/common";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const JS = require("JSONStream");
@@ -71,7 +71,10 @@ async function main() {
    */
   function getAncestorTypes(type: any): any[] {
     if (type.children) {
-      check(["Type literal", "Interface", "Class"].includes(type.kindString));
+      assert(
+        ["Type literal", "Interface", "Class"].includes(type.kindString),
+        "Expected an object type in the React metadata",
+      );
       return [type];
     } else if (type.kindString === "Type alias") {
       return getAncestorTypes(type.type);

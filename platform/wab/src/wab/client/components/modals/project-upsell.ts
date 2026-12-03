@@ -13,7 +13,7 @@ import {
 import { ApiProject, ApiTeam } from "@/wab/shared/ApiSchema";
 import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
 import { checkIsTeamOnPaidTier } from "@/wab/shared/billing/billing-util";
-import { assertNever } from "@/wab/shared/common";
+import { unreachable } from "@/wab/shared/common";
 
 const NEW_WORKSPACE_NAME = "AI Projects";
 
@@ -100,6 +100,6 @@ export async function runProjectUpsellAction(
       );
     }
     default:
-      return assertNever(action);
+      return unreachable(action);
   }
 }

@@ -1,5 +1,5 @@
 import { ApiFeatureTier, ApiTeam } from "@/wab/shared/ApiSchema";
-import { ensure, withoutFalsy } from "@/wab/shared/common";
+import { ensure, isTruthy } from "@/wab/shared/common";
 import { capitalizeFirst } from "@/wab/shared/strs";
 import { maxBy } from "lodash";
 
@@ -100,7 +100,7 @@ export function getTierRank(name?: string): number {
 }
 
 export function getMaximumTierFromTeams(teams: ApiTeam[]) {
-  const names = withoutFalsy(teams.map((t) => t.featureTier?.name));
+  const names = teams.map((t) => t.featureTier?.name).filter(isTruthy);
   return getMaximumTier(names);
 }
 

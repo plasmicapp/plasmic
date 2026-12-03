@@ -4,7 +4,7 @@ import TriangleBottomIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Tr
 import { useUndo } from "@/wab/client/shortcuts/studio/useUndo";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { derefToken, mkTokenRef } from "@/wab/commons/StyleToken";
-import { cx, withoutNils } from "@/wab/shared/common";
+import { cx, isNonNil } from "@/wab/shared/common";
 import { siteFinalStyleTokensOfType } from "@/wab/shared/core/site-style-tokens";
 import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
 import { Select } from "antd";
@@ -92,7 +92,7 @@ export const FontFamilySelector = observer(function FontFamilySelector(props: {
       optionLabelProp="label"
       disabled={disabled}
       data-test-id={props["data-test-id"]}
-      options={withoutNils([
+      options={[
         tokens.length === 0
           ? undefined
           : {
@@ -129,7 +129,7 @@ export const FontFamilySelector = observer(function FontFamilySelector(props: {
           label,
           searchText: label,
         })),
-      ])}
+      ].filter(isNonNil)}
     />
   );
 });

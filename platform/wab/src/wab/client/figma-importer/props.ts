@@ -9,7 +9,7 @@ import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { isSlot } from "@/wab/shared/SlotUtils";
 import { isStandaloneVariantGroup } from "@/wab/shared/Variants";
 import { toVarName } from "@/wab/shared/codegen/util";
-import { isJsonScalar, withoutNils } from "@/wab/shared/common";
+import { isJsonScalar, isNonNil } from "@/wab/shared/common";
 import {
   getParamByVarName,
   isCodeComponent,
@@ -193,12 +193,17 @@ type ComponentPropsObjectExtended = ReturnType<
   NonNullable<FigmaPropsTransform>
 >;
 
+type TplPropEntry = [
+  string,
+  VariantsRef | CustomCode | string | number | boolean,
+];
+
 function fromFigmaPropsToTplProps(
   component: Component,
   figmaProps: ComponentPropsObjectExtended,
-): Array<[string, VariantsRef | CustomCode | string | number | boolean]> {
-  return withoutNils(
-    Object.entries(figmaProps).map(([key, value]) => {
+): TplPropEntry[] {
+  return Object.entries(figmaProps)
+    .map(([key, value]): TplPropEntry | null => {
       const param = getParamByVarName(component, toVarName(key));
 
       if (!param || isSlot(param) || value === undefined) {
@@ -265,8 +270,8 @@ function fromFigmaPropsToTplProps(
       }
 
       return [param.variable.name, value];
-    }),
-  );
+    })
+    .filter(isNonNil);
 }
 
 function safeFigmaPropsTransform(

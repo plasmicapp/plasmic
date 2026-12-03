@@ -134,11 +134,12 @@ import {
   ensureArray,
   ensureInstance,
   ensureString,
+  isNonNil,
+  isTruthy,
   maybe,
   omitNils,
   switchType,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { mkNormalizedRep } from "@/wab/shared/copilot/utils";
 import * as Components from "@/wab/shared/core/components";
@@ -994,25 +995,24 @@ export class ViewOps {
     const containerRect = selectableDom
       ? getBoundingClientRect(...ensureArray(selectableDom))
       : undefined;
-    const children = withoutNils(
-      sq
-        .children()
-        .toArrayOfValNodes()
-        .map((child) => {
-          const doms = this.viewCtx().renderState.sel2dom(
-            child,
-            this.canvasCtx(),
-          );
-          if (doms) {
-            const domElts = ensureArray(doms);
-            if (domElts.length > 0) {
-              const childRect = getBoundingClientRect(...domElts);
-              return tuple(child.tpl, childRect);
-            }
+    const children = sq
+      .children()
+      .toArrayOfValNodes()
+      .map((child) => {
+        const doms = this.viewCtx().renderState.sel2dom(
+          child,
+          this.canvasCtx(),
+        );
+        if (doms) {
+          const domElts = ensureArray(doms);
+          if (domElts.length > 0) {
+            const childRect = getBoundingClientRect(...domElts);
+            return tuple(child.tpl, childRect);
           }
-          return undefined;
-        }),
-    );
+        }
+        return undefined;
+      })
+      .filter(isNonNil);
     return { containerRect, children };
   }
 
@@ -1628,7 +1628,9 @@ export class ViewOps {
       return;
     }
 
-    const targets = withoutNils(Array.isArray(_target) ? _target : [_target]);
+    const targets = (Array.isArray(_target) ? _target : [_target]).filter(
+      isNonNil,
+    );
 
     if (targets.length === 0) {
       return;
@@ -2283,8 +2285,8 @@ export class ViewOps {
       includeDeps: "direct",
     });
 
-    const animationsToAdd = withoutNils(
-      (clip.animations || []).map((animClip) => {
+    const animationsToAdd = (clip.animations || [])
+      .map((animClip) => {
         const sequence = allAnimSequences.find(
           (seq) => seq.uuid === animClip.sequenceUuid,
         );
@@ -2301,8 +2303,8 @@ export class ViewOps {
           fillMode: animClip.fillMode,
           playState: animClip.playState,
         });
-      }),
-    );
+      })
+      .filter(isNonNil);
 
     if (animationsToAdd.length > 0) {
       // Merge new animations with existing ones, deduplicating by sequence
@@ -3006,9 +3008,9 @@ export class ViewOps {
     if ($(domNode).hasClass("__wab_editor")) {
       elements.push(domNode);
     }
-    const domVals = common.filterMapTruthy(elements, (e) =>
-      this.viewCtx().dom2val($(e)),
-    );
+    const domVals = elements
+      .map((e) => this.viewCtx().dom2val($(e)))
+      .filter(common.isTruthy);
 
     for (const domVal of domVals) {
       if (

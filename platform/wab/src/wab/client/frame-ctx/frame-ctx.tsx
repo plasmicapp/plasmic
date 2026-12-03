@@ -1,6 +1,6 @@
 import type { HostFrameCtx } from "@/wab/client/frame-ctx/host-frame-ctx";
 import type { TopFrameCtx } from "@/wab/client/frame-ctx/top-frame-ctx";
-import { ensure, ensureTruthy, hackyCast } from "@/wab/shared/common";
+import { assert, ensure, hackyCast } from "@/wab/shared/common";
 import React from "react";
 
 type FrameCtx = TopFrameCtx | HostFrameCtx | undefined;
@@ -10,7 +10,7 @@ const FrameCtxContext = React.createContext<FrameCtx>(undefined);
 export function providesFrameCtx(value: FrameCtx, key?: string) {
   return function (children: React.ReactNode) {
     const existingFrameCtx = React.useContext(FrameCtxContext);
-    ensureTruthy(!existingFrameCtx, "FrameCtx already provided");
+    assert(!existingFrameCtx, "FrameCtx already provided");
     return (
       <FrameCtxContext.Provider value={value} key={key}>
         {children}
@@ -25,7 +25,6 @@ export function useFrameCtx<TFrameCtx extends FrameCtx>(): TFrameCtx {
 }
 
 export function useFrameCtxMaybe<TFrameCtx extends FrameCtx>():
-  | TFrameCtx
-  | undefined {
+  TFrameCtx | undefined {
   return hackyCast(React.useContext(FrameCtxContext));
 }

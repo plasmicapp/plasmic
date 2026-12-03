@@ -25,7 +25,7 @@ import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { PublicStyleSection } from "@/wab/shared/ApiSchema";
 import { RuleSetHelpers } from "@/wab/shared/RuleSetHelpers";
-import { ensure, mkShortId, spawn, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, mkShortId, spawn } from "@/wab/shared/common";
 import { isCodeComponent } from "@/wab/shared/core/components";
 import { mkSelectorRuleSet } from "@/wab/shared/core/styles";
 import {
@@ -124,7 +124,7 @@ const StyleExprPopup = observer(function StyleExprPopup(props: {
   onClose: () => void;
 }) {
   const { studioCtx, label, spec, expr, isClassName, onClose } = props;
-  const selectorOptions = withoutNils([
+  const selectorOptions = [
     !isClassName && !spec.selectors?.some((s) => s.label === "Base")
       ? { value: "base", label: "Base" }
       : undefined,
@@ -132,7 +132,7 @@ const StyleExprPopup = observer(function StyleExprPopup(props: {
       value: s.selector,
       label: s.label ?? s.selector,
     })) ?? []),
-  ]);
+  ].filter(isNonNil);
   const [selector, setSelector] = React.useState<string | null>(
     selectorOptions?.[0]?.value ?? null,
   );

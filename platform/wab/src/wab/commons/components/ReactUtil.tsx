@@ -1,4 +1,4 @@
-import { cx, filterFalsy, tuple, withoutNils } from "@/wab/shared/common";
+import { cx, isNonNil, isTruthy, tuple } from "@/wab/shared/common";
 import { assignIn, groupBy, isFunction, isNil } from "lodash";
 import React, { SyntheticEvent } from "react";
 
@@ -180,7 +180,7 @@ export function useBatchedDelayed(fn: () => void) {
 
 export function nullIfEmpty(nodes: React.ReactNode): React.ReactNode {
   if (Array.isArray(nodes)) {
-    const filteredNodes = filterFalsy(nodes.map((x) => nullIfEmpty(x)));
+    const filteredNodes = nodes.map((x) => nullIfEmpty(x)).filter(isTruthy);
     return filteredNodes.length === 0
       ? null
       : React.createElement(React.Fragment, {}, ...filteredNodes);
@@ -226,7 +226,7 @@ export function combineProps(...propss: { [prop: string]: any }[]) {
       ),
   );
   return Object.assign({}, ...propss, mergedHandlers, {
-    className: cx(withoutNils(propss.map((props) => props.className))),
+    className: cx(propss.map((props) => props.className).filter(isNonNil)),
     style: assignIn({}, ...propss.map((props) => props.style || {})),
   });
 }

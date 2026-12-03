@@ -31,9 +31,9 @@ import {
 import {
   ensure,
   intersectSets,
+  isNonNil,
   mergeSets,
   spawn,
-  withoutNils,
 } from "@/wab/shared/common";
 import { getComponentDisplayName } from "@/wab/shared/core/components";
 import {
@@ -324,13 +324,13 @@ const WarnChangeDep = observer(function WarnChangeDep_(props: {
     : filterUsefulDiffs(compareSites(curDep.site, createSite()));
 
   const removedComponentUuids = new Set(
-    withoutNils(
-      diffs.map((diff) =>
+    diffs
+      .map((diff) =>
         diff.description === "removed" && diff.oldValue?.type === "Component"
           ? diff.oldValue.uuid
           : undefined,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
   const removedComponents = curDep.site.components.filter((component) =>
     removedComponentUuids.has(component.uuid),
@@ -346,13 +346,13 @@ const WarnChangeDep = observer(function WarnChangeDep_(props: {
   );
 
   const removedTokenUuids = new Set(
-    withoutNils(
-      diffs.map((diff) =>
+    diffs
+      .map((diff) =>
         diff.description === "removed" && diff.oldValue?.type === "Style token"
           ? diff.oldValue.uuid
           : undefined,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
   const removedTokens = curDep.site.styleTokens.filter((token) =>
     removedTokenUuids.has(token.uuid),
@@ -401,13 +401,13 @@ const WarnChangeDep = observer(function WarnChangeDep_(props: {
   );
 
   const removedMixinUuids = new Set(
-    withoutNils(
-      diffs.map((diff) =>
+    diffs
+      .map((diff) =>
         diff.description === "removed" && diff.oldValue?.type === "Mixin"
           ? diff.oldValue.uuid
           : undefined,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
   const removedMixins = curDep.site.mixins.filter((mixin) =>
     removedMixinUuids.has(mixin.uuid),
@@ -423,14 +423,14 @@ const WarnChangeDep = observer(function WarnChangeDep_(props: {
   );
 
   const removedImageAssetUuids = new Set(
-    withoutNils(
-      diffs.map((diff) =>
+    diffs
+      .map((diff) =>
         diff.description === "removed" &&
         (diff.oldValue?.type === "Image" || diff.oldValue?.type === "Icon")
           ? diff.oldValue.uuid
           : undefined,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
   const removedImageAssets = curDep.site.imageAssets.filter((asset) =>
     removedImageAssetUuids.has(asset.uuid),
@@ -452,13 +452,13 @@ const WarnChangeDep = observer(function WarnChangeDep_(props: {
   );
 
   const removedFunctionDiffIds = new Set(
-    withoutNils(
-      diffs.map((diff) =>
+    diffs
+      .map((diff) =>
         diff.description === "removed" && diff.oldValue?.type === "Function"
           ? diff.oldValue.functionId
           : undefined,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
   const removedFunctions = curDep.site.customFunctions.filter((fn) =>
     removedFunctionDiffIds.has(customFunctionId(fn)),

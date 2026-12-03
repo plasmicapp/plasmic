@@ -36,7 +36,7 @@ import {
   TeamId,
 } from "@/wab/shared/ApiSchema";
 import { accessLevelRank } from "@/wab/shared/EntUtil";
-import { sortBy, withoutNils } from "@/wab/shared/common";
+import { isNonNil, sortBy } from "@/wab/shared/common";
 import { GenericDataSource } from "@/wab/shared/data-sources-meta/data-source-registry";
 import { OperationTemplate } from "@/wab/shared/data-sources-meta/data-sources";
 import { prodUrlForProject } from "@/wab/shared/project-urls";
@@ -918,7 +918,7 @@ export async function listAppUsers(req: Request, res: Response) {
   res.json({
     // Disable roles as users for now
     rolesAsUsers: [],
-    appUsers: sortBy(withoutNils(appUsers), (user) => user.email),
+    appUsers: sortBy(appUsers.filter(isNonNil), (user) => user.email),
   });
 }
 

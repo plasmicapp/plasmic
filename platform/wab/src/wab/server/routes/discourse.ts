@@ -2,7 +2,7 @@ import { logger } from "@/wab/server/observability";
 import { getUser, userDbMgr } from "@/wab/server/routes/util";
 import { getDiscourseConnectSecret } from "@/wab/server/secrets";
 import { accessLevelRank } from "@/wab/shared/EntUtil";
-import { ensure, ensureString, notNil, omitNils } from "@/wab/shared/common";
+import { ensure, ensureString, isNonNil, omitNils } from "@/wab/shared/common";
 import { MIN_ACCESS_LEVEL_FOR_SUPPORT } from "@/wab/shared/discourse/config";
 import crypto from "crypto";
 import { Request, Response } from "express-serve-static-core";
@@ -60,7 +60,7 @@ export async function discourseConnect(req: Request, res: Response) {
         accessLevelRank(MIN_ACCESS_LEVEL_FOR_SUPPORT),
     )
     .map((p) => p.teamId)
-    .filter(notNil);
+    .filter(isNonNil);
   const discourseInfo = await dbMgr.getDiscourseInfosByTeamIds(teamIds);
   const groupsCommaDelimited = discourseInfo.map((info) => info.slug).join(",");
 

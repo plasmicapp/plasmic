@@ -8,7 +8,7 @@ import IconButton from "@/wab/client/components/widgets/IconButton";
 import Trash2SvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__Trash2Svg";
 import { useStudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { MaybeWrap } from "@/wab/commons/components/ReactUtil";
-import { ensure, notNil } from "@/wab/shared/common";
+import { ensure, isNonNil } from "@/wab/shared/common";
 import {
   createExprForDataPickerValue,
   extractValueSavedFromDataPicker,
@@ -65,7 +65,7 @@ export const InvalidationEditor = observer(function InvalidationKeysEditor({
     invalidationKeys: undefined,
   };
   const [showKeysEditor, setShowKeysEditor] = React.useState(
-    notNil(invalidationKeys),
+    isNonNil(invalidationKeys),
   );
   const [isDataPickerVisible, setIsDataPickerVisible] = React.useState(false);
 

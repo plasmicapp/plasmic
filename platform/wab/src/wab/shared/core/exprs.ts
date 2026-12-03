@@ -68,6 +68,7 @@ import {
   ensureArray,
   ensureInstance,
   hackyCast,
+  isNonNil,
   last,
   maybe,
   mkShortId,
@@ -77,7 +78,6 @@ import {
   todo,
   tryCatchElse,
   unexpected,
-  withoutNils,
 } from "@/wab/shared/common";
 import { cloneNameArg, cloneQueryRef } from "@/wab/shared/core/components";
 import { JsonValue, jsonParse } from "@/wab/shared/core/lang";
@@ -518,7 +518,7 @@ const _asCode = maybeComputedFn((_expr: Expr, exprCtx: ExprCtx): CustomCode =>
       },
       cacheKey: ${
         expr.cacheKey || expr.parent
-          ? `\`${withoutNils([
+          ? `\`${[
               // There are different ways of invalidating a query by its key,
               // and so we build them all into the swr key. Note the context
               // here - we are inside a `` in serialized code, so string we
@@ -538,7 +538,9 @@ const _asCode = maybeComputedFn((_expr: Expr, exprCtx: ExprCtx): CustomCode =>
 
               // For everything else, can be invalidated by its opId
               expr.opId,
-            ]).join(".$.")}.$.\``
+            ]
+              .filter(isNonNil)
+              .join(".$.")}.$.\``
           : null
       },
       invalidatedKeys: ${
@@ -731,8 +733,8 @@ const _asCode = maybeComputedFn((_expr: Expr, exprCtx: ExprCtx): CustomCode =>
     .when(TplRef, () => unexpected(`Cannot convert TplRef to code`))
     .when(QueryInvalidationExpr, (expr) =>
       code(
-        `[${withoutNils(
-          expr.invalidationQueries.map((query) => {
+        `[${expr.invalidationQueries
+          .map((query) => {
             // explicit query cache key
             if (typeof query === "string") {
               return jsLiteral(query);
@@ -750,8 +752,9 @@ const _asCode = maybeComputedFn((_expr: Expr, exprCtx: ExprCtx): CustomCode =>
             }
             // Component-level data query invalidated by op id
             return ref.op ? jsLiteral(ref.op.opId) : undefined;
-          }),
-        ).join(",")}]${
+          })
+          .filter(isNonNil)
+          .join(",")}]${
           expr.invalidationKeys
             ? `.concat(${getCodeExpressionWithFallback(
                 expr.invalidationKeys,

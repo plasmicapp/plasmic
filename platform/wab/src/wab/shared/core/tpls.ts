@@ -99,7 +99,6 @@ import { makeShortProjectId, toVarName } from "@/wab/shared/codegen/util";
 import { arrayReplaceAt } from "@/wab/shared/collections";
 import {
   assert,
-  check,
   checkUnique,
   ensure,
   ensureArray,
@@ -110,13 +109,11 @@ import {
   isOneOf,
   maybe,
   mkShortId,
-  notNil,
   strictZip,
   switchType,
   todo,
   tuple,
   unexpected,
-  withoutNils,
   xDifference,
 } from "@/wab/shared/common";
 import {
@@ -372,7 +369,7 @@ export function mkTplTag(
             })(),
           )
         : {};
-    check(!attrs.class);
+    assert(!attrs.class, "Set classes through the rule set");
     vs.attrs = { ...vs.attrs, ...attrs };
 
     if (opts.dataRep) {
@@ -2130,7 +2127,7 @@ export function getDeepDependents(source: Component): Set<Component> {
       allTplComps
         .filter((tpl) => tpl.component === curComp)
         .map((tpl) => $$$(tpl).tryGetOwningComponent())
-        .filter(notNil)
+        .filter(isNonNil)
         .filter((comp) => !compsEverQueued.has(comp)),
     );
     compsToVisit = [...compsToVisit, ...newComps];
@@ -3077,23 +3074,19 @@ export function getAllEventHandlerOptions(tpl: TplTag | TplComponent) {
   if (isTplComponent(tpl)) {
     options = uniqBy(
       [
-        ...withoutNils(
-          tpl.component.params
-            .filter((param) => isKnownFunctionType(param.type))
-            .filter((param) => {
-              // Hide params for event handlers corresponding to
-              // exposed implicit states that are not made public
-              const maybeState = findStateForOnChangeParam(
-                tpl.component,
-                param,
-              );
-              if (maybeState && maybeState.accessType === "private") {
-                return false;
-              }
-              return true;
-            })
-            .map((param) => ({ param })),
-        ),
+        ...tpl.component.params
+          .filter((param) => isKnownFunctionType(param.type))
+          .filter((param) => {
+            // Hide params for event handlers corresponding to
+            // exposed implicit states that are not made public
+            const maybeState = findStateForOnChangeParam(tpl.component, param);
+            if (maybeState && maybeState.accessType === "private") {
+              return false;
+            }
+            return true;
+          })
+          .map((param) => ({ param }))
+          .filter(isNonNil),
         ...(
           (isPlumeComponent(tpl.component) &&
             getPlumeEditorPlugin(tpl.component)?.getEventHandlers?.()) ||
@@ -3125,7 +3118,7 @@ export function getAlwaysVisibleEventHandlerKeysForTpl(
       ] ?? []
     ).map((attr) => ({ eventHandlerKey: { attr }, expr: undefined }));
   } else if (isPlumeComponent(tpl.component)) {
-    return withoutNils(
+    return (
       ALWAYS_VISIBLE_EVENT_HANDLERS[
         tpl.component.plumeInfo
           .type as keyof typeof ALWAYS_VISIBLE_EVENT_HANDLERS
@@ -3139,33 +3132,30 @@ export function getAlwaysVisibleEventHandlerKeysForTpl(
         } else {
           return { eventHandlerKey: { attr: event }, expr: undefined };
         }
-      }) ?? [],
-    );
+      }) ?? []
+    ).filter(isNonNil);
   } else {
-    return withoutNils(
-      tpl.component.params
-        .filter((param) => {
-          if (!isKnownFunctionType(param.type)) {
-            return false;
-          }
+    return tpl.component.params
+      .filter((param) => {
+        if (!isKnownFunctionType(param.type)) {
+          return false;
+        }
 
-          if (isTplCodeComponent(tpl)) {
-            const propType = tpl.component._meta?.props[param.variable.name];
-            return !isAdvancedProp(propType, param);
-          }
+        if (isTplCodeComponent(tpl)) {
+          const propType = tpl.component._meta?.props[param.variable.name];
+          return !isAdvancedProp(propType, param);
+        }
 
-          if (
-            COMPONENT_ALWAYS_VISIBLE_EVENT_HANDLERS.includes(
-              param.variable.name,
-            )
-          ) {
-            return true;
-          }
+        if (
+          COMPONENT_ALWAYS_VISIBLE_EVENT_HANDLERS.includes(param.variable.name)
+        ) {
+          return true;
+        }
 
-          return !isOnChangeParam(param, tpl.component);
-        })
-        .map((param) => ({ eventHandlerKey: { param }, expr: undefined })),
-    );
+        return !isOnChangeParam(param, tpl.component);
+      })
+      .map((param) => ({ eventHandlerKey: { param }, expr: undefined }))
+      .filter(isNonNil);
   }
 }
 

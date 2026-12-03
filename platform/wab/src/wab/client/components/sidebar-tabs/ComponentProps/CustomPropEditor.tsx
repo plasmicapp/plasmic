@@ -4,7 +4,12 @@ import { TplExpsProvider } from "@/wab/client/components/style-controls/StyleCom
 import { getRootSub } from "@/wab/client/frame-ctx/windows";
 import { useStudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
-import { TplComponent } from "@/wab/shared/model/classes";
+import { assert } from "@/wab/shared/common";
+import {
+  TplComponent,
+  TplNode,
+  isKnownTplComponent,
+} from "@/wab/shared/model/classes";
 import type {
   CustomControl,
   StudioOps,
@@ -16,7 +21,7 @@ import { Root } from "react-dom/client";
 
 interface CustomPropEditorProps {
   viewCtx?: ViewCtx;
-  tpl: TplComponent;
+  tpl?: TplNode | null;
   value: any;
   onChange: (v: any) => void;
   impl: CustomControl<any>;
@@ -27,12 +32,20 @@ interface CustomPropEditorProps {
 
 export function CustomPropEditor(props: CustomPropEditorProps) {
   const { viewCtx } = props;
-  const InnerComp = viewCtx ? (
-    <InnerCustomPropEditorWithViewCtx {...props} viewCtx={viewCtx} />
-  ) : (
-    <InnerCustomPropEditor {...props} />
-  );
-  return InnerComp;
+  if (viewCtx) {
+    assert(
+      isKnownTplComponent(props.tpl),
+      "Custom control requires a tpl component in the canvas",
+    );
+    return (
+      <InnerCustomPropEditorWithViewCtx
+        {...props}
+        tpl={props.tpl}
+        viewCtx={viewCtx}
+      />
+    );
+  }
+  return <InnerCustomPropEditor {...props} />;
 }
 
 function InnerCustomPropEditorWithViewCtx({
@@ -44,7 +57,7 @@ function InnerCustomPropEditorWithViewCtx({
   componentPropValues,
   ccContextData,
   propName,
-}: CustomPropEditorProps & { viewCtx: ViewCtx }) {
+}: CustomPropEditorProps & { viewCtx: ViewCtx; tpl: TplComponent }) {
   const actionRef = React.useRef<HTMLDivElement>(null);
   const propRef = React.useRef<HTMLDivElement>(null);
   const expsProvider = new TplExpsProvider(viewCtx, tpl);

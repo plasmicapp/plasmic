@@ -1,6 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { App, withAppContext } from "@/wab/client/components/top-view";
-import { ensure, safeCast } from "@/wab/shared/common";
+import { ensure } from "@/wab/shared/common";
 import L from "lodash";
 import * as React from "react";
 import { MouseEvent, ReactNode } from "react";
@@ -81,7 +81,7 @@ class _XDraggable extends React.Component<XDraggableProps, XDraggableState> {
 
   private handleStart: DraggableEventHandler = (_e, data) => {
     unstable_batchedUpdates(() => {
-      const e = safeCast(_e as MouseEvent);
+      const e = _e as MouseEvent;
       const newState: XDraggableData = {
         initX: e.pageX,
         initY: e.pageY,
@@ -108,7 +108,7 @@ class _XDraggable extends React.Component<XDraggableProps, XDraggableState> {
   private handleDrag: DraggableEventHandler = (_e, data) => {
     let toRet: boolean | undefined = undefined;
     unstable_batchedUpdates(() => {
-      const e = safeCast(_e as MouseEvent);
+      const e = _e as MouseEvent;
       const lastEvent = ensure(this.state.lastEvent, "expected a lastEvent");
       if (lastEvent.data.aborted) {
         toRet = false;
@@ -144,7 +144,7 @@ class _XDraggable extends React.Component<XDraggableProps, XDraggableState> {
   private handleStop: DraggableEventHandler = (_e, data) => {
     let toRet: boolean | undefined = undefined;
     unstable_batchedUpdates(() => {
-      const e = safeCast(_e as MouseEvent);
+      const e = _e as MouseEvent;
       const lastEvent = ensure(this.state.lastEvent, "expected a lastEvent");
       if (lastEvent.data.aborted) {
         toRet = false;

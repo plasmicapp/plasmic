@@ -25,6 +25,7 @@ import {
   getSubscriptionStatus,
 } from "@/wab/server/routes/subscription-status";
 import {
+  checkAndResetTeamTrial,
   checkFreeTrialDuration,
   maybeTriggerPaywall,
   stripe,
@@ -347,6 +348,24 @@ function stripeSub(
     billing_cycle_anchor: billingCycleAnchor,
   } as Stripe.Subscription;
 }
+
+it("rejects a trial reset for a subscribed team before clearing its trial date", () =>
+  withTrial(async ({ sudo, team }) => {
+    const trialStartDate = (await sudo.getTeamById(team.id)).trialStartDate;
+    await sudo.sudoUpdateTeam({
+      id: team.id,
+      stripeSubscriptionId: "sub_test" as StripeSubscriptionId,
+    });
+    vi.spyOn(stripe.subscriptions, "retrieve").mockResolvedValue(
+      stripeSub("active") as any,
+    );
+    await expect(
+      checkAndResetTeamTrial(team.id, sudo, DEVFLAGS),
+    ).rejects.toThrow("paying team");
+    expect((await sudo.getTeamById(team.id)).trialStartDate).toEqual(
+      trialStartDate,
+    );
+  }));
 
 describe("syncTeamSubscription", () => {
   async function subscribe(fixture: Awaited<ReturnType<typeof setupTrial>>) {

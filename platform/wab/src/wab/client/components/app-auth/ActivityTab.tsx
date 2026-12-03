@@ -21,7 +21,7 @@ import {
 } from "@/wab/client/plasmic/plasmic_kit_end_user_management/PlasmicActivityTab";
 import Refresh2SvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__Refresh2Svg";
 import { ApiAppAccessRegistry, ApiAppRole } from "@/wab/shared/ApiSchema";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { formatRelative, toInstant } from "@/wab/shared/utils/date-utils";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import { Menu, Table, Tooltip } from "antd";
@@ -278,10 +278,10 @@ function ActivityTab_(props: ActivityTabProps, ref: HTMLElementRefOf<"div">) {
                           // External Id can only receive permission directly through
                           await appCtx.api.createAppAccessRules({
                             appId: projectId,
-                            emails: withoutNils([record.endUserEmail]),
-                            externalIds: withoutNils([
-                              record.endUserExternalId,
-                            ]),
+                            emails: [record.endUserEmail].filter(isNonNil),
+                            externalIds: [record.endUserExternalId].filter(
+                              isNonNil,
+                            ),
                             domains: [],
                             directoryEndUserGroupIds: [],
                             roleId: newRoleId,

@@ -7,7 +7,7 @@ import {
   RuleSetHelpers,
   readonlyRSH,
 } from "@/wab/shared/RuleSetHelpers";
-import { withoutNils, xAddAll } from "@/wab/shared/common";
+import { isNonNil, xAddAll } from "@/wab/shared/common";
 import {
   makeTokenValueResolver,
   siteFinalStyleTokens,
@@ -182,7 +182,9 @@ function collectUsedTokensForExp(
     const val = exp.getRaw(prop);
     if (val) {
       const refTokenIds = extractAllReferencedTokenIds(val);
-      const refTokens = withoutNils(refTokenIds.map((x) => allTokensDict[x]));
+      const refTokens = refTokenIds
+        .map((x) => allTokensDict[x])
+        .filter(isNonNil);
       xAddAll(
         collector,
         refTokens.map((refToken) => refToken.base),

@@ -29,7 +29,7 @@ import {
 import { ProjectId } from "@/wab/shared/ApiSchema";
 import { CodeComponentsRegistry } from "@/wab/shared/code-components/code-components";
 import { paramToVarName, toVarName } from "@/wab/shared/codegen/util";
-import { assert, assertNever, ensure, mkShortId } from "@/wab/shared/common";
+import { assert, ensure, mkShortId, unreachable } from "@/wab/shared/common";
 import {
   interpolatedStringToCodeExpr,
   interpolatedStringToExpr,
@@ -1015,7 +1015,7 @@ async function wiTreeToTpl(
       return [tpl];
     }
 
-    assertNever(node);
+    unreachable(node);
   }
 
   const tpls = await rec(wiTree);

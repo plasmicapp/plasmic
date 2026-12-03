@@ -10,7 +10,7 @@ import {
   variantComboKey,
 } from "@/wab/shared/Variants";
 import { paramToVarName, toVarName } from "@/wab/shared/codegen/util";
-import { assert, switchType, withoutNils } from "@/wab/shared/common";
+import { assert, isNonNil, switchType } from "@/wab/shared/common";
 import { exprToInterpolatedString } from "@/wab/shared/copilot/dynamic-value-input";
 import {
   allComponentStyleOrCodeComponentVariants,
@@ -907,11 +907,9 @@ function buildVariantOverrides(
     .map((variantCombo): VariantOverrideJson => ({
       __type: "VariantOverride",
       variantCombo,
-      elements: withoutNils(
-        (settingsByCombo[variantCombo] ?? []).map(({ tpl, vs }) =>
-          buildElementOverride(tpl, vs),
-        ),
-      ),
+      elements: (settingsByCombo[variantCombo] ?? [])
+        .map(({ tpl, vs }) => buildElementOverride(tpl, vs))
+        .filter(isNonNil),
     }))
     .filter((o) => o.elements.length > 0);
   return variantOverrides.length > 0 ? variantOverrides : undefined;

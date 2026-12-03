@@ -3,13 +3,12 @@ import { getRealClassNames } from "@/wab/client/components/canvas/styles-name";
 import { SubDeps } from "@/wab/client/components/canvas/subdeps";
 import { Fiber } from "@/wab/client/react-global-hook/fiber";
 import {
-  asArray,
   assert,
   ensure,
   ensureInstance,
+  isNonNil,
   maybe,
   removeWhere,
-  withoutNils,
   xSetDefault,
 } from "@/wab/shared/common";
 import { Selectable } from "@/wab/shared/core/selection";
@@ -222,11 +221,11 @@ class RenderStateImpl {
       if (!valComp) {
         return [];
       }
-      return asArray(this._valKey2fullKeys.get(valComp.key)).map(
+      return Array.from(this._valKey2fullKeys.get(valComp.key) ?? []).map(
         (k) => `${k}~${sel.slotParam.uuid}`,
       );
     } else {
-      return asArray(this._valKey2fullKeys.get(sel.key));
+      return Array.from(this._valKey2fullKeys.get(sel.key) ?? []);
     }
   }
 
@@ -262,12 +261,12 @@ class RenderStateImpl {
         : undefined;
       const win = cctx.win();
       return maybeFiber
-        ? withoutNils(
+        ? (
             [...getDomNodesFromFiber(maybeFiber, win, cctx.Sub, false)].filter(
               (v) =>
                 v && !(v instanceof win.Text) && shouldAcceptAsMappedDomNode(v),
-            ) as HTMLElement[],
-          )
+            ) as HTMLElement[]
+          ).filter(isNonNil)
         : null;
     };
     if (sel instanceof SlotSelection) {
@@ -282,7 +281,10 @@ class RenderStateImpl {
       // First try get arg contents
       const dom =
         maybe(valComp.slotArgs.get(sel.slotParam), (vs) =>
-          withoutNils(vs.map((v) => this.val2dom(v, cctx))).flat(),
+          vs
+            .map((v) => this.val2dom(v, cctx))
+            .filter(isNonNil)
+            .flat(),
         ) ?? null;
       if (dom && dom.length > 0) {
         return dom;
@@ -312,18 +314,19 @@ class RenderStateImpl {
   val2dom(val: ValNode, cctx: CanvasCtx) {
     const win = cctx.win();
     const $doms = $(
-      asArray(this._fullKey2vals.get(this.bestFullKeyForVal(val))).flatMap(
-        ({ fibers }) =>
-          withoutNils(
-            fibers.flatMap((fiber) =>
-              [...getDomNodesFromFiber(fiber, win, cctx.Sub, false)].filter(
-                (v): v is HTMLElement =>
-                  !!v &&
-                  !(v instanceof win.Text) &&
-                  shouldAcceptAsMappedDomNode(v),
-              ),
+      Array.from(
+        this._fullKey2vals.get(this.bestFullKeyForVal(val)) ?? [],
+      ).flatMap(({ fibers }) =>
+        fibers
+          .flatMap((fiber) =>
+            [...getDomNodesFromFiber(fiber, win, cctx.Sub, false)].filter(
+              (v): v is HTMLElement =>
+                !!v &&
+                !(v instanceof win.Text) &&
+                shouldAcceptAsMappedDomNode(v),
             ),
-          ),
+          )
+          .filter(isNonNil),
       ),
     );
     if (val.className != null) {
@@ -353,8 +356,8 @@ class RenderStateImpl {
   }
 
   tpl2fullKeys(tpl: TplNode): string[] {
-    return asArray(this._tpl2valKeys.get(tpl)).flatMap((valKey) =>
-      asArray(this._valKey2fullKeys.get(valKey)),
+    return Array.from(this._tpl2valKeys.get(tpl) ?? []).flatMap((valKey) =>
+      Array.from(this._valKey2fullKeys.get(valKey) ?? []),
     );
   }
 

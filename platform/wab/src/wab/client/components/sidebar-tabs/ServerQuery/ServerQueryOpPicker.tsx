@@ -42,11 +42,11 @@ import { makeShortProjectId, toVarName } from "@/wab/shared/codegen/util";
 import {
   cx,
   ensure,
+  isNonNil,
+  isTruthy,
   mkShortId,
   spawn,
   switchType,
-  withoutFalsy,
-  withoutNils,
 } from "@/wab/shared/common";
 import { getComponentDisplayName } from "@/wab/shared/core/components";
 import {
@@ -341,13 +341,13 @@ export const ServerQueryOpDraftForm = observer(
       React.useMemo<PropValueEditorContextData>(() => {
         const func = value?.fnExpr?.func;
         return {
-          paramOwnerNames: withoutNils([
+          paramOwnerNames: [
             value?.queryName,
             func ? (func.displayName ?? func.importName) : undefined,
             exprCtx.component
               ? getComponentDisplayName(exprCtx.component)
               : undefined,
-          ]),
+          ].filter(isNonNil),
           tpl: viewCtx?.tplRoot() as TplTag | undefined,
           viewCtx,
           componentPropValues: funcParamsValues ?? [],
@@ -734,7 +734,7 @@ function _ServerQueryOpPreview(props: {
         tabClassName="hilite-tab"
         activeTabClassName="hilite-tab--active"
         tabBarExtraContent={extraContent}
-        tabs={withoutFalsy([
+        tabs={[
           new Tab({
             name: "Response",
             key: "response",
@@ -777,7 +777,7 @@ function _ServerQueryOpPreview(props: {
                 </React.Suspense>
               ),
           }),
-        ])}
+        ].filter(isTruthy)}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { ButLast, Constructor, Falsy, Last } from "@/wab/commons/types";
+import { ButLast, Constructor, Last } from "@/wab/commons/types";
 import origCx from "classnames";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -396,7 +396,6 @@ export class AssertionError extends CustomError {
 }
 export class InvalidCodePathError extends CustomError {}
 export class NullOrUndefinedValueError extends CustomError {}
-export class FalsyValueError extends CustomError {}
 export class HarmlessError extends CustomError {}
 
 export function todo(msg?: string): never {
@@ -414,11 +413,6 @@ export function assert<T>(cond: T, msg: StringGen): asserts cond {
     debugger;
     throw new AssertionError(msg);
   }
-}
-
-export function check<U>(value: U, msg: StringGen = "") {
-  assert(value, msg);
-  return value;
 }
 
 export function unexpected(msg: StringGen = ""): never {
@@ -511,7 +505,7 @@ export function maybeInstance<T, U>(
   cls: Constructor<T>,
   f?: (y: T) => any,
 ): U | undefined {
-  f = f || strictIdentity;
+  f = f || identity;
   if (x instanceof cls) {
     return f(x);
   } else {
@@ -568,12 +562,6 @@ export function lastWhere<T>(
   return tuple(null, -1);
 }
 
-export const withoutNils = <T>(xs: ReadonlyArray<T | undefined | null>): T[] =>
-  xs.filter((x): x is T => x != null);
-
-export const withoutFalsy = <T>(xs: Array<T | Falsy>): T[] =>
-  xs.filter((x): x is T => !!x);
-
 export const withoutUndefinedFields = <T extends object>(
   obj: T,
 ): { [K in keyof T]?: Exclude<T[K], undefined> } =>
@@ -583,7 +571,7 @@ export const withoutUndefinedFields = <T extends object>(
 
 export const withoutNilTuples = <K, V>(
   tups: Array<[K, V | undefined | null]>,
-): Array<[K, V]> => tups.filter((tup): tup is [K, V] => notNil(tup[1]));
+): Array<[K, V]> => tups.filter((tup): tup is [K, V] => isNonNil(tup[1]));
 
 export const omitNils = <V>(x: {
   [k: string]: V | null | undefined;
@@ -674,7 +662,7 @@ type RecursiveArray<T> = Array<T | RecursiveArray<T>>;
 type ListOfRecursiveArraysOrValues<T> = List<T | RecursiveArray<T>>;
 
 export const flexFlatten = <T>(xs: ListOfRecursiveArraysOrValues<T>) =>
-  withoutNils(flattenDeep(xs));
+  flattenDeep(xs).filter(isNonNil);
 
 // A better, more flexible version utility like cx for preparing className for
 // React
@@ -814,7 +802,10 @@ export function strictZip<T, U, V>(
   zs: ReadonlyArray<V>,
 ): [T, U, V][];
 export function strictZip<T>(...arrays: ReadonlyArray<T>[]): T[][] {
-  check(new Set(arrays.map((a) => a.length)).size === 1);
+  assert(
+    new Set(arrays.map((a) => a.length)).size === 1,
+    "Cannot zip arrays of different lengths",
+  );
   return zip(...arrays) as T[][];
 }
 
@@ -899,7 +890,7 @@ export const xor = (a: boolean, b: boolean) => (!a && b) || (a && !b);
 
 export function checkUnique<T, K = T>(xs: T[], key: (x: T) => K = identity) {
   const deduped = uniqBy(xs, key);
-  check(deduped.length === xs.length);
+  assert(deduped.length === xs.length, "Expected unique keys");
   return deduped;
 }
 
@@ -974,15 +965,6 @@ export function xOmit<K, V>(map: Map<K, V>, ...keys: K[]) {
     clone.delete(k);
   }
   return clone;
-}
-
-export function xExtend<K, V>(dst: Map<K, V>, ...srcs: Map<K, V>[]) {
-  for (const src of [...srcs]) {
-    for (const [k, v] of [...[...src]]) {
-      dst.set(k, v);
-    }
-  }
-  return dst;
 }
 
 export function xGroupBy<K, V>(list: ReadonlyArray<V>, keyFunc: (v: V) => K) {
@@ -1066,21 +1048,8 @@ export function isTruthy<T>(value: T): value is Truthy<T> {
   return !!value;
 }
 
-export function ensureTruthy<T>(
-  x: T | null | undefined,
-  msg: StringGen = "",
-): T {
-  if (!x) {
-    debugger;
-    msg = (typeof msg === "string" ? msg : msg()) || "";
-    throw new FalsyValueError(`Value must be truthy${msg ? `- ${msg}` : ""}`);
-  } else {
-    return x;
-  }
-}
-
 export function ensureNonEmpty<T>(xs: T[]): T[] {
-  check(xs.length > 0);
+  assert(xs.length > 0, "Expected a non-empty array");
   return xs;
 }
 
@@ -1265,16 +1234,6 @@ export function ensureArray<T>(
   }
 }
 
-export function maybeArray<T, U>(xs: T, f: (ys: T) => U): U;
-export function maybeArray<T, U>(xs: T[], f: (ys: T[]) => U[]): U[];
-export function maybeArray<T, U>(xs: T[] | T, f: (ys: T[]) => U[]): U[] | U {
-  if (Array.isArray(xs)) {
-    return f(xs);
-  } else {
-    return f([xs])[0];
-  }
-}
-
 export function only<T>(xs: ReadonlyArray<T>): T {
   if (xs.length !== 1) {
     throw new Error(`xs: ${xs}`);
@@ -1341,30 +1300,8 @@ export function simpleWords(text: string) {
 
 export const tuple = <T extends any[]>(...args: T): T => args;
 
-export function filterMapTruthy<T, U>(
-  xs: ReadonlyArray<T>,
-  f: (x: T, i: number) => U | Falsy,
-): U[] {
-  return xs.map(f).filter((x) => x) as U[];
-}
-
-export function filterMapNils<T, U>(
-  xs: T[],
-  f: (x: T) => U | null | undefined,
-): U[] {
-  return xs.map(f).filter((x) => x !== null && x !== undefined) as U[];
-}
-
 export function nullToUndefined<T>(x: T | undefined | null): T | undefined {
   return isNil(x) ? undefined : x;
-}
-
-export function xIntersect<T>(a: Set<T>, b: Set<T>): Set<T> {
-  return new Set([...a].filter((x) => b.has(x)));
-}
-
-export function xUnion<T>(a: Set<T>, b: Set<T>): Set<T> {
-  return new Set([...b, ...a]);
 }
 
 export function xAddAll<T>(a: Set<T>, b: Iterable<T>) {
@@ -1427,10 +1364,6 @@ export function coalesce<T extends {}, U>(
   return x !== null && x !== undefined ? x : fallback();
 }
 
-export function filterFalsy<T>(xs: ReadonlyArray<T | Falsy>): T[] {
-  return xs.filter(isTruthy);
-}
-
 export function spawnWrapper<T extends (...args: any[]) => Promise<any>>(
   fn: T,
 ): (...funcArgs: Parameters<T>) => void {
@@ -1484,7 +1417,7 @@ export function isHTMLElt(x: any): x is HTMLElement {
  */
 export function ensureHTMLElt(x: any): HTMLElement {
   // This `as` is due to https://github.com/Microsoft/TypeScript/issues/21568.
-  check(isHTMLElt(x));
+  assert(isHTMLElt(x), "Expected an HTML element");
   return x;
 }
 
@@ -1514,7 +1447,7 @@ export function ensureInstance(
   x: any,
   ...types: [Constructor<any> | TypeStamped<any>]
 ): any {
-  check(
+  assert(
     types.some((type) => x instanceof (type as any)),
     () => mkUnexpectedTypeMsg(hackyCast(types), x),
   );
@@ -1539,22 +1472,11 @@ export function ensureArrayOfInstances<T>(
   xs: any,
   type: Constructor<T> | TypeStamped<T>,
 ): T[] {
-  check(Array.isArray(xs) && xs.every((x) => ensureInstance(x, type) && true));
+  assert(
+    Array.isArray(xs) && xs.every((x) => ensureInstance(x, type) && true),
+    "Expected an array of instances",
+  );
   return xs;
-}
-
-export function ensureInstanceMaybe<T>(x: any, type: { new (...args): T }): T;
-export function ensureInstanceMaybe<T, U>(
-  x: any,
-  type1: { new (...args): T },
-  type2: { new (...args): U },
-): T | U;
-export function ensureInstanceMaybe(
-  x: any,
-  ...types: [{ new (...args): any }]
-): any {
-  check(x == null || types.some((type) => x instanceof type));
-  return x;
 }
 
 export function precisionRound(num: number, prec: number): number {
@@ -1573,10 +1495,6 @@ export function restrictBetweenInclusive(x: number, min: number, max: number) {
 }
 
 export function ensureType<T>(x: T): T {
-  return x;
-}
-
-export function strictIdentity<T>(x: T): T {
   return x;
 }
 
@@ -1611,16 +1529,12 @@ export function strict(
   return interleave(literals, placeholders).join("");
 }
 
-export function assertNever(_x: never): never {
-  throw new Error("unexpected branch taken");
-}
-
 export function rotateStartingFrom<T>(
   xs: ReadonlyArray<T>,
   x: T,
 ): ReadonlyArray<T> {
   const pos = xs.indexOf(x);
-  check(pos >= 0);
+  assert(pos >= 0, "Starting element is missing from the array");
   return [...xs.slice(pos), ...xs.slice(0, pos)];
 }
 
@@ -1700,33 +1614,6 @@ export function shallowEq(x: unknown, y: unknown) {
   }
 }
 
-export function mapsEq(x: Map<any, any>, y: Map<any, any>) {
-  if (x.size !== y.size) {
-    return false;
-  }
-
-  for (const key of x.keys()) {
-    if (!y.has(key) || x.get(key) !== y.get(key)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-export function setsEq(x: Set<any>, y: Set<any>) {
-  if (x.size !== y.size) {
-    return false;
-  }
-
-  for (const item of x) {
-    if (!y.has(item)) {
-      return false;
-    }
-  }
-  return true;
-}
-
 export interface MapLike<K, V> {
   get(k: K): V | undefined;
   set(k: K, v: V): void;
@@ -1789,14 +1676,6 @@ export function sliding<T>(
 }
 
 /**
- * Just a way to explicitly denote that a cast is safe.  No tooling built
- * around this yet.  Use like: `safeCast(x as string[])`.
- */
-export function safeCast<T>(x: T): T {
-  return x;
-}
-
-/**
  * Just a way to explicitly denote that a cast is sloppy/hacky/tech debt.
  */
 export function hackyCast<T = any>(x: any): T {
@@ -1812,23 +1691,23 @@ export function uncheckedCast<T>(x: any): T {
 }
 
 export function chunkPairs<T>(xs: ReadonlyArray<T>): [T, T][] {
-  check(xs.length % 2 === 0);
-  return safeCast(lodashChunk(xs, 2) as [T, T][]);
+  assert(xs.length % 2 === 0, "Expected an even number of elements");
+  return lodashChunk(xs, 2) as [T, T][];
 }
 
 export function last<Arr extends ReadonlyArray<any>>(xs: Arr): Last<Arr> {
-  check(xs.length > 0, "Expected non-empty array");
+  assert(xs.length > 0, "Expected non-empty array");
   return xs[xs.length - 1] as Last<Arr>;
 }
 
 export function butLast<Arr extends ReadonlyArray<any>>(xs: Arr): ButLast<Arr> {
-  return safeCast(xs.slice(0, -1) as ButLast<Arr>);
+  return xs.slice(0, -1) as ButLast<Arr>;
 }
 
 export function spanLast<Arr extends ReadonlyArray<any>>(
   xs: Arr,
 ): [ButLast<Arr>, Last<Arr>] {
-  check(xs.length > 0, "Expected non-empty array");
+  assert(xs.length > 0, "Expected non-empty array");
   return [butLast(xs), last(xs)];
 }
 
@@ -1853,29 +1732,6 @@ export function ifEmpty<T, U>(
 
 export function absmax(x: number, y: number) {
   return Math.abs(x) > Math.abs(y) ? x : y;
-}
-
-export function isInstanceOfAny<T>(x: any, type1: { new (...args): T }): x is T;
-export function isInstanceOfAny<T, U>(
-  x: any,
-  type1: { new (...args): T },
-  type2: { new (...args): U },
-): x is T | U;
-export function isInstanceOfAny<T, U, V>(
-  x: any,
-  type1: { new (...args): T },
-  type2: { new (...args): U },
-  type3: { new (...args): V },
-): x is T | U | V;
-export function isInstanceOfAny(
-  x: any,
-  ...types: [{ new (...args): any } | TypeStamped<any>]
-): any {
-  return (
-    x !== null &&
-    x !== undefined &&
-    types.some((type) => x instanceof (type as any))
-  );
 }
 
 // Opposite of Partial<T>
@@ -1926,10 +1782,6 @@ export function asyncWrapper<T extends any[], R>(
   f: (...args: T) => R,
 ): (...args: T) => Promise<R> {
   return async (...args) => f(...args);
-}
-
-export function notNil<T>(x: T | undefined | null): x is T {
-  return !isNil(x);
 }
 
 export type AsyncCallable = (...args: any[]) => Promise<any>;
@@ -2291,7 +2143,7 @@ export function sortAs<T, U>(
 }
 
 export function sorted<T>(array: T[]) {
-  return sortBy(array, strictIdentity);
+  return sortBy(array, identity);
 }
 
 export function sortBy<T, K>(array: ReadonlyArray<T>, keyFn: (t: T) => K) {
@@ -2395,18 +2247,6 @@ export function intersectSets<K>(set1: Set<K>, set2: Set<K>) {
   return set;
 }
 
-export function asArray<T>(val: T | T[] | Set<T> | undefined | null): T[] {
-  if (val == null) {
-    return [];
-  } else if (Array.isArray(val)) {
-    return val;
-  } else if (val instanceof Set) {
-    return Array.from(val);
-  } else {
-    return [val];
-  }
-}
-
 /**
  * Determines if the specified string consists entirely of numeric characters.
  *
@@ -2473,14 +2313,8 @@ export function pathSet<T extends {} = any>(
   path: (string | number)[],
   value: unknown,
 ): T {
-  ensure(path.length > 0, "cannot set with empty path");
+  assert(path.length > 0, "cannot set with empty path");
   return lodashSet(x, path, value);
-}
-
-export function asyncTimeout(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }
 
 export async function waitUntil(
@@ -2503,7 +2337,7 @@ export async function waitUntil(
           reject(new Error("Oops, something timed-out"));
           return;
         }
-        await asyncTimeout(timeout);
+        await delay(timeout);
       }
     }),
   );

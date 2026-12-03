@@ -3,7 +3,7 @@ import { Icon } from "@/wab/client/components/widgets/Icon";
 import { analytics } from "@/wab/client/observability";
 import PlusIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Plus";
 import { MaybeWrap, joinReactNodes } from "@/wab/commons/components/ReactUtil";
-import { ensure, filterFalsy } from "@/wab/shared/common";
+import { ensure, isTruthy } from "@/wab/shared/common";
 import type { MenuProps } from "antd";
 import { Menu, Tooltip } from "antd";
 import L from "lodash";
@@ -26,7 +26,7 @@ export class MenuBuilder {
   }
 
   private pushItem = (...item: React.ReactNode[]) =>
-    this.curFrame().items.push(...filterFalsy(item));
+    this.curFrame().items.push(...item.filter(isTruthy));
 
   private newStack(type: "group" | "sub", name?: React.ReactNode) {
     this.stack.push({ type, name, items: [] });

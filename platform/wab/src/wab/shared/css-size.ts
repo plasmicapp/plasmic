@@ -1,4 +1,4 @@
-import { check, ensure } from "@/wab/shared/common";
+import { assert, ensure } from "@/wab/shared/common";
 import { VALID_UNITS } from "@/wab/shared/css";
 import { validateDimCssFunction } from "@/wab/shared/css/css-tree-utils";
 import { CSS_UNITS, isDimCssFunction } from "@/wab/shared/css/types";
@@ -58,7 +58,7 @@ export function showSizeCss(size: Size): string {
 export const autoSize: KeywordSize = { type: "KeywordSize", value: "auto" };
 
 export function createNumericSize(num: number, unit: Unit): NumericSize {
-  check(Number.isFinite(num));
+  assert(Number.isFinite(num), "Expected a finite CSS size");
   return { type: "NumericSize", num, unit };
 }
 

@@ -2,7 +2,7 @@ import { SidebarSection } from "@/wab/client/components/sidebar/SidebarSection";
 import { HoverableDisclosure } from "@/wab/client/components/widgets/HoverableDisclosure";
 import { joinReactNodes } from "@/wab/commons/components/ReactUtil";
 import { flattenComponent } from "@/wab/shared/cached-selectors";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { allComponentVariants } from "@/wab/shared/core/components";
 import { isTplSlot } from "@/wab/shared/core/tpls";
 import { Component } from "@/wab/shared/model/classes";
@@ -26,21 +26,18 @@ export const PlumeMissingIngredientsPanel = observer(
 
     const meta = plugin.componentMeta;
 
-    const foundVariantDefs = withoutNils(
-      allComponentVariants(component).map((v) =>
-        getPlumeVariantDef(component, v),
-      ),
-    );
+    const foundVariantDefs = allComponentVariants(component)
+      .map((v) => getPlumeVariantDef(component, v))
+      .filter(isNonNil);
 
     const elements = flattenComponent(component);
-    const foundSlotDefs = withoutNils(
-      elements
-        .filter(isTplSlot)
-        .map((e) => getPlumeSlotDef(component, e.param)),
-    );
-    const foundElementDefs = withoutNils(
-      elements.map((e) => getPlumeElementDef(component, e)),
-    );
+    const foundSlotDefs = elements
+      .filter(isTplSlot)
+      .map((e) => getPlumeSlotDef(component, e.param))
+      .filter(isNonNil);
+    const foundElementDefs = elements
+      .map((e) => getPlumeElementDef(component, e))
+      .filter(isNonNil);
 
     const missingVariantDefs = meta.variantDefs.filter(
       (d) => !foundVariantDefs.includes(d),

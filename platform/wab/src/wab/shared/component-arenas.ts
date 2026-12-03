@@ -37,7 +37,7 @@ import {
   ensureArray,
   ensureArrayOfInstances,
   partitions,
-  setsEq,
+  setEquals,
   sortAs,
 } from "@/wab/shared/common";
 import {
@@ -531,7 +531,10 @@ export function getCustomFrameForActivatedVariants(
 ) {
   const combo = new Set(ensureValidCombo(arena.component, [...variants]));
   const cell = getArenaFrameCellsInGrid(arena.customMatrix).find((c) =>
-    setsEq(new Set(ensureArrayOfInstances(ensureCellKey(c), Variant)), combo),
+    setEquals(
+      new Set(ensureArrayOfInstances(ensureCellKey(c), Variant)),
+      combo,
+    ),
   );
   return cell ? cell.frame : undefined;
 }
@@ -542,7 +545,7 @@ export function getFrameForActivatedVariants(
 ) {
   const combo = new Set(ensureValidCombo(arena.component, [...variants]));
   const cell = getArenaFrameCellsInGrid(arena.matrix).find((c) => {
-    return setsEq(
+    return setEquals(
       new Set(ensureArrayOfInstances([ensureCellKey(c)], Variant)),
       combo,
     );

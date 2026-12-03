@@ -7,7 +7,7 @@ import {
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
 import { fullName } from "@/wab/shared/ApiSchemaUtil";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { AccessLevel, accessLevelRank } from "@/wab/shared/EntUtil";
 import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
 import * as _ from "lodash";
@@ -224,14 +224,15 @@ export function filterUserDirectResourcePerms(
 }
 
 export function getUniqueUsersFromApiPermissions(permissions: ApiPermission[]) {
-  const users = withoutNils(
-    permissions.map((permission) => permission.user),
-  ).sort((a, b) => {
-    const userAFullName = fullName(a);
-    const userBFullName = fullName(b);
-    return userAFullName
-      .toLowerCase()
-      .localeCompare(userBFullName.toLowerCase());
-  });
+  const users = permissions
+    .map((permission) => permission.user)
+    .filter(isNonNil)
+    .sort((a, b) => {
+      const userAFullName = fullName(a);
+      const userBFullName = fullName(b);
+      return userAFullName
+        .toLowerCase()
+        .localeCompare(userBFullName.toLowerCase());
+    });
   return uniqBy(users, (user) => user.id);
 }

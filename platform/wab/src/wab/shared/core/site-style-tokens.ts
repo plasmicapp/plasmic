@@ -15,7 +15,7 @@ import { flattenComponent } from "@/wab/shared/cached-selectors";
 import {
   arrayEqIgnoreOrder,
   ensure,
-  withoutNils,
+  isNonNil,
   xAddAll,
 } from "@/wab/shared/common";
 import {
@@ -367,11 +367,9 @@ function referencedTokens(
   value: string,
   tokens: Readonly<Record<string, FinalToken<StyleToken>>>,
 ) {
-  return withoutNils(
-    extractAllReferencedTokenIds(value).map((id) =>
-      Object.hasOwn(tokens, id) ? tokens[id] : undefined,
-    ),
-  );
+  return extractAllReferencedTokenIds(value)
+    .map((id) => (Object.hasOwn(tokens, id) ? tokens[id] : undefined))
+    .filter(isNonNil);
 }
 
 function maybeTokenRefCycle(

@@ -17,7 +17,7 @@ import {
   paramToVarName,
   toVarName,
 } from "@/wab/shared/codegen/util";
-import { assert, ensure, withoutNils } from "@/wab/shared/common";
+import { assert, ensure, isNonNil } from "@/wab/shared/common";
 import { Component, Param } from "@/wab/shared/model/classes";
 import { typeFactory } from "@/wab/shared/model/model-util";
 import { PlumePlugin } from "@/wab/shared/plume/plume-registry";
@@ -213,10 +213,10 @@ export const MenuPlugin: PlumePlugin = {
         (c) => c.plumeInfo?.type === "menu-group",
       );
       return typeFactory.renderable({
-        params: withoutNils([
+        params: [
           item ? typeFactory.instance(item) : undefined,
           group ? typeFactory.instance(group) : undefined,
-        ]),
+        ].filter(isNonNil),
         allowRootWrapper: undefined,
       });
     }

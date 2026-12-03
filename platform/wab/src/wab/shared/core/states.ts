@@ -9,12 +9,12 @@ import { paramToVarName, toVarName } from "@/wab/shared/codegen/util";
 import { arrayWithout } from "@/wab/shared/collections";
 import {
   assert,
-  assertNever,
   ensure,
+  isNonNil,
   mkShortId,
   unexpected,
   uniqueName,
-  withoutNils,
+  unreachable,
 } from "@/wab/shared/common";
 import { interpolatedStringToExpr } from "@/wab/shared/copilot/dynamic-value-input";
 import {
@@ -161,7 +161,7 @@ export function getAccessTypeDisplayName(accessType: StateAccessType) {
     case "writable":
       return "Read and write";
     default:
-      assertNever(accessType);
+      unreachable(accessType);
   }
 }
 
@@ -552,13 +552,13 @@ export function getComponentStateOnChangePropNames(
   node: TplComponent,
 ) {
   return new Set(
-    withoutNils(
-      component.states.map((state) =>
+    component.states
+      .map((state) =>
         state.tplNode === node && !!state.implicitState
           ? getStateOnChangePropName(state.implicitState)
           : null,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
 }
 

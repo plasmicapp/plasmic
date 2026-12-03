@@ -25,7 +25,7 @@ import type {
   ServerToClientEvents,
   SocketData,
 } from "@/wab/shared/api/socket";
-import { ensure, maybe, spawnWrapper, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, maybe, spawnWrapper } from "@/wab/shared/common";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { modelSchemaHash } from "@/wab/shared/model/classes-metas";
@@ -326,11 +326,9 @@ export class ProjectsSocket {
 
   private broadcastPlayerSessions(room: string) {
     const playerSessions: ServerSessionsInfo = {
-      sessions: withoutNils(
-        Array.from(this.roomToSockets.get(room) ?? [], (socket) =>
-          this.buildPlayerInfo(socket),
-        ),
-      ),
+      sessions: Array.from(this.roomToSockets.get(room) ?? [], (socket) =>
+        this.buildPlayerInfo(socket),
+      ).filter(isNonNil),
     };
     this.io.in(room).emit("players", playerSessions);
   }

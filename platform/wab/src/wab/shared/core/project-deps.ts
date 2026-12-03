@@ -52,9 +52,9 @@ import {
   assignReadonly,
   ensure,
   ensureArray,
+  isNonNil,
   maybe,
   tuple,
-  withoutNils,
   xAddAll,
 } from "@/wab/shared/common";
 import { extractUsedAnimationSequencesForComponents } from "@/wab/shared/core/animation-sequences";
@@ -369,7 +369,7 @@ export function getTransitiveDepsFromObjs(
     site.projectDependencies.flatMap((dep) => dep.site.projectDependencies),
   );
   const depMap = _depMap ?? buildObjToDepMap(site);
-  const allDeps = withoutNils(objs.map((obj) => depMap.get(obj)));
+  const allDeps = objs.map((obj) => depMap.get(obj)).filter(isNonNil);
   return uniqBy(
     allDeps.filter(
       (dep) =>
@@ -922,11 +922,11 @@ function upgradeProjectDep(
       }),
     );
     oldToken.variantedValues.forEach((v) => {
-      const newVariants = withoutNils(
-        v.variants.map((gv) =>
+      const newVariants = v.variants
+        .map((gv) =>
           oldToNewGlobalVariant.has(gv) ? getOrCloneOldGlobalVariant(gv) : gv,
-        ),
-      );
+        )
+        .filter(isNonNil);
       if (newVariants.length === 0) {
         return;
       }
@@ -1295,11 +1295,11 @@ function upgradeProjectDep(
     variantedStyle: VariantedValue | VariantedRuleSet,
   ) => {
     assignReadonly(variantedStyle, {
-      variants: withoutNils(
-        variantedStyle.variants.map((v) =>
+      variants: variantedStyle.variants
+        .map((v) =>
           oldToNewGlobalVariant.has(v) ? getOrCloneOldGlobalVariant(v) : v,
-        ),
-      ),
+        )
+        .filter(isNonNil),
     });
 
     if (isKnownVariantedValue(variantedStyle)) {
@@ -1519,13 +1519,13 @@ function upgradeProjectDep(
               );
               // Match up the newVariants by uuid, filtering out any
               // variant that has since been deleted.
-              let newVariants = withoutNils(
-                expr.variants.map((v) =>
+              let newVariants = expr.variants
+                .map((v) =>
                   newGroup.variants.find(
                     (newv) => newv.uuid === v.uuid || newv.name === v.name,
                   ),
-                ),
-              );
+                )
+                .filter(isNonNil);
               if (!newGroup.multi && newVariants.length > 1) {
                 // It's possible the new group has switched from multi to
                 // single, and if so, we make sure we only select one variant
@@ -1652,9 +1652,9 @@ function upgradeProjectDep(
     for (const param of component.params) {
       fixCustomFunctionsInExprs(
         oldToNewCustomFunctions,
-        withoutNils([param.defaultExpr, param.previewExpr]).flatMap(
-          flattenExprs,
-        ),
+        [param.defaultExpr, param.previewExpr]
+          .filter(isNonNil)
+          .flatMap(flattenExprs),
       );
     }
   };
@@ -1719,13 +1719,13 @@ function upgradeProjectDep(
           }
         } else if (isArray(cellKey)) {
           if (cellKey.some((v) => oldToNewGlobalVariant.has(v))) {
-            const newCellKey = withoutNils(
-              cellKey.map((v) =>
+            const newCellKey = cellKey
+              .map((v) =>
                 oldToNewGlobalVariant.has(v)
                   ? getOrCloneOldGlobalVariant(v)
                   : v,
-              ),
-            );
+              )
+              .filter(isNonNil);
             if (newCellKey.length !== cellKey.length) {
               // Some referenced global variant no longer exists; delete it
               row.cols = arrayWithout(row.cols, cell);
@@ -1796,11 +1796,11 @@ function upgradeProjectDep(
       fixTpl(frame.container, frame);
 
       frame.pinnedGlobalVariants = fixGlobalPinMap(frame.pinnedGlobalVariants);
-      frame.targetGlobalVariants = withoutNils(
-        frame.targetGlobalVariants.map((v) =>
+      frame.targetGlobalVariants = frame.targetGlobalVariants
+        .map((v) =>
           oldToNewGlobalVariant.has(v) ? getOrCloneOldGlobalVariant(v) : v,
-        ),
-      );
+        )
+        .filter(isNonNil);
     }
   }
 

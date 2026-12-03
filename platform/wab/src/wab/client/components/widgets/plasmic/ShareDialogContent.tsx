@@ -38,13 +38,7 @@ import {
 import { getUserEmail } from "@/wab/shared/ApiSchemaUtil";
 import { GrantableAccessLevel, accessLevelRank } from "@/wab/shared/EntUtil";
 import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
-import {
-  assert,
-  ensure,
-  spawn,
-  unexpected,
-  withoutFalsy,
-} from "@/wab/shared/common";
+import { assert, ensure, isTruthy, spawn, unexpected } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { parseEmailAddress } from "@/wab/shared/email-address";
 import {
@@ -636,7 +630,7 @@ function ShareDialogContent(props: ShareDialogContentProps) {
         useDefaultClasses={false}
         tabClassName="hilite-tab"
         activeTabClassName="hilite-tab--active"
-        tabs={withoutFalsy([
+        tabs={[
           showEndUsersTab &&
             new Tab({
               name: "End users",
@@ -658,7 +652,7 @@ function ShareDialogContent(props: ShareDialogContentProps) {
               return collaboratorShareDialog;
             },
           }),
-        ])}
+        ].filter(isTruthy)}
       ></Tabs>
     );
   };

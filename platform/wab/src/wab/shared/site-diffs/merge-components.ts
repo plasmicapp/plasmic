@@ -30,14 +30,14 @@ import {
   arrayEqIgnoreOrder,
   assert,
   ensure,
+  intersectSets,
+  isNonNil,
+  isTruthy,
   maybe,
   removeWhere,
   switchType,
   tuple,
-  withoutFalsy,
-  withoutNils,
   xGroupBy,
-  xIntersect,
   xSetDefault,
 } from "@/wab/shared/common";
 import {
@@ -314,7 +314,7 @@ function updateParent(
         childrenArrayToUpdate,
         mergedTpl,
         Math.max(
-          ...withoutNils([
+          ...[
             -1,
             ...childrenArrayInBranch
               .slice(0, indexInBranch)
@@ -323,7 +323,7 @@ function updateParent(
                   (tpl2) => tpl2.uuid === tpl.uuid,
                 ),
               ),
-          ]),
+          ].filter(isNonNil),
         ) + 1,
       ),
     );
@@ -1189,13 +1189,13 @@ export const mergeTplNodeChildren: MergeSpecialFieldHandler<TplNode> = (
   assertSameInstType(ancestor, left, right, merged);
 
   const getNonVirtualArgUuids = (tpl: TplNode) =>
-    withoutNils(
-      tpl.vsettings[0].args.map((arg) =>
+    tpl.vsettings[0].args
+      .map((arg) =>
         isKnownRenderExpr(arg.expr) && !isKnownVirtualRenderExpr(arg.expr)
           ? arg.param.uuid
           : null,
-      ),
-    );
+      )
+      .filter(isNonNil);
 
   if (
     [left, right, merged].every(
@@ -1240,7 +1240,7 @@ export const mergeTplNodeChildren: MergeSpecialFieldHandler<TplNode> = (
 
       const commonIids = [leftChildren, rightChildren, mergedChildren].reduce(
         (previous, children) =>
-          xIntersect(
+          intersectSets(
             previous,
             new Set(children.map((node) => bundler.addrOfUnsafe(node).iid)),
           ),
@@ -1408,7 +1408,7 @@ export const mergeTplNodeChildren: MergeSpecialFieldHandler<TplNode> = (
       // First get the nodes that haven't changed but might have moved
       const commonIids = [leftChildren, rightChildren, mergedChildren].reduce(
         (previous, children) =>
-          xIntersect(
+          intersectSets(
             previous,
             new Set(children.map((node) => bundler.addrOfUnsafe(node).iid)),
           ),
@@ -1489,13 +1489,12 @@ export const mergeTplNodeChildren: MergeSpecialFieldHandler<TplNode> = (
           let index = 0;
           // Compute the final children applying the chosen relative order for
           // the common nodes
-          const mergedArgChildren = withoutNils(
-            (
-              maybe(
-                $$$(merged).getSlotArgForParam(mergedParam),
-                (mergedArg) => [...ensureKnownRenderExpr(mergedArg.expr).tpl],
-              ) ?? []
-            ).map((tpl) => {
+          const mergedArgChildren = (
+            maybe($$$(merged).getSlotArgForParam(mergedParam), (mergedArg) => [
+              ...ensureKnownRenderExpr(mergedArg.expr).tpl,
+            ]) ?? []
+          )
+            .map((tpl) => {
               const iid = bundler.addrOfUnsafe(tpl).iid;
               if (!commonIids.has(iid)) {
                 // Only consider the common elements to re-order
@@ -1511,8 +1510,8 @@ export const mergeTplNodeChildren: MergeSpecialFieldHandler<TplNode> = (
               );
               index++;
               return newTpl;
-            }),
-          );
+            })
+            .filter(isNonNil);
 
           while (index < iids.length) {
             mergedArgChildren.push(
@@ -1911,8 +1910,8 @@ export function fixDuplicatedCodeComponents(mergedSite: Site) {
       visitComponentRefs(mergedSite, duplicatedComponent, (tplComponent) => {
         tplComponent.component = toComponent;
         tplComponent.vsettings.forEach((vs) => {
-          vs.args = withoutNils(
-            vs.args.map((arg) => {
+          vs.args = vs.args
+            .map((arg) => {
               const name = arg.param.variable.name;
               const newParam = toParams.get(name);
               if (!newParam) {
@@ -1920,8 +1919,8 @@ export function fixDuplicatedCodeComponents(mergedSite: Site) {
               }
               arg.param = newParam;
               return arg;
-            }),
-          );
+            })
+            .filter(isNonNil);
         });
       });
       attachRenderableTplSlots(toComponent);
@@ -2123,11 +2122,11 @@ export function fixSwappedTplComponents(
           for (const vs of tplMerged.vsettings) {
             for (const arg of vs.args) {
               if (isKnownVariantsRef(arg.expr)) {
-                arg.expr.variants = withoutFalsy(
-                  arg.expr.variants.map((v) =>
+                arg.expr.variants = arg.expr.variants
+                  .map((v) =>
                     componentVariantsMap.get(toArgVariantKeyWithName(v)),
-                  ),
-                );
+                  )
+                  .filter(isTruthy);
               }
             }
           }

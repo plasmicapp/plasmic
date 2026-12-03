@@ -30,7 +30,7 @@ import {
   WIVariantSettings,
 } from "@/wab/client/web-importer/types";
 import { toVarName } from "@/wab/shared/codegen/util";
-import { ensure, ensureType, isOneOf, withoutNils } from "@/wab/shared/common";
+import { ensure, ensureType, isNonNil, isOneOf } from "@/wab/shared/common";
 import { Background, NoneBackground } from "@/wab/shared/core/bg-styles";
 import { siteStyleTokensDirectDeps } from "@/wab/shared/core/site-style-tokens";
 import {
@@ -230,8 +230,8 @@ function addNodeWIRule(
   const node = _node as any;
   ensureNodeWiRulesContext(_node, context);
 
-  const wiRules = withoutNils(
-    declarations.map((decl) => {
+  const wiRules = declarations
+    .map((decl) => {
       return {
         styles: {
           [decl.property]: generate(decl.value),
@@ -239,8 +239,8 @@ function addNodeWIRule(
         selector,
         specificity: getSpecificity(selector, decl.loc),
       };
-    }),
-  );
+    })
+    .filter(isNonNil);
 
   node.__wi_rules[context].push(...wiRules);
 }
@@ -1042,7 +1042,9 @@ function getElementsWITree(
         path,
         tag,
         name,
-        defaultChildren: withoutNils([...elt.childNodes].map((e) => rec(e))),
+        defaultChildren: [...elt.childNodes]
+          .map((e) => rec(e))
+          .filter(isNonNil),
         attrs,
         variantSettings: allVariantSettings,
       };
@@ -1137,7 +1139,7 @@ function getElementsWITree(
       tag: isOneOf(tag, GENERAL_TAGS) ? tag : "div",
       path,
       variantSettings: allVariantSettings,
-      children: withoutNils([...elt.childNodes].map((e) => rec(e))),
+      children: [...elt.childNodes].map((e) => rec(e)).filter(isNonNil),
       attrs,
     };
 

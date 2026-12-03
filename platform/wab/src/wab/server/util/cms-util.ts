@@ -19,11 +19,10 @@ import { toVarName } from "@/wab/shared/codegen/util";
 import { Dict } from "@/wab/shared/collections";
 import {
   ensure,
-  notNil,
+  isNonNil,
   pathGet,
   pathSet,
   unexpected,
-  withoutNils,
   xDifference,
 } from "@/wab/shared/common";
 import L from "lodash";
@@ -109,7 +108,7 @@ export async function makeSelectionTree(
   return await makeSelectionTreeInternal(
     tableCache,
     table,
-    partitionedPaths.filter(notNil),
+    partitionedPaths.filter(isNonNil),
     0,
   );
 }
@@ -395,7 +394,7 @@ export function projectCmsData(
           row: rowCache.getCached(fieldSelection.table.id, ref.value),
         }))
         .filter((x): x is { path: (string | number)[]; row: CmsRow } =>
-          notNil(x.row),
+          isNonNil(x.row),
         );
 
       if (refsToReplace.length > 0) {
@@ -484,8 +483,8 @@ export function normalizeCmsData(
     ["", ...(locales ?? [])].map((locale) => [
       locale,
       Object.fromEntries(
-        withoutNils(
-          Object.entries(fieldMetaMap).map(([key, meta]) => {
+        Object.entries(fieldMetaMap)
+          .map(([key, meta]) => {
             const field = data[key];
             if (field === undefined) {
               return undefined;
@@ -504,8 +503,8 @@ export function normalizeCmsData(
               return [key, (field as Dict<unknown>)[locale]];
             }
             return undefined;
-          }),
-        ),
+          })
+          .filter(isNonNil),
       ),
     ]),
   ) as CmsRowData;
@@ -520,21 +519,18 @@ export function denormalizeCmsData(
     return null;
   }
   return Object.fromEntries(
-    withoutNils(
-      tableSchema.map((meta) => {
-        const entries = withoutNils(
-          ["", ...(locales ?? [])].map((locale) => [
-            locale,
-            data[locale]?.[meta.identifier],
-          ]),
-        );
+    tableSchema
+      .map((meta) => {
+        const entries = ["", ...(locales ?? [])]
+          .map((locale) => [locale, data[locale]?.[meta.identifier]])
+          .filter(isNonNil);
         if (entries.length === 0) {
           return undefined;
         }
         const fieldDict = Object.fromEntries(entries);
         return [meta.identifier, meta.localized ? fieldDict : fieldDict[""]];
-      }),
-    ),
+      })
+      .filter(isNonNil),
   );
 }
 

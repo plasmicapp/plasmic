@@ -1,4 +1,4 @@
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { Dim } from "@/wab/shared/core/bg-styles";
 import {
   Angle,
@@ -14,11 +14,7 @@ import { CssNode, generate, parse } from "css-tree";
  * Transform type - base type of supported CSS function names
  */
 export type TransformType =
-  | "translate"
-  | "rotate"
-  | "scale"
-  | "skew"
-  | "perspective";
+  "translate" | "rotate" | "scale" | "skew" | "perspective";
 
 /**
  * Transform dimension names
@@ -337,9 +333,9 @@ export class CssTransforms {
       }
     }
 
-    const transforms = withoutNils(
-      functionNodeValues.map((funcVal) => CssTransform.fromCss(funcVal)),
-    );
+    const transforms = functionNodeValues
+      .map((funcVal) => CssTransform.fromCss(funcVal))
+      .filter(isNonNil);
 
     const perspectiveTransform = transforms.find(
       (t): t is PerspectiveTransform => t.type === "perspective",

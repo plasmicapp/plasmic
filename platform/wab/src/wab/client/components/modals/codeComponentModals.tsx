@@ -25,7 +25,7 @@ import {
   CodeComponentMetaDiffWithComponent,
   UnknownComponentError,
 } from "@/wab/shared/code-components/code-components";
-import { ensure, filterFalsy, spawn, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, isTruthy, spawn } from "@/wab/shared/common";
 import {
   CodeComponent,
   getComponentDisplayName,
@@ -49,23 +49,22 @@ export async function promptRemapCodeComponent(props: {
 }) {
   const { studioCtx, component, refComponents, title } = props;
   const candidates = naturalSort(
-    withoutNils(
-      studioCtx.codeComponentsRegistry
-        .getRegisteredCodeComponents()
-        .map((r) => {
-          const comp = studioCtx.site.components.find(
-            (c): c is CodeComponent =>
-              isCodeComponent(c) &&
-              !isBuiltinCodeComponent(c) &&
-              c.name === r.meta.name,
-          );
-          if (!comp || comp === component) {
-            return null;
-          }
+    studioCtx.codeComponentsRegistry
+      .getRegisteredCodeComponents()
+      .map((r) => {
+        const comp = studioCtx.site.components.find(
+          (c): c is CodeComponent =>
+            isCodeComponent(c) &&
+            !isBuiltinCodeComponent(c) &&
+            c.name === r.meta.name,
+        );
+        if (!comp || comp === component) {
+          return null;
+        }
 
-          return comp;
-        }),
-    ),
+        return comp;
+      })
+      .filter(isNonNil),
     (comp) => getComponentDisplayName(comp),
   );
   return showTemporaryPrompt<RemapComponentResponse>((onSubmit, onCancel) => (
@@ -587,9 +586,9 @@ function HostLessPackageForm({
             if (proceed) {
               onSubmit({
                 name: values.name,
-                npmPkg: filterFalsy(values.npmPkg || []),
-                cssImport: filterFalsy(values.cssImport || []),
-                deps: filterFalsy(values.deps || []),
+                npmPkg: (values.npmPkg || []).filter(isTruthy),
+                cssImport: (values.cssImport || []).filter(isTruthy),
+                deps: (values.deps || []).filter(isTruthy),
                 minimumReactVersion: values.minimumReactVersion,
               });
             } else {

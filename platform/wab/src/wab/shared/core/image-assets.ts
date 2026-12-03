@@ -4,9 +4,9 @@ import { isReadonlyArray, tryArrayWithout } from "@/wab/shared/collections";
 import {
   ensure,
   findIndexes,
+  isNonNil,
   isSubList,
   mkShortId,
-  notNil,
   removeAtIndexes,
   tuple,
 } from "@/wab/shared/common";
@@ -401,7 +401,7 @@ export function getOnlyAssetRef(tpl: TplImageTag) {
         }
         return undefined;
       })
-      .filter(notNil),
+      .filter(isNonNil),
   );
   if (assetRefs.length === 1) {
     return assetRefs[0];

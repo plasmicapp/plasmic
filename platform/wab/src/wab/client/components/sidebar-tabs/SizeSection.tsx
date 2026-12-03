@@ -38,7 +38,7 @@ import WidthStandardStretchIcon from "@/wab/client/plasmic/plasmic_kit_icons/ico
 import WidthWideIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__WidthWide";
 import { makeVariantedStylesHelperFromCurrentCtx } from "@/wab/client/utils/style-utils";
 import { tokenTypeDimOpts } from "@/wab/commons/StyleToken";
-import { assert, spawn, withoutNils } from "@/wab/shared/common";
+import { assert, isNonNil, spawn } from "@/wab/shared/common";
 import { isPageComponent } from "@/wab/shared/core/components";
 import {
   CONTENT_LAYOUT_FULL_BLEED,
@@ -388,7 +388,7 @@ const SizeControl = observer(function SizeRow(props: {
   const fullBleedLabel = isRoot ? "Stretch (full bleed)" : "Full bleed";
   const wideLabel = isRoot ? "Stretch (wide)" : "Wide";
   const extraOptions = canSetSpecialSizes
-    ? withoutNils([
+    ? [
         {
           value: "wrap",
           disabled: !isAutoSizable || value === "wrap",
@@ -461,7 +461,7 @@ const SizeControl = observer(function SizeRow(props: {
               label: "Default",
             }
           : undefined,
-      ])
+      ].filter(isNonNil)
     : ([] as any[]);
 
   const setProp = (val: string | undefined) => {

@@ -30,7 +30,7 @@ import {
   GitSyncScheme,
   GithubOrganization,
 } from "@/wab/shared/ApiSchema";
-import { assertNever, ensure, spawn } from "@/wab/shared/common";
+import { ensure, spawn, unreachable } from "@/wab/shared/common";
 import { isValidSubdomainPart } from "@/wab/shared/strs";
 import { Tooltip, notification } from "antd";
 import * as React from "react";
@@ -200,7 +200,7 @@ function GithubIntegration(props: GithubIntegrationProps) {
             setNameError(true);
             break;
           default:
-            assertNever(response.knownError);
+            unreachable(response.knownError);
         }
         return;
       }

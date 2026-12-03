@@ -28,12 +28,7 @@ import {
   revertToDefaultSlotContents,
 } from "@/wab/shared/SlotUtils";
 import { $$$ } from "@/wab/shared/TplQuery";
-import {
-  asOne,
-  ensure,
-  ensureInstance,
-  filterMapTruthy,
-} from "@/wab/shared/common";
+import { asOne, ensure, ensureInstance, isTruthy } from "@/wab/shared/common";
 import {
   getAllowedWrapperComponents,
   isCodeComponent,
@@ -228,7 +223,7 @@ export function makeTplMenu(
     return null;
   }
 
-  const focusedTpls = filterMapTruthy(viewCtx.focusedTpls(), (t) => t);
+  const focusedTpls = viewCtx.focusedTpls().filter(isTruthy);
   const forMultipleTpls =
     focusedTpls.length > 1 && focusedTpls.some((ftpl) => ftpl === tpl);
   const tpls = forMultipleTpls ? focusedTpls : [tpl];
@@ -538,12 +533,10 @@ export function makeTplMenu(
         </Menu.Item>,
       );
 
-      if (
-        !(
-          positionType === PositionLayoutType.fixed ||
-          positionType === PositionLayoutType.sticky
-        )
-      ) {
+      if (!(
+        positionType === PositionLayoutType.fixed ||
+        positionType === PositionLayoutType.sticky
+      )) {
         pushEdit(
           <Menu.Item
             key="CONVERT_TO_RCOLUMNS"

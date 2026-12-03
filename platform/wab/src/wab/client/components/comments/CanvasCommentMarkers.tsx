@@ -14,7 +14,7 @@ import {
   ViewCtx,
 } from "@/wab/client/studio-ctx/view-ctx";
 import { AnyArena } from "@/wab/shared/Arenas";
-import { ensure, ensureString, withoutNils } from "@/wab/shared/common";
+import { ensure, ensureString, isNonNil } from "@/wab/shared/common";
 import { isTplNamable, tryGetTplOwnerComponent } from "@/wab/shared/core/tpls";
 import { ArenaFrame, ObjInst, TplNode } from "@/wab/shared/model/classes";
 import { mkSemVerSiteElement } from "@/wab/shared/site-diffs";
@@ -236,7 +236,7 @@ export const CanvasCommentMarkers = observer(function CanvasCommentMarkers({
   const studioCtx = useStudioCtx();
   const viewCtx = studioCtx.tryGetViewCtxForFrame(arenaFrame);
   const commentsCtx = studioCtx.commentsCtx;
-  const focusedTpls = withoutNils(viewCtx?.focusedTpls() ?? []);
+  const focusedTpls = (viewCtx?.focusedTpls() ?? []).filter(isNonNil);
 
   useRerenderOnUserBodyChange(studioCtx, viewCtx);
 

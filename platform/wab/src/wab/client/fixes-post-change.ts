@@ -16,7 +16,7 @@ import { TplMgr } from "@/wab/shared/TplMgr";
 import { $$$ } from "@/wab/shared/TplQuery";
 import { isBaseVariant } from "@/wab/shared/Variants";
 import { getActiveVariantsForFrame } from "@/wab/shared/cached-selectors";
-import { notNil, tuple } from "@/wab/shared/common";
+import { isNonNil, tuple } from "@/wab/shared/common";
 import { isCodeComponent, isPageComponent } from "@/wab/shared/core/components";
 import {
   RecordedChanges,
@@ -419,7 +419,7 @@ export function fixupVirtualSlotArgs(
     const affectedComponents = new Set(
       Array.from(updatedTplSlots)
         .map((slot) => param2Components.get(slot.param))
-        .filter(notNil),
+        .filter(isNonNil),
     );
     const affectedTplComponents = allTplComponents.filter((tplc) => {
       if (!affectedComponents.has(tplc.component)) {

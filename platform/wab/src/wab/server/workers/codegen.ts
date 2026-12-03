@@ -40,7 +40,7 @@ import {
   emptyChecksumBundle,
 } from "@/wab/shared/codegen/types";
 import { GlobalVariantConfig } from "@/wab/shared/codegen/variants";
-import { UnexpectedTypeError, ensure, withoutNils } from "@/wab/shared/common";
+import { UnexpectedTypeError, ensure, isNonNil } from "@/wab/shared/common";
 import {
   CodeComponentConfig,
   getCodeComponentExportName,
@@ -458,8 +458,8 @@ function filterAndUpdateChecksums(
     previousChecksums.globalVariantChecksums,
   );
 
-  output.components = withoutNils(
-    output.components.map((c) => {
+  output.components = output.components
+    .map((c) => {
       // const renderModuleChecksum = md5(c.renderModule);
       // const cssRulesChecksum = md5(c.cssRules);
 
@@ -477,34 +477,34 @@ function filterAndUpdateChecksums(
         return undefined;
       }
       return c;
-    }),
-  );
+    })
+    .filter(isNonNil);
 
-  output.iconAssets = withoutNils(
-    output.iconAssets.map((i) => {
+  output.iconAssets = output.iconAssets
+    .map((i) => {
       const iconChecksum = md5(JSON.stringify(i));
       currentChecksums.iconChecksums.push([i.id, iconChecksum]);
       if (iconChecksum === iconChecksums.get(i.id)) {
         return undefined;
       }
       return i;
-    }),
-  );
+    })
+    .filter(isNonNil);
 
   output.imageAssets = output.imageAssets.filter(
     (i) => !imagesToFilter.has(i.id),
   );
 
-  output.globalVariants = withoutNils(
-    output.globalVariants.map((gv) => {
+  output.globalVariants = output.globalVariants
+    .map((gv) => {
       const variantChecksum = md5(JSON.stringify(gv));
       currentChecksums.globalVariantChecksums.push([gv.id, variantChecksum]);
       if (variantChecksum === globalVariantChecksums.get(gv.id)) {
         return undefined;
       }
       return gv;
-    }),
-  );
+    })
+    .filter(isNonNil);
 
   const cssChecksum = md5(output.projectConfig.cssRules);
   currentChecksums.projectCssChecksum = cssChecksum;

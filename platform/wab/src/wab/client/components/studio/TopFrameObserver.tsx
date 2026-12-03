@@ -29,11 +29,11 @@ import {
 import { findAllDataSourceOpExprForComponent } from "@/wab/shared/cached-selectors";
 import { getNormalizedComponentName } from "@/wab/shared/codegen/react-p/serialize-utils";
 import {
-  filterFalsy,
+  isNonNil,
+  isTruthy,
   jsonClone,
   maybe,
   spawn,
-  withoutNils,
 } from "@/wab/shared/common";
 import type { AiIdentity } from "@/wab/shared/copilot/copilot-tool-types";
 import {
@@ -278,9 +278,9 @@ export const TopFrameObserver = observer(function _TopFrameObserver({
         return mkMentionableResources({
           site: studioCtx.site,
           focusedComponent: viewCtx?.currentComponent(),
-          selectedTpls: withoutNils(viewCtx?.focusedSelectables() ?? []).map(
-            tplFromSelectable,
-          ),
+          selectedTpls: (viewCtx?.focusedSelectables() ?? [])
+            .filter(isNonNil)
+            .map(tplFromSelectable),
           getDepName: (dep) =>
             studioCtx.projectDependencyManager.getNiceDepName(dep),
         });
@@ -364,7 +364,7 @@ export const TopFrameObserver = observer(function _TopFrameObserver({
         ].filter(Boolean)[0],
     );
 
-    const disposes = filterFalsy([
+    const disposes = [
       autorun(() => {
         spawn(
           topFrameApi.setPrimitiveValues({
@@ -423,7 +423,7 @@ export const TopFrameObserver = observer(function _TopFrameObserver({
             ),
           );
         }),
-    ]);
+    ].filter(isTruthy);
     return () => disposes.forEach((f) => f());
   }, [studioCtx, previewCtx, preview, topFrameApi]);
 

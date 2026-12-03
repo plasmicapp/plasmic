@@ -30,7 +30,7 @@ import {
   MainBranchId,
 } from "@/wab/shared/ApiSchema";
 import { validateBranchName } from "@/wab/shared/ApiSchemaUtil";
-import { assert, ensure, spawnWrapper, withoutNils } from "@/wab/shared/common";
+import { assert, ensure, isNonNil, spawnWrapper } from "@/wab/shared/common";
 import { APP_ROUTES, SEARCH_PARAM_BRANCH } from "@/wab/shared/route/app-routes";
 import { Menu, Tooltip, notification } from "antd";
 import { trimStart } from "lodash";
@@ -112,14 +112,14 @@ function BranchPanelTop_(
 
   const shownActiveBranches = queryBranches([undefined, ...activeBranches]);
   const shownArchivedBranches = queryBranches(archivedBranches);
-  const items = withoutNils([
+  const items = [
     shownActiveBranches.length > 0 ? { label: "Active Branches" } : undefined,
     ...shownActiveBranches,
     shownArchivedBranches.length > 0
       ? { label: "Archived Branches" }
       : undefined,
     ...shownArchivedBranches,
-  ]);
+  ].filter(isNonNil);
 
   const dismissSearch = () => {
     setQuery("");

@@ -21,6 +21,7 @@ import {
   longestCommonPrefix,
   mapify,
   maybe,
+  mergeMaps,
   mergeSets,
   mkShortId,
   mkShortUuid,
@@ -40,7 +41,6 @@ import {
   tryCatchElse,
   tuple,
   uniqueName,
-  xExtend,
   xOmit,
   xpick,
 } from "@/wab/shared/common";
@@ -478,10 +478,10 @@ describe("xOmit", () =>
     return expect(expected).toEqual({ c: 2, d: 3 });
   }));
 
-describe("xExtend", () =>
+describe("mergeMaps", () =>
   it("should work", function () {
     const expected = demapify(
-      xExtend(mapify({ a: 0 }), mapify({ b: 0 }), mapify({ b: 1, c: 2 })),
+      mergeMaps(mapify({ a: 0 }), mapify({ b: 0 }), mapify({ b: 1, c: 2 })),
     );
     return expect(expected).toEqual({ a: 0, b: 1, c: 2 });
   }));

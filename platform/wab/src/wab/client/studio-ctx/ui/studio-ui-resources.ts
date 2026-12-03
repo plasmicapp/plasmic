@@ -21,11 +21,11 @@ import {
 import { findNonEmptyCombos } from "@/wab/shared/cached-selectors";
 import { isReadonlyArray } from "@/wab/shared/collections";
 import {
-  assertNever,
   ensure,
   maybe,
   spawn,
   switchType,
+  unreachable,
 } from "@/wab/shared/common";
 import {
   allComponentVariants,
@@ -286,7 +286,7 @@ function findSiteScoped(
     case "GlobalVariant":
       return tryGetGlobalVariantByUuid(site, uuid, { includeDeps: "direct" });
     default:
-      return assertNever(tag);
+      return unreachable(tag);
   }
 }
 
@@ -318,6 +318,6 @@ function findComponentScoped(
         (combo) => variantComboKey(combo) === uuid,
       );
     default:
-      return assertNever(tag);
+      return unreachable(tag);
   }
 }

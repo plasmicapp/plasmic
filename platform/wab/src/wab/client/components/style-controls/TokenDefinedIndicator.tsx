@@ -9,7 +9,7 @@ import { useClientTokenResolver } from "@/wab/client/components/widgets/ColorPic
 import { Icon } from "@/wab/client/components/widgets/Icon";
 import TokenIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Token";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
-import { notNil } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { FinalToken } from "@/wab/shared/core/tokens";
 import {
   isKnownVariantedValue,
@@ -46,7 +46,7 @@ export function TokenDefinedIndicator(props: {
   if (vsh.isTargetBaseVariant()) {
     // The original base value
     valueInheritanceChain.push({ value: token.base.value });
-    if (notNil(token.override?.value)) {
+    if (isNonNil(token.override?.value)) {
       // the overridden basevalue
       valueInheritanceChain.push({ value: token.override.value });
     }

@@ -63,9 +63,9 @@ import {
   ensure,
   ensureArray,
   hackyCast,
+  isNonNil,
   mkShortId,
   spawn,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   CodeComponent,
@@ -1093,7 +1093,9 @@ export function makePlumeInsertables(
   const plumeComponents = getPlumeComponentTemplates(studioCtx);
 
   const existingTypes = new Set(
-    withoutNils([...studioCtx.site.components.map((c) => c.plumeInfo?.type)]),
+    [...studioCtx.site.components.map((c) => c.plumeInfo?.type)].filter(
+      isNonNil,
+    ),
   );
 
   const items: AddItem[] = [];

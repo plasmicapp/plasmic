@@ -20,7 +20,7 @@ import {
   ThreadCommentData,
 } from "@/wab/shared/ApiSchema";
 import { parseProjectBranchId } from "@/wab/shared/ApiSchemaUtil";
-import { ensureType, uncheckedCast, withoutNils } from "@/wab/shared/common";
+import { ensureType, isNonNil, uncheckedCast } from "@/wab/shared/common";
 import express from "express";
 import { Request, Response } from "express-serve-static-core";
 import { uniq } from "lodash";
@@ -77,13 +77,13 @@ async function getCommentsForProject(req: Request, res: Response) {
   const permissions = await mgr.getPermissionsForProject(projectId);
   const projectUsers = getUniqueUsersWithCommentAccess(permissions);
   const usersIds = uniq(
-    withoutNils([
+    [
       ...threads.map((c) => c.createdById),
       ...reactions.map((r) => r.createdById),
-    ]),
+    ].filter(isNonNil),
   );
   const commentUsers = await mgr.getUsersById(usersIds);
-  const users = uniq(withoutNils([...commentUsers, ...projectUsers]));
+  const users = uniq([...commentUsers, ...projectUsers].filter(isNonNil));
 
   res.json(
     ensureType<GetCommentsResponse>({

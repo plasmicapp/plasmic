@@ -1,4 +1,4 @@
-import { assert, check, ensure, tuple } from "@/wab/shared/common";
+import { assert, ensure, tuple } from "@/wab/shared/common";
 import * as _ from "lodash";
 import { range as lodashRange, takeWhile } from "lodash";
 
@@ -27,7 +27,10 @@ export function matchOrder<T, K>(
   desiredOrder: T[],
   key: (x: T) => K,
 ): T[] {
-  check(toReorder.length === desiredOrder.length);
+  assert(
+    toReorder.length === desiredOrder.length,
+    "Expected both orders to contain the same number of items",
+  );
   const key2pos = new Map(
     desiredOrder.map((y, i) => tuple(key(y), i) as [K, number]),
   );

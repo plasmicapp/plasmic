@@ -17,7 +17,7 @@
  *
  * This file knows nothing about the concrete model schema.
  */
-import { assertNever, shallowEq } from "@/wab/shared/common";
+import { shallowEq, unreachable } from "@/wab/shared/common";
 import type {
   AnyChange,
   ArraySpliceChange,
@@ -478,7 +478,7 @@ export class Tracker<T extends ModelInst = ModelInst> {
           linkAll([change.newValue]);
           break;
         default:
-          assertNever(change);
+          unreachable(change);
       }
     }
     return changes;
@@ -514,7 +514,7 @@ export class Tracker<T extends ModelInst = ModelInst> {
         );
         break;
       default:
-        assertNever(kind);
+        unreachable(kind);
     }
   }
 
@@ -545,7 +545,7 @@ export class Tracker<T extends ModelInst = ModelInst> {
         );
         break;
       default:
-        assertNever(kind);
+        unreachable(kind);
     }
   }
 
@@ -959,7 +959,7 @@ function areValuesEqual(a: unknown, b: unknown): boolean {
     case "map":
       return shallowEq(a, b);
     default:
-      return assertNever(kind);
+      return unreachable(kind);
   }
 }
 

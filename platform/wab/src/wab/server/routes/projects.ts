@@ -134,12 +134,12 @@ import {
   assert,
   ensure,
   ensureType,
+  isNonNil,
   maybe,
   mkShortId,
   mkUuid,
   strictFind,
   uncheckedCast,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   ComponentType,
@@ -1041,27 +1041,25 @@ async function importFullProjectData(
   }
   await mgr.updateCommitGraphForProject(newProject.id, (graph) => {
     graph.branches = Object.fromEntries(
-      withoutNils(
-        Object.entries(projectData.commitGraph.branches).map(
-          ([oldBranchId, oldPkgVersionId]) =>
-            oldBranchId === MainBranchId ||
-            oldToNewBranchId.has(oldBranchId as BranchId)
-              ? [
-                  oldBranchId === MainBranchId
-                    ? oldBranchId
-                    : ensure(
-                        oldToNewBranchId.get(oldBranchId as BranchId),
-                        () => `Couldn't find new branch for ${oldBranchId}`,
-                      ),
-                  ensure(
-                    oldToNewPkgVersionId.get(oldPkgVersionId),
-                    () =>
-                      `Couldn't find new pkgVersionId for ${oldPkgVersionId}`,
-                  ) as PkgVersionId,
-                ]
-              : undefined,
-        ),
-      ),
+      Object.entries(projectData.commitGraph.branches)
+        .map(([oldBranchId, oldPkgVersionId]) =>
+          oldBranchId === MainBranchId ||
+          oldToNewBranchId.has(oldBranchId as BranchId)
+            ? [
+                oldBranchId === MainBranchId
+                  ? oldBranchId
+                  : ensure(
+                      oldToNewBranchId.get(oldBranchId as BranchId),
+                      () => `Couldn't find new branch for ${oldBranchId}`,
+                    ),
+                ensure(
+                  oldToNewPkgVersionId.get(oldPkgVersionId),
+                  () => `Couldn't find new pkgVersionId for ${oldPkgVersionId}`,
+                ) as PkgVersionId,
+              ]
+            : undefined,
+        )
+        .filter(isNonNil),
     );
     graph.parents = Object.fromEntries(
       Object.entries(projectData.commitGraph.parents).map(
@@ -1876,14 +1874,11 @@ export async function getPkgVersionByProjectId(req: Request, res: Response) {
     throw new BadRequestError("Missing sysname or projectId");
   }
 
-  const versionStrings = await mgr.getPkgVersionStrings(pkg.id);
-  const chosenVersion =
-    version === "latest" ? versionStrings.slice(-1)[0] : version;
-  ensure(
-    versionStrings.includes(chosenVersion),
-    `Unknown version ${chosenVersion}`,
-  );
-
+  const chosenVersion = (
+    await mgr.getPkgVersion(pkg.id, version, undefined, {
+      noModel: true,
+    })
+  ).version;
   const etag = await getPkgVersionEtag(req, pkg.id, chosenVersion);
 
   if (checkEtagSkippable(req, res, etag)) {
@@ -2662,7 +2657,7 @@ async function makeProjectMeta(
   const allVersions = pkg ? await mgr.listPkgVersions(pkg.id) : [];
   const usersById = mkIdMap(
     await mgr.getUsersById(
-      uniq(withoutNils(allVersions.map((v) => v.createdById))),
+      uniq(allVersions.map((v) => v.createdById).filter(isNonNil)),
     ),
   );
   const branches = await mgr.listBranchesForProject(toTagged(projectId));

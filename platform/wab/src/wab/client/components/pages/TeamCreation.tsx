@@ -7,7 +7,7 @@ import { getTeamInviteLink } from "@/wab/client/components/widgets/plasmic/Share
 import { useAppCtx } from "@/wab/client/contexts/AppContexts";
 import MarkFullColorIcon from "@/wab/client/plasmic/plasmic_kit_design_system/PlasmicIcon__MarkFullColor";
 import { ApiTeam, Grant, MAX_GRANTS_PER_REQUEST } from "@/wab/shared/ApiSchema";
-import { ensure, spawn, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, spawn } from "@/wab/shared/common";
 import { parseEmailAddress } from "@/wab/shared/email-address";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { Button, Form, Input, Select, Tooltip, notification } from "antd";
@@ -67,11 +67,13 @@ export function TeamCreation() {
         return;
       }
 
-      const grants: Grant[] = withoutNils(parsedEmails).map((parsedEmail) => ({
-        email: parsedEmail.normalized,
-        accessLevel: "editor",
-        teamId: ensure(team, "Organization must exist to invite").id,
-      }));
+      const grants: Grant[] = parsedEmails
+        .filter(isNonNil)
+        .map((parsedEmail) => ({
+          email: parsedEmail.normalized,
+          accessLevel: "editor",
+          teamId: ensure(team, "Organization must exist to invite").id,
+        }));
       if (grants) {
         await maybeShowPaywall(
           appCtx,

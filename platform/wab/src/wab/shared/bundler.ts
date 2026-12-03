@@ -2,7 +2,6 @@ import { DeepReadonly } from "@/wab/commons/types";
 import { Bundle, BundledInst, UnsafeBundle } from "@/wab/shared/bundles";
 import {
   assert,
-  check,
   ensure,
   ensureInstance,
   isLiteralObject,
@@ -674,7 +673,7 @@ export class Bundler {
     };
 
     visitInst(root);
-    check(gathered[root.uid]);
+    assert(gathered[root.uid], "Expected to gather the bundle root");
     // Emit instances by ascending UID. List each dependency at its first reference in that order.
     const iid2json: Record<string, BundledInst> = {};
     const seenDeps = new Set<string>();

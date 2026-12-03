@@ -8,15 +8,15 @@ import { tryParseTokenRef } from "@/wab/commons/StyleToken";
 import { XDraggable } from "@/wab/commons/components/XDraggable";
 import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
 import {
-  check,
+  assert,
   ensure,
   ensureHTMLElt,
   insert,
+  isNonNil,
   maybe,
   maybes,
   removeAt,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { Dim, LinearGradient, Stop } from "@/wab/shared/core/bg-styles";
 import { siteFinalStyleTokensAllDeps } from "@/wab/shared/core/site-style-tokens";
@@ -137,16 +137,18 @@ const ColorStops_ = (props: ColorStopsProps) => {
     }
     // Ensure all stops would be in order
     const speculatedStops = insert(props.stops.slice(), index, stop);
-    check(
+    assert(
       L(speculatedStops)
         .sortBy((_stop) => _stop.dim.getNumericValue())
         .isEqual(speculatedStops),
+      "Color stops must be in position order",
     );
     // Ensure all stops have distinct values
-    check(
+    assert(
       new Set(
         props.stops.map((s: /*TWZ*/ Stop | Stop) => s.dim.getNumericValue()),
       ).size === props.stops.length,
+      "Color stop positions must be unique",
     );
     return { index, stop };
   };
@@ -155,7 +157,7 @@ const ColorStops_ = (props: ColorStopsProps) => {
     ...props.stops,
     maybes(ghostLeftPct)((g) => createStop(g))((x) => x.stop)(),
   );
-  const stops = withoutNils(stopz);
+  const stops = stopz.filter(isNonNil);
   return (
     <div className={"color-stops"}>
       <div ref={stopsAndBarRef} className={"color-stops__stops-and-bar"}>

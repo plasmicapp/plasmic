@@ -7,9 +7,9 @@ import { computedProjectFlags } from "@/wab/shared/cached-selectors";
 import { makeNodeNamer } from "@/wab/shared/codegen/react-p";
 import {
   ensure,
+  isNonNil,
   stableJsonStringify,
   switchType,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   getParamDisplayName,
@@ -302,8 +302,8 @@ export function extractSplitStatusDiff(
   curr: Site,
   getPrevStatus: (name: string) => SplitStatus,
 ): ChangeLogEntry[] {
-  return withoutNils(
-    curr.splits.map((split) => {
+  return curr.splits
+    .map((split) => {
       const prevStatus = getPrevStatus(split.name);
       if (prevStatus === split.status) {
         return null;
@@ -326,8 +326,8 @@ export function extractSplitStatusDiff(
         description: "split-status-update",
       };
       return change;
-    }),
-  );
+    })
+    .filter(isNonNil);
 }
 
 function stringifyVariantedValues(
@@ -729,11 +729,11 @@ export function compareSites(prev: Site, curr: Site): ChangeLogEntry[] {
 
   // Indirect changes
   const modifiedComponentUuids = new Set(
-    withoutNils(
-      results.map((v) =>
+    results
+      .map((v) =>
         v.parentComponent !== "global" ? v.parentComponent.uuid : undefined,
-      ),
-    ),
+      )
+      .filter(isNonNil),
   );
 
   if (modifiedComponentUuids.size > 0) {
@@ -1090,7 +1090,9 @@ function hashRuleSet(site: Site, rs: RuleSet, tokenDicts: TokenDicts) {
         allTokensDict = siteFinalStyleTokensAllDepsDict(site);
         tokenDicts.set(site, allTokensDict);
       }
-      const refTokens = withoutNils(refTokenIds.map((x) => allTokensDict[x]));
+      const refTokens = refTokenIds
+        .map((x) => allTokensDict[x])
+        .filter(isNonNil);
       return [key, refTokens.map((t) => t.value).join("")];
     });
   return `
@@ -1247,8 +1249,8 @@ export function getExternalChangeData(
   return {
     importedProjectsChanged: [
       ...new Set(
-        withoutNils(
-          changeLog.flatMap((entry) => {
+        changeLog
+          .flatMap((entry) => {
             const result: string[] = [];
             if (entry.newValue?.type === "Imported Project") {
               result.push(entry.newValue.name);
@@ -1257,14 +1259,14 @@ export function getExternalChangeData(
               result.push(entry.oldValue.name);
             }
             return result;
-          }),
-        ),
+          })
+          .filter(isNonNil),
       ),
     ],
     pagesChanged: [
       ...new Set(
-        withoutNils(
-          changeLog.flatMap((entry) => {
+        changeLog
+          .flatMap((entry) => {
             const result: string[] = [];
             if (isPageComponentChange(entry.newValue)) {
               result.push(entry.newValue.path!);
@@ -1279,8 +1281,8 @@ export function getExternalChangeData(
               result.push(entry.parentComponent.path);
             }
             return result;
-          }),
-        ),
+          })
+          .filter(isNonNil),
       ),
     ],
   };

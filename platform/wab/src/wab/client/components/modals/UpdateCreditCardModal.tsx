@@ -15,15 +15,6 @@ import {
 import * as React from "react";
 import { MakeADT } from "ts-adt/MakeADT";
 
-export const canIEditTeam = (appCtx: AppCtx, t: ApiTeam) =>
-  accessLevelRank(
-    appCtx.perms.find(
-      (p) =>
-        p.teamId === t.id &&
-        p.userId === ensure(appCtx.selfInfo, "User must be authenticated").id,
-    )?.accessLevel || "blocked",
-  ) >= accessLevelRank("editor");
-
 export interface PromptUpdateCcArgs {
   appCtx: AppCtx;
   // Modal title
@@ -119,8 +110,6 @@ function UpsellCreditCardForm(
       type: "success",
     });
   };
-
-  ensure(canIEditTeam(appCtx, team), "need permission to update credit card");
 
   return (
     <Modal

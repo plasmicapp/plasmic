@@ -4,11 +4,11 @@ import PlasmicCopilotCodePrompt from "@/wab/client/plasmic/plasmic_kit_data_bind
 import { useStudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import {
   ensure,
+  isNonNil,
   isPrimitive,
   last,
   swallow,
   unexpected,
-  withoutNils,
 } from "@/wab/shared/common";
 import { DataSourceSchema } from "@plasmicapp/data-sources";
 import { Tooltip } from "antd";
@@ -127,8 +127,8 @@ function processData(data: Record<string, any>) {
         );
       } else {
         return Object.fromEntries(
-          withoutNils(
-            Object.keys(v).map((key) =>
+          Object.keys(v)
+            .map((key) =>
               swallow(() =>
                 typeof v[key] === "function" ||
                 dataPickerShouldHideKey(key, v, path, {
@@ -137,8 +137,9 @@ function processData(data: Record<string, any>) {
                   ? null
                   : ([key, rec(v[key], depth + 1, [...path, key])] as const),
               ),
-            ),
-          ).slice(0, 50),
+            )
+            .filter(isNonNil)
+            .slice(0, 50),
         );
       }
     };

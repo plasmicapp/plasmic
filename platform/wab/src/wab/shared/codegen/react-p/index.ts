@@ -236,11 +236,11 @@ import {
   assert,
   ensure,
   ensureArray,
+  isNonNil,
   tuple,
   uniqueName,
   withDefault,
   withDefaultFunc,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   PageComponent,
@@ -445,10 +445,10 @@ export function exportProjectConfig(
 
   const defaultTagStylesVarsRules = makeMixinVarsRules(
     site,
-    withoutNils([
+    [
       site.activeTheme?.defaultStyle,
       ...(site.activeTheme?.styles.map((theme) => theme.style) ?? []),
-    ]),
+    ].filter(isNonNil),
     `.${makePlasmicDefaultStylesClassName(exportOpts)}`,
     {
       targetEnv: exportOpts.targetEnv,
@@ -1807,8 +1807,8 @@ function mergeEventHandlers(
   for (const key of Object.keys(builtinEventHandlers)) {
     userAttrs[key] = chained(
       key,
-      withoutNils(builtinEventHandlers[key]),
-      withoutNils([userAttrs[key]]),
+      builtinEventHandlers[key].filter(isNonNil),
+      [userAttrs[key]].filter(isNonNil),
     );
   }
 }
@@ -3440,8 +3440,8 @@ function conditionalStyleProp(
   prop: string,
   transform?: (val?: string) => string | undefined,
 ) {
-  const exprCombos: [Expr, VariantCombo][] = withoutNils(
-    orderedVsettings.map((vs) => {
+  const exprCombos: [Expr, VariantCombo][] = orderedVsettings
+    .map((vs): [Expr, VariantCombo] | undefined => {
       const rs = RSH(vs.rs, node);
       if (rs.has(prop)) {
         const val = rs.getRaw(prop);
@@ -3456,8 +3456,8 @@ function conditionalStyleProp(
       } else {
         return undefined;
       }
-    }),
-  );
+    })
+    .filter(isNonNil);
 
   return conditionalValue(ctx, prop, exprCombos, node, {
     localizable: false,

@@ -128,16 +128,15 @@ import {
   ensureArray,
   ensureInstance,
   ensureType,
+  isNonNil,
   mapEquals,
   maybe,
-  notNil,
   setEquals,
   switchType,
   tuple,
   unexpected,
   unreachable,
   withDefaultFunc,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   allComponentVariants,
@@ -923,9 +922,10 @@ function useCtxFromInternalComponentProps(
     ...viewCtx.canvasCtx.win().JSON.parse(JSON.stringify(variantProps)),
     // Hide $props.on<propName>Change from data picker.
     ...Object.fromEntries(
-      withoutNils(component.states.map((s) => getStateOnChangePropName(s))).map(
-        (s) => [mkMetaName(s), dataPickerHiddenMeta],
-      ),
+      component.states
+        .map((s) => getStateOnChangePropName(s))
+        .filter(isNonNil)
+        .map((s) => [mkMetaName(s), dataPickerHiddenMeta]),
     ),
   };
 
@@ -1384,8 +1384,8 @@ function renderReppable(tplNode: TplNode, ctx: RenderingCtx) {
     const elementInternalName = getRepetitionItemInternalName(idx);
     const indexInternalName = getRepetitionIndexInternalName(idx);
     const uuidToIndexInternalName = getRepetitionUuidInternalName(node.uuid);
-    const contents = withoutNils(
-      collection.map((item, index) =>
+    const contents = collection
+      .map((item, index) =>
         maybe(
           renderNonReppable(
             node,
@@ -1405,8 +1405,8 @@ function renderReppable(tplNode: TplNode, ctx: RenderingCtx) {
           ),
           (rendered) => mkRepeatedElement(ctx.sub.React)(index, rendered),
         ),
-      ),
-    );
+      )
+      .filter(isNonNil);
     if (contents.length === 0) {
       return null;
     } else if (contents.length === 1) {
@@ -1543,14 +1543,16 @@ function renderTplComponent(
     const ccClassNameProp =
       node.component.codeComponentMeta.classNameProp || "className";
 
-    props[ccClassNameProp] = withoutNils([
+    props[ccClassNameProp] = [
       props[ccClassNameProp],
       isComponentRoot ? ctx.rootClassName : undefined,
       ...(isComponentRoot
         ? getComponentRootTagResetClassNames(ctx, false)
         : []),
       ...getRealClassNames(positionClassName),
-    ]).join(" ");
+    ]
+      .filter(isNonNil)
+      .join(" ");
     props[setControlContextDataProp] = ctx.viewCtx.createSetContextDataFn(
       ctx.valKey,
     );
@@ -1856,56 +1858,55 @@ function computeRenderedArg(
     return null;
   }
 
-  const elements = withoutNils(
-    tpls
-      .flatMap((child) => {
-        const elt = renderTplNode(child, {
-          ...ctx,
-          env: {
-            ...ctx.env,
-            ...envOverrides,
-          },
-          wrappingEnv: {
-            ...ctx.wrappingEnv,
-            ...envOverrides,
-          },
-          valKey: ctx.valKey + "." + child.uuid,
-        });
-        // When passing args to code components, code components
-        // can be picky about what they receive. Specifically, components
-        // like react-slick will create slides based on each element in
-        // the children array. If the `child` is a repeated element,
-        // then `renderTplNode` will wrap the repeated elements in a
-        // Fragment, which we now unwrap so that we pass in an array
-        // of elements as expected by the code component.
-        return maybeUnwrapFragments(ctx.sub, elt);
-      })
-      .map((v) => {
-        if (!v) {
-          return v;
+  const elements = tpls
+    .flatMap((child) => {
+      const elt = renderTplNode(child, {
+        ...ctx,
+        env: {
+          ...ctx.env,
+          ...envOverrides,
+        },
+        wrappingEnv: {
+          ...ctx.wrappingEnv,
+          ...envOverrides,
+        },
+        valKey: ctx.valKey + "." + child.uuid,
+      });
+      // When passing args to code components, code components
+      // can be picky about what they receive. Specifically, components
+      // like react-slick will create slides based on each element in
+      // the children array. If the `child` is a repeated element,
+      // then `renderTplNode` will wrap the repeated elements in a
+      // Fragment, which we now unwrap so that we pass in an array
+      // of elements as expected by the code component.
+      return maybeUnwrapFragments(ctx.sub, elt);
+    })
+    .map((v) => {
+      if (!v) {
+        return v;
+      }
+      let attrs: Record<string, string> = {
+        [slotArgCompKeyProp]: ctx.valKey,
+        [slotArgParamProp]: param.uuid,
+      };
+      if (v.type === ctx.sub.React.Fragment) {
+        const existingKey = v.key || v.props.key;
+        if (
+          typeof existingKey === "string" &&
+          existingKey.startsWith(slotFragmentKey)
+        ) {
+          const existingAttrs = JSON.parse(
+            existingKey.slice(slotFragmentKey.length),
+          );
+          attrs = { ...existingAttrs, ...attrs };
         }
-        let attrs: Record<string, string> = {
-          [slotArgCompKeyProp]: ctx.valKey,
-          [slotArgParamProp]: param.uuid,
+        attrs = {
+          key: `${slotFragmentKey}${JSON.stringify(attrs)}`,
         };
-        if (v.type === ctx.sub.React.Fragment) {
-          const existingKey = v.key || v.props.key;
-          if (
-            typeof existingKey === "string" &&
-            existingKey.startsWith(slotFragmentKey)
-          ) {
-            const existingAttrs = JSON.parse(
-              existingKey.slice(slotFragmentKey.length),
-            );
-            attrs = { ...existingAttrs, ...attrs };
-          }
-          attrs = {
-            key: `${slotFragmentKey}${JSON.stringify(attrs)}`,
-          };
-        }
-        return ctx.sub.React.cloneElement(v, attrs);
-      }),
-  );
+      }
+      return ctx.sub.React.cloneElement(v, attrs);
+    })
+    .filter(isNonNil);
   if (param.variable.name === "children") {
     return elements;
   }
@@ -2275,7 +2276,7 @@ function getComponentRootTagResetClassNames(
     `${getOwnerSite(component).uid}`,
     { targetEnv: "canvas", stylesOpts: { scheme: "css" } },
   );
-  return withoutNils([
+  return [
     "plasmic-tokens",
     rootResetClass,
     includeTagStyles ? `${rootResetClass}_tags` : undefined,
@@ -2293,7 +2294,7 @@ function getComponentRootTagResetClassNames(
             prefix: "__wab_",
           }) ?? undefined,
       ),
-  ]);
+  ].filter(isNonNil);
 }
 
 function canvasParamToVarName(
@@ -2336,8 +2337,8 @@ function mergeEventHandlers(
   Object.keys(builtinEventHandlers).forEach((key) => {
     userAttrs[key] = chained(
       toJsIdentifier(key),
-      withoutNils(builtinEventHandlers[key]),
-      withoutNils([userAttrs[key]]),
+      builtinEventHandlers[key].filter(isNonNil),
+      [userAttrs[key]].filter(isNonNil),
     );
   });
 }
@@ -3261,7 +3262,7 @@ function renderTplSlot(
       contents = undefined;
     }
   } else {
-    contents = withoutNils(ensureArray(ctx.env.$props[varName]));
+    contents = ensureArray(ctx.env.$props[varName]).filter(isNonNil);
   }
 
   const slotClass =
@@ -3445,7 +3446,7 @@ export function getCodeComponentStub(
     return react.createElement(
       "div",
       omit(props, slotNames),
-      ...withoutNils(slotNames.map((name) => props[name])),
+      ...slotNames.map((name) => props[name]).filter(isNonNil),
     );
   };
 }
@@ -3843,7 +3844,7 @@ function useComponentLevelQueries(
               },
             ] as const;
           })
-          .filter(notNil),
+          .filter(isNonNil),
       ),
       stateSpecs: ctx.stateSpecs,
       propsContext: {},

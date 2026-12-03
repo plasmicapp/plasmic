@@ -19,7 +19,7 @@ import {
   serializeVariantGroupMembersType,
   serializeVariantsArgsTypeContent,
 } from "@/wab/shared/codegen/variants";
-import { assert, withoutNils } from "@/wab/shared/common";
+import { assert, isNonNil } from "@/wab/shared/common";
 import {
   findVariantGroupForParam,
   getNonVariantParams,
@@ -138,7 +138,7 @@ export function serializeParamsTypeContent(ctx: SerializerBaseContext) {
 
 export function getArgsTypeContent(ctx: SerializerBaseContext) {
   const paramsContent = serializeParamsTypeContent(ctx);
-  const argsTypeContent = withoutNils([paramsContent]).join("\n");
+  const argsTypeContent = [paramsContent].filter(isNonNil).join("\n");
 
   return `{${argsTypeContent}}`;
 }
@@ -146,12 +146,14 @@ export function getArgsTypeContent(ctx: SerializerBaseContext) {
 export function serializeArgsType(ctx: SerializerBaseContext) {
   const name = makeArgsTypeName(ctx.component);
 
-  const argPropTypes = withoutNils([
+  const argPropTypes = [
     ctx.exportOpts.shouldTransformWritableStates
       ? `"${makePlasmicIsPreviewRootComponent()}"`
       : null,
     ...getParamNames(ctx.component, getArgParams(ctx)).map(jsLiteral),
-  ]).join(", ");
+  ]
+    .filter(isNonNil)
+    .join(", ");
 
   return `
 export type ${name} = ${getArgsTypeContent(ctx)};

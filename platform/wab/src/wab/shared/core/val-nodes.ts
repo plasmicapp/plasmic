@@ -5,8 +5,8 @@ import {
   assert,
   ensure,
   ensureInstance,
-  filterFalsy,
   insertMaps,
+  isTruthy,
   shallowEq,
   switchType,
   switchTypeUnsafe,
@@ -642,7 +642,7 @@ export function getComputedStyleForVal(val: ValTag | ValComponent) {
   // TplComponents, they have their own rulesets, and their wrapped TplTag (or
   // TplComponent) has *their* own rulesets.  We return only the rulesets for the
   // requested TplComponent.
-  const rulesets = filterFalsy(
+  const rulesets = (
     classes?.map((cls) => {
       if (cls.startsWith("uid-")) {
         const vs = ruleSetUidMap[classNameToRuleSetUid(cls)];
@@ -651,8 +651,8 @@ export function getComputedStyleForVal(val: ValTag | ValComponent) {
         }
       }
       return undefined;
-    }) ?? [],
-  );
+    }) ?? []
+  ).filter(isTruthy);
   const expandedRuleSets = expandRuleSets(rulesets);
   return createRuleSetMerger(expandedRuleSets, val.tpl);
 }

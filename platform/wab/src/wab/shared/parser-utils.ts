@@ -1,4 +1,4 @@
-import { assertNever, jsonClone, last, withoutNils } from "@/wab/shared/common";
+import { isNonNil, jsonClone, last, unreachable } from "@/wab/shared/common";
 import type * as AcornTypes from "acorn";
 import { full as astTraversal } from "acorn-walk";
 import { generate } from "escodegen";
@@ -190,9 +190,7 @@ function isReturnableStatement(
 }
 
 type ConvertibleToExpression =
-  | ast.ExpressionStatement
-  | ast.ClassDeclaration
-  | ast.FunctionDeclaration;
+  ast.ExpressionStatement | ast.ClassDeclaration | ast.FunctionDeclaration;
 
 const convertibleToExprStmts = new Set([
   "ExpressionStatement",
@@ -221,7 +219,7 @@ function convertToExpression(stmt: ConvertibleToExpression): ast.Expression {
         type: "FunctionExpression",
       };
     default:
-      assertNever(stmt);
+      unreachable(stmt);
   }
 }
 
@@ -269,7 +267,7 @@ function addImplicitReturnToAst(ast: ast.Program) {
         // For array parrent and object pattern declarations, return the last
         // declared variable
         case "ArrayPattern": {
-          const elts = withoutNils(pattern.elements);
+          const elts = pattern.elements.filter(isNonNil);
           return elts.length > 0 ? genReturnValueFromPattern(last(elts)) : null;
         }
         case "ObjectPattern": {
@@ -335,7 +333,7 @@ function addImplicitReturnToAst(ast: ast.Program) {
             yield* getCompletionRecords(stmt.body);
             return;
           default:
-            assertNever(stmt);
+            unreachable(stmt);
         }
       } else {
         yield stmt;

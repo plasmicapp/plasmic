@@ -45,6 +45,7 @@ import {
   ensureArray,
   ensureArrayOfInstances,
   ensureInstance,
+  isNonNil,
   last,
   maybe,
   maybes,
@@ -52,7 +53,6 @@ import {
   swallow,
   switchType,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import {
   ComponentVariantFrame,
@@ -394,7 +394,7 @@ export class ViewCtx extends WithDbCtx {
   focusedTplAncestorsThroughComponents = computedFn(
     () => {
       const node = (() => {
-        const selectables = withoutNils(this.focusedSelectables());
+        const selectables = this.focusedSelectables().filter(isNonNil);
         if (selectables.length === 1) {
           const selectable = selectables[0];
           if (isSlotSelection(selectable)) {
@@ -403,7 +403,7 @@ export class ViewCtx extends WithDbCtx {
             return selectable.tpl;
           }
         }
-        const tpls = withoutNils(this.focusedTpls());
+        const tpls = this.focusedTpls().filter(isNonNil);
         if (tpls.length === 1) {
           return tpls[0];
         }
@@ -878,13 +878,13 @@ export class ViewCtx extends WithDbCtx {
     if (!this.valState().maybeValSysRoot()) {
       return [];
     }
-    const vals = withoutNils([
+    const vals = [
       this.renderState.tpl2bestVal(
         x,
         opts?.anchorCloneKey ??
           (!opts?.ignoreFocusedCloneKey ? this.focusedCloneKey() : undefined),
       ),
-    ]);
+    ].filter(isNonNil);
     if (!vals) {
       return [];
     }
@@ -2371,7 +2371,7 @@ export class ViewCtx extends WithDbCtx {
       /* empty */
     });
     return Object.fromEntries<Function | { [key: string]: Function }>(
-      withoutNils([
+      [
         ...[
           ...allCustomFunctions(this.site)
             .map(({ customFunction }) => customFunction)
@@ -2393,21 +2393,21 @@ export class ViewCtx extends WithDbCtx {
             : ([
                 functionOrGroup[0].namespace!,
                 Object.fromEntries<Function>(
-                  withoutNils(
-                    functionOrGroup.map((customFunction) =>
+                  functionOrGroup
+                    .map((customFunction) =>
                       maybe(
                         getFunctionImplementation(customFunction),
                         (impl) => [customFunction.importName, impl] as const,
                       ),
-                    ),
-                  ),
+                    )
+                    .filter(isNonNil),
                 ),
               ] as const),
         ),
         ...this.canvasCtx
           .getRegisteredLibraries()
           .map((lib) => [lib.meta.jsIdentifier, lib.lib] as const),
-      ]),
+      ].filter(isNonNil),
     );
   }
 

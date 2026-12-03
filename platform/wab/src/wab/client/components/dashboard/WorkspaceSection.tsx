@@ -31,7 +31,7 @@ import {
   ApiProject,
   ApiWorkspace,
 } from "@/wab/shared/ApiSchema";
-import { asOne, ensure, filterMapTruthy, spawn } from "@/wab/shared/common";
+import { asOne, ensure, isTruthy, spawn } from "@/wab/shared/common";
 import { accessLevelRank } from "@/wab/shared/EntUtil";
 import { DATA_SOURCE_PLURAL_LOWER } from "@/wab/shared/Labels";
 import {
@@ -87,9 +87,9 @@ function WorkspaceSection_(
   });
 
   const numMembers = _.uniq(
-    filterMapTruthy([...teamPerms, ...workspacePerms], (p) =>
-      p.user ? p.user.id : p.email,
-    ),
+    [...teamPerms, ...workspacePerms]
+      .map((p) => (p.user ? p.user.id : p.email))
+      .filter(isTruthy),
   ).length;
 
   const history = useHistory();

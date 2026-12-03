@@ -30,11 +30,11 @@ import {
   customInsertMaps,
   ensure,
   ensureArray,
-  filterFalsy,
+  isNonNil,
+  isTruthy,
   maybeMemoizeFn,
   switchType,
   tuple,
-  withoutNils,
   xAddAll,
   xSetDefault,
 } from "@/wab/shared/common";
@@ -584,8 +584,8 @@ export const cachedExprsInComponent = componentSelector(
 export const cachedExprsInSite = maybeComputedFn(function cachedExprsInSite(
   site: Site,
 ) {
-  return withoutNils(
-    site.components.map((component) => {
+  return site.components
+    .map((component) => {
       const exprRefs = cachedExprsInComponent(component);
       if (exprRefs.length === 0) {
         return undefined;
@@ -594,8 +594,8 @@ export const cachedExprsInSite = maybeComputedFn(function cachedExprsInSite(
         ownerComponent: component,
         exprRefs,
       };
-    }),
-  );
+    })
+    .filter(isNonNil);
 });
 
 export const customFunctionsAndLibsUsedByComponent = siteSelector(
@@ -626,23 +626,23 @@ export function customFunctionsAndLibsUsedByComponents(
 
 const customFunctionIdsUsedByComponent = componentSelector(
   function customFunctionIdsUsedByComponent(component: Component) {
-    const codeExprs = filterFalsy(
-      cachedExprsInComponent(component).map(
+    const codeExprs = cachedExprsInComponent(component)
+      .map(
         ({ expr }) =>
           ((isKnownCustomCode(expr) && isRealCodeExpr(expr)) ||
             isKnownCustomFunctionExpr(expr)) &&
           expr,
-      ),
-    );
+      )
+      .filter(isTruthy);
     return new Set<string>(
-      withoutNils([
+      [
         ...codeExprs.flatMap((expr) => {
           if (isKnownCustomCode(expr)) {
             return parse$$PropertyAccesses(expr.code);
           }
           return customFunctionId(expr.func);
         }),
-      ]),
+      ].filter(isNonNil),
     );
   },
 );
@@ -858,7 +858,7 @@ export const findQueryInvalidationExprWithRefs = siteSelector(
 export const findAllDataSourceOpExprForComponent = componentSelector(
   function findAllDataSourceOpExprs(component: Component) {
     return [
-      ...withoutNils(component.dataQueries.map((dq) => dq.op)),
+      ...component.dataQueries.map((dq) => dq.op).filter(isNonNil),
       ...flattenTpls(component.tplTree).flatMap((tpl) =>
         findExprsInNode(tpl)
           .filter(({ expr }) => isKnownDataSourceOpExpr(expr))
@@ -871,13 +871,16 @@ export const findAllDataSourceOpExprForComponent = componentSelector(
 const findDataSourceOpExprsWithNodesInComponent = componentSelector(
   function findDataSourceOpExprsWithNodesInComponent(c: Component) {
     return [
-      ...withoutNils(c.dataQueries.map((dq) => dq.op)).map((op) => {
-        return {
-          component: c,
-          expr: op,
-          node: undefined,
-        };
-      }),
+      ...c.dataQueries
+        .map((dq) => dq.op)
+        .filter(isNonNil)
+        .map((op) => {
+          return {
+            component: c,
+            expr: op,
+            node: undefined,
+          };
+        }),
       ...flattenTpls(c.tplTree).flatMap((tpl) => {
         return findExprsInNode(tpl)
           .filter(({ expr }) => isKnownDataSourceOpExpr(expr))
@@ -1099,12 +1102,12 @@ const componentCCVariantsToInfos = maybeComputedFn(
           {
             component,
             keysToMetas: new Map(
-              withoutNils(
-                variant.codeComponentVariantKeys.map((key) => {
+              variant.codeComponentVariantKeys
+                .map((key) => {
                   const meta = getVariantMeta(variantMeta, key);
-                  return meta ? [key, meta] : null;
-                }),
-              ),
+                  return meta ? tuple(key, meta) : null;
+                })
+                .filter(isNonNil),
             ),
           },
         ]);

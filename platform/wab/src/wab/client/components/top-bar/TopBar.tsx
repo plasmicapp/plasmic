@@ -21,7 +21,7 @@ import {
   STUDIO_ONBOARDING_TUTORIALS,
   STUDIO_ONBOARDING_TUTORIALS_LIST,
 } from "@/wab/client/tours/tutorials/tutorials-meta";
-import { ensure, spawn, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, spawn } from "@/wab/shared/common";
 import {
   isCodeComponent,
   isFrameComponent,
@@ -431,7 +431,7 @@ function _TopBar({ preview }: TopBarProps) {
         }}
         avatar={{
           render: () => (
-            <AvatarGallery users={withoutNils([appCtx.selfInfo])} />
+            <AvatarGallery users={[appCtx.selfInfo].filter(isNonNil)} />
           ),
         }}
         play={{

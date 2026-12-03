@@ -2,7 +2,6 @@ import { apiKey } from "@/wab/client/api";
 import { SimpleConfetti } from "@/wab/client/components/SimpleConfetti";
 import { topFrameTourSignals } from "@/wab/client/components/TopFrame/TopFrameChrome";
 import { TutorialEventsType } from "@/wab/client/tours/tutorials/tutorials-events";
-import { sleep } from "@/wab/client/tours/tutorials/tutorials-helpers";
 import {
   STUDIO_ELEMENTS_TARGETS,
   TOPFRAME_ELEMENTS_TARGETS,
@@ -13,7 +12,7 @@ import {
   TopFrameTutorialStep,
 } from "@/wab/client/tours/tutorials/tutorials-types";
 import { RevalidatePlasmicHostingResponse } from "@/wab/shared/ApiSchema";
-import { assert } from "@/wab/shared/common";
+import { assert, delay } from "@/wab/shared/common";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { notification } from "antd";
 import { createElement } from "react";
@@ -206,7 +205,7 @@ export function triggerPublishModalStep({
     onNext: async (ctx: OnNextCtx) => {
       await ctx.topFrameApi.setShowPublishModal(true);
       await ctx.topFrameApi.setKeepPublishModalOpen(true);
-      await sleep(250);
+      await delay(250);
       await ctx.topFrameApi.setOnboardingTour({
         tour: topFrameTour,
         run: true,

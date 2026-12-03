@@ -21,7 +21,7 @@ import {
 import { accessLevelRank } from "@/wab/shared/EntUtil";
 import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
 import { rolePaywallMessage } from "@/wab/shared/billing/billing-util";
-import { assert, assertNever, ensure } from "@/wab/shared/common";
+import { assert, ensure, unreachable } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   getExternalPriceTier,
@@ -321,7 +321,7 @@ function UpsellForm(
           tier: targetTier,
         });
       default:
-        return assertNever(changeResp);
+        return unreachable(changeResp);
     }
   };
 

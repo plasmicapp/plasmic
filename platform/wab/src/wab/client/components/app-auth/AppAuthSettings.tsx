@@ -16,7 +16,7 @@ import { Modal } from "@/wab/client/components/widgets/Modal";
 import { useTopFrameCtx } from "@/wab/client/frame-ctx/top-frame-ctx";
 import { trackEvent } from "@/wab/client/tracking";
 import { ApiEndUserDirectory, ApiProject } from "@/wab/shared/ApiSchema";
-import { uniqueName, withoutNils } from "@/wab/shared/common";
+import { isNonNil, uniqueName } from "@/wab/shared/common";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import React from "react";
 
@@ -108,7 +108,7 @@ function AppAuthSettings(props: AppAuthSettingsModalProps) {
                 const directory = await appCtx.api.createEndUserDirectory(
                   teamId,
                   uniqueName(
-                    withoutNils(directories.map((d) => d.name)),
+                    directories.map((d) => d.name).filter(isNonNil),
                     `App "${project.name}" directory`,
                   ),
                 );

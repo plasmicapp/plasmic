@@ -54,7 +54,7 @@ import {
 import {
   ensure,
   ensureType,
-  filterFalsy,
+  isTruthy,
   uncheckedCast,
   xGroupBy,
 } from "@/wab/shared/common";
@@ -392,7 +392,7 @@ export async function changeResourcePermissions(req: Request, res: Response) {
     // Get the final permissions of affected resources
     const getUniqueAffectedIds = (
       getId: (r: Grant | Revoke) => ResourceId | undefined,
-    ) => L.uniq(filterFalsy([...grants.map(getId), ...revokes.map(getId)]));
+    ) => L.uniq([...grants.map(getId), ...revokes.map(getId)].filter(isTruthy));
     const projectIds = getUniqueAffectedIds((x) => x.projectId);
     const workspaceIds = getUniqueAffectedIds(
       (x) => x.workspaceId,
@@ -412,13 +412,13 @@ export async function changeResourcePermissions(req: Request, res: Response) {
 
     const affectedResourceIds = [
       ...L.uniq(
-        filterFalsy([
+        [
           ...projectIds.map(
             (id) => (resourcesById[id] as Project).workspace?.teamId,
           ),
           ...workspaceIds.map((id) => (resourcesById[id] as Workspace).teamId),
           ...teamIds,
-        ]),
+        ].filter(isTruthy),
       ).map((id) => createTaggedResourceId("team", id)),
       ...projectIds.map((id) => createTaggedResourceId("project", id)),
     ];

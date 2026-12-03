@@ -37,7 +37,7 @@ import {
 } from "@/wab/client/typography-utils";
 import { makeVariantedStylesHelperFromCurrentCtx } from "@/wab/client/utils/style-utils";
 import { derefTokenRefs, tokenTypeDimOpts } from "@/wab/commons/StyleToken";
-import { ensure, filterMapTruthy, maybe } from "@/wab/shared/common";
+import { ensure, isTruthy, maybe } from "@/wab/shared/common";
 import { siteFinalStyleTokensAllDeps } from "@/wab/shared/core/site-style-tokens";
 import { fontWeightNumber, parseCssNumericNew } from "@/wab/shared/css";
 import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
@@ -75,16 +75,18 @@ function mkFontWeightOptions(
     .fontManager.availFonts()
     .find((font) => font.fontFamily === fontFamily);
 
-  return filterMapTruthy(fontWeightOptions, (option) =>
-    isValidFontWeight(option.value, spec)
-      ? option
-      : option.value == currentFontWeight
-        ? // font-weight is set to a value that is not supported by this font. In
-          // this case, we want to show the current value for font-weight in the
-          // options, but disabled.
-          { ...option, isDisabled: true }
-        : false,
-  );
+  return fontWeightOptions
+    .map((option) =>
+      isValidFontWeight(option.value, spec)
+        ? option
+        : option.value == currentFontWeight
+          ? // font-weight is set to a value that is not supported by this font. In
+            // this case, we want to show the current value for font-weight in the
+            // options, but disabled.
+            { ...option, isDisabled: true }
+          : false,
+    )
+    .filter(isTruthy);
 }
 
 function _Typography({

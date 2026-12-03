@@ -19,9 +19,9 @@ import { toVarName } from "@/wab/shared/codegen/util";
 import {
   arrayEqIgnoreOrder,
   ensure,
+  isNonNil,
   maybe,
   uniqueName,
-  withoutNils,
 } from "@/wab/shared/common";
 import { getComponentArenaBaseFrame } from "@/wab/shared/component-arenas";
 import {
@@ -235,7 +235,7 @@ export function splitVariantCombo(
     (key) => ccVariantKeys.includes(key),
   );
 
-  const errors = withoutNils([selectorError(), notFoundError()]);
+  const errors = [selectorError(), notFoundError()].filter(isNonNil);
   if (errors.length > 0) {
     throw new Error(errors.join(" "));
   }

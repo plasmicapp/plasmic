@@ -6,7 +6,7 @@ import {
   PlasmicPriceTier__VariantsArgs,
 } from "@/wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTier";
 import { ApiFeatureTier, BillingFrequency } from "@/wab/shared/ApiSchema";
-import { assertNever } from "@/wab/shared/common";
+import { unreachable } from "@/wab/shared/common";
 import {
   getNewPriceTierType,
   getPriceTierType,
@@ -58,7 +58,7 @@ const getPriceSlots = (
       price: `$${monthlyEquivalentPrice}`,
     };
   } else {
-    assertNever(billingFreq);
+    unreachable(billingFreq);
   }
 };
 

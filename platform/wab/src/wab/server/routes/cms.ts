@@ -20,7 +20,7 @@ import {
 } from "@/wab/shared/api/cms";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import { CmsRowId, CmsTableId, CmsTableSchema } from "@/wab/shared/ApiSchema";
-import { multimap, notNil, setMultimap, unexpected } from "@/wab/shared/common";
+import { isNonNil, multimap, setMultimap, unexpected } from "@/wab/shared/common";
 import { initServer } from "@ts-rest/express";
 import { NextFunction } from "express";
 import { Request, Response } from "express-serve-static-core";
@@ -78,7 +78,7 @@ export const publicCmsReadsServer = s.router(publicCmsReadsContract, {
       };
       const prevRowDatas = [...prevRowIds]
         .map((rowId) => rowCache.getCached(selection.table.id, rowId))
-        .filter(notNil)
+        .filter(isNonNil)
         .map((row) => projectCmsData(row, locale, useDraft, refsOnlySelection));
       if (prevRowDatas.length === 0) {
         return;

@@ -9,11 +9,11 @@ import { isPlainObjectPropType } from "@/wab/shared/code-components/code-compone
 import {
   eagerCoalesce,
   ensure,
-  filterMapTruthy,
+  isNonNil,
+  isTruthy,
   maybe,
   switchType,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { isCodeComponent } from "@/wab/shared/core/components";
 import { getOnlyAssetRef } from "@/wab/shared/core/image-assets";
@@ -602,8 +602,8 @@ function makeNode(
       ? node
       : ownerTplComponent;
 
-  const childrenNodes = withoutNils(
-    children.map((child) => {
+  const childrenNodes = children
+    .map((child) => {
       const _ancestorLocked =
         isKnownTplNode(node) && node.locked === false
           ? false
@@ -622,8 +622,8 @@ function makeNode(
         /*componentFrameNum*/ childrenFrameNum,
         /*parentKey*/ self.key,
       );
-    }),
-  );
+    })
+    .filter(isNonNil);
 
   return {
     self,
@@ -685,10 +685,9 @@ const getTreeNodeChildren = computedFn(
           return { children: [], childrenFrameNum };
         }
 
-        const visibleChildren = filterMapTruthy(
-          vs.text.markers,
-          (m) => isKnownNodeMarker(m) && m.tpl,
-        );
+        const visibleChildren = vs.text.markers
+          .map((m) => isKnownNodeMarker(m) && m.tpl)
+          .filter(isTruthy);
         return { children: visibleChildren, childrenFrameNum };
       })
       .when(TplComponent, (tpl) => {

@@ -7,7 +7,7 @@ import {
 import { FormDataConnectionPanel } from "@/wab/client/components/sidebar-tabs/DataSource/ConnectToDBTable";
 import { DataSourceOpExprPanelContent } from "@/wab/client/components/sidebar-tabs/DataSource/DataSourceOpPicker";
 import { ServerQueryPanelContent } from "@/wab/client/components/sidebar-tabs/ServerQuery/ServerQueryPanel";
-import { assertNever } from "@/wab/shared/common";
+import { unreachable } from "@/wab/shared/common";
 import { observer } from "mobx-react";
 import React from "react";
 
@@ -57,6 +57,6 @@ export const BottomPanelContent = observer(function BottomPanelContent({
         <FormDataConnectionPanel {...content.props} session={content.session} />
       );
     default:
-      return assertNever(content);
+      return unreachable(content);
   }
 });

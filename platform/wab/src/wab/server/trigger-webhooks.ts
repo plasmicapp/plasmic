@@ -4,7 +4,7 @@ import { fetchUntrusted, UnsafeUrlError } from "@/wab/server/util/url";
 import { NotFoundError } from "@/wab/shared/ApiErrors/errors";
 import { ApiProjectWebhook, ProjectId } from "@/wab/shared/ApiSchema";
 import { Bundler } from "@/wab/shared/bundler";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import {
   compareSites,
   ExternalChangeData,
@@ -105,7 +105,7 @@ export async function mkWebhookPagesModified(
     };
   }
 
-  const sites = withoutNils(
+  const sites = (
     await Promise.all(
       latestPkgVersionIds.map(async (id) => {
         const bundler = new Bundler();
@@ -115,8 +115,8 @@ export async function mkWebhookPagesModified(
         }
         return (await unbundlePkgVersion(mgr, bundler, pkgVersion)).site;
       }),
-    ),
-  );
+    )
+  ).filter(isNonNil);
 
   if (sites.length !== 2) {
     return {

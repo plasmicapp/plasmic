@@ -23,7 +23,7 @@ import {
 } from "@/wab/client/plasmic/plasmic_kit_end_user_management/PlasmicPermissionsTab";
 import { trackEvent } from "@/wab/client/tracking";
 import { ApiAppEndUserAccessRule, ApiProject } from "@/wab/shared/ApiSchema";
-import { ensure, withoutFalsy, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, isTruthy } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { parseEmailAddress } from "@/wab/shared/email-address";
 import { DomainValidator } from "@/wab/shared/hosting";
@@ -244,7 +244,7 @@ function PermissionsTab_(
         return parsedEmail ? [parsedEmail.normalized] : [];
       }),
       invites.flatMap((invite) => (isDomainEntry(invite) ? [invite] : [])),
-      withoutNils(invites.map((invite) => tryGetGroupId(invite))),
+      invites.map((invite) => tryGetGroupId(invite)).filter(isNonNil),
     );
   }
 
@@ -281,7 +281,7 @@ function PermissionsTab_(
 
   // We need to keep option values as plain strings since this is what Ant Select does the typeahead search over. Can't just parse these into arbitrary JSON values or else those stringified JSONs are what you end up searching.
   const options = uniqBy(
-    withoutFalsy([
+    [
       ...suggestedEmails.map((email) => ({
         label: <>Add {email}</>,
         value: email,
@@ -302,7 +302,9 @@ function PermissionsTab_(
         label: `Add anyone${search}`,
         value: search,
       },
-    ]).filter(({ value }) => !invites.includes(value)),
+    ]
+      .filter(isTruthy)
+      .filter(({ value }) => !invites.includes(value)),
     ({ value }) => value,
   );
 

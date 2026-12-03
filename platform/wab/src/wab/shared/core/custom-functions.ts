@@ -6,7 +6,7 @@ import {
   normalizeCustomFunctionParams,
 } from "@/wab/shared/code-components/code-components";
 import { arrayWithout } from "@/wab/shared/collections";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import {
   ExprCtx,
   clone,
@@ -323,8 +323,8 @@ export function fixCustomFunctionExpr(
       return null;
     } else {
       expr.func = newFunc;
-      expr.args = withoutNils(
-        expr.args.map((arg) => {
+      expr.args = expr.args
+        .map((arg) => {
           const newArgType = newFunc.params.find(
             (param) => param.argName === arg.argType.argName,
           );
@@ -333,8 +333,8 @@ export function fixCustomFunctionExpr(
           }
           arg.argType = newArgType;
           return arg;
-        }),
-      );
+        })
+        .filter(isNonNil);
     }
   }
   return expr;

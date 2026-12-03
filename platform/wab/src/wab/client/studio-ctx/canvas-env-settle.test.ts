@@ -1,6 +1,6 @@
 import { waitForCanvasEnvSettled } from "@/wab/client/studio-ctx/canvas-env-settle";
 import type { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
-import { asyncTimeout } from "@/wab/shared/common";
+import { delay } from "@/wab/shared/common";
 import { StatefulQueryResult } from "@/wab/shared/core/custom-functions";
 import type { CanvasEnv } from "@/wab/shared/eval";
 import type { TplNode } from "@/wab/shared/model/classes";
@@ -53,7 +53,7 @@ describe("waitForCanvasEnvSettled", () => {
         return env;
       },
     );
-    await asyncTimeout(20);
+    await delay(20);
     expect(settled).toBe(false);
     q.resolvePromise("k", [{ id: 7, name: "Gadget" }]);
     const env = await resultPromise;
@@ -85,7 +85,7 @@ describe("waitForCanvasEnvSettled", () => {
         return env;
       },
     );
-    await asyncTimeout(20);
+    await delay(20);
     expect(settled).toBe(false);
     loading = false;
     resolveFetch(undefined);
@@ -111,7 +111,7 @@ describe("waitForCanvasEnvSettled", () => {
       },
     );
     first.resolvePromise("k1", "one");
-    await asyncTimeout(20);
+    await delay(20);
     expect(settled).toBe(false);
     second.resolvePromise("k2", "two");
     const env = await resultPromise;

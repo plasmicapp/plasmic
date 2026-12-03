@@ -16,7 +16,7 @@ import {
   makeVariantName,
   variantComboKey,
 } from "@/wab/shared/Variants";
-import { isNonNil, withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import {
   allComponentVariants,
   getParamDisplayName,
@@ -310,7 +310,7 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
   const themes = isImported
     ? isHostLessPackage(site)
       ? []
-      : withoutNils([site.activeTheme])
+      : [site.activeTheme].filter(isNonNil)
     : getSelectableThemesWithLegacyActive(site)
         .filter((st) => !st.fromProject)
         .map((st) => st.theme);

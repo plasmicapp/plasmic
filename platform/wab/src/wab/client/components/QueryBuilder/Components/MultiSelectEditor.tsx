@@ -1,5 +1,5 @@
 import { XMultiSelect } from "@/wab/client/components/XMultiSelect";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import {
   ListItem,
   ListValues,
@@ -42,9 +42,9 @@ export function MultiSelectEditor(props: Props) {
         (option) =>
           !(selectedValues as (string | number)[]).includes(option.value),
       )}
-      selectedItems={withoutNils(
-        selectedValues.map((val) => options.find((op) => op.value === val)),
-      )}
+      selectedItems={selectedValues
+        .map((val) => options.find((op) => op.value === val))
+        .filter(isNonNil)}
       itemKey={(item) => (item ? JSON.stringify(item.value) : "")}
       onSelect={(item) => {
         const newValue = [...selectedValues, item.value];

@@ -30,6 +30,7 @@ import {
   ensureArray,
   isArrayOfLiterals,
   isArrayOfStrings,
+  isNonNil,
   isNumeric,
   maybe,
   mkShortId,
@@ -39,7 +40,6 @@ import {
   tuple,
   uncheckedCast,
   unexpected,
-  withoutNils,
   xDifference,
 } from "@/wab/shared/common";
 import {
@@ -1476,8 +1476,8 @@ async function refreshCodeComponentMetas(
   fns: CodeComponentSyncCallbackFns,
 ) {
   const tplMgr = new TplMgr({ site: ctx.site });
-  const componentsToUpdate = withoutNils(
-    ctx.site.components.map((c) => {
+  const componentsToUpdate = ctx.site.components
+    .map((c) => {
       if (!isCodeComponent(c) && !isPlumeComponent(c)) {
         return undefined;
       }
@@ -1490,8 +1490,8 @@ async function refreshCodeComponentMetas(
         return undefined;
       }
       return { component: c, meta };
-    }),
-  );
+    })
+    .filter(isNonNil);
   const componentsToRename: Component[] = [];
   return ctx.change<never>(
     () =>
@@ -3272,15 +3272,8 @@ export function parseStyles(
           })();
 
           const otherProps = Object.fromEntries(
-            withoutNils(
-              [
-                "attachment",
-                "position",
-                "size",
-                "repeat",
-                "origin",
-                "clip",
-              ].map((param) => {
+            ["attachment", "position", "size", "repeat", "origin", "clip"]
+              .map((param) => {
                 const prop = `background-${param}`;
                 const propBgStyles = bgStyles[prop];
                 if (propBgStyles && propBgStyles.length > 0) {
@@ -3289,8 +3282,8 @@ export function parseStyles(
                   return [param, propBgStyles[i % propBgStyles.length]];
                 }
                 return null;
-              }),
-            ),
+              })
+              .filter(isNonNil),
           );
 
           return new BackgroundLayer({
@@ -3432,11 +3425,11 @@ export function propMetasToComponentParams(
     CodeComponentRegistrationTypeError | UnknownComponentError
   >(function* () {
     const valueParamNamesForWriteableStates = new Set(
-      withoutNils(
-        Object.values(meta.states ?? {}).map((stateSpec) =>
+      Object.values(meta.states ?? {})
+        .map((stateSpec) =>
           stateSpec.type === "writable" ? stateSpec.valueProp : null,
-        ),
-      ),
+        )
+        .filter(isNonNil),
     );
     const params: (Param | null)[] = [];
     for (const [prop, type] of Object.entries(props)) {
@@ -3482,7 +3475,7 @@ export function propMetasToComponentParams(
         params.push(null);
       }
     }
-    return ok(withoutNils(params));
+    return ok(params.filter(isNonNil));
   });
 }
 
@@ -3514,7 +3507,7 @@ export function stateMetasToComponentParams(
           }).valueParam,
       );
     }
-    return ok(withoutNils(params));
+    return ok(params.filter(isNonNil));
   });
 }
 
@@ -5040,11 +5033,10 @@ async function upsertRegisteredFunctions(
   );
 
   const functionNamespaces = new Set<string>(
-    withoutNils(
-      allCustomFunctions(site)
-        .filter(({ customFunction }) => !removedFunctions.has(customFunction))
-        .map(({ customFunction }) => customFunction.namespace),
-    ),
+    allCustomFunctions(site)
+      .filter(({ customFunction }) => !removedFunctions.has(customFunction))
+      .map(({ customFunction }) => customFunction.namespace)
+      .filter(isNonNil),
   );
 
   for (const functionReg of newFunctionRegs) {
@@ -5381,8 +5373,8 @@ export function extractDefaultSlotContents(
   meta: CodeComponentRegistrationMeta<any>,
 ) {
   return Object.fromEntries(
-    withoutNils(
-      Object.entries(meta.props).map(([prop, propMeta]) => {
+    Object.entries(meta.props)
+      .map(([prop, propMeta]) => {
         if (
           isPlainObjectPropType(propMeta) &&
           propMeta.type === "slot" &&
@@ -5392,8 +5384,8 @@ export function extractDefaultSlotContents(
         } else {
           return undefined;
         }
-      }),
-    ),
+      })
+      .filter(isNonNil),
   );
 }
 

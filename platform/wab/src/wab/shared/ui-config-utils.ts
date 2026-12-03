@@ -8,7 +8,7 @@ import {
   TemplateSpec,
 } from "@/wab/shared/ApiSchema";
 import { arrayReversed } from "@/wab/shared/collections";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import type { DevFlagsType } from "@/wab/shared/devflags";
 import { accessLevelRank } from "@/wab/shared/EntUtil";
 import {
@@ -204,7 +204,7 @@ export interface UiConfig {
 export function mergeUiConfigs(
   ...configs_: (UiConfig | null | undefined)[]
 ): UiConfig {
-  const configs = withoutNils(configs_);
+  const configs = configs_.filter(isNonNil);
   const mergedFirst = <T>(vals: (T | undefined)[]): T | undefined => {
     return arrayReversed(vals).find((x) => x != null);
   };

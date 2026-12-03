@@ -20,7 +20,7 @@ import {
   ComponentExportOutput,
   PageMetadata,
 } from "@/wab/shared/codegen/types";
-import { ensure, notNil, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil } from "@/wab/shared/common";
 import type { AssetModule, CodeModule } from "@/wab/shared/live-frame-types";
 import esbuild, {
   BuildResult,
@@ -144,7 +144,7 @@ async function buildModuleFiles(
         // Each style tokens provider file
         ...codegenOutputs
           .map((o) => o.projectConfig.styleTokensProviderBundle)
-          .filter(notNil)
+          .filter(isNonNil)
           .map((bundle) => bundle.fileName),
         // Each global variant context file
         ...codegenOutputs.flatMap((o) =>
@@ -157,11 +157,9 @@ async function buildModuleFiles(
             : [],
         ),
         ...codegenOutputs.flatMap((o) =>
-          withoutNils(
-            o.components.map(
-              (c) => c.rscMetadata?.serverQueriesExecFunc?.fileName,
-            ),
-          ),
+          o.components
+            .map((c) => c.rscMetadata?.serverQueriesExecFunc?.fileName)
+            .filter(isNonNil),
         ),
       ],
       bundle: true,
@@ -201,7 +199,7 @@ async function buildModuleFiles(
       // preserveSymlinks: true from 2022 until the pnpm migration without
       // observable difference.
       preserveSymlinks: false,
-      plugins: withoutNils([
+      plugins: [
         externalizeCssUrlsPlugin,
         fixAntdPathPlugin,
         // Handle newer antd4 whose transpiled code triggers this limitation (so we don't have to somehow pin antd4 version in our monorepo)
@@ -341,7 +339,7 @@ async function buildModuleFiles(
             );
           },
         },
-      ]),
+      ].filter(isNonNil),
     });
 
     // Next, we just convert all the esm modules into cjs
@@ -712,7 +710,7 @@ function makeLoaderBundleOutput(
       (x) => x.id,
     ),
     activeSplits: flatMap(
-      withoutNils(codegenOutputs.map((out) => out.activeSplits)),
+      codegenOutputs.map((out) => out.activeSplits).filter(isNonNil),
     ),
     projects: sortBy(
       codegenOutputs.map((o) => ({

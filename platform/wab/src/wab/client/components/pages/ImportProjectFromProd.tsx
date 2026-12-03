@@ -2,7 +2,7 @@ import { NonAuthCtx } from "@/wab/client/app-ctx";
 import { useAppCtx } from "@/wab/client/contexts/AppContexts";
 import { ProjectId } from "@/wab/shared/ApiSchema";
 import { getBundle } from "@/wab/shared/bundles";
-import { ensureArray, spawn } from "@/wab/shared/common";
+import { ensureArray, isNonNil, spawn } from "@/wab/shared/common";
 import {
   DevFlagsType,
   InsertableTemplatesSelectable,
@@ -17,10 +17,6 @@ export function ImportProjectsFromProd({
 }) {
   const appCtx = useAppCtx();
   const [isLoading, setIsLoading] = React.useState(true);
-
-  const isNonNil = function <T>(value: T): value is NonNullable<T> {
-    return value !== null && value !== undefined;
-  };
 
   React.useEffect(() => {
     spawn(

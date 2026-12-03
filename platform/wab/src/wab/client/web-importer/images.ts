@@ -13,7 +13,7 @@ import {
   WIText,
 } from "@/wab/client/web-importer/types";
 import type { TplMgr } from "@/wab/shared/TplMgr";
-import { assertNever, withoutNils } from "@/wab/shared/common";
+import { isNonNil, unreachable } from "@/wab/shared/common";
 import {
   isImageAssetRefString,
   mkImageAssetRef,
@@ -103,7 +103,7 @@ export function collectImageDataUris(wiTree: WIElement): Set<string> {
         }
         return;
       default:
-        assertNever(node);
+        unreachable(node);
     }
   }
 
@@ -178,9 +178,9 @@ export async function uploadStyleImages(
   errors: WIError[];
 }> {
   const dataUris = styles.flatMap((values) =>
-    withoutNils(Object.values(values ?? {})).flatMap((value) =>
-      extractImageDataUrls(value),
-    ),
+    Object.values(values ?? {})
+      .filter(isNonNil)
+      .flatMap((value) => extractImageDataUrls(value)),
   );
   return (await uploadImageDataUris(appCtx, dataUris)).match(
     (uploadedAssets) => ({ uploadedAssets, errors: [] }),

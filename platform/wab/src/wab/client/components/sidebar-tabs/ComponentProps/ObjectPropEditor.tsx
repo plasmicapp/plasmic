@@ -16,7 +16,7 @@ import {
   maybePropTypeToDisplayName,
   StudioPropType,
 } from "@/wab/shared/code-components/code-components";
-import { assert, uncheckedCast, withoutNils } from "@/wab/shared/common";
+import { assert, isNonNil, uncheckedCast } from "@/wab/shared/common";
 import { codeLit, summarizeExpr } from "@/wab/shared/core/exprs";
 import { DefinedIndicatorType } from "@/wab/shared/defined-indicator";
 import { isKnownExpr, TemplatedString } from "@/wab/shared/model/classes";
@@ -217,9 +217,9 @@ export const ObjectPropEditor = observer(function ObjectPropEditor<
           <Button
             ref={buttonRef}
             type={
-              withoutNils(["leftAligned", buttonType]) as React.ComponentProps<
-                typeof Button
-              >["type"]
+              ["leftAligned", buttonType].filter(
+                isNonNil,
+              ) as React.ComponentProps<typeof Button>["type"]
             }
             size="stretch"
             onClick={() => setShowModal(true)}

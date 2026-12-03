@@ -1,6 +1,6 @@
 import { latestTag } from "@/wab/commons/semver";
 import { MainBranchId, isArenaType } from "@/wab/shared/ApiSchema";
-import { ensure } from "@/wab/shared/common";
+import { assert, ensure } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   APP_ROUTES,
@@ -163,7 +163,7 @@ export function isTopFrame(): boolean {
 }
 
 export function ensureIsTopFrame() {
-  ensure(isTopFrame(), "not in top frame");
+  assert(isTopFrame(), "not in top frame");
 }
 
 export function isHostFrame() {
@@ -171,5 +171,5 @@ export function isHostFrame() {
 }
 
 export function ensureIsHostFrame() {
-  ensure(isHostFrame(), "not in host frame");
+  assert(isHostFrame(), "not in host frame");
 }

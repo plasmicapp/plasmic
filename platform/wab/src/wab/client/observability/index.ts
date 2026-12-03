@@ -9,11 +9,7 @@ export function analytics(): Analytics {
 }
 
 export function initObservability(): void {
-  ensure(
-    globalAnalytics === undefined,
-    "Cannot initialize observability twice",
-  );
-  globalAnalytics = methodForwarder<Analytics>();
+  globalAnalytics ??= methodForwarder<Analytics>();
 }
 
 export const _testonly = {

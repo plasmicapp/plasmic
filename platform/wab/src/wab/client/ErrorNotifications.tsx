@@ -2,7 +2,6 @@ import { analytics } from "@/wab/client/observability";
 import { UserError } from "@/wab/shared/UserError";
 import {
   AssertionError,
-  FalsyValueError,
   HarmlessError,
   NullOrUndefinedValueError,
   shallowJson,
@@ -92,11 +91,10 @@ export function handleError(error: Error, source?: string) {
 function shouldShowError(error: Error) {
   if (
     error instanceof AssertionError ||
-    error instanceof NullOrUndefinedValueError ||
-    error instanceof FalsyValueError
+    error instanceof NullOrUndefinedValueError
   ) {
     if ((window as any).isProd) {
-      // For now, we don't show AssertionErrors, NullOrUndefinedValueErrors, FalsyValueError to users
+      // For now, we don't show assertion and nullish-value errors to users
       return false;
     }
   }

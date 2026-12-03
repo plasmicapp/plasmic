@@ -43,7 +43,3 @@ export function deepMerged<T>(obj1: T, obj2: DeepMergeable<T>): T {
     return obj2 as any;
   }
 }
-
-export function arrayReversed<T>(xs: ReadonlyArray<T>) {
-  return xs.slice().reverse();
-}

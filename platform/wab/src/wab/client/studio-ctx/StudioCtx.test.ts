@@ -20,7 +20,7 @@ import { PkgVersionInfo } from "@/wab/shared/SharedApi";
 import { UserError } from "@/wab/shared/UserError";
 import { generateSiteFromBundle } from "@/wab/shared/__testonly__/site-tests-utils";
 import { Bundle, Bundler } from "@/wab/shared/bundler";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { AiIdentity } from "@/wab/shared/copilot/copilot-tool-types";
 import { ComponentType } from "@/wab/shared/core/components";
 import { getDedicatedArena } from "@/wab/shared/core/sites";
@@ -504,9 +504,9 @@ describe("background arenas", () => {
       site,
       devFlagOverrides: { noObserve: true },
     });
-    const arenas = withoutNils(
-      site.components.map((c) => getDedicatedArena(site, c)),
-    );
+    const arenas = site.components
+      .map((c) => getDedicatedArena(site, c))
+      .filter(isNonNil);
     return { studioCtx, arenas };
   }
 

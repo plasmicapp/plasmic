@@ -2,7 +2,7 @@ import { FrameViewMode, mkArenaFrame } from "@/wab/shared/Arenas";
 import { TplMgr } from "@/wab/shared/TplMgr";
 import { VariantCombo } from "@/wab/shared/Variants";
 import { siteToAllImageAssetsDict } from "@/wab/shared/cached-selectors";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { allComponentVariants } from "@/wab/shared/core/components";
 import { siteFinalStyleTokensAllDeps } from "@/wab/shared/core/site-style-tokens";
 import { allGlobalVariants } from "@/wab/shared/core/sites";
@@ -74,11 +74,9 @@ export function cloneInsertableTemplateArena(
         top: c.top ?? 0,
         left: c.left ?? 0,
         viewMode: FrameViewMode[c.viewMode],
-        targetVariants: withoutNils(
-          c.targetVariants.map((v) =>
-            newVariants.find((nv) => nv.name === v.name),
-          ),
-        ),
+        targetVariants: c.targetVariants
+          .map((v) => newVariants.find((nv) => nv.name === v.name))
+          .filter(isNonNil),
         pinnedVariants: {},
         targetGlobalVariants: [],
         pinnedGlobalVariants: {},
@@ -306,8 +304,8 @@ export function cloneCopyState(
   const reference = info.references[0];
 
   if (reference.type === "tpl-node") {
-    const activeVariants = withoutNils(
-      reference.activeVariantsUuids.map((uuid) => {
+    const activeVariants = reference.activeVariantsUuids
+      .map((uuid) => {
         const componentVariant = componentVariants.find(
           (variant) => variant.uuid === uuid,
         );
@@ -315,8 +313,8 @@ export function cloneCopyState(
           return componentVariant;
         }
         return globalVariants.find((variant) => variant.uuid === uuid);
-      }),
-    );
+      })
+      .filter(isNonNil);
 
     const _tplTree = componentTpls.find((tpl) => tpl.uuid === reference.uuid);
 

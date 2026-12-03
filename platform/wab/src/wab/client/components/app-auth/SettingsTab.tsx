@@ -31,7 +31,7 @@ import {
   ApiProject,
   AppAuthProvider,
 } from "@/wab/shared/ApiSchema";
-import { mkUuid, uniqueName, withoutNils } from "@/wab/shared/common";
+import { isNonNil, mkUuid, uniqueName } from "@/wab/shared/common";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import { notification } from "antd";
 import copy from "copy-to-clipboard";
@@ -210,7 +210,7 @@ function SettingsTab_(props: SettingsTabProps, ref: HTMLElementRefOf<"div">) {
     const newDirectory = await appCtx.api.createEndUserDirectory(
       project.teamId!,
       uniqueName(
-        withoutNils(directories.map((d) => d.name)),
+        directories.map((d) => d.name).filter(isNonNil),
         `App "${project.name}" directory`,
       ),
     );

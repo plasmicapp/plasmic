@@ -2,7 +2,7 @@ import { apiKey, invalidationKey } from "@/wab/client/api";
 import { AppCtx } from "@/wab/client/app-ctx";
 import { useAppCtx } from "@/wab/client/contexts/AppContexts";
 import { BranchId, ProjectId, TeamId } from "@/wab/shared/ApiSchema";
-import { withoutNils } from "@/wab/shared/common";
+import { isNonNil } from "@/wab/shared/common";
 import { keyBy } from "lodash";
 import useSWR from "swr";
 
@@ -80,7 +80,7 @@ export function useUsersMap(
 ) {
   const appCtx = useAppCtx();
   const actualUserIds = userIds
-    ? Array.from(new Set(withoutNils(userIds))).sort()
+    ? Array.from(new Set(userIds.filter(isNonNil))).sort()
     : undefined;
 
   return useSWR(

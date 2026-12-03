@@ -79,18 +79,18 @@ import { isBuiltinCodeComponent } from "@/wab/shared/code-components/builtin-cod
 import { ServerQueryOp } from "@/wab/shared/codegen/react-p/server-queries/utils";
 import { createMapFromObject } from "@/wab/shared/collections";
 import {
-  assertNever,
   delay,
   ensure,
   ensureArray,
-  filterFalsy,
-  filterMapNils,
   groupConsecBy,
+  isNonNil,
+  isTruthy,
   maybe,
   mergeSane,
   only,
   sliding,
   spawnWrapper,
+  unreachable,
 } from "@/wab/shared/common";
 import {
   CodeComponent,
@@ -187,14 +187,16 @@ export const InsertPanel = observer(function InsertPanel_({
     const currentComponents = allComponents(studioCtx.site, {
       includeDeps: "all",
     });
-    recentItemsRef.current = filterMapNils(recentItemsRef.current, (item) => {
-      if (!item.component) {
-        return item;
-      }
-      const uuid = item.component.uuid;
-      const current = currentComponents.find((c) => c.uuid === uuid);
-      return current ? createAddTplComponent(current) : undefined;
-    });
+    recentItemsRef.current = recentItemsRef.current
+      .map((item) => {
+        if (!item.component) {
+          return item;
+        }
+        const uuid = item.component.uuid;
+        const current = currentComponents.find((c) => c.uuid === uuid);
+        return current ? createAddTplComponent(current) : undefined;
+      })
+      .filter(isNonNil);
   }, [studioCtx.site]);
 
   // Only save insertable items like elements and components.
@@ -773,7 +775,7 @@ const AddDrawerContent = observer(function AddDrawerContent(props: {
                           // separator
                           return 0;
                         } else {
-                          assertNever(virtualItem);
+                          unreachable(virtualItem);
                         }
                       }}
                     >
@@ -1000,7 +1002,7 @@ const Row = React.memo(function Row(props: {
             />
           );
         } else {
-          assertNever(virtualItem);
+          unreachable(virtualItem);
         }
       })}
     </ul>
@@ -1294,7 +1296,7 @@ export function buildAddItemGroups({
     (dep) => !metaForDep(dep)?.bundleName,
   );
 
-  let groupedItems: AddItemGroup[] = filterFalsy([
+  let groupedItems: AddItemGroup[] = [
     // This is the main section/groups.
     // It's meant to list all the basic, "built-in" components.
     //
@@ -1344,8 +1346,8 @@ export function buildAddItemGroups({
           sectionInstallableItem,
           key: group,
           label: group,
-          items: filterFalsy(
-            aliases.map((alias) => {
+          items: aliases
+            .map((alias) => {
               if (!canInsertAlias(uiConfig, alias, canInsertContext)) {
                 return undefined;
               }
@@ -1456,8 +1458,8 @@ export function buildAddItemGroups({
               }
 
               return undefined;
-            }),
-          ),
+            })
+            .filter(isTruthy),
         };
       }),
     ),
@@ -1721,7 +1723,7 @@ export function buildAddItemGroups({
             ),
           }))
       : []),
-  ]);
+  ].filter(isTruthy);
 
   groupedItems = groupedItems.map((group) => ({
     ...group,

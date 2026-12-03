@@ -6,13 +6,13 @@ import {
 import {
   arrayEqIgnoreOrder,
   filterMapKeys,
-  mapsEq,
+  isNonNil,
+  mapEquals,
   maybe,
   mergeMaps,
   partitionMap,
   partitions,
   tuple,
-  withoutNils,
 } from "@/wab/shared/common";
 import { allComponentVariants } from "@/wab/shared/core/components";
 import { allGlobalVariants } from "@/wab/shared/core/sites";
@@ -44,7 +44,7 @@ export abstract class VariantFrame {
   }
 
   setPinnedVariants(pins: Map<Variant, boolean>) {
-    if (!mapsEq(pins, this.getPinnedVariants())) {
+    if (!mapEquals(pins, this.getPinnedVariants())) {
       this._setPinnedVariants(pins);
     }
   }
@@ -87,7 +87,7 @@ export abstract class VariantFrame {
 
   equals(other: VariantFrame) {
     return (
-      mapsEq(this.getPinnedVariants(), other.getPinnedVariants()) &&
+      mapEquals(this.getPinnedVariants(), other.getPinnedVariants()) &&
       arrayEqIgnoreOrder(this.getTargetVariants(), other.getTargetVariants())
     );
   }
@@ -122,11 +122,11 @@ export class GlobalVariantFrame extends VariantFrame {
 
   getPinnedVariants(): Map<Variant, boolean> {
     return new Map(
-      withoutNils(
-        Object.entries(this.frame.pinnedGlobalVariants).map(([v, p]) =>
+      Object.entries(this.frame.pinnedGlobalVariants)
+        .map(([v, p]) =>
           maybe(this.getVariant(v), (variant) => tuple(variant, p)),
-        ),
-      ),
+        )
+        .filter(isNonNil),
     );
   }
 
@@ -256,11 +256,11 @@ export class RootComponentVariantFrame extends ComponentVariantFrame {
   getPinnedVariants(): Map<Variant, boolean> {
     return mergeMaps(
       new Map(
-        withoutNils(
-          Object.entries(this.frame.pinnedVariants).map(([v, p]) =>
+        Object.entries(this.frame.pinnedVariants)
+          .map(([v, p]) =>
             maybe(this.getVariant(v), (variant) => tuple(variant, p)),
-          ),
-        ),
+          )
+          .filter(isNonNil),
       ),
       this._privatePinnedVariants,
     );

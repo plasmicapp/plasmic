@@ -48,10 +48,10 @@ import { AnyArena, getArenaName } from "@/wab/shared/Arenas";
 import { ARENAS_DESCRIPTION, ARENA_LOWER } from "@/wab/shared/Labels";
 import {
   assert,
+  isNonNil,
   spawn,
   switchType,
   unreachable,
-  withoutNils,
 } from "@/wab/shared/common";
 import { ComponentType, PageComponent } from "@/wab/shared/core/components";
 import {
@@ -561,22 +561,21 @@ const buildItems = computedFn(
               element: "Recent",
               key: "$recent-tab",
             },
-            ...withoutNils(
-              recentArenas
-                .map((arena) => {
-                  if (arena === studioCtx.currentArena) {
-                    return undefined;
-                  }
-                  return mapToArenaData(arena, {
-                    keyPrefix: `$recent-`,
-                    isStandalone: true,
-                  });
-                })
-                .reverse(),
-            ),
+            ...recentArenas
+              .map((arena) => {
+                if (arena === studioCtx.currentArena) {
+                  return undefined;
+                }
+                return mapToArenaData(arena, {
+                  keyPrefix: `$recent-`,
+                  isStandalone: true,
+                });
+              })
+              .reverse()
+              .filter(isNonNil),
           ]
         : [];
-    const items: ArenaPanelRow[] = withoutNils([
+    const items: ArenaPanelRow[] = [
       ...recentRows,
       getSection(
         <LabelWithDetailedTooltip tooltip={ARENAS_DESCRIPTION}>
@@ -591,7 +590,7 @@ const buildItems = computedFn(
         "component",
         studioCtx.getSortedComponentArenas(),
       ),
-    ]);
+    ].filter(isNonNil);
     return items;
   },
 );

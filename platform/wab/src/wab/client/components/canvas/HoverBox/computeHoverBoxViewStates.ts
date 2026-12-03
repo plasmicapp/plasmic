@@ -21,7 +21,7 @@ import { ReadonlyIRuleSetHelpersX } from "@/wab/shared/RuleSetHelpers";
 import { $$$ } from "@/wab/shared/TplQuery";
 import { VariantTplMgr } from "@/wab/shared/VariantTplMgr";
 import { arrayRemoveAll } from "@/wab/shared/collections";
-import { asOne, assert, withoutNils } from "@/wab/shared/common";
+import { asOne, assert, isNonNil } from "@/wab/shared/common";
 import {
   isFrameComponent,
   isPageComponent,
@@ -145,8 +145,7 @@ export function computeHoverBoxTargets(studioCtx: StudioCtx): HoverBoxTarget[] {
 }
 
 export type HoverBoxTarget =
-  | ArenaFrame
-  | { node: JQuery<HTMLElement> | null; focusObj: Selectable };
+  ArenaFrame | { node: JQuery<HTMLElement> | null; focusObj: Selectable };
 
 export function computeHoverBoxViewState(vc: ViewCtx, target: HoverBoxTarget) {
   const studioCtx = vc.studioCtx;
@@ -268,16 +267,24 @@ function computeSpacingViewState(
       autoWidth: false,
       autoHeight,
       edgeControls: {
-        top: withoutNils([
-          autoHeight ? undefined : "size",
-          spacingObj ? "padding" : undefined,
-        ]),
-        right: withoutNils(["size", spacingObj ? "padding" : undefined]),
-        bottom: withoutNils([
-          autoHeight ? undefined : "size",
-          spacingObj ? "padding" : undefined,
-        ]),
-        left: withoutNils(["size", spacingObj ? "padding" : undefined]),
+        top: (
+          [
+            autoHeight ? undefined : "size",
+            spacingObj ? "padding" : undefined,
+          ] as const
+        ).filter(isNonNil),
+        right: (["size", spacingObj ? "padding" : undefined] as const).filter(
+          isNonNil,
+        ),
+        bottom: (
+          [
+            autoHeight ? undefined : "size",
+            spacingObj ? "padding" : undefined,
+          ] as const
+        ).filter(isNonNil),
+        left: (["size", spacingObj ? "padding" : undefined] as const).filter(
+          isNonNil,
+        ),
       },
       containerChildAlignment: {
         vert: undefined,

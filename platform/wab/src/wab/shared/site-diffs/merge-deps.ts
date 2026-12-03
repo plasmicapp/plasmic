@@ -1,6 +1,6 @@
 import { lt, sortAsc } from "@/wab/commons/semver";
 import { Bundler } from "@/wab/shared/bundler";
-import { ensure, removeWhere, withoutNils } from "@/wab/shared/common";
+import { ensure, isNonNil, removeWhere } from "@/wab/shared/common";
 import { upgradeProjectDeps } from "@/wab/shared/core/project-deps";
 import { ProjectDependency, Site } from "@/wab/shared/model/classes";
 
@@ -106,7 +106,7 @@ export function fixProjectDependencies(
     const nextUpdateRound = updates.map(([[oldDep, newDep], ...rest]) => ({
       oldDep,
       newDep,
-      futureDeps: withoutNils(rest.map(([, dep]) => dep)),
+      futureDeps: rest.map(([, dep]) => dep).filter(isNonNil),
     }));
     updates.forEach((list) => list.splice(0, 1));
     removeWhere(updates, (list) => list.length === 0);
