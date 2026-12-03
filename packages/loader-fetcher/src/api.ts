@@ -351,7 +351,10 @@ export class Api {
     // An Angular polyfill can cause 302 redirects to fail in Safari, due to missing headers.
     // This 200 response with `redirectUrl` is a workaround for specific projects that need it.
     if (json.redirectUrl) {
-      const redirectResp = await this.fetch(`${host}${json.redirectUrl}`, {
+      const url = json.redirectUrl.startsWith("/")
+        ? host + json.redirectUrl
+        : json.redirectUrl;
+      const redirectResp = await this.fetch(url, {
         method: "GET",
         headers: this.makeGetHeaders(),
       });

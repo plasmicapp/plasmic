@@ -400,26 +400,45 @@ describe("Api", () => {
           expect(result).toMatchObject(mockBundle);
         });
 
-        it("should follow a 200 {redirectUrl}", async () => {
-          const mockFetch = vi
-            .fn()
-            .mockResolvedValueOnce(
-              mockResponse(200, { redirectUrl: revisionPath }),
-            )
-            .mockResolvedValueOnce(mockResponse(200, mockBundle));
-          (api as any).fetch = mockFetch;
+        it.each([
+          ["https://codegen.plasmic.app", "https://codegen-origin.plasmic.app"],
+          [
+            "https://codegen.dev.plasmic.app",
+            "https://codegen-origin.dev.plasmic.app",
+          ],
+          [
+            "https://studio.example.com/proxy",
+            "https://studio.example.com/proxy",
+          ],
+        ])(
+          "follows the JSON preview redirect from %s via %s",
+          async (host, bundleHost) => {
+            api = new Api({ projects: [{ id: "test", token: "token" }], host });
+            const mockFetch = vi
+              .fn()
+              .mockResolvedValueOnce(
+                mockResponse(200, {
+                  redirectUrl:
+                    host === bundleHost
+                      ? revisionPath
+                      : bundleHost + revisionPath,
+                }),
+              )
+              .mockResolvedValueOnce(mockResponse(200, mockBundle));
+            (api as any).fetch = mockFetch;
 
-          const result = await api.fetchLoaderData(["test"], {
-            preview: true,
-          });
+            const result = await api.fetchLoaderData(["test"], {
+              preview: true,
+            });
 
-          expect(mockFetch).toHaveBeenNthCalledWith(
-            2,
-            `https://codegen.plasmic.app${revisionPath}`,
-            expect.any(Object),
-          );
-          expect(result).toMatchObject(mockBundle);
-        });
+            expect(mockFetch).toHaveBeenNthCalledWith(
+              2,
+              `${bundleHost}${revisionPath}`,
+              expect.any(Object),
+            );
+            expect(result).toMatchObject(mockBundle);
+          },
+        );
 
         it("should surface errors from the redirect route", async () => {
           (api as any).fetch = vi
@@ -656,7 +675,10 @@ describe("Api", () => {
         const mockFetch = vi
           .fn()
           .mockResolvedValueOnce(
-            mockResponse(200, { redirectUrl: "/versioned?cb=1" }),
+            mockResponse(200, {
+              redirectUrl:
+                "https://codegen-origin.plasmic.app/api/v1/loader/code/revision?cb=1",
+            }),
           )
           .mockResolvedValueOnce(mockResponse(200, mockBundle));
         (a as any).fetch = mockFetch;
@@ -673,7 +695,7 @@ describe("Api", () => {
         );
         expect(mockFetch).toHaveBeenNthCalledWith(
           2,
-          "https://codegen.plasmic.app/versioned?cb=1",
+          "https://codegen-origin.plasmic.app/api/v1/loader/code/revision?cb=1",
           expect.any(Object),
         );
         expect(result).toMatchObject(mockBundle);
