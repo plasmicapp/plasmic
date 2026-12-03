@@ -213,13 +213,13 @@ function mockTeam(overrides: Partial<ApiTeam>): ApiTeam {
 }
 
 describe("chatCopilotEnabled", () => {
-  function setup(team: ApiTeam, chatCopilotFreeDailyTokenLimit = 0) {
+  function setup(team: ApiTeam, chatCopilotFreeDailyCredits = 0) {
     return fakeStudioCtx({
       teams: [team],
       siteInfo: { teamId: TEAM_ID },
       devFlagOverrides: {
         enableChatCopilot: true,
-        chatCopilotFreeDailyTokenLimit,
+        chatCopilotFreeDailyCredits,
       },
     });
   }
@@ -243,7 +243,7 @@ describe("chatCopilotEnabled", () => {
   it("allows a logged-in user on any team when free chat is on", () => {
     const { studioCtx, appCtx } = setup(
       mockTeam({ featureTierId: DEVFLAGS.freeTier.id }),
-      500_000,
+      30,
     );
     logIn(appCtx);
     expect(studioCtx.chatCopilotEnabled()).toBe(true);

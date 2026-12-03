@@ -13,6 +13,7 @@ export type CopilotPromptInputProps = DefaultCopilotPromptInputProps &
     PlasmicCopilotPromptInput__OverridesType,
     | "imageUploadIcon"
     | "imageUploadContainer"
+    | "helperText"
     | "runPromptBtn"
     | "stopBtn"
     | "textAreaInput"
@@ -24,7 +25,14 @@ function CopilotPromptInput_(
   props: CopilotPromptInputProps,
   ref: HTMLElementRefOf<"div">,
 ) {
-  return <PlasmicCopilotPromptInput root={{ ref }} {...props} />;
+  const { helperText, ...rest } = props;
+  return (
+    <PlasmicCopilotPromptInput
+      root={{ ref }}
+      helperText={helperText ?? { render: () => null }}
+      {...rest}
+    />
+  );
 }
 
 export const CopilotPromptInput = React.forwardRef(CopilotPromptInput_);

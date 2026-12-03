@@ -7,7 +7,10 @@ import {
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
 import { assert, ensureType, mergeSane } from "@/wab/shared/common";
-import { ModelProviderOpts } from "@/wab/shared/copilot/provider";
+import {
+  CopilotModelPrice,
+  ModelProviderOpts,
+} from "@/wab/shared/copilot/provider";
 import { DEFAULT_DEVFLAG_OVERRIDES } from "@/wab/shared/devflag-overrides";
 import type {
   ExperimentDefinition,
@@ -364,7 +367,7 @@ const DEFAULT_DEVFLAGS = {
     localization: false,
     analytics: false,
     monthlyViews: 50000,
-    monthlyAiCreditsPerSeat: 0, // see chatCopilotFreeDailyTokenLimit instead
+    monthlyAiCreditsPerSeat: 0, // see chatCopilotFreeDailyCredits instead
     monthlyCdnGb: 1,
   }),
   // Whether new teams automatically start a free trial of freeTrialTierName.
@@ -445,7 +448,43 @@ const DEFAULT_DEVFLAGS = {
   showCopilot: true,
   enableChatCopilot: false,
   enableQueryMigrationCopilot: false,
-  chatCopilotFreeDailyTokenLimit: 0,
+  /** AI credits per day for each logged-in user without a paid plan. 0 turns free chat off. */
+  chatCopilotFreeDailyCredits: 0,
+  /** Shows paid teams their monthly AI credits in the chat quota, without enforcing them. */
+  showCopilotTeamCredits: false,
+  pricing2026: false,
+  /**
+   * The chat model, and the price of each model the chat can run, in USD per
+   * 1M tokens, keyed "provider/modelName".
+   */
+  chatCopilotModelOpts: {
+    config: {
+      provider: "VertexAnthropic",
+      modelName: "claude-sonnet-5",
+      maxTokens: 32000,
+    } as ModelProviderOpts,
+    prices: ensureType<Record<string, CopilotModelPrice>>({
+      "VertexAnthropic/claude-sonnet-5": {
+        input: 2,
+        cacheRead: 0.2,
+        cacheWrite: 2.5,
+        output: 10,
+      },
+      "Anthropic/claude-sonnet-5": {
+        input: 2,
+        cacheRead: 0.2,
+        cacheWrite: 2.5,
+        output: 10,
+      },
+      "OpenAI/gpt-6-luna": {
+        input: 0.1,
+        cacheRead: 0.01,
+        cacheWrite: 0.125,
+        output: 0.5,
+      },
+    }),
+  },
+  /** Replaced by `chatCopilotModelOpts.config`. Remove once production overrides use it. */
   chatCopilotModelProviderOpts: {
     provider: "VertexAnthropic",
     modelName: "claude-sonnet-5",

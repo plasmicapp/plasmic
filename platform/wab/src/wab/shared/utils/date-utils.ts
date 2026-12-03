@@ -221,3 +221,49 @@ export function formatRelative(
     unit,
   );
 }
+
+const timeShortFormat = mkDateTimeFormat({ timeStyle: "short" });
+
+/**
+ * Formats an exact time as a time of day with no date and no seconds.
+ *
+ * Example output for 2026-12-31 23:34 by locale:
+ * - en-US: "11:34 PM"
+ * - fr-FR: "23:34"
+ * - ja-JP: "23:34"
+ * - ko-KR: "오후 11:34"
+ * - pt-BR: "23:34"
+ * - zh-CN: "23:34"
+ */
+export function formatTimeShort(
+  value: ExactTime,
+  {
+    locale,
+    timeZone = displayTimeZone(value),
+  }: LocaleOption & TimeZoneOption = {},
+): string {
+  return timeShortFormat(locale, timeZone).format(value.epochMilliseconds);
+}
+
+const monthDayFormat = mkDateTimeFormat({ month: "short", day: "numeric" });
+
+/**
+ * Formats an exact time as a short month and day, with no year.
+ *
+ * Example output for 2026-12-31 23:34 by locale:
+ * - en-US: "Dec 31"
+ * - fr-FR: "31 déc."
+ * - ja-JP: "12月31日"
+ * - ko-KR: "12월 31일"
+ * - pt-BR: "31 de dez."
+ * - zh-CN: "12月31日"
+ */
+export function formatMonthDay(
+  value: ExactTime,
+  {
+    locale,
+    timeZone = displayTimeZone(value),
+  }: LocaleOption & TimeZoneOption = {},
+): string {
+  return monthDayFormat(locale, timeZone).format(value.epochMilliseconds);
+}

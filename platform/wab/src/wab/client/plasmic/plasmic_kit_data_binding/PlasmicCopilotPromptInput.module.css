@@ -243,3 +243,15 @@
 .imageUploadContainerwithImages {
   display: flex;
 }
+.helperText {
+  font-family: var(--token-NQPeu56hWEVO);
+  font-size: var(--token-y-e1zIVKHJyd);
+  line-height: var(--token-wCNdq3-87nVE);
+  color: var(--token-RTPypKCJE4bm);
+}
+.helperTextstatus_warning {
+  color: var(--token-v_vgSZpIboN-);
+}
+.helperTextstatus_error {
+  color: var(--token-2ziDTor6aAuH);
+}

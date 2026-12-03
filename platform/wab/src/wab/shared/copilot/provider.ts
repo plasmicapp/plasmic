@@ -27,3 +27,18 @@ export type ModelProviderOpts =
       provider: "VertexModelGarden";
       location: string;
     });
+
+/** Unit is USD per 1M tokens of a model.  */
+export interface CopilotModelPrice {
+  input: number;
+  cacheRead: number;
+  cacheWrite: number;
+  output: number;
+}
+
+export function getModelPrice(
+  prices: Record<string, CopilotModelPrice>,
+  model: { provider: string; modelName: string },
+): CopilotModelPrice | undefined {
+  return prices[`${model.provider}/${model.modelName}`];
+}

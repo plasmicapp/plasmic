@@ -46,6 +46,7 @@ export type PkgVersionId = Tagged<string, "PkgVersionId">;
 export type BranchId = Tagged<string, "BranchId">;
 export type WorkspaceId = Tagged<string, "WorkspaceId">;
 export type TeamId = Tagged<string, "TeamId">;
+export type CreditBalanceId = Tagged<string, "CreditBalanceId">;
 export type FeatureTierId = Tagged<string, "FeatureTierId">;
 export type StripeCustomerId = Tagged<string, "StripeCustomerId">;
 export type StripePriceId = Tagged<string, "StripePriceId">;
@@ -2044,6 +2045,20 @@ export type QueryCopilotChatUiStreamRequest = {
   modelProviderOverride?: ModelProviderOpts;
   copilotSystemPromptOverride?: string;
 } & CopilotChat;
+
+export interface ApiCopilotCreditTransaction {
+  id: string;
+  createdAt: string;
+  createdByEmail: string | null;
+  type: "system" | "chat";
+  credits: number;
+  reason: string | null;
+}
+
+export interface ApiTeamCopilotCredits {
+  remaining: number;
+  transactions: ApiCopilotCreditTransaction[];
+}
 
 export interface CopilotChatQuotaResponse {
   /** Null without a limit, like on paid plans. */

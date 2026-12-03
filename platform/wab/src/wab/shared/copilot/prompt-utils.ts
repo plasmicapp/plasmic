@@ -19,6 +19,8 @@ export const copilotChatQuotaSchema = z.object({
   baseResetsAt: z.string(),
   baseLimit: z.number(),
   baseUsed: z.number(),
+  extraRemaining: z.number(),
+  enforced: z.boolean(),
 });
 
 export type CopilotChatQuota = z.infer<typeof copilotChatQuotaSchema>;

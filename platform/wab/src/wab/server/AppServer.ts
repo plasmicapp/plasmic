@@ -298,6 +298,7 @@ import {
   transformErrors,
 } from "@/wab/shared/ApiErrors/errors";
 import { CAPTCHA_TOKEN_HEADER } from "@/wab/shared/ApiSchema";
+import { adminContract } from "@/wab/shared/api/admin";
 import {
   cmsEditorTablesContract,
   publicCmsReadsContract,
@@ -1392,6 +1393,9 @@ export function addMainAppServerRoutes(
     adminOnly,
     withNext(adminRoutes.syncTeamDiscourseInfo),
   );
+  createTsRestEndpoints(adminContract, adminRoutes.adminServer, app, {
+    globalMiddleware: [adminOnly],
+  });
   app.post(
     "/api/v1/admin/teams/:teamId/send-support-welcome-email",
     adminOnly,

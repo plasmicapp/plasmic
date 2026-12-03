@@ -1,5 +1,6 @@
 import { toTagged } from "@/wab/commons/types";
 import type { ProjectRevision } from "@/wab/server/entities/Entities";
+import { AddTeamCopilotCreditsRequest } from "@/wab/shared/api/admin";
 import { AuthError } from "@/wab/shared/ApiErrors/errors";
 import {
   AddCommentReactionRequest,
@@ -41,6 +42,7 @@ import {
   ApiProjectWebhook,
   ApiProjectWebhookEvent,
   ApiTeam,
+  ApiTeamCopilotCredits,
   ApiTeamDiscourseInfo,
   ApiTeamMeta,
   ApiTeamSubscription,
@@ -1097,6 +1099,17 @@ export abstract class SharedApi {
     data: { slug: string; name: string },
   ): Promise<ApiTeamDiscourseInfo> {
     return this.put(`/admin/teams/${teamId}/sync-discourse-info`, data);
+  }
+
+  async getTeamCopilotCredits(teamId: TeamId): Promise<ApiTeamCopilotCredits> {
+    return this.get(`/admin/teams/${teamId}/copilot-credits`);
+  }
+
+  async addTeamCopilotCredits(
+    teamId: TeamId,
+    data: AddTeamCopilotCreditsRequest,
+  ): Promise<ApiTeamCopilotCredits> {
+    return this.post(`/admin/teams/${teamId}/copilot-credits`, data);
   }
 
   async sendTeamSupportWelcomeEmail(

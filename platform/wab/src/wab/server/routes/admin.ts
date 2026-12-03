@@ -1,4 +1,5 @@
 import { doLogin } from "@/wab/server/auth/util";
+import { DbMgr } from "@/wab/server/db/DbMgr";
 import {
   PkgVersion,
   ProjectRevision,
@@ -24,9 +25,16 @@ import {
   superDbMgr,
   userDbMgr,
 } from "@/wab/server/routes/util";
+import { getEntitledTeam, isPaidTeam } from "@/wab/server/subscription-status";
+import {
+  addCopilotExtraCredits,
+  getCopilotExtraCredits,
+  listCopilotExtraCreditTransactions,
+} from "@/wab/server/usage/usage";
 import { BadRequestError, NotFoundError } from "@/wab/shared/ApiErrors/errors";
 import {
   ApiFeatureTier,
+  ApiTeamCopilotCredits,
   ApiTeamDiscourseInfo,
   BranchId,
   FeatureTierId,
@@ -40,7 +48,9 @@ import {
   UpdateSelfAdminModeRequest,
   UserId,
 } from "@/wab/shared/ApiSchema";
+import { adminContract } from "@/wab/shared/api/admin";
 import { isValidMonthlyAllowance } from "@/wab/shared/billing/billing-util";
+import { toCredits, toMicroCredits } from "@/wab/shared/billing/credits";
 import { Bundle } from "@/wab/shared/bundler";
 import {
   ensure,
@@ -50,6 +60,7 @@ import {
 } from "@/wab/shared/common";
 import { isEnterprise } from "@/wab/shared/pricing/pricing-utils";
 import { PG_INTEGER_MAX } from "@/wab/shared/utils/pg-utils";
+import { initServer } from "@ts-rest/express";
 import { Request, Response } from "express-serve-static-core";
 import { omit, uniq } from "lodash";
 
@@ -552,6 +563,61 @@ export async function syncTeamDiscourseInfo(req: Request, res: Response) {
       await doSyncTeamDiscourseInfo(mgr, teamId, slug, name),
     ),
   );
+}
+
+const s = initServer();
+export const adminServer = s.router(adminContract, {
+  getTeamCopilotCredits: {
+    handler: async ({ req, params: { teamId } }) => {
+      const mgr = superDbMgr(req);
+      const team = await getCopilotCreditsTeam(mgr, teamId);
+      return {
+        status: 200,
+        body: await getTeamCopilotCreditsResponse(mgr, team.id),
+      };
+    },
+  },
+  addTeamCopilotCredits: {
+    handler: async ({
+      req,
+      params: { teamId },
+      body: { id, credits, reason },
+    }) => {
+      const mgr = superDbMgr(req);
+      const team = await getCopilotCreditsTeam(mgr, teamId);
+      if (credits > 0 && !(await isPaidTeam(team, mgr))) {
+        throw new BadRequestError(
+          "Only paid organizations can get extra AI credits",
+        );
+      }
+      await addCopilotExtraCredits(mgr, {
+        id,
+        teamId: team.id,
+        microCredits: toMicroCredits(credits),
+        reason,
+        createdById: getUser(req).id,
+      });
+      return {
+        status: 200,
+        body: await getTeamCopilotCreditsResponse(mgr, team.id),
+      };
+    },
+  },
+});
+
+async function getCopilotCreditsTeam(mgr: DbMgr, teamId: TeamId) {
+  return getEntitledTeam(await mgr.getTeamById(teamId));
+}
+
+async function getTeamCopilotCreditsResponse(
+  mgr: DbMgr,
+  teamId: TeamId,
+): Promise<ApiTeamCopilotCredits> {
+  const extra = await getCopilotExtraCredits(mgr, teamId);
+  return {
+    remaining: extra ? toCredits(extra.microCredits) : 0,
+    transactions: await listCopilotExtraCreditTransactions(mgr, teamId),
+  };
 }
 
 export async function sendTeamSupportWelcomeEmail(req: Request, res: Response) {

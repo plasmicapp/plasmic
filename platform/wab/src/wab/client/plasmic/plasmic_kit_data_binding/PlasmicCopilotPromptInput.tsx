@@ -81,6 +81,7 @@ export type PlasmicCopilotPromptInput__VariantMembers = {
   withAdminOverrides: "withAdminOverrides";
   dragState: "dragging" | "draggingOver";
   withImages: "withImages";
+  status: "warning" | "error";
 };
 export type PlasmicCopilotPromptInput__VariantsArgs = {
   generating?: SingleBooleanChoiceArg<"generating">;
@@ -88,6 +89,7 @@ export type PlasmicCopilotPromptInput__VariantsArgs = {
   withAdminOverrides?: SingleBooleanChoiceArg<"withAdminOverrides">;
   dragState?: MultiChoiceArg<"dragging" | "draggingOver">;
   withImages?: SingleBooleanChoiceArg<"withImages">;
+  status?: SingleChoiceArg<"warning" | "error">;
 };
 type VariantPropType = keyof PlasmicCopilotPromptInput__VariantsArgs;
 export const PlasmicCopilotPromptInput__VariantProps =
@@ -96,7 +98,8 @@ export const PlasmicCopilotPromptInput__VariantProps =
     "loading",
     "withAdminOverrides",
     "dragState",
-    "withImages"
+    "withImages",
+    "status"
   );
 
 export type PlasmicCopilotPromptInput__ArgsType = { placeholder?: string };
@@ -116,6 +119,7 @@ export type PlasmicCopilotPromptInput__OverridesType = {
   dropOverlay?: Flex__<"div">;
   span?: Flex__<"span">;
   imageUploadContainer?: Flex__<"div">;
+  helperText?: Flex__<"span">;
 };
 
 export interface DefaultCopilotPromptInputProps {
@@ -125,6 +129,7 @@ export interface DefaultCopilotPromptInputProps {
   withAdminOverrides?: SingleBooleanChoiceArg<"withAdminOverrides">;
   dragState?: MultiChoiceArg<"dragging" | "draggingOver">;
   withImages?: SingleBooleanChoiceArg<"withImages">;
+  status?: SingleChoiceArg<"warning" | "error">;
   className?: string;
 }
 
@@ -212,6 +217,12 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.withImages
+      },
+      {
+        path: "status",
+        type: "private",
+        variableType: "variant",
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.status
       }
     ],
     [$props, $ctx, $refs]
@@ -245,14 +256,14 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
             $state,
             "dragState",
             "draggingOver"
-          )
+          ),
+          [sty.rootstatus_warning]: hasVariant($state, "status", "warning")
         }
       )}
     >
       <TextAreaInput
         data-plasmic-name={"modelOverrideInput"}
         data-plasmic-override={overrides.modelOverrideInput}
-
         autoResize={true}
         className={classNames("__wab_instance", sty.modelOverrideInput, {
           [sty.modelOverrideInputgenerating]: hasVariant(
@@ -290,7 +301,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
       <TextAreaInput
         data-plasmic-name={"systemPromptInput"}
         data-plasmic-override={overrides.systemPromptInput}
-
         autoResize={true}
         className={classNames("__wab_instance", sty.systemPromptInput, {
           [sty.systemPromptInputgenerating]: hasVariant(
@@ -395,7 +405,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
               <BaseTextArea
                 data-plasmic-name={"textAreaInput"}
                 data-plasmic-override={overrides.textAreaInput}
-
                 {...child$Props}
               />
             );
@@ -424,7 +433,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
             <IconButton
               data-plasmic-name={"imageUploadIcon"}
               data-plasmic-override={overrides.imageUploadIcon}
-
               disabled={
                 hasVariant($state, "loading", "loading")
                   ? true
@@ -453,7 +461,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
               <IconButton
                 data-plasmic-name={"runPromptBtn"}
                 data-plasmic-override={overrides.runPromptBtn}
-
                 disabled={
                   hasVariant($state, "loading", "loading") ? true : undefined
                 }
@@ -488,7 +495,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
             <IconButton
               data-plasmic-name={"stopBtn"}
               data-plasmic-override={overrides.stopBtn}
-
               className={classNames("__wab_instance", sty.stopBtn, {
                 [sty.stopBtngenerating]: hasVariant(
                   $state,
@@ -510,7 +516,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
         <div
           data-plasmic-name={"dropOverlay"}
           data-plasmic-override={overrides.dropOverlay}
-
           className={classNames("all", sty.dropOverlay, {
             [sty.dropOverlaydragState_draggingOver]: hasVariant(
               $state,
@@ -543,7 +548,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
           <span
             data-plasmic-name={"span"}
             data-plasmic-override={overrides.span}
-
             className={classNames(
               "all",
               "span",
@@ -572,7 +576,6 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
         <div
           data-plasmic-name={"imageUploadContainer"}
           data-plasmic-override={overrides.imageUploadContainer}
-
           className={classNames("all", sty.imageUploadContainer, {
             [sty.imageUploadContainerloading]: hasVariant(
               $state,
@@ -587,6 +590,27 @@ function PlasmicCopilotPromptInput__RenderFunc(props: {
           })}
         />
       ) : null}
+      <span
+        data-plasmic-name={"helperText"}
+        data-plasmic-override={overrides.helperText}
+        className={classNames(
+          "all",
+          "span",
+          "span__w2GXN",
+          "__wab_text",
+          sty.helperText,
+          {
+            [sty.helperTextstatus_error]: hasVariant($state, "status", "error"),
+            [sty.helperTextstatus_warning]: hasVariant(
+              $state,
+              "status",
+              "warning"
+            )
+          }
+        )}
+      >
+        {"480 of 600 AI credits left. Resets Dec 1."}
+      </span>
     </div>
   ) as React.ReactElement | null;
 }
@@ -602,7 +626,8 @@ const PlasmicDescendants = {
     "stopBtn",
     "dropOverlay",
     "span",
-    "imageUploadContainer"
+    "imageUploadContainer",
+    "helperText"
   ],
   modelOverrideInput: ["modelOverrideInput"],
   systemPromptInput: ["systemPromptInput"],
@@ -612,7 +637,8 @@ const PlasmicDescendants = {
   stopBtn: ["stopBtn"],
   dropOverlay: ["dropOverlay", "span"],
   span: ["span"],
-  imageUploadContainer: ["imageUploadContainer"]
+  imageUploadContainer: ["imageUploadContainer"],
+  helperText: ["helperText"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -628,6 +654,7 @@ type NodeDefaultElementType = {
   dropOverlay: "div";
   span: "span";
   imageUploadContainer: "div";
+  helperText: "span";
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -701,6 +728,7 @@ export const PlasmicCopilotPromptInput = Object.assign(
     dropOverlay: makeNodeComponent("dropOverlay"),
     span: makeNodeComponent("span"),
     imageUploadContainer: makeNodeComponent("imageUploadContainer"),
+    helperText: makeNodeComponent("helperText"),
 
     // Metadata about props expected for PlasmicCopilotPromptInput
     internalVariantProps: PlasmicCopilotPromptInput__VariantProps,

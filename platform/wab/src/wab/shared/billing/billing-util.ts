@@ -93,7 +93,7 @@ export function canUseChatCopilot(
     (!!team &&
       checkIsTeamOnPaidTier(team) &&
       (!subscription || !isPastDueBlocked(subscription))) ||
-    (!!email && devflags.chatCopilotFreeDailyTokenLimit > 0)
+    (!!email && devflags.chatCopilotFreeDailyCredits > 0)
   );
 }
 
@@ -227,6 +227,9 @@ export function getPastDueBlocksAt(
 /**
  * The monthly allowance period containing `now`, starting monthly from the
  * billing cycle anchor rounded down to the hour.
+ *
+ * Period starts are stored as keys, so the same anchor must always give the
+ * same periods.
  */
 export function getMonthlyAllowancePeriod(
   billingCycleAnchor: Temporal.Instant,

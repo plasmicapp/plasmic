@@ -26,7 +26,7 @@ describe("isExpectedApiError", () => {
       new PreconditionFailedError("x"),
       new RateLimitedExceeded("x"),
       new CopilotRateLimitExceededError("x"),
-      new CopilotLimitReachedError(),
+      new CopilotLimitReachedError("x"),
     ]) {
       expect(isExpectedApiError(err)).toBe(true);
     }

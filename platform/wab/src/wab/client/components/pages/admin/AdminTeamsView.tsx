@@ -1,14 +1,15 @@
 import { useNonAuthCtx } from "@/wab/client/app-ctx";
+import { PublicLink } from "@/wab/client/components/PublicLink";
+import { useAdminCtx } from "@/wab/client/components/pages/admin/AdminCtx";
+import { AdminUserSelect } from "@/wab/client/components/pages/admin/AdminUserSelect";
+import { AdminUserTable } from "@/wab/client/components/pages/admin/AdminUserTable";
 import {
   AutoInfo,
   smartRender,
 } from "@/wab/client/components/pages/admin/admin-util";
-import { useAdminCtx } from "@/wab/client/components/pages/admin/AdminCtx";
-import { AdminUserSelect } from "@/wab/client/components/pages/admin/AdminUserSelect";
-import { AdminUserTable } from "@/wab/client/components/pages/admin/AdminUserTable";
-import { PublicLink } from "@/wab/client/components/PublicLink";
 import { useAsyncStrict } from "@/wab/client/hooks/useAsyncStrict";
 import {
+  ApiCopilotCreditTransaction,
   ApiFeatureTier,
   ApiPermission,
   ApiTeam,
@@ -19,24 +20,39 @@ import {
   StripeSubscriptionId,
   TeamWhiteLabelInfo,
 } from "@/wab/shared/ApiSchema";
+import {
+  AddTeamCopilotCreditsRequest,
+  MAX_COPILOT_CREDITS_CHANGE,
+} from "@/wab/shared/api/admin";
 import { isValidMonthlyAllowance } from "@/wab/shared/billing/billing-util";
-import { isNonNil, tryParseNumLit, uncheckedCast } from "@/wab/shared/common";
+import {
+  isNonNil,
+  mkUuid,
+  tryParseNumLit,
+  uncheckedCast,
+} from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   BASE_URL,
   PUBLIC_SUPPORT_CATEGORY_ID,
 } from "@/wab/shared/discourse/config";
+import { APP_ROUTES } from "@/wab/shared/route/app-routes";
+import {
+  formatDateMediumTimeShort,
+  toInstant,
+} from "@/wab/shared/utils/date-utils";
 import {
   Button,
   Card,
   Form,
   Input,
+  InputNumber,
   /* eslint-disable-next-line no-restricted-imports */
   Modal,
-  notification,
   Select,
   Table,
   Tabs,
+  notification,
 } from "antd";
 import React, { useMemo, useState } from "react";
 
@@ -304,6 +320,11 @@ function TeamDetail(props: TeamProps) {
             children: <Billing {...props} />,
           },
           {
+            key: "ai-credits",
+            label: "AI credits",
+            children: <TeamCopilotCredits {...props} />,
+          },
+          {
             key: "discourse",
             label: "Discourse",
             children: <TeamDiscourseInfo {...props} />,
@@ -362,6 +383,114 @@ function Billing(props: TeamProps) {
         <ResetTeamTrial {...props} />
       </div>
       <TeamTierControls {...props} />
+    </div>
+  );
+}
+
+const creditsFormat = new Intl.NumberFormat("en-US");
+
+function TeamCopilotCredits({ team }: TeamProps) {
+  const nonAuthCtx = useNonAuthCtx();
+  const [form] = Form.useForm<AddTeamCopilotCreditsRequest>();
+  const transactionId = React.useRef(mkUuid());
+  const [saving, setSaving] = React.useState(false);
+  const {
+    loading,
+    value: credits,
+    retry: refetch,
+  } = useAsyncStrict(
+    () => nonAuthCtx.api.getTeamCopilotCredits(team.id),
+    [nonAuthCtx, team.id],
+  );
+  return (
+    <div className="flex-col gap-m">
+      <div>
+        Extra AI credits left:{" "}
+        <strong>
+          {credits ? creditsFormat.format(credits.remaining) : "…"}
+        </strong>
+      </div>
+      {team.parentTeamId && !team.featureTierId && (
+        <div>
+          Shared with the{" "}
+          <PublicLink
+            href={APP_ROUTES.adminTeams.fill({ teamId: team.parentTeamId })}
+          >
+            parent organization
+          </PublicLink>
+          .
+        </div>
+      )}
+      <Form
+        form={form}
+        layout="inline"
+        onValuesChange={() => {
+          transactionId.current = mkUuid();
+        }}
+        onFinish={async (data) => {
+          setSaving(true);
+          try {
+            await nonAuthCtx.api.addTeamCopilotCredits(team.id, {
+              ...data,
+              id: transactionId.current,
+            });
+            notification.success({
+              message: `${data.credits > 0 ? "Added" : "Removed"} ${Math.abs(data.credits)} credits for ${team.name}`,
+            });
+            form.resetFields();
+            transactionId.current = mkUuid();
+            refetch();
+          } catch (err) {
+            notification.error({
+              message: "Could not change AI credits",
+              description: err instanceof Error ? err.message : String(err),
+            });
+          } finally {
+            setSaving(false);
+          }
+        }}
+      >
+        <Form.Item
+          name="credits"
+          label="Credits"
+          tooltip="Negative to remove credits"
+          rules={[{ required: true }]}
+        >
+          <InputNumber
+            min={-MAX_COPILOT_CREDITS_CHANGE}
+            max={MAX_COPILOT_CREDITS_CHANGE}
+          />
+        </Form.Item>
+        <Form.Item name="reason" label="Reason" rules={[{ required: true }]}>
+          <Input style={{ width: 320 }} />
+        </Form.Item>
+        <Button htmlType="submit" type="primary" loading={saving}>
+          Save
+        </Button>
+      </Form>
+      <Table<ApiCopilotCreditTransaction>
+        loading={loading}
+        rowKey="id"
+        dataSource={credits?.transactions}
+        pagination={false}
+        columns={[
+          {
+            title: "Date",
+            dataIndex: "createdAt",
+            render: (createdAt: string) =>
+              formatDateMediumTimeShort(toInstant(createdAt)),
+          },
+          {
+            title: "Type",
+            dataIndex: "type",
+            render: (type: ApiCopilotCreditTransaction["type"]) =>
+              type === "chat" ? "Chat" : "Admin",
+          },
+          { title: "Credits", dataIndex: "credits" },
+          { title: "Reason", dataIndex: "reason" },
+          { title: "By", dataIndex: "createdByEmail" },
+        ]}
+      />
     </div>
   );
 }

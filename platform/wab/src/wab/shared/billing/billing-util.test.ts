@@ -194,6 +194,24 @@ describe("getMonthlyAllowancePeriod", () => {
       "2026-06-15T12:00:00Z",
     ]);
   });
+
+  it("gives back-to-back periods with the same start for every instant in them", () => {
+    const anchor = Temporal.Instant.from("2027-01-31T09:30:00Z");
+    let { start, end } = getMonthlyAllowancePeriod(
+      anchor,
+      Temporal.Instant.from("2027-02-01T00:00:00Z"),
+    );
+    for (let i = 0; i < 48; i++) {
+      for (const now of [
+        start,
+        start.add({ hours: 240 }),
+        end.subtract({ milliseconds: 1 }),
+      ]) {
+        expect(getMonthlyAllowancePeriod(anchor, now)).toEqual({ start, end });
+      }
+      ({ start, end } = getMonthlyAllowancePeriod(anchor, end));
+    }
+  });
 });
 
 describe("getSubscriptionStatus", () => {

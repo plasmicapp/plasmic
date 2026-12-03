@@ -15,11 +15,14 @@ const E2E_DEVFLAGS: Partial<DevFlagsType> = {
   enableChatCopilot: true,
   // Backstop behind the `noCopilotApi` fixture: if a request ever escapes,
   // it must not reach a real model. Deliberately invalid.
-  chatCopilotModelProviderOpts: {
-    provider: "NotAProvider",
-    modelName: "not-a-model",
-    maxTokens: 1,
-  } as unknown as DevFlagsType["chatCopilotModelProviderOpts"],
+  chatCopilotModelOpts: {
+    config: {
+      provider: "NotAProvider",
+      modelName: "not-a-model",
+      maxTokens: 1,
+    } as unknown as DevFlagsType["chatCopilotModelOpts"]["config"],
+    prices: {},
+  },
   codeCopilotModelProviderOpts: {
     provider: "NotAProvider",
     modelName: "not-a-model",

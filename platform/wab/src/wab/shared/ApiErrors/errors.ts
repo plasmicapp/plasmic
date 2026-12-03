@@ -90,8 +90,8 @@ export class CopilotRateLimitExceededError extends ApiError {
 export class CopilotLimitReachedError extends ApiError {
   name = "CopilotLimitReachedError";
   statusCode = 429;
-  constructor() {
-    super("You have used today's free Plasmic AI.");
+  constructor(message: string) {
+    super(message);
   }
 }
 
