@@ -1,5 +1,5 @@
 {
-  "version": "1.0.83",
+  "version": "1.0.84",
   "description": "Utilities for running Plasmic A/B tests, feature flags, and audience segmentation.",
   "homepage": "https://www.plasmic.app",
   "repository": {
