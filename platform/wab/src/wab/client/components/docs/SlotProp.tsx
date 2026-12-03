@@ -64,11 +64,7 @@ function getDefaultText(slot: TplSlot, docsCtx: DocsPortalCtx) {
     tryGetBaseVariantSetting(textNode),
     "Expected a base variant setting for the slot's default text",
   );
-  const viewCtx = ensure(
-    docsCtx.studioCtx.focusedOrFirstViewCtx(),
-    "Missing viewCtx in docs portal",
-  );
-  return vs.text ? getRichTextContent(vs.text, viewCtx) : "";
+  return vs.text ? getRichTextContent(vs.text, docsCtx.studioCtx) : "";
 }
 
 export default SlotProp;

@@ -23,11 +23,22 @@ const fetchLiveFrameClient = memoizeOne(() =>
 
 const fetchHostLessPkg = memoize(
   async (pkg: string, version: string) => {
-    return fetch(
-      `${getStaticBaseUrl()}/canvas-packages/build/${pkg}${version}.${
-        ENV.COMMITHASH
-      }.js`,
-    ).then((res) => res.text());
+    try {
+      const res = await fetch(
+        `${getStaticBaseUrl()}/canvas-packages/build/${pkg}${version}.${
+          ENV.COMMITHASH
+        }.js`,
+      );
+      if (!res.ok) {
+        throw new Error(
+          `Failed to load hostless package ${pkg} (HTTP ${res.status})`,
+        );
+      }
+      return await res.text();
+    } catch (error) {
+      fetchHostLessPkg.cache.delete(`${pkg}${version}`);
+      throw error;
+    }
   },
   (pkg, version) => `${pkg}${version}`,
 );

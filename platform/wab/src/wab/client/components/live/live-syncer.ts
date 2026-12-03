@@ -1,6 +1,7 @@
 import {
   absorbLinkClick,
   showCanvasAuthNotification,
+  trapInteractionError,
 } from "@/wab/client/components/canvas/studio-canvas-util";
 import { SubDeps } from "@/wab/client/components/canvas/subdeps";
 import { PreviewCtx } from "@/wab/client/components/live/PreviewCtx";
@@ -15,25 +16,22 @@ import {
 } from "@/wab/client/components/studio/studio-bundles";
 import { scriptExec } from "@/wab/client/dom-utils";
 import { PlasmicWindowInternals } from "@/wab/client/frame-ctx/windows";
-import { requestIdleCallback } from "@/wab/client/requestidlecallback";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { VariantCombo } from "@/wab/shared/Variants";
 import { getBuiltinComponentRegistrations } from "@/wab/shared/code-components/builtin-code-components";
 import { withTimeout } from "@/wab/shared/common";
+import {
+  InteractionArgLoc,
+  InteractionLoc,
+  isInteractionLoc,
+} from "@/wab/shared/core/exprs";
 import * as Sentry from "@sentry/browser";
 import L from "lodash";
 import { autorun, untracked } from "mobx";
 
 const LIVE_HOST_TIMEOUT_MS = 3 * 60 * 1000;
 
-export function pushPreviewModules(
-  win: Window,
-  previewCtx: PreviewCtx,
-  opts: { lazy?: boolean },
-) {
-  const scheduler = opts.lazy
-    ? (run: () => void) => requestIdleCallback(run)
-    : undefined;
+export function pushPreviewModules(win: Window, previewCtx: PreviewCtx) {
   const disposeRun = syncPreview(
     win,
     () => {
@@ -59,7 +57,7 @@ export function pushPreviewModules(
         Sentry.captureException(error);
       }
     },
-    { name: "liveUpdate", scheduler },
+    { name: "liveUpdate" },
   );
 
   // Variant changes update state without remounting the preview.
@@ -72,7 +70,7 @@ export function pushPreviewModules(
         curVariants = previewCtx.getVariants();
       }
     },
-    { name: "liveUpdateVariants", scheduler },
+    { name: "liveUpdateVariants" },
   );
   return () => {
     disposeRun();
@@ -83,12 +81,22 @@ export function pushPreviewModules(
 export async function onLoadInjectLiveRuntime(
   studioCtx: StudioCtx,
   frameWindow: Window,
-  captureExceptions = true,
-  onAnchorClick?: (href: string) => void,
+  doc: Document,
+  signal: AbortSignal,
+  onAnchorClick: (href: string) => void,
+  onNavigation: (destination: string) => void,
+  captureExceptions: boolean,
 ) {
-  await waitForLiveHost(frameWindow);
+  await waitForLiveHost(frameWindow, doc, signal);
+  if (signal.aborted) {
+    return;
+  }
   if (!(frameWindow as any).__PlasmicReactWebBundle) {
-    scriptExec(frameWindow, await getReactWebBundle());
+    const bundle = await getReactWebBundle();
+    if (signal.aborted) {
+      return;
+    }
+    scriptExec(frameWindow, bundle);
   }
   (frameWindow as any).__PlasmicBuiltinRegistry = Object.values(
     getBuiltinComponentRegistrations({
@@ -120,9 +128,49 @@ export async function onLoadInjectLiveRuntime(
     showCanvasAuthNotification("preview mode");
   };
   const liveFrameClientJs = await getLiveFrameClientJs();
+  if (signal.aborted) {
+    return;
+  }
   scriptExec(frameWindow, liveFrameClientJs);
-  swallowAnchorClicks(frameWindow.document, onAnchorClick);
-  (
+  (frameWindow as any).__PlasmicWrapUserFunction = (
+    loc: InteractionLoc | InteractionArgLoc,
+    fn: () => any,
+    args: Record<string, any>,
+  ) => {
+    try {
+      if (isInteractionLoc(loc) && loc.actionName === "navigation") {
+        onNavigation(`${args.destination}`);
+        return;
+      }
+      return fn();
+    } catch (e) {
+      trapInteractionError(studioCtx, loc, e);
+      throw e;
+    }
+  };
+  (frameWindow as any).__PlasmicWrapUserPromise = async (
+    loc: InteractionLoc | InteractionArgLoc,
+    promise: Promise<any>,
+  ) => {
+    try {
+      return await promise;
+    } catch (e) {
+      trapInteractionError(studioCtx, loc, e);
+      throw e;
+    }
+  };
+
+  // Listen in the capture phase so we catch clicks even if a child
+  // component (like a button) calls stopPropagation.
+  doc.body.addEventListener(
+    "click",
+    (event) => absorbLinkClick(event, onAnchorClick),
+    {
+      capture: true,
+      signal,
+    },
+  );
+  const removeErrorListener = (
     frameWindow as unknown as { __Sub: SubDeps }
   ).__Sub.hostUtils.registerRenderErrorListener((error: Error) => {
     console.error("Live frame render error", error);
@@ -130,12 +178,17 @@ export async function onLoadInjectLiveRuntime(
       Sentry.captureException(error);
     }
   });
+  signal.addEventListener("abort", removeErrorListener, { once: true });
 }
 
 // The host can load `@plasmicapp/host` after the frame's load event.
-async function waitForLiveHost(win: Window) {
+async function waitForLiveHost(
+  win: Window,
+  doc: Document,
+  signal: AbortSignal,
+) {
   const isReady = () =>
-    !!(win as any).__Sub && !!win.document.querySelector(".__wab_user-body");
+    !!(win as any).__Sub && !!doc.querySelector(".__wab_user-body");
   if (isReady()) {
     return;
   }
@@ -147,10 +200,13 @@ async function waitForLiveHost(win: Window) {
       new Promise<void>((resolve) => {
         const check = () => isReady() && resolve();
         const observer = new MutationObserver(check);
-        observer.observe(win.document, { childList: true, subtree: true });
+        const onAbort = () => resolve();
+        signal.addEventListener("abort", onAbort);
+        observer.observe(doc, { childList: true, subtree: true });
         // MutationObserver sometimes stops firing in Chrome
         const intervalId = window.setInterval(check, 500);
         cleanup = () => {
+          signal.removeEventListener("abort", onAbort);
           observer.disconnect();
           window.clearInterval(intervalId);
         };
@@ -161,17 +217,4 @@ async function waitForLiveHost(win: Window) {
   } finally {
     cleanup();
   }
-}
-
-function swallowAnchorClicks(
-  doc: Document,
-  onAnchorClick?: (href: string) => void,
-) {
-  // Listen in the capture phase so we catch clicks even if a child
-  // component (like a button) calls stopPropagation.
-  doc.body.addEventListener(
-    "click",
-    (e) => absorbLinkClick(e, onAnchorClick),
-    true,
-  );
 }

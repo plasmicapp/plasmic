@@ -1956,7 +1956,10 @@ export function findFirstTextBlockInBaseVariant(
   return undefined;
 }
 
-export function getRichTextContent(text: RichText, viewCtx: ViewCtx) {
+export function getRichTextContent(
+  text: RichText,
+  ctx: Pick<ViewCtx, "site" | "siteInfo">,
+) {
   if (isKnownRawText(text)) {
     return text.text;
   }
@@ -1972,7 +1975,7 @@ export function getRichTextContent(text: RichText, viewCtx: ViewCtx) {
     }
     return isKnownCustomCode(text.expr)
       ? text.expr.code
-      : pathToDisplayString(text.expr.path, viewCtx.site, viewCtx.siteInfo.id);
+      : pathToDisplayString(text.expr.path, ctx.site, ctx.siteInfo.id);
   }
   return undefined;
 }

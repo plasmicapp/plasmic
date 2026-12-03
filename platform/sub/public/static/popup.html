@@ -34,15 +34,20 @@
         }, "*");
       }
 
+      const postLocation = () => post("popstate", { url: location.href });
+
       window.addEventListener("message", (event) => {
-        switch (event.data.type) {
+        if (event.source !== window.opener || event.data?.source !== "plasmic-studio") {
+          return;
+        }
+        switch (event.data?.type) {
           case "pushHistory":
             window.history.pushState({}, "", event.data.url);
-            post("popstate");
+            postLocation();
             break;
           case "replaceHistory":
             window.history.replaceState({}, "", event.data.url);
-            post("popstate");
+            postLocation();
             break;
           case "getLocation":
             post("location", {url: location.href});
@@ -52,15 +57,14 @@
 
       window.addEventListener("load", () => {
         post("load");
+        iframe.addEventListener("load", () => post("frameReload"));
       });
 
       window.addEventListener("beforeunload", () => {
         post("unload");
       });
 
-      window.addEventListener("popstate", () => {
-        post("popstate");
-      });
+      window.addEventListener("popstate", postLocation);
     </script>
   </body>
 </html>

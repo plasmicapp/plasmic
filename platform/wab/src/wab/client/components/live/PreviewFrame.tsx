@@ -2,246 +2,95 @@ import {
   HandlePosition,
   ResizingHandle,
 } from "@/wab/client/components/ResizingHandle";
-import { trapInteractionError } from "@/wab/client/components/canvas/studio-canvas-util";
 import { PreviewCtx } from "@/wab/client/components/live/PreviewCtx";
-import {
-  onLoadInjectLiveRuntime,
-  pushPreviewModules,
-} from "@/wab/client/components/live/live-syncer";
-import {
-  getSortedHostLessPkgs,
-  getVersionForCanvasPackages,
-} from "@/wab/client/components/studio/studio-bundles";
-import { scriptExec } from "@/wab/client/dom-utils";
-import { maybeToggleTrailingSlash } from "@/wab/client/utils/app-hosting-utils";
+import { pushPreviewModules } from "@/wab/client/components/live/live-syncer";
+import { usePreviewFrame } from "@/wab/client/components/live/usePreviewFrame";
 import { isComponentArena } from "@/wab/shared/Arenas";
-import { usedHostLessPkgs } from "@/wab/shared/cached-selectors";
-import { assert, ensure, spawn } from "@/wab/shared/common";
+import { assert, spawn } from "@/wab/shared/common";
 import {
   getCustomFrameForActivatedVariants,
   getFrameForActivatedVariants,
 } from "@/wab/shared/component-arenas";
 import { isPageComponent } from "@/wab/shared/core/components";
-import {
-  InteractionArgLoc,
-  InteractionLoc,
-  isInteractionLoc,
-} from "@/wab/shared/core/exprs";
 import { getDedicatedArena } from "@/wab/shared/core/sites";
-import { getPublicUrl, getStaticBaseUrl } from "@/wab/shared/urls";
 import { autorun } from "mobx";
 import { observer } from "mobx-react";
 import React from "react";
-import { useMountedState, usePreviousDistinct } from "react-use";
-
-const frameHash =
-  `#live=true&origin=${encodeURIComponent(getPublicUrl())}` +
-  `&staticBaseUrl=${encodeURIComponent(getStaticBaseUrl())}`;
+import { usePreviousDistinct } from "react-use";
 
 interface PreviewFrameProps {
   previewCtx: PreviewCtx;
 }
 
-interface LivePreview {
-  frameRef: React.MutableRefObject<Window | null>;
-  onLoad: () => Promise<void>;
-  reset: () => void;
-}
-
-export function useLivePreview(previewCtx: PreviewCtx): LivePreview {
-  const frameRef = React.useRef<Window | null>(null);
-  const [frameLoaded, setFrameLoaded] = React.useState(false);
-
-  const usedPkgs = usedHostLessPkgs(previewCtx.studioCtx.site);
-  const [installedPkgs, setInstalledPkgs] = React.useState<string[]>([]);
-  const [isInstalling, setIsInstalling] = React.useState(false);
-  const isMounted = useMountedState();
-
-  const reset = () => {
-    frameRef.current = null;
-    setInstalledPkgs([]);
-    setFrameLoaded(false);
-  };
-
-  const scrollToHash = () => {
-    if (!frameRef.current || !previewCtx.pageHash) {
-      return;
+export function useLivePreview(previewCtx: PreviewCtx) {
+  const handleLink = (href: string) => {
+    if (href) {
+      spawn(previewCtx.handleNavigation(href));
     }
-
-    // We run it in the next-next event loop iteration in case it's still loading.
-    // We need TWO setTimeouts for links where both the component and hash change (e.g. /path#anchor).
-    // TODO: Trigger the scroll exactly when the anchored element is rendered.
-    setTimeout(() => {
-      setTimeout(() => {
-        const id = previewCtx.pageHash.replace(/^#/, "");
-        const anchorElement = frameRef.current?.document.getElementById(id);
-        anchorElement?.scrollIntoView();
-      }, 0);
-    }, 0);
   };
-
-  const onAnchorClick = (href: string) => {
-    if (!href) {
-      return;
-    }
-
-    spawn(previewCtx.handleNavigation(href));
-  };
-
-  const onLoad = async () => {
-    const frameWindow = ensure(frameRef.current, `Frame must be loaded`);
-    await onLoadInjectLiveRuntime(
-      previewCtx.studioCtx,
-      frameWindow,
-      true,
-      onAnchorClick,
-    );
-
-    (frameWindow as any).__PlasmicWrapUserFunction = (
-      loc: InteractionLoc | InteractionArgLoc,
-      fn: () => any,
-      args: Record<string, any>,
-    ) => {
-      try {
-        if (isInteractionLoc(loc) && loc.actionName === "navigation") {
-          if (args.destination.startsWith("#")) {
-            frameWindow.document
-              .getElementById(args.destination.substring(1))
-              ?.scrollIntoView({ behavior: "smooth" });
-          } else {
-            spawn(previewCtx.handleNavigation(`${args.destination}`));
-          }
-          return;
-        }
-        return fn();
-      } catch (error) {
-        trapInteractionError(previewCtx.studioCtx, loc, error);
-        throw error;
+  const frame = usePreviewFrame(previewCtx.studioCtx, {
+    onAnchorClick: handleLink,
+    onNavigation(doc, destination) {
+      if (destination.startsWith("#")) {
+        doc
+          .getElementById(destination.slice(1))
+          ?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        handleLink(destination);
       }
-    };
-    (frameWindow as any).__PlasmicWrapUserPromise = async (
-      loc: InteractionLoc | InteractionArgLoc,
-      promise: Promise<any>,
-    ) => {
-      try {
-        return await promise;
-      } catch (error) {
-        trapInteractionError(previewCtx.studioCtx, loc, error);
-        throw error;
-      }
-    };
-
-    setFrameLoaded(true);
-  };
-
+    },
+    captureExceptions: true,
+  });
+  const doc = frame.readyDocument;
   React.useEffect(() => {
-    const installedPkgsSet = new Set(installedPkgs);
-    if (!frameLoaded || !frameRef.current || isInstalling) {
+    const win = doc?.defaultView;
+    if (!win) {
       return;
     }
-    const win = frameRef.current;
-    if (usedPkgs.some((pkg) => !installedPkgsSet.has(pkg))) {
-      setIsInstalling(true);
-      spawn(
-        (async () => {
-          const newInstalledPkgs = [...installedPkgs];
-          for (const [pkg, pkgModule] of await getSortedHostLessPkgs(
-            usedPkgs,
-            getVersionForCanvasPackages(win),
-          )) {
-            if (!installedPkgsSet.has(pkg)) {
-              if (!isMounted()) {
-                return;
-              }
-              scriptExec(win, pkgModule);
-              newInstalledPkgs.push(pkg);
-            }
-          }
-          if (isMounted()) {
-            setInstalledPkgs(newInstalledPkgs);
-            setIsInstalling(false);
-          }
-        })(),
-      );
-    }
-  }, [
-    frameRef.current,
-    frameLoaded,
-    usedPkgs,
-    installedPkgs,
-    isInstalling,
-    isMounted,
-  ]);
-
-  // Load component in live frame when it's ready or component changes.
+    return pushPreviewModules(win, previewCtx);
+  }, [doc, previewCtx]);
   React.useEffect(() => {
-    const installedPkgsSet = new Set(installedPkgs);
-    if (
-      !frameLoaded ||
-      !frameRef.current ||
-      isInstalling ||
-      usedPkgs.some((pkg) => !installedPkgsSet.has(pkg))
-    ) {
+    if (!doc) {
       return;
     }
-
-    const dispose = pushPreviewModules(frameRef.current, previewCtx, {
-      lazy: false,
-    });
-
-    // If previewCtx has a hash, scroll frame to it.
-    if (previewCtx.pageHash) {
-      scrollToHash();
-    }
-
-    return () => {
-      dispose();
-    };
-  }, [frameRef.current, frameLoaded, isInstalling, usedPkgs, installedPkgs]);
-
-  // This effect scrolls when the component or hash changes.
-  React.useEffect(() => {
     return autorun(() => {
-      if (!frameRef.current || (!previewCtx.isLive && !previewCtx.popup)) {
+      if (!previewCtx.isLive && !previewCtx.popup) {
         return;
       }
-
-      if (previewCtx.pageHash) {
-        scrollToHash();
+      const hash = previewCtx.pageHash;
+      if (hash) {
+        // Wait for route-driven renders before locating the anchor.
+        setTimeout(
+          () =>
+            setTimeout(
+              () => doc.getElementById(hash.slice(1))?.scrollIntoView(),
+              0,
+            ),
+          0,
+        );
       } else {
-        frameRef.current.scrollTo(0, 0);
+        doc.defaultView?.scrollTo(0, 0);
       }
     });
-  }, [frameRef.current, previewCtx]);
-
-  return {
-    frameRef,
-    onLoad,
-    reset,
-  };
+  }, [doc, previewCtx]);
+  useFrameBgColor(doc, previewCtx);
+  return frame;
 }
 
 export const PreviewFrame = observer(function PreviewFrame(
   props: PreviewFrameProps,
 ) {
   const { previewCtx } = props;
-  const studioCtx = previewCtx.studioCtx;
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const iframeRef = React.useRef<HTMLIFrameElement | null>(null);
-  const { frameRef, onLoad } = useLivePreview(previewCtx);
+  const { src, onIframeLoad } = useLivePreview(previewCtx);
 
   const [deltaX, setDeltaX] = React.useState(0);
   const [deltaY, setDeltaY] = React.useState(0);
   const [wrapperWidth, setWrapperWidth] = React.useState(0);
 
   const [dragging, setDragging] = React.useState(false);
-  const [toggleTrailingSlash, setToggleTrailingSlash] = React.useState(false);
-
-  React.useEffect(() => {
-    frameRef.current = iframeRef.current?.contentWindow || null;
-  }, [iframeRef.current]);
-
   const ensureMaxViewportSize = () => {
     const wrapper = containerRef.current?.parentElement;
     if (!wrapper || previewCtx.full) {
@@ -271,20 +120,6 @@ export const PreviewFrame = observer(function PreviewFrame(
 
     ensureMaxViewportSize();
   }, [previewCtx.width, previewCtx.height, containerRef.current]);
-
-  const setFrameColor = React.useCallback(
-    (
-      iframe: React.MutableRefObject<HTMLIFrameElement | null>,
-      color: string | null | undefined,
-    ) => {
-      if (iframe?.current?.contentDocument?.body?.style) {
-        iframe.current.contentDocument.body.style.backgroundColor = color ?? "";
-      }
-    },
-    [],
-  );
-
-  useFrameBgColor(iframeRef, previewCtx, setFrameColor);
 
   const previousComponent = usePreviousDistinct(previewCtx.component);
   const adjustPreviewSize = () => {
@@ -401,27 +236,9 @@ export const PreviewFrame = observer(function PreviewFrame(
       }}
     >
       <iframe
-        src={
-          maybeToggleTrailingSlash(
-            toggleTrailingSlash,
-            studioCtx.getHostUrl(),
-          ) + frameHash
-        }
+        src={src}
         ref={iframeRef}
-        onLoad={async () => {
-          try {
-            await onLoad();
-          } catch (e: any) {
-            if (!toggleTrailingSlash && e?.name === "SecurityError") {
-              console.log(
-                "SecurityError while accessing preview frame. Trying again...",
-              );
-              setToggleTrailingSlash(true);
-              return;
-            }
-            throw e;
-          }
-        }}
+        onLoad={onIframeLoad}
         style={{
           width: "100%",
           height: "100%",
@@ -456,17 +273,13 @@ export const PreviewFrame = observer(function PreviewFrame(
   );
 });
 
-export function useFrameBgColor<T>(
-  iframeRef: React.MutableRefObject<T | null>,
-  previewCtx: PreviewCtx,
-  setFrameColor: (
-    iframe: React.MutableRefObject<T | null>,
-    color: string | undefined | null,
-  ) => void,
-) {
+function useFrameBgColor(doc: Document | null, previewCtx: PreviewCtx) {
   const adjustBackgroundColor = () => {
+    if (!doc) {
+      return;
+    }
     if (!previewCtx.component || isPageComponent(previewCtx.component)) {
-      setFrameColor(iframeRef, null);
+      doc.body.style.backgroundColor = "";
       return;
     }
 
@@ -478,7 +291,7 @@ export function useFrameBgColor<T>(
     );
 
     if (!componentArena) {
-      setFrameColor(iframeRef, null);
+      doc.body.style.backgroundColor = "";
       return;
     }
 
@@ -489,7 +302,7 @@ export function useFrameBgColor<T>(
       getCustomFrameForActivatedVariants(componentArena, activeVariants) ??
       getFrameForActivatedVariants(componentArena, activeVariants);
 
-    setFrameColor(iframeRef, currentFrame?.bgColor);
+    doc.body.style.backgroundColor = currentFrame?.bgColor ?? "";
   };
 
   React.useEffect(() => {
@@ -499,6 +312,6 @@ export function useFrameBgColor<T>(
     previewCtx.variants,
     previewCtx.global,
     previewCtx.studioCtx.focusedFrame()?.bgColor,
-    iframeRef.current,
+    doc,
   ]);
 }

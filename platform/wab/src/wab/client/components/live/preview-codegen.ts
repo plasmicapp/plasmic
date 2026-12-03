@@ -77,7 +77,7 @@ import { CssVarResolver } from "@/wab/shared/core/styles";
 import { getOwnerSite } from "@/wab/shared/core/tpls";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { LocalizationConfig } from "@/wab/shared/localization";
-import { trackCoarsely } from "@/wab/shared/mobx-util";
+import { componentSelector, trackCoarsely } from "@/wab/shared/mobx-util";
 import {
   Component,
   ImageAsset,
@@ -104,6 +104,14 @@ export interface PreviewRoute {
   appUser: Extract<PreviewRender, { root: string }>["appUser"];
 }
 
+const referencedGlobalGroups = componentSelector(
+  (component: Component, site: Site) => [
+    ...getReferencedVariantGroups(
+      extractUsedGlobalVariantsForComponents(site, [component]),
+    ),
+  ],
+);
+
 /** Modules for the root, every component it renders, and their projects. */
 function buildComponentModules(
   studioCtx: PreviewCodegenContext,
@@ -122,6 +130,19 @@ function buildComponentModules(
       ? [rootComponent, ...extractDependentComponents(rootComponent)]
       : [],
   );
+  const globalGroups = [
+    ...new Set([...components].flatMap((c) => referencedGlobalGroups(c, site))),
+  ];
+  // Project modules import even groups that the focused component never uses.
+  const moduleGroups = new Set([
+    ...allGlobalVariantGroups(site, {
+      includeDeps: "all",
+      excludeEmpty: true,
+      excludeInactiveScreenVariants: true,
+      includeActiveScreenVariantsFromDeps: true,
+    }),
+    ...globalGroups,
+  ]);
   const modules: SourceModule[] = [
     {
       name: `./${styleOutput.defaultStyleCssFileName}`,
@@ -137,8 +158,15 @@ function buildComponentModules(
       depsProjectConfigs,
     ),
     createCustomFunctionsModule(site),
+    ...[...moduleGroups].map((group) => createGlobalVariantGroupModule(group)),
   ];
-  return { modules, projectConfig, depsProjectConfigs, components };
+  return {
+    modules,
+    projectConfig,
+    depsProjectConfigs,
+    components,
+    globalGroups,
+  };
 }
 
 function createReferencedComponentModules(
@@ -193,12 +221,6 @@ export function buildPreviewModules(
       .filter((asset) => asset.dataUri)
       .map((asset) => createIconAssetModule(asset)),
     ...processGlobalContexts(studioCtx, projectConfig),
-    ...allGlobalVariantGroups(site, {
-      includeDeps: "all",
-      excludeEmpty: true,
-      excludeInactiveScreenVariants: true,
-      includeActiveScreenVariantsFromDeps: true,
-    }).map((group) => createGlobalVariantGroupModule(group)),
   );
   return { ...result, rootOutput };
 }
@@ -209,19 +231,13 @@ export function buildDocsPreviewModules(
 ) {
   const site = studioCtx.site;
   const result = buildComponentModules(studioCtx, component);
-  const globalGroups = [
-    ...getReferencedVariantGroups(
-      extractUsedGlobalVariantsForComponents(site, [...result.components]),
-    ),
-  ];
   result.modules.push(
     // Custom code in the docs editor can use any icon.
     ...allImageAssets(site, { includeDeps: "direct" })
       .filter((asset) => asset.type === ImageAssetType.Icon && asset.dataUri)
       .map((asset) => createIconAssetModule(asset)),
-    ...globalGroups.map((group) => createGlobalVariantGroupModule(group)),
   );
-  return { ...result, globalGroups };
+  return result;
 }
 
 export function buildPreviewUpdate(

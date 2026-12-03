@@ -60,6 +60,25 @@ function transpileAll(modules: SourceModule[]) {
   });
 }
 
+it("emits each project global variant import in docs component and icon previews", () => {
+  const ctx = loadFixture("counters-test");
+  for (const component of [ctx.site.components[0], undefined]) {
+    const { modules, projectConfig } = buildDocsPreviewModules(ctx, component);
+    const imports = [
+      ...ensure(
+        projectConfig.projectModuleBundle,
+        "Expected a project module",
+      ).module.matchAll(/from "(\.\/global__[^"]+)"/g),
+    ];
+    expect(imports.length).toBeGreaterThan(0);
+    for (const [, name] of imports) {
+      expect(modules.filter((mod) => mod.name === name + ".tsx")).toHaveLength(
+        1,
+      );
+    }
+  }
+});
+
 it.each([
   "counters-test",
   "global-variant-test",

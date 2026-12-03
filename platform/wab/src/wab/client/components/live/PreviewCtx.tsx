@@ -13,13 +13,7 @@ import {
   isGlobalVariant,
 } from "@/wab/shared/Variants";
 import { toVarName } from "@/wab/shared/codegen/util";
-import {
-  ensure,
-  hackyCast,
-  spawn,
-  spawnWrapper,
-  tuple,
-} from "@/wab/shared/common";
+import { ensure, hackyCast, spawn, tuple } from "@/wab/shared/common";
 import {
   allComponentNonStyleVariants,
   allComponentVariants,
@@ -150,7 +144,7 @@ export class PreviewCtx {
     makeObservable(this, {
       previewData: observable,
       isLive: observable,
-      popup: observable,
+      popup: observable.ref,
     });
     studioCtx.previewCtx = this;
 
@@ -161,7 +155,9 @@ export class PreviewCtx {
       if (!this.isLive && wasLive) {
         this.previousLocation = undefined;
       }
-      spawn(this.parseRoute());
+      if (!this.popup) {
+        this.parseRoute(location);
+      }
     };
     const disposeHistoryListener = hostFrameCtx.history.listen(({ location }) =>
       historyListener(location),
@@ -175,42 +171,23 @@ export class PreviewCtx {
     // It updates the popup to reflect the current component and variant settings in the editor.
     this.disposals.push(
       mobx.reaction(
-        async () => {
-          if (!this.popup) {
-            return undefined;
-          }
-
-          const viewCtx = studioCtx.focusedViewCtx();
+        () => {
+          const viewCtx = this.popup && studioCtx.focusedViewCtx();
           if (!viewCtx) {
             return undefined;
           }
-
-          const pinManager = new FramePinManager(
-            viewCtx.site,
-            viewCtx.arenaFrame(),
-          );
-
-          // For async reactions, make sure to reference all observables before the first await.
-
-          // We may have a popup, but it may not have fully loaded yet (i.e. popup URL is not live mode).
-          // Skip this reaction in this case.
-          const location = await this.getLocation();
-          if (!isLiveMode(location.pathname)) {
-            return undefined;
-          }
+          const pins = new FramePinManager(viewCtx.site, viewCtx.arenaFrame());
           return {
-            viewCtx,
-            activeVariants: pinManager.activeNonBaseVariants(),
+            component: viewCtx.component,
+            variants: pins.activeNonBaseVariants(),
           };
         },
-        (promise) =>
-          spawnWrapper(async () => {
-            const res = await promise;
-            if (res) {
-              const { viewCtx, activeVariants } = res;
-              spawn(this.pushComponent(viewCtx.component, activeVariants));
-            }
-          })(),
+        (next) => {
+          // The popup may still be loading its initial preview route.
+          if (next && this.previewData) {
+            spawn(this.pushComponent(next.component, next.variants));
+          }
+        },
       ),
     );
 
@@ -269,52 +246,7 @@ export class PreviewCtx {
     );
   }
 
-  async setPopup(popup: Window | undefined) {
-    this.popup = popup;
-    if (this.popup) {
-      await this.parseRoute();
-    }
-  }
-
-  async getLocation(): Promise<Location> {
-    if (this.popup) {
-      const promise = new Promise<Location>((resolve) => {
-        const listener = (event: MessageEvent) => {
-          if (
-            event.data.source === "plasmic-popup" &&
-            event.data.type === "location"
-          ) {
-            window.removeEventListener("message", listener);
-
-            const url = new URL(event.data.url);
-            resolve({
-              pathname: url.pathname,
-              search: url.search,
-              hash: url.hash,
-              state: null,
-              key: "",
-            });
-          }
-        };
-        window.addEventListener("message", listener);
-      });
-
-      this.popup.postMessage(
-        {
-          source: "plasmic-studio",
-          type: "getLocation",
-        },
-        "*",
-      );
-
-      return promise;
-    } else {
-      return this.hostFrameCtx.history.location;
-    }
-  }
-
-  async parseRoute() {
-    const location = await this.getLocation();
+  parseRoute(location: Pick<Location, "pathname" | "search" | "hash">) {
     if (!isLiveMode(location.pathname)) {
       this.previewData = undefined;
       return;
@@ -458,8 +390,8 @@ export class PreviewCtx {
     }: Partial<PreviewInputData>,
     replace = false,
   ) {
-    if (!this.previewData) {
-      await this.parseRoute();
+    if (!this.previewData && !this.popup) {
+      this.parseRoute(this.hostFrameCtx.history.location);
     }
 
     const prev = ensure(this.previewData, "missing previous previewData");
