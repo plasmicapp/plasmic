@@ -303,8 +303,8 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1
       '@plasmicapp/react-web':
-        specifier: ^1.0.47
-        version: 1.0.47(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.48
+        version: 1.0.48(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/airtable':
         specifier: ^0.0.278
         version: 0.0.278(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -312,8 +312,8 @@ importers:
         specifier: ^2.0.187
         version: 2.0.187(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/antd5':
-        specifier: ^0.0.385
-        version: 0.0.385(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^0.0.386
+        version: 0.0.386(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/cms':
         specifier: ^0.0.43
         version: 0.0.43(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
@@ -761,8 +761,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3
       '@plasmicapp/loader-splits':
-        specifier: ^1.0.83
-        version: 1.0.83
+        specifier: ^1.0.84
+        version: 1.0.84
       '@plasmicapp/prepass':
         specifier: ^1.0.30
         version: 1.0.30(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -773,8 +773,8 @@ importers:
         specifier: ^2.0.9
         version: 2.0.9(react@18.3.1)
       '@plasmicapp/react-web':
-        specifier: ^1.0.47
-        version: 1.0.47(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.48
+        version: 1.0.48(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/airtable':
         specifier: ^0.0.278
         version: 0.0.278(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -782,8 +782,8 @@ importers:
         specifier: ^2.0.187
         version: 2.0.187(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/antd5':
-        specifier: ^0.0.385
-        version: 0.0.385(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.28.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^0.0.386
+        version: 0.0.386(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.28.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/cms':
         specifier: ^0.0.43
         version: 0.0.43(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
@@ -1032,8 +1032,8 @@ importers:
   loader-html-hydrate:
     dependencies:
       '@plasmicapp/loader-react':
-        specifier: ^2.0.28
-        version: 2.0.28(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^2.0.29
+        version: 2.0.29(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
         specifier: ^18
         version: 18.3.1
@@ -1301,17 +1301,17 @@ importers:
         specifier: ^2.0.21
         version: 2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/loader-react':
-        specifier: ^2.0.28
-        version: 2.0.28(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^2.0.29
+        version: 2.0.29(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/query':
         specifier: ^0.1.88
         version: 0.1.88(react@18.3.1)
       '@plasmicapp/react-web':
-        specifier: ^1.0.47
-        version: 1.0.47(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.48
+        version: 1.0.48(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/antd5':
-        specifier: ^0.0.385
-        version: 0.0.385(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^0.0.386
+        version: 0.0.386(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicpkgs/commerce-local':
         specifier: ^0.0.266
         version: 0.0.266(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(@types/node-fetch@2.6.13)(@types/react@18.3.18)(node-fetch@3.3.2)(react@18.3.1)
@@ -4958,23 +4958,23 @@ packages:
   '@plasmicapp/isomorphic-unfetch@1.0.3':
     resolution: {integrity: sha512-cJtPOCf2/FWlFB42Q/n0MK/C47NSZr+YQJbCvQwvyjOrOgOQ4gJ/+gkr4avpMa7UPMa8qLovDAuaR+5k+hMlZQ==}
 
-  '@plasmicapp/loader-core@2.0.12':
-    resolution: {integrity: sha512-FsxlcDEGWPM0VzkUOq6LlQnqA9RNWFdlhch93a6djJyPY5tUZANmnbp42KwYnJqaFQoxlOYN1JmW7+xK5dp2yg==}
+  '@plasmicapp/loader-core@2.0.13':
+    resolution: {integrity: sha512-jqfYJsKULRrS07sO9UEl2jvEO0vMw7SJ5+Oq1QT3JyuCEU9zayudFl9B6xwNTUYXRN5zQmcxINLC8y1Kz6I4WQ==}
     engines: {node: '>=18'}
 
-  '@plasmicapp/loader-fetcher@2.0.12':
-    resolution: {integrity: sha512-I0pbvVK6B1moIW0Kcy16Way02JVvWjwReR32K568qeS9h0kcntXLv+UgmobC0J8KvPYZgfWGVUDuT1NkGOGf2A==}
+  '@plasmicapp/loader-fetcher@2.0.13':
+    resolution: {integrity: sha512-gxWJHJzuGJL6yRntTHBUW+xjXuBEIbmp/DwpvMBwIZ7U0p2f+BVJ4RpR+lLX5IPYhEhhTccOrHrtl7Exh+p2eA==}
     engines: {node: '>=18'}
 
-  '@plasmicapp/loader-react@2.0.28':
-    resolution: {integrity: sha512-kBEpHuH04Naz9VP3amSWtbAav5cGWNgsuj/Z4H7/SovCxuIEeclildJxBIra4GSF/Yiqskr6dZfanAVcCbFP2w==}
+  '@plasmicapp/loader-react@2.0.29':
+    resolution: {integrity: sha512-ibv+ilEJ/3xmhFq2jZ7+khrcF73Rginpnhwwl/kKXKZePjrUwje0JVBhmFaCoFrfjMmoDRdqy4APwZI668xioQ==}
     engines: {node: '>=18'}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
 
-  '@plasmicapp/loader-splits@1.0.83':
-    resolution: {integrity: sha512-sEC5/wLncD0l+dd8X2E7CwGLCfimKuwiQRtgK58XN5vLnRnQzdkTYC+G+b2OP/AKpr7UM6PSSjIjnuDHJO8ekg==}
+  '@plasmicapp/loader-splits@1.0.84':
+    resolution: {integrity: sha512-0oCDd7HRSLt5ZmmQdjctLUxeVKaR8rIF40UYRIdYxj50Rqzq5+098ydLBcTuxoJ4JU/DaLby3eten5VC9qYFFA==}
     engines: {node: '>=18'}
 
   '@plasmicapp/prepass@1.0.30':
@@ -4995,8 +4995,8 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0
 
-  '@plasmicapp/react-web@1.0.47':
-    resolution: {integrity: sha512-aShtj8/4PRl/n0IFtejWG4KzNX7yL0pYNiJQWBLm/87ywrqG/r26GFpTGJqMpA5f1pNZHtCk7M+lNYJXwVy22A==}
+  '@plasmicapp/react-web@1.0.48':
+    resolution: {integrity: sha512-cVjwZkjmBnJuMYqKi8hzAG/AGAYLqGg+HGIc6mTiP20drxS+kZFNE0hRI29g+nUDEwOKECLO18mGuB+l/TBaTw==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -5009,8 +5009,8 @@ packages:
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
 
-  '@plasmicpkgs/antd5@0.0.385':
-    resolution: {integrity: sha512-hDz4yxhK3ewYtiJFFLoapy88ig6m/XayqfmardtZ0yaryfl4hi0gHAZeOFeZHyKblugyNaZmXPWFYgVFeSx8Sg==}
+  '@plasmicpkgs/antd5@0.0.386':
+    resolution: {integrity: sha512-UjYOydBzfYN/7TaAwEiLZx81DQU4QxoL1jxpfX17SYeGij/KcAZzmUSmGL4bKblWIms9KwpAO3y61q5tx0nJ4A==}
     peerDependencies:
       '@plasmicapp/data-sources': '>=0.1.0'
       '@plasmicapp/host': '>=1.0.0'
@@ -20171,19 +20171,19 @@ snapshots:
     dependencies:
       unfetch: 4.2.0
 
-  '@plasmicapp/loader-core@2.0.12':
+  '@plasmicapp/loader-core@2.0.13':
     dependencies:
-      '@plasmicapp/loader-fetcher': 2.0.12
+      '@plasmicapp/loader-fetcher': 2.0.13
 
-  '@plasmicapp/loader-fetcher@2.0.12': {}
+  '@plasmicapp/loader-fetcher@2.0.13': {}
 
-  '@plasmicapp/loader-react@2.0.28(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/loader-react@2.0.29(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/data-sources-context': 0.1.26(react@18.3.1)
       '@plasmicapp/host': 2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/loader-core': 2.0.12
-      '@plasmicapp/loader-fetcher': 2.0.12
-      '@plasmicapp/loader-splits': 1.0.83
+      '@plasmicapp/loader-core': 2.0.13
+      '@plasmicapp/loader-fetcher': 2.0.13
+      '@plasmicapp/loader-splits': 1.0.84
       '@plasmicapp/prepass': 1.0.30(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/query': 0.1.88(react@18.3.1)
       pascalcase: 1.0.0
@@ -20191,7 +20191,7 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       server-only: 0.0.1
 
-  '@plasmicapp/loader-splits@1.0.83':
+  '@plasmicapp/loader-splits@1.0.84':
     dependencies:
       json-logic-js: 2.0.5
 
@@ -20211,13 +20211,13 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/react-web@1.0.47(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/react-web@1.0.48(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/auth-react': 0.0.34(react@18.3.1)
       '@plasmicapp/data-sources': 1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/data-sources-context': 0.1.26(react@18.3.1)
       '@plasmicapp/host': 2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/loader-splits': 1.0.83
+      '@plasmicapp/loader-splits': 1.0.84
       '@plasmicapp/prepass': 1.0.30(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/query': 0.1.88(react@18.3.1)
       '@react-aria/checkbox': 3.15.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -20254,7 +20254,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@plasmicpkgs/antd5@0.0.385(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.28.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@plasmicpkgs/antd5@0.0.386(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.28.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/data-sources': 1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/host': 2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -20271,7 +20271,7 @@ snapshots:
       - moment
       - react-dom
 
-  '@plasmicpkgs/antd5@0.0.385(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@plasmicpkgs/antd5@0.0.386(@plasmicapp/data-sources@1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/host@2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@plasmicapp/query@0.1.88(react@18.3.1))(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/data-sources': 1.0.31(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@plasmicapp/host': 2.0.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
