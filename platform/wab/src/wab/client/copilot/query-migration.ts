@@ -2,6 +2,7 @@
  * Prompts prefilled into the chat input by the legacy data-query menus. These are
  * meant to be human readable, the system prompt explains technical migration details.
  */
+
 import { mkMentionRaw } from "@/wab/client/components/mentions/mention-parse";
 import { toVarName } from "@/wab/shared/codegen/util";
 import { Component, ComponentDataQuery } from "@/wab/shared/model/classes";

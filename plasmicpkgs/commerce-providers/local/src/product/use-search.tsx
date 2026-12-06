@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/local/src
   Changes: None
 */
+
 import { SWRHook, useSearch, UseSearch } from "@plasmicpkgs/commerce";
 import data from "../data.json";
 import { sortProduct } from "../utils/sort-product";

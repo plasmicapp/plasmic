@@ -4,6 +4,7 @@
 // 2. The esbuild-register plugin used to bootstrap our server complains when it encounters any .css files
 //
 // This script is run automatically when we run `npm run email:sync`
+
 import { logger } from "@/wab/server/observability";
 
 logger.info("Removing all CSS imports from email templates...");

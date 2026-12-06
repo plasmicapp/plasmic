@@ -17,6 +17,7 @@
  *
  * This file knows nothing about the concrete model schema.
  */
+
 import { shallowEq, unreachable } from "@/wab/shared/common";
 import type {
   AnyChange,

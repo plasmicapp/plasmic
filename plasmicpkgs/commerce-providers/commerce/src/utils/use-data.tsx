@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/commerce/src
   Changes: Replaced useSWR for useMutablePlasmicQueryData and add provider to useData
 */
+
 import { useMutablePlasmicQueryData } from "@plasmicapp/query";
 import { SWRResponse } from "swr";
 import { Provider } from "../commerce";

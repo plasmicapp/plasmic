@@ -5,6 +5,7 @@
     - Added count and includeSubCategories to SearchProductsBody
     - Added width and height to ProductImage
 */
+
 import { Category } from "./site";
 
 export type ProductImage = {

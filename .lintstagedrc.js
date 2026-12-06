@@ -17,10 +17,14 @@ module.exports = {
     if (eslintable.length) {
       cmds.push(`eslint --fix ${eslintable.map((f) => `"${f}"`).join(" ")}`);
     }
-    cmds.push(`prettier --write ${files.map((f) => `"${f}"`).join(" ")}`);
+    cmds.push(
+      `oxfmt --no-error-on-unmatched-pattern ${files.map((f) => `"${f}"`).join(" ")}`,
+    );
     return cmds;
   },
-  "*.{json,css,less,scss,md,xml,yml,yaml}": ["prettier --write"],
+  "*.{json,jsonc,css,less,scss,md,xml,yml,yaml}": [
+    "oxfmt --no-error-on-unmatched-pattern",
+  ],
   "Dockerfile*": ["hadolint --failure-threshold=error"],
 
   // Format HCL/Terragrunt files, but never touch generated *.lock.hcl (excluded via extglob)

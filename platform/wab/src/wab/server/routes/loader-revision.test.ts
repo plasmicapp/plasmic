@@ -1,4 +1,5 @@
 /** @vitest-environment node */
+
 import type { DbMgr } from "@/wab/server/db/DbMgr";
 import { NotFoundError as DbNotFoundError } from "@/wab/server/db/DbMgr";
 import {

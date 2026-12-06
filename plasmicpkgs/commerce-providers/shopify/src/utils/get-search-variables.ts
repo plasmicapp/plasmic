@@ -3,6 +3,7 @@
   Changes:
     - Added count as a parameter
 */
+
 import { SearchProductsBody } from "@plasmicpkgs/commerce";
 import getSortVariables from "./get-sort-variables";
 

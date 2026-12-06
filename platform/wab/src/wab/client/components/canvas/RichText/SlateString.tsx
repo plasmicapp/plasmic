@@ -17,6 +17,7 @@ elements are properly rendered/created in the right DOM. This seems to be a mixe
 issue with the way slate breaks the text combined with our elements handling.
 Also together with the check for a dom node by slate.
  */
+
 import { ownedComputedFn } from "@/wab/shared/mobx-util";
 import type React from "react";
 import { Editor, Element, Node, Path, Text } from "slate";

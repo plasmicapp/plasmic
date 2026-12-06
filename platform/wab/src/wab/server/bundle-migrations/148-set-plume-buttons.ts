@@ -4,6 +4,7 @@
  * by default from now on, so this fixes existing Plume buttons to
  * retain their existing behavior.
  */
+
 import { UnbundledMigrationFn } from "@/wab/server/db/BundleMigrator";
 import {
   BundleMigrationType,

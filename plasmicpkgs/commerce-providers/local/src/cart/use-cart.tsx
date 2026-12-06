@@ -4,6 +4,7 @@
     - Before: just returned an empty cart.
     - Now: Read cart from local storage.
 */
+
 import { SWRHook, useCart, UseCart } from "@plasmicpkgs/commerce";
 import React from "react";
 import { getCart } from "../utils/cart";

@@ -1,4 +1,5 @@
 /// <reference types="@types/resize-observer-browser" />
+
 import { handleError, normalizeError } from "@/wab/client/ErrorNotifications";
 import { isCanvasOverlay } from "@/wab/client/components/canvas/CanvasFrame";
 import {

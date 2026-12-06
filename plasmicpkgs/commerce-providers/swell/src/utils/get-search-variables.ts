@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/swell/src
   Changes: None
 */
+
 import type { SearchProductsInput } from "../product/use-search";
 import getSortVariables from "./get-sort-variables";
 

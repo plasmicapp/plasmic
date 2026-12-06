@@ -1,4 +1,5 @@
 /** @vitest-environment node */
+
 import { DbMgr, NotFoundError, SUPER_USER } from "@/wab/server/db/DbMgr";
 
 type Call = [method: string, ...args: unknown[]];

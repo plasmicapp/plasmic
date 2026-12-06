@@ -1,4 +1,5 @@
 /** @vitest-environment node */
+
 import { checkEtagSkippable } from "@/wab/server/routes/loader";
 
 describe("checkEtagSkippable", () => {

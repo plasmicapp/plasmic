@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/commerce/src
   Changes: None
 */
+
 import Cookies from 'js-cookie'
 import { useHook, useSWRHook } from '../utils/use-hook'
 import type { SWRHook, HookFetcherFn } from '../utils/types'

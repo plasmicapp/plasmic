@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/commerce/src
   Changes: Added CommerceExtraFeatures and provider to HookFetcherContext
 */
+
 import type { SWRConfiguration } from 'swr'
 import type { CommerceError } from './errors'
 import type { ResponseState } from './use-data'

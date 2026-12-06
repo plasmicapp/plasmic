@@ -4,6 +4,7 @@
     - Added sameSite and secure to the cookie options to allow third-party cookies.
 	    We need this to make work on the studio
 */
+
 import { SWELL_CHECKOUT_URL_COOKIE, SWELL_COOKIE_EXPIRE } from "../../const";
 
 import Cookies from "js-cookie";

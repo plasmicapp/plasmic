@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/swell/src
   Changes: None
 */
+
 import Cookies, { CookieAttributes } from "js-cookie";
 import { SWELL_COOKIE_EXPIRE, SWELL_CUSTOMER_TOKEN_COOKIE } from "../const";
 

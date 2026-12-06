@@ -1,4 +1,5 @@
 // pages/host.tsx
+
 import { PlasmicCanvasHost } from "@plasmicapp/loader-nextjs";
 import Head from "next/head";
 import { PLASMIC } from "../init";

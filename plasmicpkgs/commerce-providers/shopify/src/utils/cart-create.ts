@@ -4,6 +4,7 @@
     - Added sameSite and secure to the cookie options to allow third-party cookies.
 	    We need this to make work on the studio
 */
+
 import { FetcherOptions } from "@plasmicpkgs/commerce";
 import Cookies from "js-cookie";
 import {

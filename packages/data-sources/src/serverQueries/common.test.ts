@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { asyncFunc, asyncFuncCalls } from "./__testonly__/test-common";
 import {

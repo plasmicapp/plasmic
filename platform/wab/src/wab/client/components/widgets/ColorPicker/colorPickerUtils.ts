@@ -1,4 +1,5 @@
 /* eslint-disable no-case-declarations */
+
 import { Chroma } from "@/wab/shared/utils/color-utils";
 
 export const enum ColorMode {

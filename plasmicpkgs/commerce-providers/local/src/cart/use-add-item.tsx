@@ -4,6 +4,7 @@
     - Implemented a local cart
     - The items are added to local storage.
 */
+
 import {
   CommerceError,
   MutationHook,

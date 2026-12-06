@@ -13,6 +13,7 @@
  * The framework will run migrations in sequence, so you are guaranteed that the plasmic.json blob
  * passed into your migration function is valid as of the previous version.
  */
+
 import chalk from "chalk";
 import L from "lodash";
 import semver from "semver";

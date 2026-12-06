@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/swell/src
   Changes: Expose Product Types from the commerce package
 */
+
 import { ProductTypes } from "@plasmicpkgs/commerce";
 
 export type ProductImage = ProductTypes.ProductImage;

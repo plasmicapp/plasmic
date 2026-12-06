@@ -1,4 +1,5 @@
 /** @vitest-environment node */
+
 import { logger } from "@/wab/server/observability";
 import { setSentryErrorContext } from "@/wab/server/observability/sentry-filters";
 import { genLoaderHtmlBundleSandboxed } from "@/wab/server/routes/loader";

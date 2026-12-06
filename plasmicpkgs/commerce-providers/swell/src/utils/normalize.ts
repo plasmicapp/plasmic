@@ -2,6 +2,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/swell/src
   Changes: Added "Default Variant" to default title when there's no product variant
 */
+
 import { MoneyV2 } from "../schema";
 import type {
   Cart,

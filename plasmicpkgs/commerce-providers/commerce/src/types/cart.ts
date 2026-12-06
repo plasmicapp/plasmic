@@ -3,6 +3,7 @@
   Forked from https://github.com/vercel/commerce/tree/main/packages/commerce/src
   Changes: None
 */
+
 import type { Discount, Measurement, Image } from "./common";
 
 export type SelectedOption = {

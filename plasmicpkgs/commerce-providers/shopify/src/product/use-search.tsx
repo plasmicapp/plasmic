@@ -3,6 +3,7 @@
   Changes:
     - Added count as a parameter to input
 */
+
 import type { SearchProductsHook } from "@plasmicpkgs/commerce";
 import { SWRHook, useSearch, UseSearch } from "@plasmicpkgs/commerce";
 import { getSearchVariables } from "../utils/get-search-variables";

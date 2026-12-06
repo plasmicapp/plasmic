@@ -1,4 +1,5 @@
 /** @vitest-environment node */
+
 import { externalizeCssUrlsPlugin } from "@/wab/server/loader/module-bundler";
 import esbuild from "esbuild";
 import { promises as fs } from "fs";

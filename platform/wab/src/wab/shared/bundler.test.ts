@@ -1,4 +1,5 @@
 /** @vitest-environment node */
+
 import { TEST_GLOBAL_VARIANT } from "@/wab/__testonly__/tpls";
 import { bench } from "@/wab/shared/__testonly__/bench";
 import {
