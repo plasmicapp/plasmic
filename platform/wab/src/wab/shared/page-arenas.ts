@@ -30,7 +30,6 @@ import {
   ArenaFrameRow,
   Component,
   ensureKnownVariant,
-  ensureMaybeKnownVariant,
   isKnownVariant,
   PageArena,
   Site,
@@ -45,7 +44,6 @@ import {
   isPrivateStyleVariant,
   isScreenVariant,
   isScreenVariantGroup,
-  makeVariantName,
   VariantCombo,
 } from "@/wab/shared/Variants";
 import { orderBy } from "lodash";
@@ -334,14 +332,4 @@ export function reorderPageArenaCols(site: Site) {
   });
 
   return movedFrames;
-}
-
-export function getPageArenaRowLabel(component: Component, row: ArenaFrameRow) {
-  const variant = ensureMaybeKnownVariant(row.rowKey);
-
-  if (!variant) {
-    return "";
-  }
-
-  return makeVariantName({ variant });
 }

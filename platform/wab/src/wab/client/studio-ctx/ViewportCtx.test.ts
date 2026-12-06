@@ -1,8 +1,14 @@
-import { DomActions, ViewportCtx } from "@/wab/client/studio-ctx/ViewportCtx";
+import {
+  DEFAULT_ZOOM_PADDING,
+  DomActions,
+  GRID_ZOOM_PADDING,
+  ViewportCtx,
+} from "@/wab/client/studio-ctx/ViewportCtx";
 import { TplMgr } from "@/wab/shared/TplMgr";
 import { ComponentType } from "@/wab/shared/core/components";
 import { createSite, getDedicatedArena } from "@/wab/shared/core/sites";
 import { Box, Pt } from "@/wab/shared/geom";
+import type { MockInstance } from "vitest";
 import { MockProxy, mock } from "vitest-mock-extended";
 
 vi.useFakeTimers();
@@ -341,5 +347,154 @@ describe("ViewportCtx", () => {
     expectClientScalerPt({ client: new Pt(10, 20), scaler: new Pt(0, 0) });
     expectClientScalerPt({ client: new Pt(40, 60), scaler: new Pt(15, 20) });
     expectClientScalerPt({ client: new Pt(100, 100), scaler: new Pt(45, 40) });
+  });
+
+  describe("zoomToFitArena", () => {
+    function box(left: number, top: number, width: number, height: number) {
+      return Box.fromRect({ left, top, width, height });
+    }
+
+    let zoomToScalerBox: MockInstance<ViewportCtx["zoomToScalerBox"]>;
+    beforeEach(() => {
+      ctx = new ViewportCtx({
+        dom,
+        initialArena: pageArena,
+        initialClipperBox: box(0, 0, 1000, 500),
+        initialClipperScroll: Pt.zero(),
+        scrollPaddingRatio: 1,
+      });
+      ctx.setArenaScalerSize(new Pt(1000, 500));
+      zoomToScalerBox = vi
+        .spyOn(ctx, "zoomToScalerBox")
+        .mockReturnValue(undefined);
+    });
+
+    function zoomedScalerBox() {
+      expect(zoomToScalerBox).toHaveBeenCalledTimes(1);
+      return zoomToScalerBox.mock.calls[0][0];
+    }
+
+    function zoomedOpts() {
+      expect(zoomToScalerBox).toHaveBeenCalledTimes(1);
+      return zoomToScalerBox.mock.calls[0][1]!;
+    }
+
+    test("fits the whole arena if there are no frames", () => {
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [],
+        rowLabelWidths: [],
+        focusedMode: false,
+      });
+      expect(zoomedScalerBox()).toEqual(box(0, 0, 1000, 500));
+      expect(zoomedOpts()).toEqual({
+        maxScale: 1,
+        minPadding: {
+          left: DEFAULT_ZOOM_PADDING,
+          right: DEFAULT_ZOOM_PADDING,
+          top: DEFAULT_ZOOM_PADDING,
+          bottom: DEFAULT_ZOOM_PADDING,
+        },
+        ignoreHeight: false,
+      });
+    });
+
+    test("fits a single frame", () => {
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [box(0, 0, 400, 300)],
+        rowLabelWidths: [],
+        focusedMode: false,
+      });
+      expect(zoomedScalerBox()).toEqual(box(0, 0, 400, 300));
+    });
+
+    test("fits the bounding box of frames, excluding the rest of the arena", () => {
+      // e.g. a grid with 2 rows, where the ghost frames make the arena
+      // wider and taller than the frames.
+      ctx.setArenaScalerSize(new Pt(1500, 1200));
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [
+          box(0, 0, 400, 300),
+          box(500, 0, 400, 300),
+          box(0, 400, 400, 300),
+        ],
+        rowLabelWidths: [],
+        focusedMode: false,
+      });
+      expect(zoomedScalerBox()).toEqual(box(0, 0, 900, 700));
+    });
+
+    test("fits frames that don't start at the arena origin", () => {
+      // e.g. a custom arena where frames were moved away from the top-left
+      ctx.setArenaScalerSize(new Pt(3000, 2000));
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [
+          box(1000, 1500, 400, 300),
+          box(2000, 1200, 1000, 800),
+        ],
+        rowLabelWidths: [],
+        focusedMode: false,
+      });
+      expect(zoomedScalerBox()).toEqual(box(1000, 1200, 2000, 800));
+    });
+
+    test("fits the whole arena if any frame can't be measured", () => {
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [box(0, 0, 400, 300), undefined],
+        rowLabelWidths: [],
+        focusedMode: false,
+      });
+      expect(zoomedScalerBox()).toEqual(box(0, 0, 1000, 500));
+    });
+
+    test("pads every side by the row label gap when there are row labels", () => {
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [box(0, 0, 400, 300)],
+        rowLabelWidths: [37, 123, 65],
+        focusedMode: false,
+      });
+      expect(zoomedOpts().minPadding).toEqual({
+        left: GRID_ZOOM_PADDING + 123 + GRID_ZOOM_PADDING,
+        right: GRID_ZOOM_PADDING,
+        top: GRID_ZOOM_PADDING,
+        bottom: GRID_ZOOM_PADDING,
+      });
+    });
+
+    test("uses the widest row label when some labels are empty", () => {
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [box(0, 0, 400, 300)],
+        rowLabelWidths: [0, 80],
+        focusedMode: false,
+      });
+      expect(zoomedOpts().minPadding).toMatchObject({
+        left: GRID_ZOOM_PADDING + 80 + GRID_ZOOM_PADDING,
+        right: GRID_ZOOM_PADDING,
+      });
+    });
+
+    test("uses the default padding when all row labels are empty", () => {
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [box(0, 0, 400, 300)],
+        rowLabelWidths: [0, 0],
+        focusedMode: false,
+      });
+      expect(zoomedOpts().minPadding).toEqual({
+        left: DEFAULT_ZOOM_PADDING,
+        right: DEFAULT_ZOOM_PADDING,
+        top: DEFAULT_ZOOM_PADDING,
+        bottom: DEFAULT_ZOOM_PADDING,
+      });
+    });
+
+    test("fits the whole arena width in focused mode", () => {
+      ctx.setArenaScalerSize(new Pt(1000, 5000));
+      ctx.zoomToFitArena({
+        frameScalerBoxes: [box(0, 0, 400, 300)],
+        rowLabelWidths: [],
+        focusedMode: true,
+      });
+      expect(zoomedScalerBox()).toEqual(box(0, 0, 1000, 5000));
+      expect(zoomedOpts().ignoreHeight).toBe(true);
+    });
   });
 });

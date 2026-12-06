@@ -195,7 +195,7 @@ export const ComponentArenaLayout = observer(
               )}
             >
               <div
-                className={cn(sty.groupLabel, {
+                className={cn({
                   [sty.groupLabel__editable]: row.rowKey,
                 })}
                 onContextMenu={(e) => {

@@ -16,7 +16,6 @@ import {
   ensureActivatedScreenVariantsForCustomCell,
   ensureComponentArenaFrameSizeForTargetScreenVariant,
   getComponentArenaBaseFrameViewMode,
-  getComponentArenaRowLabel,
   getCustomFrameForActivatedVariants,
   isCustomComponentFrame,
   isStretchyComponentFrame,
@@ -43,7 +42,6 @@ import {
 import { clone, mkTplComponent } from "@/wab/shared/core/tpls";
 import { parseScreenSpec, ScreenSizeSpec } from "@/wab/shared/css-size";
 import { Pt } from "@/wab/shared/geom";
-import { COMBINATIONS_CAP } from "@/wab/shared/Labels";
 import {
   Arena,
   ArenaChild,
@@ -66,7 +64,6 @@ import {
   VariantGroup,
 } from "@/wab/shared/model/classes";
 import {
-  getPageArenaRowLabel,
   makePageArenaFrame,
   removeManagedFramesFromPageArenaForVariantGroup,
   removeManagedFramesFromPageArenaForVariants,
@@ -956,35 +953,6 @@ export function getFrameHeight(arenaFrame: ArenaFrame) {
     return height;
   }
   return arenaFrame.height;
-}
-
-export function getGridRowLabels(arena: AnyArena | null | undefined): string[] {
-  if (isPageArena(arena)) {
-    if (arena._focusedFrame) {
-      return [];
-    }
-
-    return arena.matrix.rows.length === 1
-      ? []
-      : arena.matrix.rows.map((row) => {
-          return getPageArenaRowLabel(arena.component, row);
-        });
-  }
-
-  if (isComponentArena(arena)) {
-    if (arena._focusedFrame) {
-      return [];
-    }
-
-    return [
-      ...arena.matrix.rows.map((row) =>
-        getComponentArenaRowLabel(arena.component, row),
-      ),
-      ...arena.customMatrix.rows.map((_) => COMBINATIONS_CAP),
-    ];
-  }
-
-  return [];
 }
 
 export function doesFrameVariantMatch(

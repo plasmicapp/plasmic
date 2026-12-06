@@ -76,7 +76,6 @@ import {
 } from "@/wab/client/definitions/insertables";
 import {
   cachedJQSelector,
-  getTextWidth,
   isCanvasIframeEvent,
   scriptExec,
   setElementStyles,
@@ -100,7 +99,10 @@ import { PLATFORM } from "@/wab/client/platform";
 import { requestIdleCallbackAsync } from "@/wab/client/requestidlecallback";
 import { plasmicExtensionAvailable } from "@/wab/client/screenshot-util";
 import { StudioPaneSizes } from "@/wab/client/studio-ctx/StudioPaneSizes";
-import { ViewportCtx } from "@/wab/client/studio-ctx/ViewportCtx";
+import {
+  DEFAULT_ZOOM_PADDING,
+  ViewportCtx,
+} from "@/wab/client/studio-ctx/ViewportCtx";
 import {
   COMMENTS_DIALOG_RIGHT_ZOOM_PADDING,
   CommentsCtx,
@@ -166,7 +168,6 @@ import {
   getArenaType,
   getArenaUuidOrName,
   getFrameHeight,
-  getGridRowLabels,
   isComponentArena,
   isDedicatedArena,
   isHeightAutoDerived,
@@ -420,7 +421,6 @@ import * as Sentry from "@sentry/browser";
 import { message, notification } from "antd";
 import { ArgsProps } from "antd/lib/notification";
 import asynclib from "async";
-import cn from "classnames";
 import stringify from "fast-stringify";
 import { Location } from "history";
 import $ from "jquery";
@@ -430,7 +430,6 @@ import {
   head,
   isNil,
   keyBy,
-  maxBy,
   memoize,
   partition,
   uniq,
@@ -460,7 +459,6 @@ import { Temporal } from "temporal-polyfill";
 (window as any).dbg.classes = classes;
 
 const MAX_SAVE_RETRIES = 300; // Saves every 2 seconds means retry for 10 minutes
-const DEFAULT_ZOOM_PADDING = 40;
 
 interface StudioCtxArgs {
   dbCtx: DbCtx;
@@ -4316,6 +4314,41 @@ export class StudioCtx extends WithDbCtx {
     return scalerRect;
   }
 
+  /**
+   * Like {@link getArenaFrameScalerRect}, but measured from layout, so it
+   * doesn't depend on the current scale or scroll (e.g. mid-zoom).
+   */
+  private getArenaFrameLayoutScalerBox(frame: ArenaFrame): Box | undefined {
+    if (frame.left != null && frame.top != null) {
+      // Absolutely laid out, so we always know the scaler box
+      return new Box(frame.top, frame.left, frame.width, getFrameHeight(frame));
+    }
+
+    const frameElt = this.getFrameElement(frame);
+    const scalerElt = this.maybeCanvasScaler();
+    if (!frameElt || !scalerElt) {
+      return undefined;
+    }
+
+    // offsetLeft/offsetTop are relative to offsetParent and ignore CSS
+    // transforms, so sum them up to the (absolutely positioned) scaler.
+    let left = 0;
+    let top = 0;
+    let elt: Element | null = frameElt;
+    while (elt && elt !== scalerElt) {
+      if (!(elt instanceof HTMLElement)) {
+        return undefined;
+      }
+      left += elt.offsetLeft;
+      top += elt.offsetTop;
+      elt = elt.offsetParent;
+    }
+    if (elt !== scalerElt) {
+      return undefined;
+    }
+    return new Box(top, left, frameElt.offsetWidth, frameElt.offsetHeight);
+  }
+
   /** Returns element of frame if rendered and visible. */
   private getFrameElement(frame: ArenaFrame) {
     const frameElt = document.querySelector(
@@ -4346,19 +4379,13 @@ export class StudioCtx extends WithDbCtx {
       return;
     }
 
-    viewportCtx.zoomToScalerBox(
-      Box.zero().withSizeOfPt(viewportCtx.arenaScalerSize()),
-      {
-        maxScale: 1,
-        minPadding: {
-          left: DEFAULT_ZOOM_PADDING + this.getArenaGridLabelsWidth(),
-          right: DEFAULT_ZOOM_PADDING,
-          top: DEFAULT_ZOOM_PADDING,
-          bottom: DEFAULT_ZOOM_PADDING,
-        },
-        ignoreHeight: this.focusedMode,
-      },
-    );
+    viewportCtx.zoomToFitArena({
+      frameScalerBoxes: getArenaFrames(arena).map((frame) =>
+        this.getArenaFrameLayoutScalerBox(frame),
+      ),
+      rowLabelWidths: this.getArenaGridLabelWidths(arena),
+      focusedMode: this.focusedMode,
+    });
   }
 
   async tryZoomToFitSelection() {
@@ -4435,21 +4462,20 @@ export class StudioCtx extends WithDbCtx {
     }
   }
 
-  private getArenaGridLabelsWidth() {
-    const arenaGridLabels = getGridRowLabels(this.currentArena);
-
-    if (arenaGridLabels.length === 0) {
-      return 0;
-    }
-
-    const longestLabel = maxBy(arenaGridLabels, (it) => it.length) ?? "";
-
-    const labelClassNames = cn(
-      gridFramesLayoutStyles.rowLabel,
-      gridFramesLayoutStyles.rowLabelInner,
+  /** Widths of row labels whose row has an artboard, in client pixels. */
+  private getArenaGridLabelWidths(arena: AnyArena): number[] {
+    const labelElts = document.querySelectorAll<HTMLElement>(
+      `.canvas-editor__frames[data-arena-uid="${arena.uid}"] .${CSS.escape(
+        gridFramesLayoutStyles.rowLabelInner,
+      )}`,
     );
-
-    return getTextWidth(longestLabel, labelClassNames);
+    return Array.from(labelElts)
+      .filter((elt) =>
+        elt
+          .closest(`.${CSS.escape(gridFramesLayoutStyles.rowLabel)}`)
+          ?.parentElement?.querySelector("[data-frame-id]"),
+      )
+      .map((elt) => elt.offsetWidth);
   }
 
   readonly multiplayerCtx = new MultiplayerCtx(this);

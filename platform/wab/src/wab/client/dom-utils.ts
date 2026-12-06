@@ -33,10 +33,8 @@ import { notification } from "antd";
 import * as downscale from "downscale";
 import $ from "jquery";
 import isFunction from "lodash/isFunction";
-import memoize from "lodash/memoize";
 import React from "react";
 import intersection from "rectangle-overlap";
-import defer = setTimeout;
 
 const MaxImageDim = 4096;
 
@@ -799,32 +797,6 @@ export function fixStudioIframePositionAndOverflow() {
   elt.style.left = "0";
   document.body.style.overflow = "hidden";
 }
-
-export const getTextWidth = memoize(
-  (text: string | undefined, className: string = "") => {
-    if (!globalThis.document?.createElement) {
-      return 0;
-    }
-
-    const simulationElement = document.createElement("div");
-
-    simulationElement.className = className;
-    simulationElement.style.visibility = "hidden";
-    simulationElement.style.position = "absolute";
-    simulationElement.style.display = "inline-block";
-    simulationElement.style.top = "0px";
-    simulationElement.style.left = "0px";
-    simulationElement.style.right = "unset";
-    simulationElement.style.width = "unset";
-    simulationElement.innerText = text ?? "";
-
-    document.body.appendChild(simulationElement);
-    defer(() => document.body.removeChild(simulationElement));
-
-    const { width } = simulationElement.getBoundingClientRect();
-    return Math.round(width);
-  },
-);
 
 /**
  * Executing a block of code by injecting a <script/> tag to the

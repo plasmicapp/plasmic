@@ -1,5 +1,5 @@
 import { AnyArena, getArenaFrames } from "@/wab/shared/Arenas";
-import { restrictBetweenInclusive } from "@/wab/shared/common";
+import { isNonNil, restrictBetweenInclusive } from "@/wab/shared/common";
 import { Box, Pt, Transformable } from "@/wab/shared/geom";
 import { equalsComparer, getter, setter } from "@/wab/shared/mobx-util";
 import debounce from "lodash/debounce";
@@ -7,6 +7,12 @@ import { action, computed, observable, reaction, runInAction } from "mobx";
 
 const MIN_SCALE = 0.02;
 const MAX_SCALE = 256;
+
+/** Default padding around zoomed content, in client pixels. */
+export const DEFAULT_ZOOM_PADDING = 40;
+
+/** Keep in sync with `.rowLabelInner` margin-right in GridFramesLayout. */
+export const GRID_ZOOM_PADDING = 24;
 
 export interface DomActions {
   updateCanvasPadding: (padding: Pt) => void;
@@ -273,6 +279,45 @@ export class ViewportCtx {
         .moveBy(-leftPadding, -topPadding);
 
       this.enqueueTransform(newScale, newScroll, smooth);
+    },
+  );
+
+  /**
+   * Zooms to fit the arena's frames, excluding ghost frames. Falls back to
+   * the whole arena if there are no frames or any can't be measured yet.
+   */
+  zoomToFitArena = action(
+    (opts: {
+      /** In scaler pixels; undefined if the frame isn't rendered. */
+      frameScalerBoxes: ReadonlyArray<Box | undefined>;
+      /** In client pixels. */
+      rowLabelWidths: ReadonlyArray<number>;
+      focusedMode: boolean;
+    }) => {
+      const { frameScalerBoxes, rowLabelWidths, focusedMode } = opts;
+      const frameBoxes = frameScalerBoxes.filter(isNonNil);
+      const framesBox =
+        !focusedMode && frameBoxes.length === frameScalerBoxes.length
+          ? Box.mergeBBs(frameBoxes.map((box) => box.rect()))
+          : undefined;
+      const maxRowLabelWidth = Math.max(0, ...rowLabelWidths);
+      const padding =
+        maxRowLabelWidth > 0 ? GRID_ZOOM_PADDING : DEFAULT_ZOOM_PADDING;
+      const rowLabelsWidth =
+        maxRowLabelWidth > 0 ? maxRowLabelWidth + GRID_ZOOM_PADDING : 0;
+      this.zoomToScalerBox(
+        framesBox ?? Box.zero().withSizeOfPt(this.arenaScalerSize()),
+        {
+          maxScale: 1,
+          minPadding: {
+            left: padding + rowLabelsWidth,
+            right: padding,
+            top: padding,
+            bottom: padding,
+          },
+          ignoreHeight: focusedMode,
+        },
+      );
     },
   );
 
