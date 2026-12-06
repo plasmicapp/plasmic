@@ -19,8 +19,11 @@
     // noUnused* overlap with @typescript-eslint/no-unused-vars, can disable if duplicative
     "noUnusedLocals": true,
     "noUnusedParameters": false,
-    // use Node's module resolution algorithm, instead of the legacy TS one
-    "moduleResolution": "node",
+    // resolve modules like a bundler, which builds this package
+    "moduleResolution": "bundler",
+    // ignore `exports` like `node` resolution did, so that the generated .d.ts
+    // keeps importing `class-variance-authority/dist/types`
+    "resolvePackageJsonExports": false,
     // transpile JSX to React.createElement
     "jsx": "react",
     // interop between ESM and CJS modules. Recommended by TS

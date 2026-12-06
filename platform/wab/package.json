@@ -38,7 +38,7 @@
     "email:legal-notice:generate": "cd src/wab/server/emails/host && vite-node ../internal/generate-legal-notice.ts",
     "email:send-all": "bash tools/run.bash src/wab/server/emails/internal/send-all.ts",
     "prepare": "if [ -n \"$PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD\" ]; then echo \"Skipping Playwright download (PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD set)\"; else playwright install chromium; fi",
-    "eslint-all": "pnpm --dir ../.. exec eslint platform/wab",
+    "lint-all": "pnpm --dir ../.. exec oxlint platform/wab",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:inspect": "vitest run --inspect-brk --no-file-parallelism",

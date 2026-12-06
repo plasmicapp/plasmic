@@ -29,7 +29,7 @@
     "build:types": "tsc",
     "build:index": "node ../../build.mjs ./src/index.tsx --use-client",
     "test": "TEST_CWD=`pwd` pnpm -w test --passWithNoTests",
-    "lint": "eslint",
+    "lint": "oxlint",
     "prepublishOnly": "npm run build",
     "postpublish": "bash ../../scripts/publish-api-doc-model.sh",
     "size": "size-limit",

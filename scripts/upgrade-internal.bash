@@ -15,7 +15,7 @@ pnpm -r "${args[@]}"
 
 # The remaining platform projects are their own pnpm roots, so each needs its
 # own update. Jobs that only build the pnpm workspace (studio-tests-root: tsc,
-# eslint, vitest in wab) skip them.
+# oxlint, vitest in wab) skip them.
 if [[ "${1:-}" == "--workspace-only" ]]; then
   exit 0
 fi

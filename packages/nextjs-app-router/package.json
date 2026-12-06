@@ -28,7 +28,7 @@
     "build:react-server": "node ../../build.mjs ./src/react-server.ts",
     "test": "pnpm -w test --passWithNoTests",
     "coverage": "pnpm -w test --coverage --passWithNoTests",
-    "lint": "eslint"
+    "lint": "oxlint"
   },
   "dependencies": {
     "@plasmicapp/prepass": "workspace:*",

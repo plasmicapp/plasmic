@@ -6,6 +6,13 @@ import dts from "rollup-plugin-dts";
 import typescript from "rollup-plugin-typescript2";
 import ts from "typescript";
 
+// Keep the ES5 bundles and Storybook declarations on their original build settings.
+const buildCompilerOptions = {
+  target: "es5",
+  downlevelIteration: true,
+  moduleResolution: "node",
+};
+
 const external = (id) => {
   if (id.startsWith("regenerator-runtime") || id.startsWith("tslib")) {
     return false;
@@ -45,6 +52,7 @@ export default [
         check: false,
         tsconfigOverride: {
           emitDeclarationOnly: true,
+          compilerOptions: buildCompilerOptions,
         },
       }),
     ],
@@ -97,6 +105,7 @@ export default [
       typescript({
         typescript: ts,
         check: false,
+        tsconfigOverride: { compilerOptions: buildCompilerOptions },
       }),
     ],
   },

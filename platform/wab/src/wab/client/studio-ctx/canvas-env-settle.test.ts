@@ -57,8 +57,8 @@ describe("waitForCanvasEnvSettled", () => {
     expect(settled).toBe(false);
     q.resolvePromise("k", [{ id: 7, name: "Gadget" }]);
     const env = await resultPromise;
-    expect((env?.$q.products as StatefulQueryResult).isLoading).toBe(false);
-    expect((env?.$q.products as StatefulQueryResult).data).toEqual([
+    expect((env!.$q.products as StatefulQueryResult).isLoading).toBe(false);
+    expect((env!.$q.products as StatefulQueryResult).data).toEqual([
       { id: 7, name: "Gadget" },
     ]);
   });
@@ -115,7 +115,7 @@ describe("waitForCanvasEnvSettled", () => {
     expect(settled).toBe(false);
     second.resolvePromise("k2", "two");
     const env = await resultPromise;
-    expect((env?.$q.second as StatefulQueryResult).data).toBe("two");
+    expect((env!.$q.second as StatefulQueryResult).data).toBe("two");
   });
 
   it("treats a rejected query as settled", async () => {
@@ -124,15 +124,15 @@ describe("waitForCanvasEnvSettled", () => {
     const resultPromise = waitForCanvasEnvSettled(vc, tpl, LONG_TIMEOUT);
     q.rejectPromise("k", new Error("boom"));
     const env = await resultPromise;
-    expect((env?.$q.broken as StatefulQueryResult).isLoading).toBe(false);
-    expect(() => (env?.$q.broken as StatefulQueryResult).data).toThrow("boom");
+    expect((env!.$q.broken as StatefulQueryResult).isLoading).toBe(false);
+    expect(() => (env!.$q.broken as StatefulQueryResult).data).toThrow("boom");
   });
 
   it("returns the partial env when a query never settles within the deadline", async () => {
     const q = new StatefulQueryResult();
     const vc = fakeViewCtx(() => mkEnv({ $q: { stuck: q } }));
     const env = await waitForCanvasEnvSettled(vc, tpl, { timeoutMs: 100 });
-    expect((env?.$q.stuck as StatefulQueryResult).isLoading).toBe(true);
+    expect((env!.$q.stuck as StatefulQueryResult).isLoading).toBe(true);
   });
 
   it("awaits a stale ViewCtx's sync before reading the env", async () => {

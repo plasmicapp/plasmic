@@ -83,7 +83,7 @@
     "build": "rollup -c && mkdir -p lib && cp src/styles/plasmic.css lib/",
     "clean": "rm -rf dist/ skinny/dist/ lib/host/*js lib/host/*.ts lib/host/*.map lib/data-sources/*js lib/data-sources/*.ts lib/data-sources/*.map lib/query/*js lib/query/*.ts lib/query/*.map lib/auth/*js lib/auth/*.ts lib/auth/*.map lib/splits/*js lib/splits/*.ts lib/splits/*.map",
     "test": "vitest run",
-    "lint": "eslint",
+    "lint": "oxlint",
     "prepublishOnly": "npm run build",
     "size": "size-limit",
     "analyze": "size-limit --why",

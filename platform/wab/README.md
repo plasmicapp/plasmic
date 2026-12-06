@@ -59,7 +59,7 @@ src/wab/shared/core/
 ├── module.spec.ts           # integration or e2e test, needs a running service such as Postgres
 ├── __snapshots__/           # snapshots written by the test runner, one per test file
 │   └── module.test.ts.snap
-└── __testonly__/            # code only used by tests, validated by ESLint rule
+└── __testonly__/            # code only used by tests, validated by oxlint rule
     ├── mocks.ts
     └── fixtures.ts
 ```

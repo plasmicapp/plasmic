@@ -1,19 +1,18 @@
-import * as fs from "fs";
-import { escapeRegExp, without } from "lodash";
 import { instUtil } from "../src/wab/shared/model/InstUtil";
+import * as fs from "fs";
+import { without } from "lodash";
 
 function main() {
-  const content: string = fs.readFileSync(".eslintrc.js", "utf8").toString();
+  const content = fs.readFileSync("oxlint.config.mts", "utf8");
   // Omit Type because there are legitimate uses of it.
   const classNames = without(
     Object.keys(instUtil.meta.clsByName),
     "Type",
   ).sort();
-  const patternString = `${classNames.join("|")}`;
-  const pattern = new RegExp(escapeRegExp(patternString), "g");
-  if (!content.split("\n")[0].match(pattern)) {
+  const patternString = classNames.join("|");
+  if (!content.includes("const TYPES = `" + patternString + "`")) {
     console.error(
-      "Please update the .eslintrc.js with the following regex expression in `const TYPES =` for checking model types:\n\n" +
+      "Update TYPES in oxlint.config.mts to match the model schema:\n\n" +
         patternString,
     );
     process.exit(1);

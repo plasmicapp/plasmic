@@ -45,7 +45,7 @@
     "build": "./update_version.sh && rollup -c",
     "test": "vitest run --silent=passed-only && npm run test:types",
     "test:types": "tstyche --config ../../tstyche.config.json",
-    "lint": "eslint",
+    "lint": "oxlint",
     "prepublishOnly": "npm run build",
     "size": "size-limit",
     "analyze": "size-limit --why"

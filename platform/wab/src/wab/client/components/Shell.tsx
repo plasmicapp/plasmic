@@ -270,6 +270,8 @@ function monkeyPatchConsoleLog() {
   // Ensure new overrides to console.log will not take precedence
   Object.defineProperty(console, "log", {
     get: () => finalConsoleLog,
-    set: (newConsoleLog) => monkeyPatchConsoleLogValue(newConsoleLog),
+    set: (newConsoleLog) => {
+      monkeyPatchConsoleLogValue(newConsoleLog);
+    },
   });
 }

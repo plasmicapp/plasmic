@@ -250,7 +250,7 @@ export const DraggableDimLabel = observer(function DraggableDimLabel(props: {
       disabled={isDraggingDisabled}
       onStart={() => {
         if (ref.current) {
-          ref.current.requestPointerLock();
+          void ref.current.requestPointerLock();
         }
         studioCtx.startUnlogged();
         const elt = maybe(expsProvider.forDom(), ($dom) => $dom[0]);

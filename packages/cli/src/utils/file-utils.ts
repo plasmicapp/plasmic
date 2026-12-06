@@ -1,7 +1,3 @@
-import fs from "fs";
-import glob from "glob";
-import L from "lodash";
-import path from "upath";
 import { ProjectMetaBundle } from "../api";
 import { logger } from "../deps";
 import { HandledError } from "../utils/error";
@@ -15,6 +11,10 @@ import {
 } from "./config-utils";
 import { ensureString } from "./lang-utils";
 import { confirmWithUser } from "./user-utils";
+import fs from "fs";
+import glob from "glob";
+import L from "lodash";
+import path from "upath";
 
 const findExtension = (filename?: string) =>
   filename?.substring(filename.indexOf(".")) ?? filename;
@@ -454,16 +454,16 @@ export async function withBufferedFs(f: () => Promise<void>) {
       switch (action.type) {
         case "create":
           fs.mkdirSync(path.dirname(filePath), { recursive: true });
-          // eslint-disable-next-line no-restricted-syntax
+          // oxlint-disable-next-line eslint-js/no-restricted-syntax
           fs.writeFileSync(filePath, action.content);
           break;
         case "rename":
           fs.mkdirSync(path.dirname(action.newPath), { recursive: true });
-          // eslint-disable-next-line no-restricted-syntax
+          // oxlint-disable-next-line eslint-js/no-restricted-syntax
           fs.renameSync(filePath, action.newPath);
           break;
         case "delete":
-          // eslint-disable-next-line no-restricted-syntax
+          // oxlint-disable-next-line eslint-js/no-restricted-syntax
           fs.unlinkSync(filePath);
           break;
       }
@@ -477,7 +477,7 @@ export function writeFileText(filePath: string, content: string | Buffer) {
   if (buffering) {
     buffer.set(filePath, { type: "create", content });
   } else {
-    // eslint-disable-next-line no-restricted-syntax
+    // oxlint-disable-next-line eslint-js/no-restricted-syntax
     fs.writeFileSync(filePath, content, "utf8");
   }
 }
@@ -490,7 +490,7 @@ export function readFileText(filePath: string): string {
         case "create":
           return ensureString(action.content);
         case "rename":
-          // eslint-disable-next-line no-restricted-syntax
+          // oxlint-disable-next-line eslint-js/no-restricted-syntax
           return fs.readFileSync(filePath, "utf8");
         case "delete":
           throw new HandledError("File does not exists");
@@ -504,7 +504,7 @@ export function readFileText(filePath: string): string {
     }
   }
 
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line eslint-js/no-restricted-syntax
   return fs.readFileSync(filePath, "utf8");
 }
 
@@ -541,7 +541,7 @@ export function renameFileBuffered(oldPath: string, newPath: string) {
     renamedFiles.set(newPath, oldPath);
   } else {
     fs.mkdirSync(path.dirname(newPath), { recursive: true });
-    // eslint-disable-next-line no-restricted-syntax
+    // oxlint-disable-next-line eslint-js/no-restricted-syntax
     fs.renameSync(oldPath, newPath);
   }
 }
@@ -570,7 +570,7 @@ export function deleteFileBuffered(filePath: string) {
 
     renamedFiles.delete(filePath);
   } else {
-    // eslint-disable-next-line no-restricted-syntax
+    // oxlint-disable-next-line eslint-js/no-restricted-syntax
     fs.unlinkSync(filePath);
   }
 }
@@ -594,6 +594,6 @@ export function existsBuffered(filePath: string): boolean {
     }
   }
 
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line eslint-js/no-restricted-syntax
   return fs.existsSync(filePath);
 }

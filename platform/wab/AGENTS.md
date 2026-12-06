@@ -22,8 +22,8 @@ pnpm test:update-snapshots
 # Run TypeScript type checking
 pnpm typecheck
 
-# Run ESLint (.eslintrc.js if in root directory)
-pnpm eslint-all
+# Run oxlint (oxlint.config.mts in root directory)
+pnpm lint-all
 
 # Build production frontend
 pnpm build

@@ -52,7 +52,7 @@
     "build:react-server": "node ../../build.mjs ./src/react-server.ts",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "lint": "eslint",
+    "lint": "oxlint",
     "prepublishOnly": "npm run build",
     "postpublish": "bash ../../scripts/publish-api-doc-model.sh",
     "size": "size-limit",

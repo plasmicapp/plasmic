@@ -23,7 +23,7 @@
     "build:index": "esbuild --format=cjs --outfile=./dist/index.cjs.js ./src/index.tsx && esbuild --format=esm --outfile=./dist/index.esm.js ./src/index.tsx",
     "test": "TEST_CWD=`pwd` pnpm -w test --passWithNoTests",
     "coverage": "TEST_CWD=`pwd` pnpm -w test --coverage --passWithNoTests",
-    "lint": "eslint",
+    "lint": "oxlint",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {

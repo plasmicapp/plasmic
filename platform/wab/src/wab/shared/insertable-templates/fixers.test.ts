@@ -78,7 +78,7 @@ describe("Insertable templates fixers", () => {
       expect(vs.dataCond).toBeNil();
       expect(vs.dataRep).toBeInstanceOf(Rep);
       expect(vs.dataRep?.collection).toBeInstanceOf(CustomCode);
-      expect((vs.dataRep?.collection as CustomCode).code).toBe('"[1, 2, 3]"');
+      expect((vs.dataRep!.collection as CustomCode).code).toBe('"[1, 2, 3]"');
     });
   });
 

@@ -195,7 +195,7 @@ describe("TplMgr", () => {
       const arg1 = getArg(tpl1, groupSingle);
       expect(arg1).toBe(undefined);
       const arg2 = getArg(tpl2, groupSingle);
-      expect((arg2?.expr as VariantsRef).variants).toEqual([singleV2]);
+      expect((arg2!.expr as VariantsRef).variants).toEqual([singleV2]);
 
       expect(groupSingle.variants).toEqual([singleV2]);
 
@@ -301,7 +301,7 @@ describe("TplMgr.updateVariantGroupMulti", () => {
     expect(mgr.updateVariantGroupMulti(group, false)).toBeUndefined();
 
     const arg = getArg(tpl);
-    expect((arg?.expr as VariantsRef).variants).toEqual([variant1]);
+    expect((arg!.expr as VariantsRef).variants).toEqual([variant1]);
     expect(group.multi).toBe(false);
   });
 
@@ -312,7 +312,7 @@ describe("TplMgr.updateVariantGroupMulti", () => {
     expect(mgr.updateVariantGroupMulti(group, true)).toBeUndefined();
 
     const arg = getArg(tpl);
-    expect((arg?.expr as VariantsRef).variants).toEqual([variant1, variant2]);
+    expect((arg!.expr as VariantsRef).variants).toEqual([variant1, variant2]);
     expect(group.multi).toBe(true);
   });
 
@@ -352,7 +352,7 @@ describe("TplMgr.updateVariantGroupMulti", () => {
       arg: getArg(dynamicTpl),
     });
     expect(group.multi).toBe(true);
-    expect((getArg(validTpl)?.expr as VariantsRef).variants).toEqual([
+    expect((getArg(validTpl)!.expr as VariantsRef).variants).toEqual([
       variant1,
       variant2,
     ]);

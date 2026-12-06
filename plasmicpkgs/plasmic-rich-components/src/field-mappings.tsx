@@ -1,8 +1,7 @@
+import { isOneOf, withoutFalsey } from "./utils";
 import { QueryResult, TableSchema } from "@plasmicapp/data-sources";
 import { ComponentContextConfig } from "@plasmicapp/host";
 import { PropType } from "@plasmicapp/host/registerComponent";
-import deepGet from "lodash/get";
-import { isOneOf, withoutFalsey } from "./utils";
 
 export interface AutoSettings {
   dataType: "auto";
@@ -86,7 +85,7 @@ export interface StringSettings {
 export type RowFunc<Result> = (row: Record<string, unknown>) => Result;
 export type CellFunc<Result> = (
   row: Record<string, unknown>,
-  value: unknown
+  value: unknown,
 ) => Result;
 
 /**
@@ -117,12 +116,12 @@ export function deriveValueType(cconfig: BaseColumnConfig) {
   return cconfig.dataType === "auto"
     ? undefined
     : cconfig.dataType === "string"
-    ? "text"
-    : cconfig.dataType === "number"
-    ? "digit"
-    : cconfig.dataType === "boolean"
-    ? "switch"
-    : undefined;
+      ? "text"
+      : cconfig.dataType === "number"
+        ? "digit"
+        : cconfig.dataType === "boolean"
+          ? "switch"
+          : undefined;
 }
 
 export interface ControlContextData<ColumnConfig extends BaseColumnConfig> {
@@ -143,21 +142,16 @@ export interface FieldfulProps<ColumnConfig extends BaseColumnConfig> {
 export const NoneField = "||NoneField||";
 export const CustomField = "";
 
-interface FieldSubpropsOpts<ColumnConfig extends BaseColumnConfig> {
+interface FieldSubpropsOpts {
   fieldTypes?: Record<string, PropType<any>>;
   canChangeField?: boolean;
   canPickNoneField?: boolean;
   noTitle?: boolean;
   noDataType?: boolean;
-  hiddenFieldId?: (
-    ps: Record<string, unknown>,
-    ctx: ControlContextData<ColumnConfig>,
-    extras: { path: (string | number)[] }
-  ) => boolean;
 }
 
-export function getFieldSubprops<ColumnConfig extends BaseColumnConfig>(
-  opts: FieldSubpropsOpts<ColumnConfig>
+export function getFieldSubprops(
+  opts: FieldSubpropsOpts,
 ): Record<string, PropType<any>> {
   return {
     key: {
@@ -177,22 +171,7 @@ export function getFieldSubprops<ColumnConfig extends BaseColumnConfig>(
           })),
           { value: CustomField, label: "Custom value" },
         ]),
-      hidden: (
-        ps,
-        ctx: ControlContextData<ColumnConfig>,
-        { path: _controlPath }
-      ) => {
-        // If this is change-able.
-        if (opts.canChangeField) {
-          return false;
-        }
-        return true;
-        // If there's a user-set fieldId
-        if (deepGet(ps, _controlPath)) {
-          return false;
-        }
-        return opts.hiddenFieldId?.(ps, ctx, { path: _controlPath }) ?? true;
-      },
+      hidden: () => !opts.canChangeField,
     },
     title: {
       type: "string",
@@ -200,25 +179,7 @@ export function getFieldSubprops<ColumnConfig extends BaseColumnConfig>(
       defaultValueHint: getDefaultValueHint("title"),
       hidden: () => !!opts.noTitle,
     },
-    expr: {
-      ...rowDataType("Custom value"),
-      hidden: (
-        _ps,
-        _ctx: ControlContextData<BaseColumnConfig>,
-        { item, path: _controlPath }
-      ) => {
-        return false;
-        // HIDE if this is unset.
-        if (!item) {
-          return true;
-        }
-        // SHOW if this is change-able *and* user chose "Custom".
-        if (opts.canChangeField) {
-          return false;
-        }
-        return true;
-      },
-    },
+    expr: rowDataType("Custom value"),
     isHidden: {
       type: "boolean",
       displayName: "Is hidden",
@@ -478,16 +439,16 @@ export function getFieldSubprops<ColumnConfig extends BaseColumnConfig>(
 }
 
 function getDefaultValueHint<ColumnConfig extends BaseColumnConfig>(
-  field: keyof ColumnConfig
+  field: keyof ColumnConfig,
 ) {
   return (
     _props: any,
     contextData: ControlContextData<ColumnConfig> | null,
-    { item }: any
+    { item }: any,
   ): any => {
     if (item?.fieldId) {
       const fieldSetting = contextData?.mergedFields.find(
-        (f) => f.fieldId === item.fieldId
+        (f) => f.fieldId === item.fieldId,
       );
       return fieldSetting?.[field];
     }
@@ -506,11 +467,11 @@ const rowDataType = (displayName: string, control?: any) =>
       const cell = item.fieldId ? row?.[item.fieldId] : undefined;
       return [row, cell];
     },
-  } as any);
+  }) as any;
 
 export function buildFieldsPropType<
   ColumnConfig extends BaseColumnConfig,
-  Props extends FieldfulProps<ColumnConfig>
+  Props extends FieldfulProps<ColumnConfig>,
 >({
   advanced,
   displayName,
@@ -520,7 +481,7 @@ export function buildFieldsPropType<
   advanced?: boolean;
   displayName?: string;
   minimalValue?: ComponentContextConfig<Props, any>;
-} & FieldSubpropsOpts<ColumnConfig>): PropType<Props> {
+} & FieldSubpropsOpts): PropType<Props> {
   return {
     type: "array",
     advanced,

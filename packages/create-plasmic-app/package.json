@@ -20,7 +20,7 @@
   "scripts": {
     "test": "TEST_CWD=`pwd` pnpm -w test --passWithNoTests",
     "coverage": "TEST_CWD=`pwd` pnpm -w test --coverage --passWithNoTests",
-    "build": "eslint 'src/**' && tsc",
+    "build": "oxlint src && tsc",
     "run-cpa": "pnpm build && tsx run-cpa.ts",
     "create-plasmic-app": "tsx src/index.ts",
     "prepublishOnly": "npm run build"

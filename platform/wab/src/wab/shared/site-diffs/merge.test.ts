@@ -1,6 +1,16 @@
 import { mkTokenRef } from "@/wab/commons/StyleToken";
 import { ProjectFullDataResponse } from "@/wab/shared/ApiSchema";
 import { mkArenaFrame } from "@/wab/shared/Arenas";
+import { fillVirtualSlotContents } from "@/wab/shared/SlotUtils";
+import { ensureBaseVariant, TplMgr } from "@/wab/shared/TplMgr";
+import { $$$ } from "@/wab/shared/TplQuery";
+import { ensureBaseVariantSetting } from "@/wab/shared/VariantTplMgr";
+import {
+  ensureVariantSetting,
+  getBaseVariant,
+  isStyleVariant,
+  mkVariantSetting,
+} from "@/wab/shared/Variants";
 import { checkRefsInBundle, FastBundler } from "@/wab/shared/bundler";
 import {
   createStyleTokenFromRegistration,
@@ -116,16 +126,6 @@ import {
 } from "@/wab/shared/site-diffs/__testonly__/utils";
 import { fixDuplicatedCodeComponents } from "@/wab/shared/site-diffs/merge-components";
 import { MergeStep } from "@/wab/shared/site-diffs/merge-core";
-import { fillVirtualSlotContents } from "@/wab/shared/SlotUtils";
-import { ensureBaseVariant, TplMgr } from "@/wab/shared/TplMgr";
-import { $$$ } from "@/wab/shared/TplQuery";
-import {
-  ensureVariantSetting,
-  getBaseVariant,
-  isStyleVariant,
-  mkVariantSetting,
-} from "@/wab/shared/Variants";
-import { ensureBaseVariantSetting } from "@/wab/shared/VariantTplMgr";
 import { isArray, omit, pick, sortBy } from "lodash";
 import type { PartialDeep } from "type-fest";
 
@@ -2550,7 +2550,7 @@ describe("merging", () => {
           (
             (res.mergedSite.components[0].tplTree as TplTag)
               .children as TplTag[]
-          ).find((tag) => tag.name === "D")?.children as TplTag[]
+          ).find((tag) => tag.name === "D")!.children as TplTag[]
         )
           .slice(-1)
           .map((tag) => tag.name),
