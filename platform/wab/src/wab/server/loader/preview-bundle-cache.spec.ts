@@ -1,5 +1,4 @@
 /** @vitest-environment node */
-
 import { PreviewBundleCache } from "@/wab/server/loader/preview-bundle-cache";
 import { makePreviewBundleCacheKeys } from "@/wab/server/routes/loader";
 
@@ -210,15 +209,12 @@ describe("makePreviewBundleCacheKeys", () => {
   const options = { platform: "nextjs", loaderVersion: 10 };
 
   it("gives the same lane but different keys for different revisions", () => {
-    const projectIdsBranches = [{ id: "p1", branchName: undefined }];
     const r1 = makePreviewBundleCacheKeys({
-      projectIdsBranches,
-      projectRevs: { p1: 1 },
+      projectRevs: { p1: "rev1" },
       options,
     });
     const r2 = makePreviewBundleCacheKeys({
-      projectIdsBranches,
-      projectRevs: { p1: 2 },
+      projectRevs: { p1: "rev2" },
       options,
     });
     expect(r1.lane).toBe(r2.lane);
@@ -226,43 +222,24 @@ describe("makePreviewBundleCacheKeys", () => {
   });
 
   it("ignores project order", () => {
-    const projectRevs = { p1: 1, p2: 5 };
     const a = makePreviewBundleCacheKeys({
-      projectIdsBranches: [
-        { id: "p1", branchName: undefined },
-        { id: "p2", branchName: "b" },
-      ],
-      projectRevs,
+      projectRevs: { p1: "r1", p2: "r2" },
       options,
     });
     const b = makePreviewBundleCacheKeys({
-      projectIdsBranches: [
-        { id: "p2", branchName: "b" },
-        { id: "p1", branchName: undefined },
-      ],
-      projectRevs,
+      projectRevs: { p2: "r2", p1: "r1" },
       options,
     });
     expect(a).toEqual(b);
   });
 
-  it("separates branches and options", () => {
-    const projectRevs = { p1: 1 };
-    const main = makePreviewBundleCacheKeys({
-      projectIdsBranches: [{ id: "p1", branchName: undefined }],
-      projectRevs,
-      options,
-    });
-    const branch = makePreviewBundleCacheKeys({
-      projectIdsBranches: [{ id: "p1", branchName: "b" }],
-      projectRevs,
-      options,
-    });
+  it("separates options", () => {
+    const projectRevs = { p1: "rev1" };
+    const main = makePreviewBundleCacheKeys({ projectRevs, options });
     const browserOnly = makePreviewBundleCacheKeys({
-      projectIdsBranches: [{ id: "p1", branchName: undefined }],
       projectRevs,
       options: { ...options, browserOnly: true },
     });
-    expect(new Set([main.lane, branch.lane, browserOnly.lane]).size).toBe(3);
+    expect(main.lane).not.toBe(browserOnly.lane);
   });
 });

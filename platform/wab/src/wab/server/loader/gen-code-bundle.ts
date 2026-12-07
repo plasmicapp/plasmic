@@ -3,11 +3,9 @@ import { DbMgr } from "@/wab/server/db/DbMgr";
 import { LoaderBundleOutput } from "@/wab/server/loader/module-bundler";
 import {
   extractProjectId,
-  isPinnedVersionToSync,
   isRevisionToSync,
   makeRevisionSpec,
   mkRevisionToSync,
-  mkVersionToSync,
   resolveProjectDeps,
   VersionToSync,
 } from "@/wab/server/loader/resolve-projects";
@@ -18,6 +16,7 @@ import {
   loaderCodegenCacheCounter,
 } from "@/wab/server/promstats";
 import {
+  hasS3CacheEntry,
   tryGetS3CacheEntry,
   upsertS3CacheEntry,
 } from "@/wab/server/util/s3-util";
@@ -87,11 +86,12 @@ export async function genPublishedLoaderCodeBundle(
 ) {
   const { projectVersions } = opts;
 
-  const cachedBundle = await tryGetCachedBundle({
+  const buildOpts = {
     ...opts,
-    mode: "production",
-    kind: "published",
-  });
+    mode: "production" as const,
+    kind: "published" as const,
+  };
+  const cachedBundle = await tryGetCachedBundle(buildOpts);
   if (cachedBundle) {
     return cachedBundle;
   }
@@ -108,39 +108,19 @@ export async function genPublishedLoaderCodeBundle(
   await ensureDevFlags(dbMgr);
 
   return await genLoaderCodeBundleForProjectVersions(
-    dbMgr,
     allProjectVersions,
     pool,
-    {
-      source: opts.source,
-      platform: opts.platform,
-      platformOptions: opts.platformOptions,
-      loaderVersion: opts.loaderVersion,
-      browserOnly: opts.browserOnly,
-      mode: "production",
-      kind: "published",
-      i18nKeyScheme: opts.i18nKeyScheme,
-      i18nTagPrefix: opts.i18nTagPrefix,
-      skipHead: opts.skipHead,
-    },
+    buildOpts,
   );
 }
 
-export async function genRevisionLoaderCodeBundle(
-  dbMgr: DbMgr,
-  pool: PlasmicWorkerPool,
-  opts: {
-    source: "live";
-    platform?: string;
-    platformOptions: ExportPlatformOptions;
-    projectRevisions: Record<string, string>;
-    loaderVersion: number;
-    browserOnly: boolean;
-    i18nKeyScheme: LocalizationKeyScheme | undefined;
-    i18nTagPrefix: string | undefined;
-    skipHead?: boolean;
-  },
-) {
+interface RevisionBundleOptions extends ExportOptsInputs {
+  source: "live";
+  projectRevisions: Record<string, string>;
+  browserOnly: boolean;
+}
+
+function revisionBundleOptions(opts: RevisionBundleOptions) {
   const projectVersions: Record<string, VersionToSync> = Object.fromEntries(
     Object.entries(opts.projectRevisions).map(([projectId, revisionId]) => [
       projectId,
@@ -148,16 +128,43 @@ export async function genRevisionLoaderCodeBundle(
     ]),
   );
 
-  const cachedBundle = await tryGetCachedBundle({
+  return {
     ...opts,
     projectVersions,
-    mode: "development",
-    kind: "revision",
+    mode: "development" as const,
+    kind: "revision" as const,
+  };
+}
+
+export async function hasRevisionLoaderBundle(opts: RevisionBundleOptions) {
+  const exportOpts = makeExportOpts(opts);
+  const key = makeBundleBucketPath({
+    ...revisionBundleOptions(opts),
+    platform: exportOpts.platform,
+    exportOpts,
   });
-  if (cachedBundle) {
-    return cachedBundle;
+  return hasS3CacheEntry({
+    bucket: LOADER_ASSETS_BUCKET,
+    key,
+    timeoutMs: 5000,
+  });
+}
+
+export async function genRevisionLoaderCodeBundle(
+  dbMgr: DbMgr,
+  pool: PlasmicWorkerPool,
+  opts: RevisionBundleOptions,
+  fresh = false,
+) {
+  const buildOpts = revisionBundleOptions(opts);
+  if (!fresh) {
+    const cached = await tryGetCachedBundle(buildOpts);
+    if (cached) {
+      return cached;
+    }
   }
 
+  const { projectVersions } = buildOpts;
   const allProjectVersions = await withSpan(
     "loader-resolve-deps",
     async () => ({
@@ -169,80 +176,13 @@ export async function genRevisionLoaderCodeBundle(
 
   await ensureDevFlags(dbMgr);
 
-  return await genLoaderCodeBundleForProjectVersions(
-    dbMgr,
-    allProjectVersions,
-    pool,
-    {
-      source: opts.source,
-      platform: opts.platform,
-      platformOptions: opts.platformOptions,
-      loaderVersion: opts.loaderVersion,
-      browserOnly: opts.browserOnly,
-      mode: "development",
-      kind: "revision",
-      i18nKeyScheme: opts.i18nKeyScheme,
-      i18nTagPrefix: opts.i18nTagPrefix,
-      skipHead: opts.skipHead,
-    },
-  );
-}
-
-export async function genLatestLoaderCodeBundle(
-  dbMgr: DbMgr,
-  pool: PlasmicWorkerPool,
-  opts: {
-    source: "prefill" | "live";
-    platform?: string;
-    platformOptions: ExportPlatformOptions;
-    projectIdsBranches: { id: string; branchName: string | undefined }[];
-    loaderVersion: number;
-    browserOnly: boolean;
-    i18nKeyScheme: LocalizationKeyScheme | undefined;
-    i18nTagPrefix: string | undefined;
-    skipHead?: boolean;
-  },
-) {
-  const projectIdsBranches = opts.projectIdsBranches;
-
-  const projectVersions = Object.fromEntries(
-    projectIdsBranches.map(({ id, branchName }) => {
-      return [id, mkVersionToSync(branchName ?? "latest")];
-    }),
-  );
-
-  const allProjectVersions = {
-    // Get the resolved deps from seed projectIds
-    ...(await resolveProjectDeps(dbMgr, projectVersions)),
-
-    // The seed projectIds themselves should be "latest" or a branchName
-    ...projectVersions,
-  };
-
-  await ensureDevFlags(dbMgr);
-
-  return await genLoaderCodeBundleForProjectVersions(
-    dbMgr,
-    allProjectVersions,
-    pool,
-    {
-      source: opts.source,
-      platform: opts.platform,
-      platformOptions: opts.platformOptions,
-      loaderVersion: opts.loaderVersion,
-      browserOnly: opts.browserOnly,
-      // Use development build for fastest response
-      mode: "development",
-      kind: "preview",
-      i18nKeyScheme: opts.i18nKeyScheme,
-      i18nTagPrefix: opts.i18nTagPrefix,
-      skipHead: opts.skipHead,
-    },
-  );
+  return await genLoaderCodeBundleForProjectVersions(allProjectVersions, pool, {
+    ...buildOpts,
+    fresh,
+  });
 }
 
 async function genLoaderCodeBundleForProjectVersions(
-  dbMgr: DbMgr,
   projectVersions: Record<string, VersionToSync>,
   pool: PlasmicWorkerPool,
   opts: {
@@ -251,6 +191,7 @@ async function genLoaderCodeBundleForProjectVersions(
     platformOptions: ExportPlatformOptions;
     mode: "production" | "development";
     kind: LoaderCacheKind;
+    fresh?: boolean;
     loaderVersion: number;
     browserOnly: boolean;
     i18nKeyScheme?: LocalizationKeyScheme;
@@ -277,21 +218,13 @@ async function genLoaderCodeBundleForProjectVersions(
     return tuple(res.output, res.componentDeps, res.componentRefs);
   };
 
-  const listBranches = async (projectId: string, v: VersionToSync) =>
-    isRevisionToSync(v)
-      ? []
-      : await dbMgr.listBranchesForProject(projectId as ProjectId);
-
   const [outputBundles, componentDeps, componentRefs] = unzip3(
     await withSpan(
       "loader-codegen",
       async () =>
         await Promise.all(
           Object.entries(projectVersions).map(async ([projectId, v]) => {
-            const branches = await listBranches(projectId, v);
-
-            if (!isPinnedVersionToSync(v, branches)) {
-              // If no explicit version, then we cannot cache; just perform the codegen
+            if (opts.fresh) {
               return await codegenProject(projectId, v);
             } else {
               const codegenKey = makeCodegenBucketPath({
@@ -356,15 +289,7 @@ async function genLoaderCodeBundleForProjectVersions(
   const result = await withSpan(
     "loader-bundle",
     async () => {
-      if (
-        (
-          await Promise.all(
-            Object.entries(projectVersions).map(async ([p, v]) =>
-              isPinnedVersionToSync(v, await listBranches(p, v)),
-            ),
-          )
-        ).every((x) => x)
-      ) {
+      if (!opts.fresh) {
         const bundleKey = makeBundleBucketPath({
           projectVersions,
           platform: exportOpts.platform,
@@ -469,6 +394,10 @@ function makeBundleBucketPath(opts: {
   }/browserOnly=${!!opts.browserOnly}/opts=${makeExportOptsKey(
     opts.exportOpts,
   )}`;
+  // Revision bundles never expose a chunk key. Keep ordinary keys readable.
+  if (opts.mode === "development" && Buffer.byteLength(key) > 1024) {
+    return `bundle/mode=development/sha256=${createHash("sha256").update(key).digest("hex")}`;
+  }
   return key;
 }
 

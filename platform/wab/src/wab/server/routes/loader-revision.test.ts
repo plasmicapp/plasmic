@@ -3,15 +3,17 @@
 import type { DbMgr } from "@/wab/server/db/DbMgr";
 import { NotFoundError as DbNotFoundError } from "@/wab/server/db/DbMgr";
 import {
-  genRevisionLoaderCodeBundle,
   LOADER_CACHE_BUST,
+  genRevisionLoaderCodeBundle,
+  hasRevisionLoaderBundle,
 } from "@/wab/server/loader/gen-code-bundle";
 import {
   _testonly,
   buildLatestRevisionLoaderRedirect,
+  buildLoaderProbe,
+  buildPreviewLoaderRedirect,
   buildRevisionLoaderAssets,
   makeCacheableRevisionLoaderQuery,
-  makeRevisionRedirectLocation,
 } from "@/wab/server/routes/loader";
 import { userDbMgr } from "@/wab/server/routes/util";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
@@ -25,6 +27,7 @@ vi.mock("@/wab/server/routes/util", async (importOriginal) => ({
 vi.mock("@/wab/server/loader/gen-code-bundle", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   genRevisionLoaderCodeBundle: vi.fn(),
+  hasRevisionLoaderBundle: vi.fn(),
 }));
 
 const CDN_URL = "https://codegen.plasmic.app";
@@ -32,6 +35,7 @@ const ORIGIN_URL = "https://codegen-origin.plasmic.app";
 
 function mkMgr() {
   return {
+    tryGetDevFlagOverrides: vi.fn(async () => undefined),
     listBranchesForProject: vi.fn(async () => [
       { id: "branchId1", name: "feature" },
     ]),
@@ -69,6 +73,7 @@ function mkReq(opts: {
     acceptsEncodings: vi.fn((encoding: string) =>
       encoding === "gzip" && opts.acceptsGzip ? "gzip" : false,
     ),
+    devflags: { previewLoaderCacheTtlMs: 0 },
     promLabels: {},
     analytics: { track: vi.fn() },
     workerpool: {},
@@ -109,6 +114,7 @@ let mgr: ReturnType<typeof mkMgr>;
 beforeEach(() => {
   vi.stubEnv("CODEGEN_HOST", CDN_URL);
   vi.stubEnv("CODEGEN_ORIGIN_HOST", ORIGIN_URL);
+  vi.mocked(hasRevisionLoaderBundle).mockReset().mockResolvedValue(true);
   mgr = mkMgr();
   vi.mocked(userDbMgr).mockReturnValue(mgr as unknown as DbMgr);
 });
@@ -153,72 +159,13 @@ describe("makeCacheableRevisionLoaderQuery", () => {
   });
 });
 
-describe("makeRevisionRedirectLocation", () => {
-  const path = "/api/v1/loader/code/revision?projectId=p%40rev%3Ar";
-  const location = (requestHost: string | undefined) =>
-    makeRevisionRedirectLocation({
-      requestHost,
-      path,
-      cdnUrl: CDN_URL,
-      codegenOriginUrl: ORIGIN_URL,
-    });
-
-  it("is relative for the CDN host", () => {
-    expect(location("codegen.plasmic.app")).toEqual(path);
-    expect(location("Codegen.Plasmic.App")).toEqual(path);
-  });
-
-  it("is absolute to the CDN host for codegen-origin", () => {
-    expect(location("codegen-origin.plasmic.app")).toEqual(
-      `https://codegen.plasmic.app${path}`,
-    );
-  });
-
-  it("stays relative on any other host", () => {
-    expect(location("studio.plasmic.app")).toEqual(path);
-    expect(location("loader-proxy.example.com")).toEqual(path);
-    expect(location("localhost:3004")).toEqual(path);
-  });
-
-  it("is relative without a Host header", () => {
-    expect(location(undefined)).toEqual(path);
-  });
-
-  it("uses the dev CDN host in dev", () => {
-    const devLocation = (requestHost: string) =>
-      makeRevisionRedirectLocation({
-        requestHost,
-        path,
-        cdnUrl: "https://codegen.dev.plasmic.app",
-        codegenOriginUrl: "https://codegen-origin.dev.plasmic.app",
-      });
-    expect(devLocation("codegen.dev.plasmic.app")).toEqual(path);
-    expect(devLocation("codegen-origin.dev.plasmic.app")).toEqual(
-      `https://codegen.dev.plasmic.app${path}`,
-    );
-    // Prod hosts are not codegen hosts in dev
-    expect(devLocation("codegen-origin.plasmic.app")).toEqual(path);
-  });
-
-  it("keeps the CDN URL's scheme and port", () => {
-    expect(
-      makeRevisionRedirectLocation({
-        requestHost: "localhost:3005",
-        path,
-        cdnUrl: "http://localhost:3004",
-        codegenOriginUrl: "http://localhost:3005",
-      }),
-    ).toEqual(`http://localhost:3004${path}`);
-  });
-});
-
 describe("buildLatestRevisionLoaderRedirect", () => {
-  it("redirects to /code/revision for the latest revisions, relative on the CDN host", async () => {
+  it("redirects to /code/revision for the latest revisions on the CDN host", async () => {
     const req = mkReq({
       query: {
         platform: "nextjs",
         loaderVersion: "10",
-        projectId: ["projB@feature", "projA"],
+        projectId: ["projB", "projB@feature", "projA"],
       },
       headers: { host: "codegen.plasmic.app" },
     });
@@ -244,7 +191,7 @@ describe("buildLatestRevisionLoaderRedirect", () => {
     });
     expectRedirect(
       res,
-      `/api/v1/loader/code/revision?cb=${LOADER_CACHE_BUST}&platform=nextjs&loaderVersion=10` +
+      `${CDN_URL}/api/v1/loader/code/revision?cb=${LOADER_CACHE_BUST}&platform=nextjs&loaderVersion=10` +
         `&projectId=projA%40rev%3AprojA-main-rev&projectId=projB%40rev%3AprojB-branchId1-rev`,
     );
     expect(res.headers["cache-control"]).toEqual(
@@ -257,13 +204,17 @@ describe("buildLatestRevisionLoaderRedirect", () => {
   it("keeps a redirect authorized by a session private", async () => {
     const req = mkReq({
       query: { platform: "nextjs", loaderVersion: "10", projectId: "projA" },
+      headers: { host: "codegen-origin.plasmic.app" },
       user: { id: "user1" },
     });
     const res = mkRes();
 
     await buildLatestRevisionLoaderRedirect(req, res);
 
-    expectRedirect(res, expect.any(String));
+    expectRedirect(
+      res,
+      expect.stringMatching(/^\/api\/v1\/loader\/code\/revision\?/),
+    );
     expect(res.headers["cache-control"]).toEqual("private, no-store");
   });
 
@@ -306,6 +257,48 @@ describe("buildLatestRevisionLoaderRedirect", () => {
     );
   });
 
+  it.each([true, false])(
+    "selects the public revision host behind mini-cache (warm=%s)",
+    async (warm) => {
+      vi.stubEnv("PUBLIC_CODEGEN_ORIGIN", ORIGIN_URL);
+      vi.stubEnv("CODEGEN_ORIGIN_HOST", "http://codegen-heavy-ops:3004");
+      vi.mocked(hasRevisionLoaderBundle).mockResolvedValue(warm);
+      const res = mkRes();
+      await buildLatestRevisionLoaderRedirect(
+        mkReq({
+          query: { projectId: "projA", loaderVersion: "10" },
+          headers: { host: "codegen-light-ops:3004" },
+        }),
+        res,
+      );
+      expect(new URL(vi.mocked(res.location).mock.calls[0][0]).origin).toBe(
+        warm ? CDN_URL : ORIGIN_URL,
+      );
+    },
+  );
+
+  it("sends a legacy uptime probe to the direct origin for a fresh build", async () => {
+    const req = mkReq({
+      query: { projectId: "projA" },
+      headers: {
+        host: new URL(CDN_URL).host,
+        "x-plasmic-loader-version": "9",
+        "x-plasmic-uptime-check": "1",
+      },
+    });
+    const res = mkRes();
+    await buildPreviewLoaderRedirect(req, res);
+    expectRedirect(
+      res,
+      ORIGIN_URL +
+        "/api/v1/loader/code/probe?cb=" +
+        LOADER_CACHE_BUST +
+        "&platform=react&loaderVersion=9&projectId=projA%40rev%3AprojA-main-rev",
+    );
+    expect(res.headers["cache-control"]).toBe("private, no-store");
+    expect(res.headers.vary).toContain("x-plasmic-uptime-check");
+  });
+
   it("requires loaderVersion in the query", async () => {
     await expect(
       buildLatestRevisionLoaderRedirect(
@@ -321,7 +314,27 @@ describe("buildLatestRevisionLoaderRedirect", () => {
     ).rejects.toThrow(BadRequestError);
   });
 
-  it("answers 200 with a relative redirectUrl for the polyfill project", async () => {
+  it("keeps header-only SDK polyfill redirects relative", async () => {
+    const res = mkRes();
+    await buildPreviewLoaderRedirect(
+      mkReq({
+        query: { projectId: _testonly.ANGULAR_POLYFILL_PROJECT_ID },
+        headers: {
+          host: new URL(ORIGIN_URL).host,
+          "x-plasmic-loader-version": "10",
+        },
+      }),
+      res,
+    );
+    expect(res.json).toHaveBeenCalledWith({
+      redirectUrl: expect.stringMatching(
+        /^\/api\/v1\/loader\/code\/revision\?/,
+      ),
+    });
+    expect(hasRevisionLoaderBundle).not.toHaveBeenCalled();
+  });
+
+  it("keeps query-versioned SDK polyfill redirects relative", async () => {
     const projectId = _testonly.ANGULAR_POLYFILL_PROJECT_ID;
     const res = mkRes();
     await buildLatestRevisionLoaderRedirect(
@@ -331,6 +344,7 @@ describe("buildLatestRevisionLoaderRedirect", () => {
       }),
       res,
     );
+    expect(hasRevisionLoaderBundle).not.toHaveBeenCalled();
     expect(res.location).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({
@@ -358,15 +372,22 @@ describe("buildLatestRevisionLoaderRedirect", () => {
 });
 
 describe("buildRevisionLoaderAssets", () => {
-  const bundle = { modules: [], bundleKey: null };
+  const bundle: Awaited<ReturnType<typeof genRevisionLoaderCodeBundle>> = {
+    modules: [],
+    external: [],
+    components: [],
+    globalGroups: [],
+    projects: [],
+    activeSplits: [],
+    bundleKey: null,
+    deferChunksByDefault: false,
+    disableRootLoadingBoundaryByDefault: false,
+  };
 
   beforeEach(() => {
-    vi.mocked(genRevisionLoaderCodeBundle).mockReset();
-    vi.mocked(genRevisionLoaderCodeBundle).mockResolvedValue(
-      bundle as unknown as Awaited<
-        ReturnType<typeof genRevisionLoaderCodeBundle>
-      >,
-    );
+    vi.mocked(genRevisionLoaderCodeBundle)
+      .mockReset()
+      .mockResolvedValue(bundle);
   });
 
   it("serves the bundle for the pinned revisions with cache headers", async () => {
@@ -416,6 +437,7 @@ describe("buildRevisionLoaderAssets", () => {
         i18nTagPrefix: undefined,
         skipHead: undefined,
       },
+      false,
     );
     expect(res.type).toHaveBeenCalledWith("json");
     expect(res.send).toHaveBeenCalledExactlyOnceWith(
@@ -434,6 +456,28 @@ describe("buildRevisionLoaderAssets", () => {
       expect.objectContaining({ versionType: "revision" }),
       expect.anything(),
     );
+  });
+
+  it("reuses a pinned bundle on this pod and still rebuilds it for a probe", async () => {
+    const req = mkReq({
+      query: { projectId: "pod-cache@rev:r1", loaderVersion: "10" },
+      headers: { host: new URL(ORIGIN_URL).host },
+    });
+    req.devflags.previewLoaderCacheTtlMs = 60_000;
+    await buildRevisionLoaderAssets(req, mkRes());
+    await buildRevisionLoaderAssets(req, mkRes());
+    expect(genRevisionLoaderCodeBundle).toHaveBeenCalledTimes(1);
+    expect(mgr.checkProjectPerms).toHaveBeenCalledTimes(2);
+    const res = mkRes();
+    await buildLoaderProbe(req, res);
+    expect(genRevisionLoaderCodeBundle).toHaveBeenCalledTimes(2);
+    expect(genRevisionLoaderCodeBundle).toHaveBeenLastCalledWith(
+      mgr,
+      req.workerpool,
+      expect.anything(),
+      true,
+    );
+    expect(res.headers["cache-control"]).toBe("private, no-store");
   });
 
   it("keeps a bundle authorized by a session private", async () => {

@@ -10,7 +10,6 @@ import { ensureDbConnection } from "@/wab/server/db/DbCon";
 import { seedTestUserAndProjects } from "@/wab/server/db/DbInit";
 import { DbMgr, normalActor } from "@/wab/server/db/DbMgr";
 import { Project, ProjectRevision, User } from "@/wab/server/entities/Entities";
-import { previewLoaderCacheCounter } from "@/wab/server/promstats";
 import { _testonly } from "@/wab/server/routes/loader";
 import { Bundler } from "@/wab/shared/bundler";
 import { createSite } from "@/wab/shared/core/sites";
@@ -22,7 +21,6 @@ describe("loader", () => {
   let baseURL: string;
   let cleanup: () => Promise<void>;
 
-  let db: DbMgr;
   let userToken: string;
   let user: User;
   let projects: Project[];
@@ -93,7 +91,6 @@ describe("loader", () => {
       polyfillProject = polyfillProjectObj;
     });
 
-    db = new DbMgr(con.manager, normalActor(user.id));
     const { host, cleanup: cleanupBackend } = await createBackend(dburi);
     baseURL = host;
 
@@ -360,42 +357,6 @@ describe("loader", () => {
     });
   });
 
-  it("rebuilds a warm preview for uptime probes and when the TTL is disabled", async () => {
-    const project = projects[3];
-    const preview = (headers: Record<string, string> = {}) =>
-      publicApi.rawReq(
-        "get",
-        `/api/v1/loader/code/preview?loaderVersion=10&projectId=${project.id}`,
-        undefined,
-        {
-          headers: { ...tokensHeader(project), ...headers },
-        },
-      );
-    const builds = async () => {
-      const { values } = await previewLoaderCacheCounter.get();
-      return values.find((v) => v.labels.result === "computed")?.value ?? 0;
-    };
-
-    const before = await builds();
-    const warm = await preview();
-    expect(warm.status()).toBe(200);
-    await preview({
-      "x-plasmic-uptime-check": "1",
-      "if-none-match": warm.headers().etag,
-    });
-    expect(await builds()).toBe(before + 2);
-    const previous = (await db.tryGetDevFlagOverrides())?.data ?? "{}";
-    try {
-      await db.setDevFlagOverrides(
-        JSON.stringify({ ...JSON.parse(previous), previewLoaderCacheTtlMs: 0 }),
-      );
-      expect((await preview()).status()).toBe(200);
-      expect(await builds()).toBe(before + 3);
-    } finally {
-      await db.setDevFlagOverrides(previous);
-    }
-  });
-
   describe("revision routes", () => {
     async function latestRev(project: Project) {
       return await con
@@ -413,25 +374,64 @@ describe("loader", () => {
       }%40rev%3A${revisionId}${query}`;
     }
 
-    it("redirects revision/latest to the latest revision", async () => {
-      const rev = await latestRev(projects[0]);
-      const res = await publicApi.rawReq(
-        "get",
-        `/api/v1/loader/code/revision/latest?loaderVersion=10&projectId=${projects[0].id}`,
-        undefined,
-        { headers: tokensHeader(projects[0]), maxRedirects: 0 },
-      );
-      expect(res.status()).toEqual(302);
-      // The test backend is its own CDN host, so the Location is relative.
-      expect(res.headers()["location"]).toEqual(
-        revisionUrl(projects[0], rev.id),
-      );
-      expect(res.headers()["cache-control"]).toEqual(
-        "public, max-age=0, s-maxage=5",
-      );
-      // Media CDN doesn't cache a GET 302 with a body.
-      expect(res.headers()["vary"]).toEqual("x-plasmic-api-project-tokens");
-      expect(await res.text()).toEqual("");
+    it.each(["preview", "revision/latest"])(
+      "redirects %s to the latest revision",
+      async (route) => {
+        const rev = await latestRev(projects[0]);
+        const res = await publicApi.rawReq(
+          "get",
+          `/api/v1/loader/code/${route}?projectId=${projects[0].id}${route === "preview" ? "" : "&loaderVersion=10"}`,
+          undefined,
+          {
+            headers: {
+              ...tokensHeader(projects[0]),
+              "x-plasmic-loader-version": "10",
+              "if-none-match": "*",
+            },
+            maxRedirects: 0,
+          },
+        );
+        expect(res.status()).toEqual(302);
+        // The test backend is its own CDN host, so the Location is relative.
+        expect(res.headers()["location"]).toEqual(
+          revisionUrl(projects[0], rev.id),
+        );
+        expect(res.headers()["cache-control"]).toEqual(
+          "public, max-age=0, s-maxage=5",
+        );
+        expect(res.headers()["vary"]).toEqual(
+          route === "preview"
+            ? "x-plasmic-loader-version, x-plasmic-uptime-check, x-plasmic-api-project-tokens"
+            : "x-plasmic-api-project-tokens",
+        );
+        expect(await res.text()).toEqual("");
+      },
+    );
+
+    it("sends a cold legacy preview directly to the origin", async () => {
+      const origin = baseURL.replace("localhost", "127.0.0.1");
+      vi.stubEnv("CODEGEN_ORIGIN_HOST", origin);
+      vi.stubEnv("BYPASS_S3_CACHE", "1");
+      try {
+        const project = projects[0];
+        const headers = {
+          ...tokensHeader(project),
+          "x-plasmic-loader-version": "10",
+        };
+        const revision = revisionUrl(project, (await latestRev(project)).id);
+        const preview = await fetch(
+          origin + "/api/v1/loader/code/preview?projectId=" + project.id,
+          { headers, redirect: "manual" },
+        );
+        expect(preview.status).toBe(302);
+        expect(preview.headers.get("location")).toBe(origin + revision);
+        const response = await fetch(origin + revision, { headers });
+        expect(response.url).toBe(origin + revision);
+        expect(response.status).toBe(200);
+        expect((await response.json()).projects[0].id).toBe(project.id);
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
 
     // Media CDN doesn't reliably cache a response without Content-Length.

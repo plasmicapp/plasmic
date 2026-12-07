@@ -109,13 +109,13 @@ const taskDuration = new Histogram({
   buckets: DEFAULT_HISTOGRAM_BUCKETS,
 });
 
-export type LoaderCacheKind = "published" | "preview" | "revision";
+export type LoaderCacheKind = "published" | "revision";
 
 export const loaderBundleCacheCounter = new Counter<
   "result" | "source" | "kind"
 >({
   name: "loader_bundle_cache_total",
-  help: "Final bundle S3 cache hits and misses by source (prefill vs live) and kind (published, preview, revision)",
+  help: "Final bundle S3 cache hits and misses by source (prefill vs live) and kind (published, revision)",
   labelNames: ["result", "source", "kind"],
 });
 
@@ -129,7 +129,7 @@ export const loaderCodegenCacheCounter = new Counter<
   "result" | "source" | "kind"
 >({
   name: "loader_codegen_cache_total",
-  help: "Per-project codegen S3 cache hits and misses by source (prefill vs live) and kind (published, preview, revision)",
+  help: "Per-project codegen S3 cache hits and misses by source (prefill vs live) and kind (published, revision)",
   labelNames: ["result", "source", "kind"],
 });
 

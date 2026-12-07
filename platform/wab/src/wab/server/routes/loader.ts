@@ -5,9 +5,9 @@ import {
   LATEST_LOADER_VERSION,
   LOADER_ASSETS_BUCKET,
   LOADER_CACHE_BUST,
-  genLatestLoaderCodeBundle,
   genPublishedLoaderCodeBundle,
   genRevisionLoaderCodeBundle,
+  hasRevisionLoaderBundle,
   isChunkableBundleKey,
 } from "@/wab/server/loader/gen-code-bundle";
 import { genLoaderHtmlBundle } from "@/wab/server/loader/gen-html-bundle";
@@ -53,7 +53,7 @@ import type { TraceCarrier } from "@plasmic-shared/observability";
 import execa from "execa";
 import { Request, Response } from "express-serve-static-core";
 import fs from "fs";
-import { pickBy, sortBy } from "lodash";
+import { keyBy, pickBy } from "lodash";
 import path from "path";
 import { promisify } from "util";
 import zlib from "zlib";
@@ -364,120 +364,19 @@ export function makeGenPublishedLoaderCodeBundleOpts(opts: {
   };
 }
 
-export async function buildLatestLoaderAssets(req: Request, res: Response) {
-  const mgr = userDbMgr(req);
-  const {
-    platform,
-    nextjsAppDir,
-    browserOnly,
-    projectIdSpecs,
-    loaderVersion,
-    i18nKeyScheme,
-    i18nTagPrefix,
-    skipHead,
-  } = getLoaderOptions(req);
-
-  const projectIdsBranches = await resolvePreviewProjectBranches(
-    mgr,
-    projectIdSpecs,
-  );
-  await Promise.all(
-    projectIdsBranches.map(({ id }) =>
-      mgr.checkProjectPerms(id, "viewer", "get"),
-    ),
-  );
-
-  // We set the projectIds and their current revisions as weak e-tag.  If the browser
-  // sends a if-none-match with the same e-tag, we can check if any project has since
-  // been updated, and skip re-generating code if so.
-  const projectRevs = await resolveLatestProjectRevisions(
-    mgr,
-    projectIdsBranches,
-  );
-  const etag = `W/"${LOADER_CACHE_BUST}-${Object.entries(projectRevs)
-    .map(([pid, rev]) => `${pid}@${rev}`)
-    .join(",")}"`;
-
-  if (checkEtagSkippable(req, res, etag, previewCacheControl(req))) {
-    return;
-  }
-
-  const projects = await Promise.all(
-    projectIdsBranches.map(async ({ id }) => await mgr.getProjectById(id)),
-  );
-
-  req.promLabels.projectId = projects.map((p) => p.id).join(",");
-  trackLoaderCodegenEvent(req, projects, {
-    versionType: "preview",
-    platform,
-  });
-
-  const compute = () =>
-    genLatestLoaderCodeBundle(mgr, req.workerpool, {
-      source: "live",
-      platform,
-      platformOptions: {
-        nextjs: {
-          appDir: nextjsAppDir,
-        },
-      },
-      projectIdsBranches: projectIdsBranches,
-      loaderVersion,
-      browserOnly,
-      i18nKeyScheme,
-      i18nTagPrefix,
-      skipHead,
-    });
-
-  // Permissions are checked above, so a shared result only reaches callers
-  // allowed to see these projects.
-  const { lane, key } = makePreviewBundleCacheKeys({
-    projectIdsBranches,
-    projectRevs,
-    options: {
-      platform,
-      nextjsAppDir,
-      browserOnly,
-      loaderVersion,
-      i18nKeyScheme,
-      i18nTagPrefix,
-      skipHead,
-    },
-  });
-  const { body, source } = await previewBundleCache.get({
-    lane,
-    key,
-    ttlMs: req.devflags.previewLoaderCacheTtlMs,
-    getTtlAfterBuild: async () =>
-      (await getDevFlagsMergedWithOverrides(mgr)).previewLoaderCacheTtlMs,
-    skipFinished: isUptimeCheck(req),
-    compute,
-  });
-  if (source !== "computed") {
-    logger.info(`Preview bundle ${source}: ${key}`);
-  }
-  res.type("json").send(body);
-}
-
 // Bounds memory held by finished preview bundles in the codegen process.
 const previewBundleCache = new PreviewBundleCache({ maxBytes: 200_000_000 });
 
 export function makePreviewBundleCacheKeys(args: {
-  projectIdsBranches: { id: string; branchName: string | undefined }[];
-  projectRevs: Record<string, number>;
+  projectRevs: Record<string, string>;
   options: Record<string, unknown>;
 }) {
-  const projects = sortBy(args.projectIdsBranches, (p) => p.id);
-  const base = [LOADER_CACHE_BUST, JSON.stringify(args.options)];
-  const lane = [
-    ...base,
-    ...projects.map((p) => `${p.id}:${p.branchName ?? ""}`),
-  ].join("|");
-  // Revisions are what make a finished bundle stale.
-  const key = [
+  const projects = Object.keys(args.projectRevs).sort();
+  const lane = JSON.stringify([LOADER_CACHE_BUST, args.options, projects]);
+  const key = JSON.stringify([
     lane,
-    ...projects.map((p) => `${p.id}@${args.projectRevs[p.id]}`),
-  ].join("|");
+    projects.map((id) => args.projectRevs[id]),
+  ]);
   return { lane, key };
 }
 
@@ -486,18 +385,22 @@ async function resolvePreviewProjectBranches(
   mgr: DbMgr,
   projectIdSpecs: string[],
 ) {
+  // Legacy preview kept the last spec for each project when building a bundle.
+  const projects = keyBy(
+    projectIdSpecs.map(parseProjectIdSpec),
+    (p) => p.projectId,
+  );
   return await Promise.all(
-    projectIdSpecs.map(parseProjectIdSpec).map(async (pv) => {
+    Object.values(projects).map(async (pv) => {
       if (pv.tag) {
         const branches = await mgr.listBranchesForProject(pv.projectId);
         const branch = branches.find((b) => b.name === pv.tag);
         return {
           id: pv.projectId,
-          branchName: branch?.name,
           branchId: branch?.id,
         };
       } else {
-        return { id: pv.projectId, branchName: undefined, branchId: undefined };
+        return { id: pv.projectId, branchId: undefined };
       }
     }),
   );
@@ -523,50 +426,52 @@ export function makeCacheableRevisionLoaderQuery({
   });
 }
 
-function hostOf(url: string) {
-  return new URL(url).host.toLowerCase();
-}
-
-/** Send codegen origin traffic to the CDN. Keep custom hosts on their own origin. */
-export function makeRevisionRedirectLocation({
-  requestHost,
-  path,
-  cdnUrl = getCodegenUrl(),
-  codegenOriginUrl = getCodegenOriginUrl(),
-}: {
-  requestHost: string | undefined;
-  path: string;
-  cdnUrl?: string;
-  codegenOriginUrl?: string;
-}) {
-  if (!requestHost) {
-    return path;
+export async function buildPreviewLoaderRedirect(req: Request, res: Response) {
+  const loaderVersion = getLoaderVersion(req);
+  if (Number.isNaN(loaderVersion)) {
+    throw new BadRequestError("Invalid loaderVersion");
   }
-  const host = requestHost.toLowerCase();
-  const cdnHost = hostOf(cdnUrl);
-  const isCodegenHost = host === cdnHost || host === hostOf(codegenOriginUrl);
-  if (!isCodegenHost || host === cdnHost) {
-    return path;
-  }
-  return `${new URL(cdnUrl).origin}${path}`;
+  res.vary("x-plasmic-loader-version");
+  res.vary("x-plasmic-uptime-check");
+  return redirectToLatestRevision(req, res, loaderVersion, isUptimeCheck(req));
 }
 
 export async function buildLatestRevisionLoaderRedirect(
   req: Request,
   res: Response,
 ) {
-  const mgr = userDbMgr(req);
-  const {
-    platform,
-    nextjsAppDir,
-    browserOnly,
-    projectIdSpecs,
-    i18nKeyScheme,
-    i18nTagPrefix,
-    skipHead,
-  } = getLoaderOptions(req);
-  const loaderVersion = getQueryLoaderVersion(req);
+  return redirectToLatestRevision(req, res, getQueryLoaderVersion(req), false);
+}
 
+function revisionBundleOptions(
+  opts: ReturnType<typeof getLoaderOptions>,
+  loaderVersion: number,
+  revisions: { projectId: string; revisionId: string }[],
+) {
+  return {
+    source: "live" as const,
+    platform: opts.platform,
+    platformOptions: { nextjs: { appDir: opts.nextjsAppDir } },
+    projectRevisions: Object.fromEntries(
+      revisions.map((r) => [r.projectId, r.revisionId]),
+    ),
+    loaderVersion,
+    browserOnly: opts.browserOnly,
+    i18nKeyScheme: opts.i18nKeyScheme,
+    i18nTagPrefix: opts.i18nTagPrefix,
+    skipHead: opts.skipHead,
+  };
+}
+
+async function redirectToLatestRevision(
+  req: Request,
+  res: Response,
+  loaderVersion: number,
+  probe: boolean,
+) {
+  const mgr = userDbMgr(req);
+  const opts = getLoaderOptions(req);
+  const { projectIdSpecs } = opts;
   const projectIdsBranches = await resolvePreviewProjectBranches(
     mgr,
     projectIdSpecs,
@@ -586,54 +491,66 @@ export async function buildLatestRevisionLoaderRedirect(
   req.promLabels.projectId = projectIdsBranches.map((p) => p.id).join(",");
 
   const query = makeCacheableRevisionLoaderQuery({
-    platform,
-    nextjsAppDir,
+    ...opts,
     loaderVersion,
     projectRevisions,
-    browserOnly,
-    i18nKeyScheme,
-    i18nTagPrefix,
-    skipHead,
   });
-  const destination = `/api/v1/loader/code/revision?${query}`;
+  const destination = `/api/v1/loader/code/${probe ? "probe" : "revision"}?${query}`;
+  const shared = isSharedCacheable(req);
+  const jsonRedirect =
+    !probe &&
+    projectIdsBranches.some(({ id }) => id === ANGULAR_POLYFILL_PROJECT_ID);
+  const cdn = new URL(getCodegenUrl());
+  const publicOrigin = process.env.PUBLIC_CODEGEN_ORIGIN;
+  const origin = new URL(publicOrigin || getCodegenOriginUrl());
+  let location = destination;
+  if (
+    shared &&
+    // loader-fetcher through 2.0.12 prepends its host to JSON redirects.
+    !jsonRedirect &&
+    cdn.origin !== origin.origin &&
+    // Light ops receives mini-cache's internal Host header.
+    (publicOrigin ||
+      [cdn.host, origin.host].includes(req.headers.host?.toLowerCase() ?? ""))
+  ) {
+    const warm =
+      !probe &&
+      (await hasRevisionLoaderBundle(
+        revisionBundleOptions(opts, loaderVersion, projectRevisions),
+      ));
+    location = new URL(destination, warm ? cdn : origin).href;
+  }
 
   res.setHeader(
     "Cache-Control",
-    isSharedCacheable(req)
-      ? "public, max-age=0, s-maxage=5"
-      : PRIVATE_CACHE_CONTROL,
+    !probe && shared ? "public, max-age=0, s-maxage=5" : PRIVATE_CACHE_CONTROL,
   );
   res.vary("x-plasmic-api-project-tokens");
-
-  // The SDK prepends its configured host to JSON redirect URLs.
-  if (projectIdsBranches.some(({ id }) => id === ANGULAR_POLYFILL_PROJECT_ID)) {
-    res.status(200).json({ redirectUrl: destination });
+  if (jsonRedirect) {
+    res.status(200).json({ redirectUrl: location });
     return;
   }
-
-  // No body: Media CDN doesn't cache a GET 302 from res.redirect, which has one.
-  res
-    .status(302)
-    .location(
-      makeRevisionRedirectLocation({
-        requestHost: req.headers.host,
-        path: destination,
-      }),
-    )
-    .end();
+  res.status(302).location(location).end();
 }
 
 export async function buildRevisionLoaderAssets(req: Request, res: Response) {
+  return serveRevision(req, res, false);
+}
+
+export function buildLoaderProbe(req: Request, res: Response) {
+  if (
+    getCodegenUrl() !== getCodegenOriginUrl() &&
+    req.headers.host !== new URL(getCodegenOriginUrl()).host
+  ) {
+    throw new NotFoundError();
+  }
+  return serveRevision(req, res, true);
+}
+
+async function serveRevision(req: Request, res: Response, fresh: boolean) {
   const mgr = userDbMgr(req);
-  const {
-    platform,
-    nextjsAppDir,
-    browserOnly,
-    projectIdSpecs,
-    i18nKeyScheme,
-    i18nTagPrefix,
-    skipHead,
-  } = getLoaderOptions(req);
+  const opts = getLoaderOptions(req);
+  const { platform, projectIdSpecs } = opts;
   const loaderVersion = getQueryLoaderVersion(req);
 
   const projectRevisions = projectIdSpecs.map(parseRevisionSpec);
@@ -662,33 +579,36 @@ export async function buildRevisionLoaderAssets(req: Request, res: Response) {
   });
   req.promLabels.projectId = projectIds.join(",");
 
-  const result = await genRevisionLoaderCodeBundle(mgr, req.workerpool, {
-    source: "live",
-    platform,
-    platformOptions: {
-      nextjs: {
-        appDir: nextjsAppDir,
-      },
-    },
-    projectRevisions: Object.fromEntries(
-      projectRevisions.map(({ projectId, revisionId }) => [
-        projectId,
-        revisionId,
-      ]),
-    ),
+  const bundleOpts = revisionBundleOptions(
+    opts,
     loaderVersion,
-    browserOnly,
-    i18nKeyScheme,
-    i18nTagPrefix,
-    skipHead,
-  });
+    projectRevisions,
+  );
+  const compute = () =>
+    genRevisionLoaderCodeBundle(mgr, req.workerpool, bundleOpts, fresh);
 
-  setAsCacheableResource(req, res);
+  let body: Buffer;
+  if (fresh) {
+    body = Buffer.from(JSON.stringify(await compute()));
+    res.setHeader("Cache-Control", PRIVATE_CACHE_CONTROL);
+  } else {
+    const { projectRevisions: projectRevs, ...options } = bundleOpts;
+    const { lane, key } = makePreviewBundleCacheKeys({ projectRevs, options });
+    const cached = await previewBundleCache.get({
+      lane,
+      key,
+      ttlMs: req.devflags.previewLoaderCacheTtlMs,
+      getTtlAfterBuild: async () =>
+        (await getDevFlagsMergedWithOverrides(mgr)).previewLoaderCacheTtlMs,
+      compute,
+    });
+    body = cached.body;
+    setAsCacheableResource(req, res);
+  }
   // nginx gzips the body as a stream with no Content-Length, which Media CDN
   // doesn't reliably cache. Media CDN only compresses bodies up to 1 MiB.
   res.vary("Accept-Encoding");
   res.type("json");
-  const body = Buffer.from(JSON.stringify(result));
   if (req.acceptsEncodings("gzip") === "gzip") {
     res.set("Content-Encoding", "gzip");
     res.send(await gzip(body));

@@ -2,6 +2,7 @@ import { logger, withSpan } from "@/wab/server/observability";
 import { ensure } from "@/wab/shared/common";
 import {
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -21,6 +22,26 @@ export const makeS3Client = memoize(() => {
       : undefined,
   });
 });
+
+export async function hasS3CacheEntry(opts: {
+  bucket: string;
+  key: string;
+  timeoutMs: number;
+}): Promise<boolean> {
+  const { bucket, key, timeoutMs } = opts;
+  if (shouldBypassS3()) {
+    return false;
+  }
+  try {
+    await makeS3Client().send(
+      new HeadObjectCommand({ Bucket: bucket, Key: key }),
+      { abortSignal: AbortSignal.timeout(timeoutMs) },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Reads a cache entry, returning null when it is absent (or unreadable for any

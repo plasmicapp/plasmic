@@ -1,12 +1,13 @@
 import type { DbMgr } from "@/wab/server/db/DbMgr";
 import {
+  LATEST_LOADER_VERSION,
+  LOADER_CODEGEN_OPTS_DEFAULTS,
   _testonly,
   extractBundleKeyProjectIds,
   genPublishedLoaderCodeBundle,
   genRevisionLoaderCodeBundle,
+  hasRevisionLoaderBundle,
   isChunkableBundleKey,
-  LATEST_LOADER_VERSION,
-  LOADER_CODEGEN_OPTS_DEFAULTS,
 } from "@/wab/server/loader/gen-code-bundle";
 import {
   mkRevisionToSync,
@@ -58,6 +59,7 @@ const s3 = vi.hoisted(() => {
 
 vi.mock("@aws-sdk/client-s3", () => ({
   S3Client: s3.S3Client,
+  HeadObjectCommand: s3.GetObjectCommand,
   GetObjectCommand: s3.GetObjectCommand,
   PutObjectCommand: s3.PutObjectCommand,
 }));
@@ -173,9 +175,7 @@ describe("genPublishedLoaderCodeBundle", () => {
     });
 
     vi.mocked(resolveProjectDeps).mockResolvedValue({});
-    dbMgr = {
-      listBranchesForProject: vi.fn().mockResolvedValue([]),
-    } as unknown as DbMgr;
+    dbMgr = {} as DbMgr;
     pool = {
       exec: vi.fn(async (method: string) =>
         method === "codegen"
@@ -210,7 +210,6 @@ describe("genPublishedLoaderCodeBundle", () => {
       resolveProjectDeps,
       ensureDevFlags,
       pool.exec,
-      dbMgr.listBranchesForProject,
       s3.getObject,
     ]) {
       vi.mocked(mock).mockClear();
@@ -225,7 +224,6 @@ describe("genPublishedLoaderCodeBundle", () => {
     expect(resolveProjectDeps).not.toHaveBeenCalled();
     expect(ensureDevFlags).not.toHaveBeenCalled();
     expect(pool.exec).not.toHaveBeenCalled();
-    expect(dbMgr.listBranchesForProject).not.toHaveBeenCalled();
     // The fast path still has to account for the hit it just served.
     expect(inc).toHaveBeenCalledExactlyOnceWith({
       result: "hit",
@@ -302,6 +300,32 @@ describe("revision cache keys", () => {
       "bundle/cb=23/mode=development/loaderVersion=10/ps=p1@rev:rev1,p2@rev:rev2/platform=react/browserOnly=false/opts=",
     );
     expect(extractBundleKeyProjectIds(bundleKey)).toEqual(["p1", "p2"]);
+  });
+
+  it("bounds the storage key for large project sets and distinguishes revisions", () => {
+    const projects = Array.from(
+      { length: 14 },
+      (_, i) =>
+        [
+          String(i).padStart(22, "p"),
+          mkRevisionToSync("a".repeat(36)),
+        ] as const,
+    );
+    const key = (entries: typeof projects) =>
+      _testonly.makeBundleBucketPath({
+        projectVersions: Object.fromEntries(entries),
+        platform: "react",
+        loaderVersion: 10,
+        browserOnly: false,
+        mode: "development",
+        exportOpts,
+      });
+    const result = key(projects);
+    expect(Buffer.byteLength(result)).toBeLessThanOrEqual(1024);
+    expect(isChunkableBundleKey(result)).toBe(false);
+    expect(key([...projects].reverse())).toBe(result);
+    projects[0] = [projects[0][0], mkRevisionToSync("b".repeat(36))];
+    expect(key(projects)).not.toBe(result);
   });
 
   it("serves /chunks only for production bundle keys", () => {
@@ -394,9 +418,7 @@ describe("genRevisionLoaderCodeBundle", () => {
     vi.mocked(resolveProjectDeps).mockResolvedValue({
       dep1: { version: "2.0.0", indirect: true },
     });
-    dbMgr = {
-      listBranchesForProject: vi.fn().mockResolvedValue([]),
-    } as unknown as DbMgr;
+    dbMgr = {} as DbMgr;
     pool = {
       exec: vi.fn(async (method: string) =>
         method === "codegen"
@@ -416,6 +438,7 @@ describe("genRevisionLoaderCodeBundle", () => {
 
     const result = await genRevisionLoaderCodeBundle(dbMgr, pool, CALL_OPTS);
 
+    expect(await hasRevisionLoaderBundle(CALL_OPTS)).toBe(true);
     expect(resolveProjectDeps).toHaveBeenCalledWith(dbMgr, {
       proj1: { revisionId: "rev1", indirect: false },
     });
@@ -467,7 +490,6 @@ describe("genRevisionLoaderCodeBundle", () => {
       source: "live",
       kind: "revision",
     });
-    expect(dbMgr.listBranchesForProject).not.toHaveBeenCalledWith("proj1");
   });
 
   it("serves a cached revision bundle without codegen", async () => {
@@ -486,6 +508,35 @@ describe("genRevisionLoaderCodeBundle", () => {
       source: "live",
       kind: "revision",
     });
+  });
+
+  it("can fall back from a timed-out CDN cache read without starting workers", async () => {
+    const timeout = Object.assign(new Error("storage timeout"), {
+      name: "TimeoutError",
+    });
+    s3.getObject.mockImplementation(() => async () => {
+      throw timeout;
+    });
+    expect(await hasRevisionLoaderBundle(CALL_OPTS)).toBe(false);
+    await expect(
+      genRevisionLoaderCodeBundle(dbMgr, pool, CALL_OPTS),
+    ).rejects.toBe(timeout);
+    expect(pool.exec).not.toHaveBeenCalled();
+  });
+
+  it("rebuilds probes through both workers even after a bundle is warm", async () => {
+    await genRevisionLoaderCodeBundle(dbMgr, pool, CALL_OPTS);
+    vi.mocked(pool.exec).mockClear();
+    s3.getObject.mockClear();
+    s3.putObject.mockClear();
+    await genRevisionLoaderCodeBundle(dbMgr, pool, CALL_OPTS, true);
+    expect(vi.mocked(pool.exec).mock.calls.map(([method]) => method)).toEqual([
+      "codegen",
+      "codegen",
+      "loader-assets",
+    ]);
+    expect(s3.getObject).not.toHaveBeenCalled();
+    expect(s3.putObject).not.toHaveBeenCalled();
   });
 
   it("caches each revision separately", async () => {

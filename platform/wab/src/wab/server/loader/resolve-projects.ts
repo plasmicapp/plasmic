@@ -41,16 +41,6 @@ export function isRevisionToSync(v: VersionToSync): v is RevisionToSync {
   return v.revisionId !== undefined;
 }
 
-export function isPinnedVersionToSync(
-  v: VersionToSync,
-  branches: { name: string }[],
-) {
-  return (
-    isRevisionToSync(v) ||
-    (v.version !== "latest" && !branches.some((b) => b.name === v.version))
-  );
-}
-
 const REVISION_SPEC_SEPARATOR = "@rev:";
 const REVISION_SPEC_PART_RE = /^[A-Za-z0-9_-]+$/;
 

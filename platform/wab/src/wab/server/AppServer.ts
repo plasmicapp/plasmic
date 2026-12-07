@@ -168,11 +168,12 @@ import {
 } from "@/wab/server/routes/hosts";
 import { uploadImage } from "@/wab/server/routes/image";
 import {
-  buildLatestLoaderAssets,
   buildLatestLoaderHtml,
   buildLatestLoaderReprV2,
   buildLatestLoaderReprV3,
   buildLatestRevisionLoaderRedirect,
+  buildLoaderProbe,
+  buildPreviewLoaderRedirect,
   buildPublishedLoaderAssets,
   buildPublishedLoaderHtml,
   buildPublishedLoaderReprV2,
@@ -1015,13 +1016,19 @@ export function addCodegenRoutes(app: express.Application) {
     "/api/v1/loader/code/preview",
     cors(),
     apiAuth,
-    withNext(buildLatestLoaderAssets),
+    withNext(buildPreviewLoaderRedirect),
   );
   app.get(
     "/api/v1/loader/code/revision/latest",
     cors(),
     apiAuth,
     withNext(buildLatestRevisionLoaderRedirect),
+  );
+  app.get(
+    "/api/v1/loader/code/probe",
+    cors(),
+    apiAuth,
+    withNext(buildLoaderProbe),
   );
   app.get(
     "/api/v1/loader/code/revision",
