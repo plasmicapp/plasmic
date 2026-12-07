@@ -1,6 +1,7 @@
 import { arrayReversed } from "@/wab/shared/collections";
 import { arrayEq, ensure } from "@/wab/shared/common";
 import { ModelChange } from "@/wab/shared/core/observable-model";
+import { isModelInst } from "@/wab/shared/model/model-meta";
 import { omit, range } from "lodash";
 
 /**
@@ -9,38 +10,53 @@ import { omit, range } from "lodash";
  * have changed since (e.g. by concurrent edits).
  */
 export function undoChanges(changes: ModelChange[]) {
-  for (const change of arrayReversed(
+  const reversedChange = arrayReversed(
     ensure(changes, "Expected a list of model changes to undo"),
-  )) {
+  );
+  for (const [changeIndex, change] of reversedChange.entries()) {
     const lastNode = change.changeNode;
     const { inst, field } = lastNode;
     if (change.type === "array-splice") {
       const arr: readonly unknown[] = inst[field];
-      if (
-        arrayEq(
-          arr.slice(change.index, change.index + change.added.length),
-          change.added,
-        )
-      ) {
-        inst[field] = [
-          ...arr.slice(0, change.index),
-          ...change.removed,
-          ...arr.slice(change.index + change.added.length),
-        ];
+      const end = change.index + change.added.length;
+      const before = arr.slice(0, change.index);
+      const spliced = arr.slice(change.index, end);
+      const after = arr.slice(end);
+
+      // Elements to be added by the undo. The important invariant is to ensure
+      // we don't add a duplicate inst element. This needs to consider server
+      // updates that may have mutated this array.
+      const toAdd = change.removed.filter(
+        (v) =>
+          // Always add non-insts, which can't trigger the invariant.
+          !isModelInst(v) ||
+          // Add insts that aren't in the array.
+          !arr.includes(v) ||
+          // Add insts that are in the array but would be removed by undoing
+          // this change or a later change to be undone.
+          change.added.includes(v) ||
+          reversedChange
+            .slice(changeIndex + 1)
+            .some(
+              (c) =>
+                c.type === "array-splice" &&
+                c.changeNode.inst === inst &&
+                c.changeNode.field === field &&
+                c.added.includes(v),
+            ),
+      );
+      if (arrayEq(spliced, change.added)) {
+        // Simple path if the spliced elements are exactly the added elements.
+        inst[field] = [...before, ...toAdd, ...after];
       } else {
-        // If the array has changed (e.g. by someone else) it can be tricky
-        // to undo the operation. We'll try to remove all elements that have
-        // been added previously by the change, and add the removed elements
-        // at the provided index.
+        // Complex path otherwise (e.g. server update).
+        // We'll try to remove all elements that have been added previously
+        // by the change, and add `toAdd` elements at the provided index.
         const kept = arr.filter(
-          (v) => !change.added.includes(v) && !change.removed.includes(v),
+          (v) => !change.added.includes(v) && !toAdd.includes(v),
         );
         const index = Math.min(change.index, kept.length);
-        inst[field] = [
-          ...kept.slice(0, index),
-          ...change.removed,
-          ...kept.slice(index),
-        ];
+        inst[field] = [...kept.slice(0, index), ...toAdd, ...kept.slice(index)];
       }
     } else if (change.type === "array-update") {
       const arr: readonly unknown[] = inst[field];
