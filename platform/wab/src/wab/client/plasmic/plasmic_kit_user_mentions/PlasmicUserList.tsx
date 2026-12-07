@@ -14,17 +14,50 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import UserListItem from "../../components/user-mentions/UserListItem"; // plasmic-import: w9CXWQAYB8kA/component
-import { _useStyleTokens } from "../plasmic_kit_user_mentions/PlasmicStyleTokensProvider"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/styleTokensProvider
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/projectModule
+import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
 
@@ -74,7 +107,7 @@ function PlasmicUserList__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -122,14 +155,14 @@ function PlasmicUserList__RenderFunc(props: {
             />
           </React.Fragment>
         ),
-        value: args.children,
+        value: args.children
       })}
     </div>
   ) as React.ReactElement | null;
 }
 
 const PlasmicDescendants = {
-  root: ["root"],
+  root: ["root"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -149,7 +182,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicUserList__VariantsArgs;
     args?: PlasmicUserList__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & Omit<PlasmicUserList__VariantsArgs, ReservedPropsType> & // Specify variants directly as props
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicUserList__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicUserList__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -174,7 +209,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicUserList__ArgProps,
-          internalVariantPropNames: PlasmicUserList__VariantProps,
+          internalVariantPropNames: PlasmicUserList__VariantProps
         }),
       [props, nodeName]
     );
@@ -182,7 +217,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -201,7 +236,7 @@ export const PlasmicUserList = Object.assign(
 
     // Metadata about props expected for PlasmicUserList
     internalVariantProps: PlasmicUserList__VariantProps,
-    internalArgProps: PlasmicUserList__ArgProps,
+    internalArgProps: PlasmicUserList__ArgProps
   }
 );
 

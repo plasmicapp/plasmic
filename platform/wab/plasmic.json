@@ -1870,6 +1870,32 @@
           "cssFilePath": "wab/client/plasmic/plasmic_kit_design_system/PlasmicTimeTooltip.module.css",
           "scheme": "blackbox",
           "componentType": "component"
+        },
+        {
+          "id": "wBfynO2i5lwW",
+          "name": "DotSeparatedSegment",
+          "type": "managed",
+          "projectId": "tXkSR39sgCDWSitZxC5xFV",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_design_system/PlasmicDotSeparatedSegment.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/DotSeparatedSegment.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_design_system/PlasmicDotSeparatedSegment.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "-DV3C0ReDXhi",
+          "name": "DotSeparatedList",
+          "type": "managed",
+          "projectId": "tXkSR39sgCDWSitZxC5xFV",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_design_system/PlasmicDotSeparatedList.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/DotSeparatedList.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_design_system/PlasmicDotSeparatedList.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
         }
       ],
       "icons": [
@@ -11279,6 +11305,6 @@
     "scheme": "theo",
     "tokensFilePath": "wab/styles/plasmic-tokens.theo.json"
   },
-  "cliVersion": "0.1.386",
-  "$schema": "https://unpkg.com/@plasmicapp/cli@0.1.386/dist/plasmic.schema.json"
+  "cliVersion": "0.1.389",
+  "$schema": "https://unpkg.com/@plasmicapp/cli@0.1.389/dist/plasmic.schema.json"
 }

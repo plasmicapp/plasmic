@@ -71,7 +71,7 @@ createPlasmicElementProxy;
 
 export type PlasmicPlexusButton__VariantMembers = {
   color: "neutral" | "muted" | "success" | "warning" | "errorDestructive";
-  type: "soft" | "bordered" | "clear";
+  type: "soft" | "bordered" | "clear" | "link";
   size: "extraSmall" | "small" | "large" | "extraLarge";
   iconStart: "iconStart";
   iconEnd: "iconEnd";
@@ -82,7 +82,7 @@ export type PlasmicPlexusButton__VariantsArgs = {
   color?: SingleChoiceArg<
     "neutral" | "muted" | "success" | "warning" | "errorDestructive"
   >;
-  type?: SingleChoiceArg<"soft" | "bordered" | "clear">;
+  type?: SingleChoiceArg<"soft" | "bordered" | "clear" | "link">;
   size?: SingleChoiceArg<"extraSmall" | "small" | "large" | "extraLarge">;
   iconStart?: SingleBooleanChoiceArg<"iconStart">;
   iconEnd?: SingleBooleanChoiceArg<"iconEnd">;
@@ -147,7 +147,7 @@ export interface DefaultPlexusButtonProps {
   color?: SingleChoiceArg<
     "neutral" | "muted" | "success" | "warning" | "errorDestructive"
   >;
-  type?: SingleChoiceArg<"soft" | "bordered" | "clear">;
+  type?: SingleChoiceArg<"soft" | "bordered" | "clear" | "link">;
   size?: SingleChoiceArg<"extraSmall" | "small" | "large" | "extraLarge">;
   iconStart?: SingleBooleanChoiceArg<"iconStart">;
   iconEnd?: SingleBooleanChoiceArg<"iconEnd">;
@@ -339,6 +339,7 @@ function PlasmicPlexusButton__RenderFunc(props: {
           [sty.roottype_clear_color_success]:
             hasVariant($state, "color", "success") &&
             hasVariant($state, "type", "clear"),
+          [sty.roottype_link]: hasVariant($state, "type", "link"),
           [sty.roottype_soft]: hasVariant($state, "type", "soft"),
           [sty.roottype_soft_color_errorDestructive]:
             hasVariant($state, "color", "errorDestructive") &&
@@ -523,6 +524,7 @@ function PlasmicPlexusButton__RenderFunc(props: {
             "type",
             "clear"
           ),
+          [sty.interactionEffecttype_link]: hasVariant($state, "type", "link"),
           [sty.interactionEffecttype_soft]: hasVariant($state, "type", "soft")
         })}
         style={
@@ -702,6 +704,11 @@ function PlasmicPlexusButton__RenderFunc(props: {
               [sty.slotTargetStarttype_bordered_color_success]:
                 hasVariant($state, "color", "success") &&
                 hasVariant($state, "type", "bordered"),
+              [sty.slotTargetStarttype_clear]: hasVariant(
+                $state,
+                "type",
+                "clear"
+              ),
               [sty.slotTargetStarttype_clear_color_errorDestructive]:
                 hasVariant($state, "color", "errorDestructive") &&
                 hasVariant($state, "type", "clear"),
@@ -714,6 +721,11 @@ function PlasmicPlexusButton__RenderFunc(props: {
               [sty.slotTargetStarttype_clear_color_success]:
                 hasVariant($state, "color", "success") &&
                 hasVariant($state, "type", "clear"),
+              [sty.slotTargetStarttype_link]: hasVariant(
+                $state,
+                "type",
+                "link"
+              ),
               [sty.slotTargetStarttype_soft]: hasVariant(
                 $state,
                 "type",
@@ -840,6 +852,7 @@ function PlasmicPlexusButton__RenderFunc(props: {
             [sty.slotTargetLabeltype_clear_color_success]:
               hasVariant($state, "color", "success") &&
               hasVariant($state, "type", "clear"),
+            [sty.slotTargetLabeltype_link]: hasVariant($state, "type", "link"),
             [sty.slotTargetLabeltype_soft]: hasVariant($state, "type", "soft"),
             [sty.slotTargetLabeltype_soft_color_errorDestructive]:
               hasVariant($state, "color", "errorDestructive") &&
@@ -882,7 +895,12 @@ function PlasmicPlexusButton__RenderFunc(props: {
             ),
             [sty.freeBoxtype_clear_color_neutral__w5P1Tr7V1GQVhYc]:
               hasVariant($state, "color", "neutral") &&
-              hasVariant($state, "type", "clear")
+              hasVariant($state, "type", "clear"),
+            [sty.freeBoxtype_link__w5P1TyBsxz]: hasVariant(
+              $state,
+              "type",
+              "link"
+            )
           })}
         >
           {renderPlasmicSlot({
@@ -973,6 +991,11 @@ function PlasmicPlexusButton__RenderFunc(props: {
               [sty.slotTargetEndtype_bordered_color_success]:
                 hasVariant($state, "color", "success") &&
                 hasVariant($state, "type", "bordered"),
+              [sty.slotTargetEndtype_clear]: hasVariant(
+                $state,
+                "type",
+                "clear"
+              ),
               [sty.slotTargetEndtype_clear_color_errorDestructive]:
                 hasVariant($state, "color", "errorDestructive") &&
                 hasVariant($state, "type", "clear"),
@@ -985,6 +1008,7 @@ function PlasmicPlexusButton__RenderFunc(props: {
               [sty.slotTargetEndtype_clear_color_success]:
                 hasVariant($state, "color", "success") &&
                 hasVariant($state, "type", "clear"),
+              [sty.slotTargetEndtype_link]: hasVariant($state, "type", "link"),
               [sty.slotTargetEndtype_soft]: hasVariant($state, "type", "soft"),
               [sty.slotTargetEndtype_soft_color_errorDestructive]:
                 hasVariant($state, "color", "errorDestructive") &&

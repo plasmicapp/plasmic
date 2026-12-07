@@ -1,0 +1,31 @@
+.root {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: baseline;
+  min-width: 0px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.separator {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--token-RTPypKCJE4bm);
+  white-space: pre;
+  text-align: center;
+  width: 14px;
+  flex-shrink: 0;
+}
+.label {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--token-RTPypKCJE4bm);
+  white-space: pre;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+.labelisCode {
+  font-family: "IBM Plex Mono";
+}

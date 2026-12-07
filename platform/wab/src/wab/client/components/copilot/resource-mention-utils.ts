@@ -5,11 +5,15 @@ import {
   makeVariantComboName,
   mentionableCombinations,
 } from "@/wab/client/studio-ctx/ui/studio-ui-resources";
-import { MIXIN_LOWER } from "@/wab/shared/Labels";
+import { displayTokenValue } from "@/wab/client/components/sidebar-tabs/DataBinding/data-token-suggestions";
+import { dataTypes, getDataTokenType } from "@/wab/commons/DataToken";
+import { resolveToken } from "@/wab/commons/StyleToken";
+import { MIXIN_CAP } from "@/wab/shared/Labels";
 import {
   getBaseVariant,
   getVariantGroupName,
   isPrivateStyleVariant,
+  isScreenVariant,
   isScreenVariantGroup,
   isStandaloneVariant,
   isStandaloneVariantGroup,
@@ -23,8 +27,12 @@ import {
   isPageComponent,
   isPlasmicComponent,
 } from "@/wab/shared/core/components";
-import { isIcon } from "@/wab/shared/core/image-assets";
+import { ImageAssetType } from "@/wab/shared/core/image-asset-type";
 import { walkDependencyTree } from "@/wab/shared/core/project-deps";
+import {
+  siteFinalStyleTokensAllDeps,
+  siteFinalStyleTokensAllDepsDict,
+} from "@/wab/shared/core/site-style-tokens";
 import { isHostLessPackage } from "@/wab/shared/core/sites";
 import { getStateDisplayName } from "@/wab/shared/core/states";
 import { getSelectableThemesWithLegacyActive } from "@/wab/shared/core/theme-styles";
@@ -50,7 +58,8 @@ import {
   isKnownPropParam,
 } from "@/wab/shared/model/classes";
 import { naturalSortByName } from "@/wab/shared/sort";
-import { partition } from "lodash";
+import { Chroma } from "@/wab/shared/utils/color-utils";
+import { lowerCase, partition } from "lodash";
 
 type BaseMentionableResource = {
   uuid: string;
@@ -59,11 +68,20 @@ type BaseMentionableResource = {
   detail?: string;
   /** Display name of the imported project this came from; unset for local ones. */
   fromProject?: string;
+  preview?: string;
+  swatch?: string;
+  thumbnail?: string;
+  keywords?: string[];
 };
 
 type ComponentMentionableResource = BaseMentionableResource & {
   tag: "Component";
   isPage: boolean;
+};
+
+type ImageAssetMentionableResource = BaseMentionableResource & {
+  tag: "ImageAsset";
+  isIcon: boolean;
 };
 
 export type TplMentionableResource = BaseMentionableResource & {
@@ -75,8 +93,9 @@ export type TplMentionableResource = BaseMentionableResource & {
 
 export type MentionableResource =
   | ComponentMentionableResource
+  | ImageAssetMentionableResource
   | (BaseMentionableResource & {
-      tag: Exclude<SiteScopedMentionTag, "Component">;
+      tag: Exclude<SiteScopedMentionTag, "Component" | "ImageAsset">;
     })
   | TplMentionableResource
   | (BaseMentionableResource & {
@@ -112,20 +131,30 @@ export function mkMentionableResources({
   }
   // Local resources come first: on a tie they should outrank an imported
   // project's resources
-  searchable.push(...mkSiteScopedResources(site));
+  searchable.push(...mkOwnSiteResources(site));
   // Direct deps only, matching what the `read` copilot tool can fetch.
   for (const dep of walkDependencyTree(site, "direct")) {
-    searchable.push(...mkSiteScopedResources(dep.site, getDepName(dep)));
+    searchable.push(...mkDepSiteResources(site, dep, getDepName(dep)));
   }
-  const activeThemeUuid = site.activeTheme?.defaultStyle.uuid;
   return {
     selection: mkCanvasSelectionResources(focusedComponent, selectedTpls),
-    searchable: searchable.map((resource) =>
-      resource.tag === "Theme" && resource.uuid === activeThemeUuid
-        ? { ...resource, detail: "active" }
-        : resource,
-    ),
+    searchable,
   };
+}
+
+function getStyleTokenPreview(
+  site: Site,
+  uuid: string,
+): Pick<BaseMentionableResource, "preview" | "swatch"> {
+  const token = siteFinalStyleTokensAllDepsDict(site)[uuid];
+  if (!token) {
+    return {};
+  }
+  const { value } = resolveToken(siteFinalStyleTokensAllDeps(site), token);
+  if (token.type === "Color" && Chroma.valid(value)) {
+    return { swatch: value };
+  }
+  return value ? { preview: value } : {};
 }
 
 function mkComponentScopedResources(
@@ -232,11 +261,22 @@ function mkComponentScopedResources(
   return resources;
 }
 
-const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
-  site: Site,
+const mkOwnSiteResources = maybeComputedFn((rootSite: Site) =>
+  mkSiteScopedResources(rootSite),
+);
+
+const mkDepSiteResources = maybeComputedFn(
+  (rootSite: Site, dep: ProjectDependency, depName: string) =>
+    mkSiteScopedResources(rootSite, dep, depName),
+);
+
+function mkSiteScopedResources(
+  rootSite: Site,
+  dep?: ProjectDependency,
   fromProject?: string,
 ): ReadonlyArray<MentionableResource> {
-  const isImported = fromProject !== undefined;
+  const site = dep?.site ?? rootSite;
+  const isImported = dep !== undefined;
   const resources: MentionableResource[] = [];
 
   // Code components and arena frames aren't things a user would refer to by
@@ -261,6 +301,8 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
         isPage: true,
         uuid: page.uuid,
         name: page.name,
+        preview: page.pageMeta?.path,
+        keywords: [page.pageMeta?.path].filter(isNonNil),
       });
     }
   }
@@ -274,6 +316,8 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
       tag: "StyleToken",
       uuid: token.uuid,
       name: token.name,
+      ...getStyleTokenPreview(rootSite, token.uuid),
+      keywords: [lowerCase(token.type)],
       fromProject,
     });
   }
@@ -283,6 +327,13 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
       tag: "DataToken",
       uuid: token.uuid,
       name: token.name,
+      ...(getDataTokenType(token.value) === "code"
+        ? { detail: dataTypes.code.label }
+        : {
+            preview:
+              displayTokenValue(token.value).replace(/\r?\n/g, " ") ||
+              undefined,
+          }),
       fromProject,
     });
   }
@@ -293,7 +344,8 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
       tag: "ImageAsset",
       uuid: asset.uuid,
       name: asset.name,
-      detail: isIcon(asset) ? "icon" : undefined,
+      isIcon: asset.type === ImageAssetType.Icon,
+      thumbnail: asset.dataUri ?? undefined,
       fromProject,
     });
   }
@@ -319,6 +371,10 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
       tag: "Theme",
       uuid: theme.defaultStyle.uuid,
       name: isImported ? "Theme" : "This project's theme",
+      ...(theme.defaultStyle.uuid ===
+        rootSite.activeTheme?.defaultStyle.uuid && {
+        detail: "active",
+      }),
       fromProject,
     });
   }
@@ -334,6 +390,7 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
     tag: "GlobalVariantGroup" as const,
     uuid: group.uuid,
     name: group.param.variable.name,
+    ...(isScreenVariantGroup(group) && { keywords: ["breakpoint"] }),
     fromProject,
   }));
   resources.push(...naturalSortByName(groups));
@@ -345,6 +402,7 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
       uuid: variant.uuid,
       name: variant.name,
       detail: getVariantGroupName(variant),
+      ...(isScreenVariant(variant) && { keywords: ["breakpoint"] }),
       fromProject,
     });
   }
@@ -359,7 +417,7 @@ const mkSiteScopedResources = maybeComputedFn(function mkSiteScopedResources(
   }
 
   return resources;
-});
+}
 
 /**
  * The user's current canvas selection as mentionable resources.
@@ -401,47 +459,60 @@ export function getResourceMatchScore(
       resource.name,
       resource.detail,
       ...mentionSearchKeywords(resource),
+      ...(resource.keywords ?? []),
       resource.fromProject,
     ].filter(isNonNil),
     query,
   );
 }
 
+export function getResourceTypeLabel(resource: MentionableResource): string {
+  return getResourceTypeNames(resource).label;
+}
+
 function mentionSearchKeywords(resource: MentionableResource): string[] {
+  const { label, aliases = [] } = getResourceTypeNames(resource);
+  return [label.toLowerCase(), ...aliases];
+}
+
+function getResourceTypeNames(resource: MentionableResource): {
+  label: string;
+  aliases?: string[];
+} {
   switch (resource.tag) {
     case "Component":
-      return [resource.isPage ? "page" : "component"];
+      return { label: resource.isPage ? "Page" : "Component" };
     case "StyleToken":
-      return ["token"];
+      return { label: "Token" };
     case "DataToken":
-      return ["data token", "token"];
+      return { label: "Data token", aliases: ["token"] };
     case "ImageAsset":
-      return ["image", "icon"];
+      return { label: resource.isIcon ? "Icon" : "Image" };
     case "Mixin":
-      return ["mixin", MIXIN_LOWER];
+      return { label: MIXIN_CAP, aliases: ["mixin"] };
     case "Theme":
-      return ["theme", "default styles"];
+      return { label: "Theme", aliases: ["default styles"] };
     case "AnimationSequence":
-      return ["animation"];
+      return { label: "Animation" };
     case "Variant":
-      return ["variant"];
+      return { label: "Variant" };
     case "GlobalVariant":
-      return ["global variant", "variant"];
+      return { label: "Global variant", aliases: ["variant"] };
     case "ComponentVariantGroup":
-      return ["variant group"];
+      return { label: "Variant group" };
     case "GlobalVariantGroup":
-      return ["global variant group", "variant group"];
+      return { label: "Global variant group", aliases: ["variant group"] };
     case "Combination":
-      return ["combination", "variant"];
+      return { label: "Combination", aliases: ["variant"] };
     case "PropParam":
-      return ["prop"];
+      return { label: "Prop" };
     case "StateParam":
-      return ["state", "variable"];
+      return { label: "State", aliases: ["variable"] };
     case "ComponentServerQuery":
     case "ComponentDataQuery":
-      return ["data query"];
+      return { label: "Query", aliases: ["data query"] };
     case "Tpl":
-      return ["element"];
+      return { label: "Element" };
   }
 }
 

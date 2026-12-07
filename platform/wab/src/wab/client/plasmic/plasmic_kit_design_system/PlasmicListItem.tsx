@@ -87,6 +87,7 @@ export type PlasmicListItem__VariantMembers = {
   hasRightContents: "hasRightContents";
   isHighlighted: "isHighlighted";
   removeAdditionalRowLeftPadding: "removeAdditionalRowLeftPadding";
+  compact: "compact";
 };
 export type PlasmicListItem__VariantsArgs = {
   isSelected?: SingleBooleanChoiceArg<"isSelected">;
@@ -103,6 +104,7 @@ export type PlasmicListItem__VariantsArgs = {
   hasRightContents?: SingleBooleanChoiceArg<"hasRightContents">;
   isHighlighted?: SingleBooleanChoiceArg<"isHighlighted">;
   removeAdditionalRowLeftPadding?: SingleBooleanChoiceArg<"removeAdditionalRowLeftPadding">;
+  compact?: SingleBooleanChoiceArg<"compact">;
 };
 type VariantPropType = keyof PlasmicListItem__VariantsArgs;
 export const PlasmicListItem__VariantProps = new Array<VariantPropType>(
@@ -119,25 +121,26 @@ export const PlasmicListItem__VariantProps = new Array<VariantPropType>(
   "alwaysShowDragHandle",
   "hasRightContents",
   "isHighlighted",
-  "removeAdditionalRowLeftPadding"
+  "removeAdditionalRowLeftPadding",
+  "compact"
 );
 
 export type PlasmicListItem__ArgsType = {
   icon?: React.ReactNode;
   children?: React.ReactNode;
   rightContent?: React.ReactNode;
+  additional?: React.ReactNode;
   addendum?: React.ReactNode;
   actions?: React.ReactNode;
-  additional?: React.ReactNode;
 };
 type ArgPropType = keyof PlasmicListItem__ArgsType;
 export const PlasmicListItem__ArgProps = new Array<ArgPropType>(
   "icon",
   "children",
   "rightContent",
+  "additional",
   "addendum",
-  "actions",
-  "additional"
+  "actions"
 );
 
 export type PlasmicListItem__OverridesType = {
@@ -146,22 +149,23 @@ export type PlasmicListItem__OverridesType = {
   dragHandle?: Flex__<"div">;
   svg?: Flex__<"svg">;
   iconContainer?: Flex__<"div">;
+  textColumn?: Flex__<"div">;
   labelContainer?: Flex__<"div">;
   leftContent?: Flex__<"div">;
   rightContentContainer?: Flex__<"div">;
+  additional?: Flex__<"div">;
   addendumContainer?: Flex__<"div">;
   actionsContainer?: Flex__<"div">;
   menuButton?: Flex__<typeof MenuButton>;
-  additional?: Flex__<"div">;
 };
 
 export interface DefaultListItemProps {
   icon?: React.ReactNode;
   children?: React.ReactNode;
   rightContent?: React.ReactNode;
+  additional?: React.ReactNode;
   addendum?: React.ReactNode;
   actions?: React.ReactNode;
-  additional?: React.ReactNode;
   isSelected?: SingleBooleanChoiceArg<"isSelected">;
   isFocused?: SingleBooleanChoiceArg<"isFocused">;
   showActions?: SingleBooleanChoiceArg<"showActions">;
@@ -176,6 +180,7 @@ export interface DefaultListItemProps {
   hasRightContents?: SingleBooleanChoiceArg<"hasRightContents">;
   isHighlighted?: SingleBooleanChoiceArg<"isHighlighted">;
   removeAdditionalRowLeftPadding?: SingleBooleanChoiceArg<"removeAdditionalRowLeftPadding">;
+  compact?: SingleBooleanChoiceArg<"compact">;
   className?: string;
 }
 
@@ -300,6 +305,12 @@ function PlasmicListItem__RenderFunc(props: {
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
           $props.removeAdditionalRowLeftPadding
+      },
+      {
+        path: "compact",
+        type: "private",
+        variableType: "variant",
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.compact
       }
     ],
     [$props, $ctx, $refs]
@@ -423,6 +434,7 @@ function PlasmicListItem__RenderFunc(props: {
             "alwaysShowDragHandle"
           ),
           [sty.maincolor_variant]: hasVariant($state, "color", "variant"),
+          [sty.maincompact]: hasVariant($state, "compact", "compact"),
           [sty.mainhasMenu]: hasVariant($state, "hasMenu", "hasMenu"),
           [sty.mainhasRightContents]: hasVariant(
             $state,
@@ -604,254 +616,324 @@ function PlasmicListItem__RenderFunc(props: {
           </div>
         ) : null}
         <div
-          data-plasmic-name={"labelContainer"}
-          data-plasmic-override={overrides.labelContainer}
-          className={classNames("all", sty.labelContainer, {
-            [sty.labelContainercolor_variant]: hasVariant(
-              $state,
-              "color",
-              "variant"
-            ),
-            [sty.labelContainerhasMenu]: hasVariant(
-              $state,
-              "hasMenu",
-              "hasMenu"
-            ),
-            [sty.labelContainerhasRightContents]: hasVariant(
-              $state,
-              "hasRightContents",
-              "hasRightContents"
-            ),
-            [sty.labelContainerhasRightContents_color_variant]:
-              hasVariant($state, "color", "variant") &&
-              hasVariant($state, "hasRightContents", "hasRightContents"),
-            [sty.labelContainerhasRightContents_isSelected_color_variant]:
-              hasVariant($state, "color", "variant") &&
-              hasVariant($state, "isSelected", "isSelected") &&
-              hasVariant($state, "hasRightContents", "hasRightContents"),
-            [sty.labelContainerhideIcon]: hasVariant(
-              $state,
-              "hideIcon",
-              "hideIcon"
-            ),
-            [sty.labelContainerisFocused]: hasVariant(
-              $state,
-              "isFocused",
-              "isFocused"
-            ),
-            [sty.labelContainerisFocused_hasMenu]:
-              hasVariant($state, "isFocused", "isFocused") &&
-              hasVariant($state, "hasMenu", "hasMenu"),
-            [sty.labelContainerisSelected]: hasVariant(
-              $state,
-              "isSelected",
-              "isSelected"
-            ),
-            [sty.labelContainerisSelected_color_variant]:
-              hasVariant($state, "color", "variant") &&
-              hasVariant($state, "isSelected", "isSelected"),
-            [sty.labelContainershowActions]: hasVariant(
-              $state,
-              "showActions",
-              "showActions"
-            ),
-            [sty.labelContainershowAddendums]: hasVariant(
-              $state,
-              "showAddendums",
-              "showAddendums"
-            ),
-            [sty.labelContainershowAddendums_color_variant]:
-              hasVariant($state, "color", "variant") &&
-              hasVariant($state, "showAddendums", "showAddendums")
-          })}
+          data-plasmic-name={"textColumn"}
+          data-plasmic-override={overrides.textColumn}
+          className={classNames("all", sty.textColumn)}
         >
           <div
-            data-plasmic-name={"leftContent"}
-            data-plasmic-override={overrides.leftContent}
-            className={classNames("all", sty.leftContent, {
-              [sty.leftContentalwaysShowDragHandle]: hasVariant(
-                $state,
-                "alwaysShowDragHandle",
-                "alwaysShowDragHandle"
-              ),
-              [sty.leftContentcolor_variant]: hasVariant(
+            data-plasmic-name={"labelContainer"}
+            data-plasmic-override={overrides.labelContainer}
+            className={classNames("all", sty.labelContainer, {
+              [sty.labelContainercolor_variant]: hasVariant(
                 $state,
                 "color",
                 "variant"
               ),
-              [sty.leftContenthasMenu]: hasVariant(
+              [sty.labelContainerhasMenu]: hasVariant(
                 $state,
                 "hasMenu",
                 "hasMenu"
               ),
-              [sty.leftContenthasRightContents]: hasVariant(
+              [sty.labelContainerhasRightContents]: hasVariant(
                 $state,
                 "hasRightContents",
                 "hasRightContents"
               ),
-              [sty.leftContentisSelected]: hasVariant(
+              [sty.labelContainerhasRightContents_color_variant]:
+                hasVariant($state, "color", "variant") &&
+                hasVariant($state, "hasRightContents", "hasRightContents"),
+              [sty.labelContainerhasRightContents_isSelected_color_variant]:
+                hasVariant($state, "color", "variant") &&
+                hasVariant($state, "isSelected", "isSelected") &&
+                hasVariant($state, "hasRightContents", "hasRightContents"),
+              [sty.labelContainerhideIcon]: hasVariant(
+                $state,
+                "hideIcon",
+                "hideIcon"
+              ),
+              [sty.labelContainerisFocused]: hasVariant(
+                $state,
+                "isFocused",
+                "isFocused"
+              ),
+              [sty.labelContainerisFocused_hasMenu]:
+                hasVariant($state, "isFocused", "isFocused") &&
+                hasVariant($state, "hasMenu", "hasMenu"),
+              [sty.labelContainerisSelected]: hasVariant(
                 $state,
                 "isSelected",
                 "isSelected"
               ),
-              [sty.leftContentshowActions]: hasVariant(
+              [sty.labelContainerisSelected_color_variant]:
+                hasVariant($state, "color", "variant") &&
+                hasVariant($state, "isSelected", "isSelected"),
+              [sty.labelContainershowActions]: hasVariant(
                 $state,
                 "showActions",
                 "showActions"
               ),
-              [sty.leftContentshowAddendums]: hasVariant(
+              [sty.labelContainershowAddendums]: hasVariant(
                 $state,
                 "showAddendums",
                 "showAddendums"
-              )
+              ),
+              [sty.labelContainershowAddendums_color_variant]:
+                hasVariant($state, "color", "variant") &&
+                hasVariant($state, "showAddendums", "showAddendums")
             })}
           >
-            {renderPlasmicSlot({
-              defaultContents: "Item name is pretty long",
-              value: args.children,
-              className: classNames(sty.slotTargetChildren, {
-                [sty.slotTargetChildrencolor_variant]: hasVariant(
-                  $state,
-                  "color",
-                  "variant"
-                ),
-                [sty.slotTargetChildrencolor_variant_hasMenu]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "hasMenu", "hasMenu"),
-                [sty.slotTargetChildrenhasMenu]: hasVariant(
-                  $state,
-                  "hasMenu",
-                  "hasMenu"
-                ),
-                [sty.slotTargetChildrenhasRightContents]: hasVariant(
-                  $state,
-                  "hasRightContents",
-                  "hasRightContents"
-                ),
-                [sty.slotTargetChildrenhasRightContents_isSelected_color_variant]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "isSelected", "isSelected") &&
-                  hasVariant($state, "hasRightContents", "hasRightContents"),
-                [sty.slotTargetChildrenhideIcon_color_variant]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "hideIcon", "hideIcon"),
-                [sty.slotTargetChildrenisFocused]: hasVariant(
-                  $state,
-                  "isFocused",
-                  "isFocused"
-                ),
-                [sty.slotTargetChildrenisSelected]: hasVariant(
-                  $state,
-                  "isSelected",
-                  "isSelected"
-                ),
-                [sty.slotTargetChildrenisSelected_color_variant]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "isSelected", "isSelected"),
-                [sty.slotTargetChildrenshowActions]: hasVariant(
-                  $state,
-                  "showActions",
-                  "showActions"
-                ),
-                [sty.slotTargetChildrenshowActions_color_variant]:
-                  hasVariant($state, "showActions", "showActions") &&
-                  hasVariant($state, "color", "variant"),
-                [sty.slotTargetChildrenshowActions_isSelected_color_variant]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "isSelected", "isSelected") &&
-                  hasVariant($state, "showActions", "showActions"),
-                [sty.slotTargetChildrenshowAddendums]: hasVariant(
-                  $state,
-                  "showAddendums",
-                  "showAddendums"
-                ),
-                [sty.slotTargetChildrenshowAddendums_color_variant]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "showAddendums", "showAddendums"),
-                [sty.slotTargetChildrenshowAdditionalRow]: hasVariant(
-                  $state,
-                  "showAdditionalRow",
-                  "showAdditionalRow"
-                ),
-                [sty.slotTargetChildrenshowAdditionalRow_color_variant]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant($state, "showAdditionalRow", "showAdditionalRow"),
-                [sty.slotTargetChildrenshowAdditionalRow_color_variant_hasMenu]:
-                  hasVariant($state, "color", "variant") &&
-                  hasVariant(
-                    $state,
-                    "showAdditionalRow",
-                    "showAdditionalRow"
-                  ) &&
-                  hasVariant($state, "hasMenu", "hasMenu")
-              })
-            })}
-          </div>
-          {(
-            hasVariant($state, "hasRightContents", "hasRightContents") &&
-            triggers.hover_root
-              ? true
-              : hasVariant($state, "hasRightContents", "hasRightContents")
-                ? true
-                : false
-          ) ? (
             <div
-              data-plasmic-name={"rightContentContainer"}
-              data-plasmic-override={overrides.rightContentContainer}
-              className={classNames("all", sty.rightContentContainer, {
-                [sty.rightContentContaineralwaysShowDragHandle]: hasVariant(
+              data-plasmic-name={"leftContent"}
+              data-plasmic-override={overrides.leftContent}
+              className={classNames("all", sty.leftContent, {
+                [sty.leftContentalwaysShowDragHandle]: hasVariant(
                   $state,
                   "alwaysShowDragHandle",
                   "alwaysShowDragHandle"
                 ),
-                [sty.rightContentContainerhasRightContents]: hasVariant(
+                [sty.leftContentcolor_variant]: hasVariant(
+                  $state,
+                  "color",
+                  "variant"
+                ),
+                [sty.leftContenthasMenu]: hasVariant(
+                  $state,
+                  "hasMenu",
+                  "hasMenu"
+                ),
+                [sty.leftContenthasRightContents]: hasVariant(
                   $state,
                   "hasRightContents",
                   "hasRightContents"
+                ),
+                [sty.leftContentisSelected]: hasVariant(
+                  $state,
+                  "isSelected",
+                  "isSelected"
+                ),
+                [sty.leftContentshowActions]: hasVariant(
+                  $state,
+                  "showActions",
+                  "showActions"
+                ),
+                [sty.leftContentshowAddendums]: hasVariant(
+                  $state,
+                  "showAddendums",
+                  "showAddendums"
                 )
               })}
             >
               {renderPlasmicSlot({
-                defaultContents: "longer/path/to/code.tsx",
-                value: args.rightContent,
-                className: classNames(sty.slotTargetRightContent, {
-                  [sty.slotTargetRightContenthasMenu]: hasVariant(
+                defaultContents: "Item name is pretty long",
+                value: args.children,
+                className: classNames(sty.slotTargetChildren, {
+                  [sty.slotTargetChildrencolor_variant]: hasVariant(
+                    $state,
+                    "color",
+                    "variant"
+                  ),
+                  [sty.slotTargetChildrencolor_variant_hasMenu]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant($state, "hasMenu", "hasMenu"),
+                  [sty.slotTargetChildrenhasMenu]: hasVariant(
                     $state,
                     "hasMenu",
                     "hasMenu"
                   ),
-                  [sty.slotTargetRightContenthasRightContents]: hasVariant(
+                  [sty.slotTargetChildrenhasRightContents]: hasVariant(
                     $state,
                     "hasRightContents",
                     "hasRightContents"
                   ),
-                  [sty.slotTargetRightContenthasRightContents_isSelected]:
-                    hasVariant(
-                      $state,
-                      "hasRightContents",
-                      "hasRightContents"
-                    ) && hasVariant($state, "isSelected", "isSelected"),
-                  [sty.slotTargetRightContenthasRightContents_isSelected_color_variant]:
+                  [sty.slotTargetChildrenhasRightContents_isSelected_color_variant]:
                     hasVariant($state, "color", "variant") &&
                     hasVariant($state, "isSelected", "isSelected") &&
                     hasVariant($state, "hasRightContents", "hasRightContents"),
-                  [sty.slotTargetRightContenthasRightContents_showActions]:
-                    hasVariant(
-                      $state,
-                      "hasRightContents",
-                      "hasRightContents"
-                    ) && hasVariant($state, "showActions", "showActions"),
-                  [sty.slotTargetRightContenthideIcon]: hasVariant(
+                  [sty.slotTargetChildrenhideIcon_color_variant]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant($state, "hideIcon", "hideIcon"),
+                  [sty.slotTargetChildrenisFocused]: hasVariant(
                     $state,
-                    "hideIcon",
-                    "hideIcon"
+                    "isFocused",
+                    "isFocused"
                   ),
-                  [sty.slotTargetRightContentshowActions]: hasVariant(
+                  [sty.slotTargetChildrenisSelected]: hasVariant(
+                    $state,
+                    "isSelected",
+                    "isSelected"
+                  ),
+                  [sty.slotTargetChildrenisSelected_color_variant]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant($state, "isSelected", "isSelected"),
+                  [sty.slotTargetChildrenshowActions]: hasVariant(
                     $state,
                     "showActions",
                     "showActions"
-                  )
+                  ),
+                  [sty.slotTargetChildrenshowActions_color_variant]:
+                    hasVariant($state, "showActions", "showActions") &&
+                    hasVariant($state, "color", "variant"),
+                  [sty.slotTargetChildrenshowActions_isSelected_color_variant]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant($state, "isSelected", "isSelected") &&
+                    hasVariant($state, "showActions", "showActions"),
+                  [sty.slotTargetChildrenshowAddendums]: hasVariant(
+                    $state,
+                    "showAddendums",
+                    "showAddendums"
+                  ),
+                  [sty.slotTargetChildrenshowAddendums_color_variant]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant($state, "showAddendums", "showAddendums"),
+                  [sty.slotTargetChildrenshowAdditionalRow]: hasVariant(
+                    $state,
+                    "showAdditionalRow",
+                    "showAdditionalRow"
+                  ),
+                  [sty.slotTargetChildrenshowAdditionalRow_color_variant]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant(
+                      $state,
+                      "showAdditionalRow",
+                      "showAdditionalRow"
+                    ),
+                  [sty.slotTargetChildrenshowAdditionalRow_color_variant_hasMenu]:
+                    hasVariant($state, "color", "variant") &&
+                    hasVariant(
+                      $state,
+                      "showAdditionalRow",
+                      "showAdditionalRow"
+                    ) &&
+                    hasVariant($state, "hasMenu", "hasMenu")
                 })
+              })}
+            </div>
+            {(
+              hasVariant($state, "hasRightContents", "hasRightContents") &&
+              triggers.hover_root
+                ? true
+                : hasVariant($state, "hasRightContents", "hasRightContents")
+                  ? true
+                  : false
+            ) ? (
+              <div
+                data-plasmic-name={"rightContentContainer"}
+                data-plasmic-override={overrides.rightContentContainer}
+                className={classNames("all", sty.rightContentContainer, {
+                  [sty.rightContentContaineralwaysShowDragHandle]: hasVariant(
+                    $state,
+                    "alwaysShowDragHandle",
+                    "alwaysShowDragHandle"
+                  ),
+                  [sty.rightContentContainerhasRightContents]: hasVariant(
+                    $state,
+                    "hasRightContents",
+                    "hasRightContents"
+                  )
+                })}
+              >
+                {renderPlasmicSlot({
+                  defaultContents: "longer/path/to/code.tsx",
+                  value: args.rightContent,
+                  className: classNames(sty.slotTargetRightContent, {
+                    [sty.slotTargetRightContenthasMenu]: hasVariant(
+                      $state,
+                      "hasMenu",
+                      "hasMenu"
+                    ),
+                    [sty.slotTargetRightContenthasRightContents]: hasVariant(
+                      $state,
+                      "hasRightContents",
+                      "hasRightContents"
+                    ),
+                    [sty.slotTargetRightContenthasRightContents_isSelected]:
+                      hasVariant(
+                        $state,
+                        "hasRightContents",
+                        "hasRightContents"
+                      ) && hasVariant($state, "isSelected", "isSelected"),
+                    [sty.slotTargetRightContenthasRightContents_isSelected_color_variant]:
+                      hasVariant($state, "color", "variant") &&
+                      hasVariant($state, "isSelected", "isSelected") &&
+                      hasVariant(
+                        $state,
+                        "hasRightContents",
+                        "hasRightContents"
+                      ),
+                    [sty.slotTargetRightContenthasRightContents_showActions]:
+                      hasVariant(
+                        $state,
+                        "hasRightContents",
+                        "hasRightContents"
+                      ) && hasVariant($state, "showActions", "showActions"),
+                    [sty.slotTargetRightContenthideIcon]: hasVariant(
+                      $state,
+                      "hideIcon",
+                      "hideIcon"
+                    ),
+                    [sty.slotTargetRightContentshowActions]: hasVariant(
+                      $state,
+                      "showActions",
+                      "showActions"
+                    )
+                  })
+                })}
+              </div>
+            ) : null}
+          </div>
+          {(
+            hasVariant($state, "showAdditionalRow", "showAdditionalRow")
+              ? true
+              : false
+          ) ? (
+            <div
+              data-plasmic-name={"additional"}
+              data-plasmic-override={overrides.additional}
+              className={classNames("all", sty.additional, {
+                [sty.additionalalwaysShowDragHandle]: hasVariant(
+                  $state,
+                  "alwaysShowDragHandle",
+                  "alwaysShowDragHandle"
+                ),
+                [sty.additionalcolor_variant]: hasVariant(
+                  $state,
+                  "color",
+                  "variant"
+                ),
+                [sty.additionalhasRightContents]: hasVariant(
+                  $state,
+                  "hasRightContents",
+                  "hasRightContents"
+                ),
+                [sty.additionalhideIcon_removeAdditionalRowLeftPadding]:
+                  hasVariant(
+                    $state,
+                    "removeAdditionalRowLeftPadding",
+                    "removeAdditionalRowLeftPadding"
+                  ) && hasVariant($state, "hideIcon", "hideIcon"),
+                [sty.additionalisDraggable]: hasVariant(
+                  $state,
+                  "isDraggable",
+                  "isDraggable"
+                ),
+                [sty.additionalisSelected_color_variant]:
+                  hasVariant($state, "color", "variant") &&
+                  hasVariant($state, "isSelected", "isSelected"),
+                [sty.additionalremoveAdditionalRowLeftPadding]: hasVariant(
+                  $state,
+                  "removeAdditionalRowLeftPadding",
+                  "removeAdditionalRowLeftPadding"
+                ),
+                [sty.additionalshowAdditionalRow]: hasVariant(
+                  $state,
+                  "showAdditionalRow",
+                  "showAdditionalRow"
+                )
+              })}
+            >
+              {renderPlasmicSlot({
+                defaultContents: null,
+                value: args.additional
               })}
             </div>
           ) : null}
@@ -1143,56 +1225,6 @@ function PlasmicListItem__RenderFunc(props: {
           })}
         />
       </div>
-      {(
-        hasVariant($state, "showAdditionalRow", "showAdditionalRow")
-          ? true
-          : false
-      ) ? (
-        <div
-          data-plasmic-name={"additional"}
-          data-plasmic-override={overrides.additional}
-          className={classNames("all", sty.additional, {
-            [sty.additionalalwaysShowDragHandle]: hasVariant(
-              $state,
-              "alwaysShowDragHandle",
-              "alwaysShowDragHandle"
-            ),
-            [sty.additionalcolor_variant]: hasVariant(
-              $state,
-              "color",
-              "variant"
-            ),
-            [sty.additionalhasRightContents]: hasVariant(
-              $state,
-              "hasRightContents",
-              "hasRightContents"
-            ),
-            [sty.additionalisDraggable]: hasVariant(
-              $state,
-              "isDraggable",
-              "isDraggable"
-            ),
-            [sty.additionalisSelected_color_variant]:
-              hasVariant($state, "color", "variant") &&
-              hasVariant($state, "isSelected", "isSelected"),
-            [sty.additionalremoveAdditionalRowLeftPadding]: hasVariant(
-              $state,
-              "removeAdditionalRowLeftPadding",
-              "removeAdditionalRowLeftPadding"
-            ),
-            [sty.additionalshowAdditionalRow]: hasVariant(
-              $state,
-              "showAdditionalRow",
-              "showAdditionalRow"
-            )
-          })}
-        >
-          {renderPlasmicSlot({
-            defaultContents: null,
-            value: args.additional
-          })}
-        </div>
-      ) : null}
     </div>
   ) as React.ReactElement | null;
 }
@@ -1204,22 +1236,25 @@ const PlasmicDescendants = {
     "dragHandle",
     "svg",
     "iconContainer",
+    "textColumn",
     "labelContainer",
     "leftContent",
     "rightContentContainer",
+    "additional",
     "addendumContainer",
     "actionsContainer",
-    "menuButton",
-    "additional"
+    "menuButton"
   ],
   main: [
     "main",
     "dragHandle",
     "svg",
     "iconContainer",
+    "textColumn",
     "labelContainer",
     "leftContent",
     "rightContentContainer",
+    "additional",
     "addendumContainer",
     "actionsContainer",
     "menuButton"
@@ -1227,13 +1262,20 @@ const PlasmicDescendants = {
   dragHandle: ["dragHandle", "svg"],
   svg: ["svg"],
   iconContainer: ["iconContainer"],
+  textColumn: [
+    "textColumn",
+    "labelContainer",
+    "leftContent",
+    "rightContentContainer",
+    "additional"
+  ],
   labelContainer: ["labelContainer", "leftContent", "rightContentContainer"],
   leftContent: ["leftContent"],
   rightContentContainer: ["rightContentContainer"],
+  additional: ["additional"],
   addendumContainer: ["addendumContainer"],
   actionsContainer: ["actionsContainer"],
-  menuButton: ["menuButton"],
-  additional: ["additional"]
+  menuButton: ["menuButton"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -1244,13 +1286,14 @@ type NodeDefaultElementType = {
   dragHandle: "div";
   svg: "svg";
   iconContainer: "div";
+  textColumn: "div";
   labelContainer: "div";
   leftContent: "div";
   rightContentContainer: "div";
+  additional: "div";
   addendumContainer: "div";
   actionsContainer: "div";
   menuButton: typeof MenuButton;
-  additional: "div";
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -1319,13 +1362,14 @@ export const PlasmicListItem = Object.assign(
     dragHandle: makeNodeComponent("dragHandle"),
     svg: makeNodeComponent("svg"),
     iconContainer: makeNodeComponent("iconContainer"),
+    textColumn: makeNodeComponent("textColumn"),
     labelContainer: makeNodeComponent("labelContainer"),
     leftContent: makeNodeComponent("leftContent"),
     rightContentContainer: makeNodeComponent("rightContentContainer"),
+    additional: makeNodeComponent("additional"),
     addendumContainer: makeNodeComponent("addendumContainer"),
     actionsContainer: makeNodeComponent("actionsContainer"),
     menuButton: makeNodeComponent("menuButton"),
-    additional: makeNodeComponent("additional"),
 
     // Metadata about props expected for PlasmicListItem
     internalVariantProps: PlasmicListItem__VariantProps,

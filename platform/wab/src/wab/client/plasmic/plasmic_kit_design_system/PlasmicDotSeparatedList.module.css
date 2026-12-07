@@ -1,0 +1,23 @@
+.root {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-left: -14px;
+  width: calc(100% + 14px);
+  min-width: 0;
+}
+.dotSeparatedSegment__upYmt:global(.__wab_instance) {
+  max-width: 100%;
+}
+.dotSeparatedSegment__ns7It:global(.__wab_instance) {
+  max-width: 100%;
+}

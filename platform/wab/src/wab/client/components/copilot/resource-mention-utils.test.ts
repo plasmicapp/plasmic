@@ -18,7 +18,7 @@ import {
   resolveResourceLabel,
 } from "@/wab/client/studio-ctx/ui/studio-ui-resources";
 import { mkDataToken } from "@/wab/commons/DataToken";
-import { mkStyleToken } from "@/wab/commons/StyleToken";
+import { mkStyleToken, mkTokenRef } from "@/wab/commons/StyleToken";
 import { ensureCustomFrameForActivatedVariants } from "@/wab/shared/Arenas";
 import { FREE_CONTAINER_LOWER } from "@/wab/shared/Labels";
 import { TplMgr, VariantOptionsType } from "@/wab/shared/TplMgr";
@@ -47,6 +47,7 @@ import {
 } from "@/wab/shared/core/sites";
 import { mkImplicitState, mkState } from "@/wab/shared/core/states";
 import { mkRuleSet } from "@/wab/shared/core/styles";
+import { OverrideableToken, toFinalToken } from "@/wab/shared/core/tokens";
 import { deepTrackComponents, mkSlot, mkTplTagX } from "@/wab/shared/core/tpls";
 import {
   AnimationSequence,
@@ -95,7 +96,10 @@ function mkTestSite() {
     value: "#00FFFF",
   });
   registeredToken.isRegistered = true;
-  const dataToken = mkDataToken({ name: "apiUrl", value: "https://x.test" });
+  const dataToken = mkDataToken({
+    name: "apiUrl",
+    value: JSON.stringify("https://x.test"),
+  });
   const image = mkTestImage("Hero");
   const icon = mkTestImage("Logo", ImageAssetType.Icon);
   const dataUrilessImage = mkTestImage("Pending");
@@ -331,7 +335,7 @@ function mkTestDep(
   registeredToken.isRegistered = true;
   const dataToken = mkDataToken({
     name: `${name}ApiUrl`,
-    value: "https://y.test",
+    value: JSON.stringify("https://y.test"),
   });
   const image = mkTestImage(`${name}Hero`);
   const animation = new AnimationSequence({
@@ -848,12 +852,48 @@ describe("mkMentionableResources", () => {
     // leaked in unstamped — a page carries no `fromProject` to filter on.
     expect(mkResources(fixture).searchable).toEqual([
       { tag: "Component", isPage: false, uuid: component.uuid, name: "Card" },
-      { tag: "Component", isPage: true, uuid: page.uuid, name: "HomePage" },
-      { tag: "StyleToken", uuid: token.uuid, name: "primary" },
-      { tag: "StyleToken", uuid: registeredToken.uuid, name: "registered" },
-      { tag: "DataToken", uuid: dataToken.uuid, name: "apiUrl" },
-      { tag: "ImageAsset", uuid: image.uuid, name: "Hero" },
-      { tag: "ImageAsset", uuid: icon.uuid, name: "Logo", detail: "icon" },
+      {
+        tag: "Component",
+        isPage: true,
+        uuid: page.uuid,
+        name: "HomePage",
+        preview: "/home",
+        keywords: ["/home"],
+      },
+      {
+        tag: "StyleToken",
+        uuid: token.uuid,
+        name: "primary",
+        swatch: "#1500FF",
+        keywords: ["color"],
+      },
+      {
+        tag: "StyleToken",
+        uuid: registeredToken.uuid,
+        name: "registered",
+        swatch: "#00FFFF",
+        keywords: ["color"],
+      },
+      {
+        tag: "DataToken",
+        uuid: dataToken.uuid,
+        name: "apiUrl",
+        preview: "https://x.test",
+      },
+      {
+        tag: "ImageAsset",
+        uuid: image.uuid,
+        name: "Hero",
+        isIcon: false,
+        thumbnail: image.dataUri,
+      },
+      {
+        tag: "ImageAsset",
+        uuid: icon.uuid,
+        name: "Logo",
+        isIcon: true,
+        thumbnail: icon.dataUri,
+      },
       { tag: "Mixin", uuid: mixin.uuid, name: "Elevated" },
       {
         tag: "Theme",
@@ -865,6 +905,7 @@ describe("mkMentionableResources", () => {
         tag: "GlobalVariantGroup",
         uuid: screenGroup.uuid,
         name: "Screen",
+        keywords: ["breakpoint"],
       },
       {
         tag: "GlobalVariantGroup",
@@ -882,6 +923,7 @@ describe("mkMentionableResources", () => {
         uuid: screenVariant.uuid,
         name: "Mobile",
         detail: "Screen",
+        keywords: ["breakpoint"],
       },
       { tag: "AnimationSequence", uuid: animation.uuid, name: "FadeIn" },
       // An imported project contributes no pages, code components, registered
@@ -897,18 +939,23 @@ describe("mkMentionableResources", () => {
         tag: "StyleToken",
         uuid: imported.token.uuid,
         name: "Imported-primary",
+        swatch: "#00FF00",
+        keywords: ["color"],
         fromProject,
       },
       {
         tag: "DataToken",
         uuid: imported.dataToken.uuid,
         name: "ImportedApiUrl",
+        preview: "https://y.test",
         fromProject,
       },
       {
         tag: "ImageAsset",
         uuid: imported.image.uuid,
         name: "ImportedHero",
+        isIcon: false,
+        thumbnail: imported.image.dataUri,
         fromProject,
       },
       {
@@ -996,6 +1043,7 @@ describe("mkMentionableResources", () => {
       uuid: own.imported.screenVariant.uuid,
       name: "ImportedTablet",
       detail: "Screen",
+      keywords: ["breakpoint"],
     });
     // The site's own screen variant group is no longer the active one
     expect(resources).not.toContainEqual(
@@ -1392,5 +1440,40 @@ describe("getResourceMatchScore", () => {
     // Which rows a bare `@` offers is decided by which set is handed to the
     // dropdown, not by scoring.
     expect(getResourceMatchScore(token, "")).toBeDefined();
+  });
+});
+
+describe("mkMentionableResources: previews", () => {
+  const searchableByUuid = (fx: ReturnType<typeof mkTestSite>, uuid: string) =>
+    mkResources(fx).searchable.find((r) => r.uuid === uuid);
+
+  it("shows a color token as a swatch of the color it resolves to", () => {
+    const own = mkTestSite();
+    const alias = mkStyleToken({
+      name: "brand",
+      type: "Color",
+      value: mkTokenRef(own.token),
+    });
+    runInAction(() => {
+      own.site.styleTokens = [...own.site.styleTokens, alias];
+    });
+
+    expect(searchableByUuid(own, alias.uuid)).toMatchObject({
+      swatch: "#1500FF",
+    });
+    expect(searchableByUuid(own, alias.uuid)).not.toHaveProperty("preview");
+  });
+
+  it("shows an imported token with the value this project overrides it with", () => {
+    const own = mkTestSite();
+    runInAction(() => {
+      const token = toFinalToken(own.imported.token, own.site);
+      assert(token instanceof OverrideableToken, "a direct dep's token");
+      token.setValue("#123456");
+    });
+
+    expect(searchableByUuid(own, own.imported.token.uuid)).toMatchObject({
+      swatch: "#123456",
+    });
   });
 });

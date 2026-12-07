@@ -14,17 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: gYEVvAzCcLMHDVPvuYxkFh/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: gYEVvAzCcLMHDVPvuYxkFh/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -36,13 +67,16 @@ createPlasmicElementProxy;
 
 export type PlasmicColorSwatch__VariantMembers = {
   isSelected: "isSelected";
+  small: "small";
 };
 export type PlasmicColorSwatch__VariantsArgs = {
   isSelected?: SingleBooleanChoiceArg<"isSelected">;
+  small?: SingleBooleanChoiceArg<"small">;
 };
 type VariantPropType = keyof PlasmicColorSwatch__VariantsArgs;
 export const PlasmicColorSwatch__VariantProps = new Array<VariantPropType>(
-  "isSelected"
+  "isSelected",
+  "small"
 );
 
 export type PlasmicColorSwatch__ArgsType = {};
@@ -60,6 +94,7 @@ export type PlasmicColorSwatch__OverridesType = {
 
 export interface DefaultColorSwatchProps {
   isSelected?: SingleBooleanChoiceArg<"isSelected">;
+  small?: SingleBooleanChoiceArg<"small">;
   className?: string;
 }
 
@@ -86,7 +121,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -99,8 +134,14 @@ function PlasmicColorSwatch__RenderFunc(props: {
         path: "isSelected",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isSelected,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isSelected
       },
+      {
+        path: "small",
+        type: "private",
+        variableType: "variant",
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.small
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -110,7 +151,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -140,6 +181,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
             "isSelected",
             "isSelected"
           ),
+          [sty.freeBoxsmall]: hasVariant($state, "small", "small")
         })}
       >
         <div
@@ -151,6 +193,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
               "isSelected",
               "isSelected"
             ),
+            [sty.checkersmall]: hasVariant($state, "small", "small")
           })}
         >
           <div
@@ -161,7 +204,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
                 $state,
                 "isSelected",
                 "isSelected"
-              ),
+              )
             })}
           />
 
@@ -173,7 +216,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
                 $state,
                 "isSelected",
                 "isSelected"
-              ),
+              )
             })}
           />
 
@@ -186,6 +229,7 @@ function PlasmicColorSwatch__RenderFunc(props: {
                 "isSelected",
                 "isSelected"
               ),
+              [sty.bordersmall]: hasVariant($state, "small", "small")
             })}
           />
         </div>
@@ -200,7 +244,7 @@ const PlasmicDescendants = {
   checker: ["checker", "bgOpacity", "color", "border"],
   bgOpacity: ["bgOpacity"],
   color: ["color"],
-  border: ["border"],
+  border: ["border"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -225,8 +269,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicColorSwatch__VariantsArgs;
     args?: PlasmicColorSwatch__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicColorSwatch__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicColorSwatch__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicColorSwatch__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -251,7 +296,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicColorSwatch__ArgProps,
-          internalVariantPropNames: PlasmicColorSwatch__VariantProps,
+          internalVariantPropNames: PlasmicColorSwatch__VariantProps
         }),
       [props, nodeName]
     );
@@ -259,7 +304,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -283,7 +328,7 @@ export const PlasmicColorSwatch = Object.assign(
 
     // Metadata about props expected for PlasmicColorSwatch
     internalVariantProps: PlasmicColorSwatch__VariantProps,
-    internalArgProps: PlasmicColorSwatch__ArgProps,
+    internalArgProps: PlasmicColorSwatch__ArgProps
   }
 );
 

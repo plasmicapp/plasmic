@@ -90,13 +90,13 @@ export const PlasmicListSection__VariantProps = new Array<VariantPropType>(
 );
 
 export type PlasmicListSection__ArgsType = {
-  children?: React.ReactNode;
   title?: React.ReactNode;
+  children?: React.ReactNode;
 };
 type ArgPropType = keyof PlasmicListSection__ArgsType;
 export const PlasmicListSection__ArgProps = new Array<ArgPropType>(
-  "children",
-  "title"
+  "title",
+  "children"
 );
 
 export type PlasmicListSection__OverridesType = {
@@ -108,8 +108,8 @@ export type PlasmicListSection__OverridesType = {
 };
 
 export interface DefaultListSectionProps {
-  children?: React.ReactNode;
   title?: React.ReactNode;
+  children?: React.ReactNode;
   isLast?: SingleBooleanChoiceArg<"isLast">;
   collapseState?: SingleChoiceArg<"collapsed" | "expanded">;
   className?: string;

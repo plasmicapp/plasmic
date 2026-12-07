@@ -4,21 +4,30 @@ import React from "react";
 
 export function ColorSwatch(props: {
   color?: string;
+  image?: string;
   isSelected?: boolean;
+  small?: boolean;
   tooltip?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const { color, isSelected, tooltip, className, style } = props;
+  const { color, image, isSelected, small, tooltip, className, style } = props;
   let content = (
     <PlasmicColorSwatch
       root={{ className, style }}
       color={{
         style: {
           backgroundColor: color,
+          ...(image && {
+            backgroundImage: `url("${image}")`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }),
         },
       }}
       isSelected={isSelected}
+      small={small}
     />
   );
 

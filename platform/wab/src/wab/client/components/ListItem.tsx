@@ -34,6 +34,7 @@ function ListItem(props: ListItemProps) {
     ...rest
   } = props;
   const [hover, setHover] = React.useState(false);
+  const additionalRef = React.useRef<HTMLDivElement>(null);
   const contextMenuProps = useContextMenu({ menu });
   return (
     <PlasmicListItem
@@ -45,9 +46,16 @@ function ListItem(props: ListItemProps) {
         onClick,
       }}
       main={{
-        onClick: onClickMain,
+        onClick: onClickMain
+          ? (e: React.MouseEvent) => {
+              if (!additionalRef.current?.contains(e.target as Node)) {
+                onClickMain();
+              }
+            }
+          : undefined,
         style,
       }}
+      overrides={{ additional: { ref: additionalRef } }}
       showActions={props.showActions || (showActionsOnHover && hover)}
       // react-beautiful-dnd complains if we don't always render the dragHandle,
       // but plasmic doesn't support display:none yet, so we set alwaysShowDragHandle

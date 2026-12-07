@@ -8,28 +8,27 @@
   overflow: hidden;
   cursor: pointer;
   min-width: 0;
-  border-left: 2px solid transparent;
 }
 .rootisSelected {
   background: var(--token-dqEx_KxIoYV);
-  border-left-color: var(--token-qP8a3gYPq7fd);
+  box-shadow: inset 2px 0px 0px 0px var(--token-qP8a3gYPq7fd);
 }
 .rootisFocused {
   box-shadow: 0px 0px 0px 2px #0091ff80;
-  background: var(--token-bV4cCeIniS6);
+  background: var(--token-11LpBV8ry6Ok);
 }
 .rootisDragging {
   background: var(--token-Ik3bdE1e1Uy);
 }
 .rootisHighlighted {
-  background: var(--token-bV4cCeIniS6);
+  background: var(--token-11LpBV8ry6Ok);
 }
 .rootisSelected_color_variant {
   background: var(--token-HKVCQ5ZKovK);
-  border-left-color: var(--token-Le11TVejD2x2);
+  box-shadow: inset 2px 0px 0px 0px var(--token-Le11TVejD2x2);
 }
 .root:hover:hover {
-  background: var(--token-bV4cCeIniS6);
+  background: var(--token-11LpBV8ry6Ok);
 }
 .root:active:active {
   background: var(--token-Ik3bdE1e1Uy);
@@ -53,11 +52,14 @@
   align-items: center;
   justify-content: flex-start;
   width: 100%;
-  height: 32px;
-  column-gap: 4px;
+  column-gap: var(--token-O2OprmOFWLju);
+  min-height: 32px;
   min-width: 0;
-  flex-shrink: 0;
-  padding: 4px 16px;
+  padding: var(--token-YwPV7bN0RvD8) var(--token-NCc1lDy9R);
+}
+.maincompact {
+  padding-left: var(--token-5RiZyijnOOJx);
+  padding-right: var(--token-5RiZyijnOOJx);
 }
 .dragHandle {
   display: flex;
@@ -89,7 +91,7 @@
   justify-content: flex-start;
 }
 .slotTargetIcon {
-  color: var(--token-UunsGa2Y3t3);
+  color: var(--token-RTPypKCJE4bm);
   font-size: 16px;
 }
 .slotTargetIconisSelected {
@@ -107,17 +109,27 @@
   height: 16px;
   flex-shrink: 0;
 }
+.textColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  flex-grow: 1;
+  min-width: 0px;
+  row-gap: var(--token-vhXSTyxt_gU9);
+  position: relative;
+}
 .labelContainer {
   display: flex;
-  position: relative;
   flex-direction: row;
   align-items: stretch;
   justify-content: space-between;
-  flex-grow: 1;
+  flex-grow: 0;
   flex-wrap: nowrap;
   width: 100%;
-  column-gap: 4px;
+  column-gap: var(--token-O2OprmOFWLju);
   min-width: 0;
+  max-height: 24px;
 }
 .leftContent {
   display: flex;
@@ -128,9 +140,10 @@
   min-width: 0;
 }
 .slotTargetChildren {
-  font-size: 12px;
+  font-size: var(--token-y-e1zIVKHJyd);
   line-height: 1.25;
   white-space: pre;
+  color: var(--token-dED0FYPw-qtp);
 }
 .slotTargetChildren > :global(.__wab_text),
 .slotTargetChildren > :global(.__wab_expr_html_text),
@@ -264,13 +277,32 @@
 .slotTargetRightContenthasRightContents_isSelected_color_variant {
   color: var(--token-Y2CWh0ci95a);
 }
+.additional {
+  display: flex;
+  position: relative;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+.additionalremoveAdditionalRowLeftPadding {
+  margin-left: -20px;
+}
+.additionalhideIcon_removeAdditionalRowLeftPadding {
+  margin-left: 0px;
+}
 .addendumContainer {
   display: flex;
   position: relative;
+  max-width: 50%;
+  min-width: 0;
+  flex-shrink: 0;
+  align-items: center;
 }
 .slotTargetAddendum {
   white-space: pre;
-  color: var(--token-UunsGa2Y3t3);
+  color: var(--token-RTPypKCJE4bm);
 }
 .slotTargetAddendum > :global(.__wab_text),
 .slotTargetAddendum > :global(.__wab_expr_html_text),
@@ -345,6 +377,10 @@
 .actionsContainer {
   display: flex;
   position: relative;
+  max-height: 24px;
+  align-items: center;
+  align-self: flex-start;
+  height: 24px;
 }
 .slotTargetActions {
   color: var(--token-UunsGa2Y3t3);
@@ -373,6 +409,7 @@
   position: absolute;
   left: auto;
   right: 0px;
+  top: 0px;
   flex-shrink: 0;
   display: none;
 }
@@ -399,19 +436,4 @@
 .rootisFocused_hasMenu:hover
   .menuButtonisFocused_hasMenu:global(.__wab_instance):global(.__wab_instance) {
   flex-shrink: 0;
-}
-.additional {
-  display: flex;
-  position: relative;
-  flex-direction: row;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: 100%;
-  padding-left: 36px;
-  padding-right: var(--token-NCc1lDy9R);
-  min-height: var(--token-aDa535tnF);
-  min-width: 0;
-}
-.additionalremoveAdditionalRowLeftPadding {
-  padding-left: 16px;
 }

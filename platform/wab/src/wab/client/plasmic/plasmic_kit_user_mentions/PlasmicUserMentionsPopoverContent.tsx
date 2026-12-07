@@ -14,17 +14,52 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
-  StrictProps,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import UserList from "../../components/user-mentions/UserList"; // plasmic-import: l-sEnd6egOHM/component
+import UserListItem from "../../components/user-mentions/UserListItem"; // plasmic-import: w9CXWQAYB8kA/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
-import { _useStyleTokens } from "../plasmic_kit_user_mentions/PlasmicStyleTokensProvider"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/styleTokensProvider
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/projectModule
+import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
 
@@ -32,6 +67,7 @@ import "./plasmic.css"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/projectcss
 import sty from "./PlasmicUserMentionsPopoverContent.module.css"; // plasmic-import: Gc2UoCN4xKJL/css
 
 import IconIcon from "./icons/PlasmicIcon__Icon"; // plasmic-import: 9tHnrDLYFnPe/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
 
@@ -82,7 +118,7 @@ function PlasmicUserMentionsPopoverContent__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -151,7 +187,7 @@ const PlasmicDescendants = {
   freeBox: ["freeBox", "separator"],
   separator: ["separator"],
   shareProject: ["shareProject", "svg"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -176,7 +212,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicUserMentionsPopoverContent__VariantsArgs;
     args?: PlasmicUserMentionsPopoverContent__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & Omit<PlasmicUserMentionsPopoverContent__VariantsArgs, ReservedPropsType> & // Specify variants directly as props
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicUserMentionsPopoverContent__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicUserMentionsPopoverContent__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -202,7 +240,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicUserMentionsPopoverContent__ArgProps,
           internalVariantPropNames:
-            PlasmicUserMentionsPopoverContent__VariantProps,
+            PlasmicUserMentionsPopoverContent__VariantProps
         }),
       [props, nodeName]
     );
@@ -210,7 +248,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -234,7 +272,7 @@ export const PlasmicUserMentionsPopoverContent = Object.assign(
 
     // Metadata about props expected for PlasmicUserMentionsPopoverContent
     internalVariantProps: PlasmicUserMentionsPopoverContent__VariantProps,
-    internalArgProps: PlasmicUserMentionsPopoverContent__ArgProps,
+    internalArgProps: PlasmicUserMentionsPopoverContent__ArgProps
   }
 );
 

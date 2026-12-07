@@ -47,6 +47,9 @@
 .roottype_clear:global(.__wab_instance) {
   background: none;
 }
+.roottype_link:global(.__wab_instance) {
+  background: none;
+}
 .rootsize_extraSmall:global(.__wab_instance) {
   line-height: var(--token-ND9WWUwuMDcO);
   font-size: var(--token-XviUmtZ5j0iF);
@@ -195,6 +198,9 @@
 .roottype_bordered[data-hovered] .interactionEffecttype_bordered {
   display: none;
 }
+.roottype_link[data-hovered] .interactionEffecttype_link {
+  display: none;
+}
 .interactionEffectroundedFull {
   border-radius: 99px;
 }
@@ -257,6 +263,12 @@
   color: var(--token-mwrqWBxg1aja);
 }
 .slotTargetStarttype_bordered {
+  color: var(--token-mwrqWBxg1aja);
+}
+.slotTargetStarttype_clear {
+  color: var(--token-mwrqWBxg1aja);
+}
+.slotTargetStarttype_link {
   color: var(--token-mwrqWBxg1aja);
 }
 .slotTargetStartsize_extraSmall {
@@ -346,7 +358,10 @@
   color: var(--token-mwrqWBxg1aja);
 }
 .slotTargetLabeltype_clear {
-  color: var(--token-DlB9CLEHEK7G);
+  color: var(--token-mwrqWBxg1aja);
+}
+.slotTargetLabeltype_link {
+  color: var(--token-mwrqWBxg1aja);
 }
 .slotTargetLabeltype_soft_color_neutral {
   color: var(--token-DlB9CLEHEK7G);
@@ -362,6 +377,9 @@
 }
 .slotTargetLabeltype_bordered_color_muted {
   color: var(--token-d_rM8tZD1AWX);
+}
+.slotTargetLabeltype_clear_color_neutral {
+  color: var(--token-Hw7k5Z8h3fym);
 }
 .slotTargetLabeltype_soft_color_warning {
   color: var(--token-v_vgSZpIboN-);
@@ -423,6 +441,12 @@
   color: var(--token-mwrqWBxg1aja);
 }
 .slotTargetEndtype_bordered {
+  color: var(--token-mwrqWBxg1aja);
+}
+.slotTargetEndtype_clear {
+  color: var(--token-mwrqWBxg1aja);
+}
+.slotTargetEndtype_link {
   color: var(--token-mwrqWBxg1aja);
 }
 .slotTargetEndsize_extraSmall {

@@ -14,20 +14,53 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
 
-import "../plasmic_kit_user_mentions/plasmic.css"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/projectcss
+import "./plasmic.css"; // plasmic-import: kTSMroKPFv65RRTb44SCtk/projectcss
 import sty from "./PlasmicUserMentionDisplay.module.css"; // plasmic-import: HSPuw3LccxMD/css
 
 createPlasmicElementProxy;
@@ -78,7 +111,7 @@ function PlasmicUserMentionDisplay__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -111,14 +144,14 @@ function PlasmicUserMentionDisplay__RenderFunc(props: {
           </div>
         ),
         value: args.children,
-        className: classNames(sty.slotTargetChildren),
+        className: classNames(sty.slotTargetChildren)
       })}
     </span>
   ) as React.ReactElement | null;
 }
 
 const PlasmicDescendants = {
-  root: ["root"],
+  root: ["root"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -138,7 +171,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicUserMentionDisplay__VariantsArgs;
     args?: PlasmicUserMentionDisplay__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & Omit<PlasmicUserMentionDisplay__VariantsArgs, ReservedPropsType> & // Specify variants directly as props
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicUserMentionDisplay__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicUserMentionDisplay__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -163,7 +198,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicUserMentionDisplay__ArgProps,
-          internalVariantPropNames: PlasmicUserMentionDisplay__VariantProps,
+          internalVariantPropNames: PlasmicUserMentionDisplay__VariantProps
         }),
       [props, nodeName]
     );
@@ -171,7 +206,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -190,7 +225,7 @@ export const PlasmicUserMentionDisplay = Object.assign(
 
     // Metadata about props expected for PlasmicUserMentionDisplay
     internalVariantProps: PlasmicUserMentionDisplay__VariantProps,
-    internalArgProps: PlasmicUserMentionDisplay__ArgProps,
+    internalArgProps: PlasmicUserMentionDisplay__ArgProps
   }
 );
 
