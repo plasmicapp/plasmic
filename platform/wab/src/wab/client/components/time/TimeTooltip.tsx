@@ -14,8 +14,9 @@ import classNames from "classnames";
 import * as React from "react";
 
 export interface TimeTooltipProps {
-  value: ExactTime;
+  value: ExactTime | null;
   children: React.ReactNode;
+  className?: string;
   /** Hide the relative time if it's already shown in children. */
   hideRelative?: boolean;
 }
@@ -24,18 +25,21 @@ export interface TimeTooltipProps {
 export function TimeTooltip({
   value,
   children,
+  className,
   hideRelative = false,
 }: TimeTooltipProps) {
   const descriptionId = React.useId();
-  const [open, setOpen] = React.useState(false);
+  const [triggerOpen, setTriggerOpen] = React.useState(false);
+  const open = value !== null && triggerOpen;
   const showRelative = open && !hideRelative;
   useRerenderEverySecond(showRelative);
-  const relative = showRelative
-    ? { text: formatRelative(value), label: "Relative" }
-    : undefined;
+  const relative =
+    showRelative && value !== null
+      ? { text: formatRelative(value), label: "Relative" }
+      : undefined;
   const { zoned, local, utc } = React.useMemo(
     () =>
-      open
+      open && value !== null
         ? formatTimeZones(value)
         : { zoned: undefined, local: undefined, utc: undefined },
     [open, value],
@@ -47,24 +51,26 @@ export function TimeTooltip({
 
   return (
     <PlasmicTimeTooltip
-      className={classNames("no-root-reset", "inline-block")}
+      className={classNames("no-root-reset", className ?? "inline-block")}
       isOpen={open}
-      onOpenChange={setOpen}
+      onOpenChange={setTriggerOpen}
       overrides={{
         trigger: {
-          render: ({ className, style, onFocus, onBlur }) => (
+          render: (triggerProps) => (
             <time
-              className={className}
-              style={style}
-              dateTime={toInstant(value).toString()}
-              tabIndex={0}
+              className={className ? undefined : triggerProps.className}
+              style={className ? undefined : triggerProps.style}
+              dateTime={
+                value === null ? undefined : toInstant(value).toString()
+              }
+              tabIndex={value === null || className ? undefined : 0}
               aria-describedby={open ? descriptionId : undefined}
-              onFocus={onFocus}
-              onBlur={onBlur}
+              onFocus={className ? undefined : triggerProps.onFocus}
+              onBlur={className ? undefined : triggerProps.onBlur}
               onKeyDown={(event) => {
-                if (event.key === "Escape" && open) {
+                if (!className && event.key === "Escape" && open) {
                   event.stopPropagation();
-                  setOpen(false);
+                  setTriggerOpen(false);
                 }
               }}
             >

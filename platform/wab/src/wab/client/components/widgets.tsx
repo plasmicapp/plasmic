@@ -358,10 +358,18 @@ export interface FileUploaderProps {
   style?: React.CSSProperties;
   disabled?: boolean;
   children?: React.ReactNode;
+  "aria-labelledby"?: string;
 }
 
 export function FileUploader(props: FileUploaderProps) {
-  const { onChange, accept, style, children, disabled } = props;
+  const {
+    onChange,
+    accept,
+    style,
+    children,
+    disabled,
+    "aria-labelledby": ariaLabelledBy,
+  } = props;
   const { inputAccept, dropText } = fileUploaderAcceptConfig[accept];
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
   const dragState = useFileDragState(input);
@@ -390,6 +398,7 @@ export function FileUploader(props: FileUploaderProps) {
           onChange={(e) => onChange(e.target.files)}
           accept={inputAccept}
           disabled={disabled}
+          aria-labelledby={ariaLabelledBy}
         />
       </PlainLinkButton>
     </Tooltip>

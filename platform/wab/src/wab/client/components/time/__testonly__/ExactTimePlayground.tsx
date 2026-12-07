@@ -1,13 +1,7 @@
-import { ExactTime, localTimeZone } from "@/wab/shared/utils/date-utils";
-import { uniq } from "lodash";
+import { DateTimePicker } from "@/wab/client/components/time/DateTimePicker";
+import { ExactTime } from "@/wab/shared/utils/date-utils";
 import * as React from "react";
 import { Temporal } from "temporal-polyfill";
-
-const TIME_ZONES = uniq([
-  localTimeZone(),
-  "UTC",
-  ...Intl.supportedValuesOf("timeZone"),
-]);
 
 export interface ExactTimePlaygroundProps {
   initialDateTime?: string;
@@ -19,50 +13,51 @@ export interface ExactTimePlaygroundProps {
   }) => React.ReactNode;
 }
 
+/**
+ * Picks a time and zone with {@link DateTimePicker}, and passes it to children
+ * as an Instant or a ZonedDateTime. Starts 5 seconds from now, so relative
+ * times can be seen changing.
+ */
 export function ExactTimePlayground({
   initialDateTime,
   initialTimeZone,
   initialZoned,
   children,
 }: ExactTimePlaygroundProps) {
-  const [dateTime, setDateTime] = React.useState(
-    () =>
-      initialDateTime ??
-      Temporal.Now.plainDateTimeISO(initialTimeZone)
-        .add({ seconds: 5 })
-        .toString({ smallestUnit: "second" }),
+  const [zoned, setZoned] = React.useState(() =>
+    initialDateTime
+      ? Temporal.PlainDateTime.from(initialDateTime).toZonedDateTime(
+          initialTimeZone,
+        )
+      : Temporal.Now.zonedDateTimeISO(initialTimeZone)
+          .add({ seconds: 5 })
+          .round({ smallestUnit: "second", roundingMode: "floor" }),
   );
-  const [timeZone, setTimeZone] = React.useState(initialTimeZone);
   const [isZoned, setIsZoned] = React.useState(initialZoned);
 
-  const zoned = Temporal.PlainDateTime.from(dateTime).toZonedDateTime(timeZone);
   const value = isZoned === false ? zoned.toInstant() : zoned;
 
   return (
     <div>
-      <div style={{ display: "flex", gap: 16, marginBottom: 16 }}>
-        <input
-          aria-label="Date and time"
-          type="datetime-local"
-          step={1}
-          value={dateTime}
-          onChange={(e) => {
-            if (e.target.value) {
-              setDateTime(e.target.value);
-            }
-          }}
-        />
-        <select
-          aria-label="Time zone"
-          value={timeZone}
-          onChange={(e) => setTimeZone(e.target.value)}
-        >
-          {TIME_ZONES.map((zone) => (
-            <option key={zone} value={zone}>
-              {zone}
-            </option>
-          ))}
-        </select>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
+          marginBottom: 16,
+        }}
+      >
+        <div style={{ width: 360 }}>
+          <DateTimePicker
+            aria-label="Date and time"
+            value={zoned}
+            onChange={(picked) => {
+              if (picked) {
+                setZoned(picked);
+              }
+            }}
+          />
+        </div>
         {isZoned !== undefined &&
           (
             [

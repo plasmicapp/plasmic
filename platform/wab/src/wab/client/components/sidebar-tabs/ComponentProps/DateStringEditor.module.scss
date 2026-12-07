@@ -1,11 +1,22 @@
+@import "src/wab/styles/tokens";
+
 .DateStringEditor {
-  width: 100%;
   display: flex;
-  background-color: var(--token-O4S7RMTqZ3) !important;
-  border-radius: 6px !important;
-  border: none !important;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
 }
 
-.DateStringEditor input {
-  font-size: 12px !important;
+.DateRangeStringsEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.hint {
+  color: $sand11;
+  font-size: 11px;
 }

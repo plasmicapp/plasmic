@@ -5,8 +5,7 @@ import ScheduleControls from "@/wab/client/components/splits/ScheduleControls";
 import SegmentControls from "@/wab/client/components/splits/SegmentControls";
 import { SplitType } from "@/wab/shared/core/splits";
 import { Split } from "@/wab/shared/model/classes";
-import { DatePicker, Slider } from "antd";
-import dayjs, { Dayjs } from "dayjs";
+import { Slider } from "antd";
 import { observer } from "mobx-react";
 import * as React from "react";
 
@@ -36,72 +35,14 @@ const SliceControls = observer(function SliceControls(props: {
     if (idx === 0) {
       return null;
     }
-    const rawVal = values[idx];
-    const val = JSON.parse(rawVal);
-    /**
-     * jsonLogic expresion to match time in between
-     * Both FROM and TO should be in ISO format
-     * {
-     *  "<=": [FROM, { "var": "time" }, TO]
-     * }
-     */
-    const range = {
-      from: val?.["<="]?.[0],
-      to: val?.["<="]?.[2],
-    };
-    const onDateChange = (value: Dayjs | null, label: "from" | "to") => {
-      if (value) {
-        const newValue = dayjs(value).toISOString();
-        const newFromValue =
-          label === "from" ? newValue : (range.from ?? newValue);
-        const newToValue = label === "to" ? newValue : (range.to ?? newValue);
-        const newVals = [...values];
-        newVals[idx] = JSON.stringify({
-          "<=": [newFromValue, { var: "time" }, newToValue],
-        });
-        onChange(newVals);
-      } else {
-        const newVals = [...values];
-        const newFromValue = label != "from" ? range.from : null;
-        const newToValue = label != "to" ? range.to : null;
-        newVals[idx] = JSON.stringify({
-          "<=": [newFromValue, { var: "time" }, newToValue],
-        });
-        onChange(newVals);
-      }
-    };
     return (
       <ScheduleControls
-        fromInput={
-          <DatePicker
-            showTime
-            style={{
-              width: "100%",
-            }}
-            format="YYYY-MM-DDTHH:mm"
-            value={
-              range.from && dayjs(dayjs(range.from).format("YYYY-MM-DDTHH:mm"))
-            }
-            onChange={(e) => {
-              onDateChange(e, "from");
-            }}
-          />
-        }
-        toInput={
-          <DatePicker
-            showTime
-            style={{
-              width: "100%",
-            }}
-            format="YYYY-MM-DDTHH:mm"
-            value={
-              range.to && dayjs(dayjs(range.to).format("YYYY-MM-DDTHH:mm"))
-            }
-            onChange={(e) => {
-              onDateChange(e, "to");
-            }}
-          />
-        }
+        value={values[idx]}
+        onChange={(newVal) => {
+          const newVals = [...values];
+          newVals[idx] = newVal;
+          onChange(newVals);
+        }}
       />
     );
   } else {

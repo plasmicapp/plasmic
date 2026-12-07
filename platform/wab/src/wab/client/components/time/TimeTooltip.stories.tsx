@@ -67,7 +67,8 @@ export const Instant: Story = {
     await expect(details.getAttribute("aria-label")).toContain(
       `${utcDate}, UTC`,
     );
-    await expect(within(tooltip).getByText(utcDate)).toBeVisible();
+    // The viewer's row can show the same time, e.g. in Europe/London.
+    await expect(within(tooltip).getAllByText(utcDate).at(-1)).toBeVisible();
     await expect(within(tooltip).getByText("Relative")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
@@ -104,7 +105,7 @@ export const ZonedDateTime: Story = {
     await expect(description).toContain(`, Relative. ${fijiDate}, GMT+12. `);
     await expect(description?.endsWith(`${utcDate}, UTC`)).toBe(true);
     await expect(within(tooltip).getByText(fijiDate)).toBeVisible();
-    await expect(within(tooltip).getByText(utcDate)).toBeVisible();
+    await expect(within(tooltip).getAllByText(utcDate).at(-1)).toBeVisible();
     const localZone = localTimeZone();
     if (localZone !== "UTC") {
       await expect(

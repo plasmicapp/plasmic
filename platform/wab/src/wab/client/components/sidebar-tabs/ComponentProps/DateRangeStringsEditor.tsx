@@ -1,42 +1,72 @@
-import styles from "@/wab/client/components/sidebar-tabs/ComponentProps/DateRangeStringsEditor.module.scss";
-import { DatePicker } from "antd";
-import dayjs, { Dayjs } from "dayjs";
-import React, { useMemo } from "react";
+import { DefaultValueHint } from "@/wab/client/components/sidebar-tabs/ComponentProps/DateStringEditor";
+import styles from "@/wab/client/components/sidebar-tabs/ComponentProps/DateStringEditor.module.scss";
+import { DateTimePicker } from "@/wab/client/components/time/DateTimePicker";
+import {
+  localTimeZone,
+  parseIsoString,
+  toIsoString,
+} from "@/wab/shared/utils/date-utils";
+import React from "react";
 
-// What is a good place to define these props?
+type DateRangeStrings = [string | undefined, string | undefined];
+
+const ENDS = [
+  { index: 0, label: "Start" },
+  { index: 1, label: "End" },
+] as const;
+
+/**
+ * Edits a date range prop, a pair of ISO strings in UTC, with a DateTimePicker
+ * for each end. Each end has its own zone, which only changes how its time is
+ * entered and shown, so it isn't stored. Clearing an end doesn't unset it,
+ * since that's done from the prop's menu.
+ */
 const DateRangeStringsEditor = ({
   onChange,
   value = [undefined, undefined],
   disabled,
   defaultValueHint,
 }: {
-  onChange: (value: [string | undefined, string | undefined]) => void;
-  value: [string | undefined, string | undefined];
+  onChange: (value: DateRangeStrings) => void;
+  value: DateRangeStrings;
   disabled?: boolean;
   defaultValueHint?: [string, string];
 }) => {
-  const valueProp = useMemo(
-    () => [
-      value[0] ? dayjs(value[0]) : undefined,
-      value[1] ? dayjs(value[1]) : undefined,
-    ],
-    [value],
-  ) as [Dayjs | null, Dayjs | null];
-
+  const [timeZones, setTimeZones] = React.useState<[string, string]>(() => [
+    localTimeZone(),
+    localTimeZone(),
+  ]);
   return (
-    <DatePicker.RangePicker
-      className={styles.DateRangeStringsEditor}
-      value={valueProp}
-      onChange={(newValue) =>
-        onChange([newValue?.[0]?.toISOString(), newValue?.[1]?.toISOString()])
-      }
-      disabled={disabled}
-      showTime
-      placeholder={defaultValueHint}
-      allowClear={false}
-      format={"DD/MM/YYYY, hh:mm A"}
-    />
+    <div className={styles.DateRangeStringsEditor}>
+      {ENDS.map(({ index, label }) => {
+        const instant = parseIsoString(value[index]);
+        const hint = defaultValueHint?.[index];
+        return (
+          <div key={label} className={styles.DateStringEditor}>
+            <DateTimePicker
+              label={label}
+              value={instant?.toZonedDateTimeISO(timeZones[index]) ?? null}
+              onChange={(picked, timeZone) => {
+                setTimeZones((prev) => withEnd(prev, index, timeZone));
+                if (
+                  picked &&
+                  picked.epochMilliseconds !== instant?.epochMilliseconds
+                ) {
+                  onChange(withEnd(value, index, toIsoString(picked)));
+                }
+              }}
+              isDisabled={disabled}
+            />
+            {!value[index] && hint && <DefaultValueHint hint={hint} />}
+          </div>
+        );
+      })}
+    </div>
   );
 };
+
+function withEnd<T>(pair: [T, T], index: 0 | 1, end: T): [T, T] {
+  return index === 0 ? [end, pair[1]] : [pair[0], end];
+}
 
 export default DateRangeStringsEditor;

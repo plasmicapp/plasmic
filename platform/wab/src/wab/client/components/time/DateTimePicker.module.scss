@@ -1,0 +1,260 @@
+@import "src/wab/styles/tokens";
+
+.root {
+  width: 100%;
+  min-width: 0;
+  font-family: $sans-serif;
+  font-size: $font-md;
+  color: $sand12;
+}
+
+.tooltipTarget time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  color: $sand11;
+  font-size: 11px;
+}
+
+.control {
+  display: flex;
+  gap: 2px;
+  height: 32px;
+  // With the border, the time starts 8px in, like Studio's other inputs.
+  padding-inline: 7px 0;
+  border: 1px solid $sand7;
+  border-radius: 6px;
+  background: $sand1;
+
+  &:hover {
+    border-color: $sand8;
+  }
+
+  // One ring, like Studio's other inputs. Only for the segments, since the
+  // zone button shows its own ring and a ring around a ring looks doubled.
+  &:has(.group:focus-within) {
+    box-shadow: 0 0 0 2px $focus-ring;
+  }
+
+  .root[data-invalid] & {
+    border-color: $red9;
+  }
+
+  .root[data-disabled] & {
+    background: $sand3;
+    color: $sand11;
+  }
+}
+
+// The segments stay inline, not flex items: React Aria relies on the browser's
+// bidi algorithm to order them, which flex items skip, so in a right-to-left
+// locale they'd show in reverse, e.g. "00:09 ,2026.11.26".
+.group {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  white-space: pre;
+}
+
+.segment {
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+
+  &[data-placeholder] {
+    color: $sand11;
+  }
+
+  &[data-focused] {
+    background: $blue9;
+    color: white;
+  }
+}
+
+.calendarNavButton,
+.zoneButton {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: 4px;
+  color: $sand11;
+  font: inherit;
+  cursor: pointer;
+
+  &[data-hovered],
+  &[data-pressed] {
+    background: $sand3;
+    color: $sand12;
+  }
+
+  &[data-focus-visible] {
+    box-shadow: inset 0 0 0 2px $focus-ring;
+  }
+
+  &[data-disabled] {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.calendarNavButton {
+  padding: 6px;
+}
+
+.zoneButton {
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 0;
+  border-start-end-radius: 5px;
+  border-end-end-radius: 5px;
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+}
+
+.popover {
+  border: 1px solid $sand7;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.calendar {
+  padding: 8px;
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.calendarHeading {
+  flex: 1;
+  margin: 0;
+  font-size: $font-md;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendarGrid {
+  border-collapse: collapse;
+
+  th {
+    padding-bottom: 4px;
+    color: $sand11;
+    font-size: 11px;
+    font-weight: 400;
+  }
+}
+
+.calendarCell {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+
+  &[data-outside-month] {
+    display: none;
+  }
+
+  &[data-hovered] {
+    background: $sand3;
+  }
+
+  &[data-today] {
+    color: $blue9;
+    font-weight: 600;
+  }
+
+  &[data-focus-visible] {
+    box-shadow: inset 0 0 0 2px $blue9;
+  }
+
+  &[data-selected] {
+    background: $blue9;
+    color: white;
+  }
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid $sand6;
+  color: $sand11;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: $sand12;
+  font: inherit;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.zoneList {
+  width: 280px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.zoneOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &[data-focused],
+  &[data-hovered] {
+    background: $sand3;
+  }
+
+  &[data-focus-visible] {
+    box-shadow: inset 0 0 0 2px $focus-ring;
+  }
+}
+
+.zoneText {
+  flex: 1;
+  min-width: 0;
+
+  & > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.zoneDetails {
+  color: $sand11;
+  font-size: 11px;
+}
+
+.empty {
+  padding: 8px;
+  color: $sand11;
+}

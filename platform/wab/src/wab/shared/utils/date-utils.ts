@@ -153,7 +153,8 @@ export function formatDateLong(
 const zoneShortFormat = mkDateTimeFormat({ timeZoneName: "short" });
 
 /**
- * Formats the zoned time's zone. Note the date matters!
+ * Formats the zoned time's zone, in the browser's locale unless given one.
+ * Note the date matters!
  *
  * Example output for 2026-12-31 23:34 in America/Los_Angeles by locale:
  * - en-US: "PST"
@@ -173,14 +174,82 @@ export function formatZoneShort(
   );
 }
 
-/** Cached per locale for performance. */
+const zoneGenericFormat = mkDateTimeFormat({ timeZoneName: "longGeneric" });
+
+/**
+ * Formats the zoned time's zone as a long generic name, which doesn't change
+ * with daylight saving time, in the browser's locale unless given one. UTC is
+ * shown as "UTC".
+ *
+ * Example output for America/Los_Angeles, Asia/Tokyo and UTC by locale:
+ * - en-US: "Pacific Time", "Japan Standard Time", "UTC"
+ * - de-DE: "Nordamerikanische Westküstenzeit", "Japanische Normalzeit", "UTC"
+ */
+export function formatZoneGeneric(
+  value: Temporal.ZonedDateTime,
+  { locale }: LocaleOption = {},
+): string {
+  if (value.timeZoneId === "UTC") {
+    return "UTC";
+  }
+  const parts = zoneGenericFormat(locale, value.timeZoneId).formatToParts(
+    value.epochMilliseconds,
+  );
+  return (
+    parts.find((part) => part.type === "timeZoneName")?.value ??
+    value.timeZoneId
+  );
+}
+
+/**
+ * Formats the zoned time with a short date, short time and short zone name.
+ *
+ * Example output in en-US: "11/26/26, 9:00 AM PST".
+ */
+export function formatDateTimeZoneShort(
+  value: Temporal.ZonedDateTime,
+  { locale }: LocaleOption = {},
+): string {
+  return `${formatDateShortTimeShort(value, { locale })} ${formatZoneShort(
+    value,
+    { locale },
+  )}`;
+}
+
+/**
+ * Formats a range of exact times in a time zone, each end with
+ * {@link formatDateTimeZoneShort}.
+ *
+ * Example output in en-US: "11/26/26, 9:00 AM PST – 11/30/26, 5:00 PM PST".
+ */
+export function formatRangeShort(
+  start: Temporal.Instant,
+  end: Temporal.Instant,
+  timeZone: string,
+  { locale }: LocaleOption = {},
+): string {
+  const formatEnd = (value: Temporal.Instant) =>
+    formatDateTimeZoneShort(value.toZonedDateTimeISO(timeZone), { locale });
+  return `${formatEnd(start)} – ${formatEnd(end)}`;
+}
+
+/**
+ * Cached per locale and numeric option for performance.
+ *
+ * Use numeric "always" for counts of elapsed time, not calendar dates. The
+ * "auto" words would be wrong across date boundaries: 25 hours before 1 AM is
+ * 2 dates back, not "yesterday".
+ */
 const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
-function relativeTimeFormat(locale: string | undefined) {
-  const key = locale ?? "";
+function relativeTimeFormat(
+  locale: string | undefined,
+  numeric: Intl.RelativeTimeFormatNumeric,
+) {
+  const key = `${locale ?? ""}|${numeric}`;
   let format = relativeTimeFormats.get(key);
   if (!format) {
     // eslint-disable-next-line no-restricted-properties
-    format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    format = new Intl.RelativeTimeFormat(locale, { numeric });
     relativeTimeFormats.set(key, format);
   }
   return format;
@@ -200,7 +269,7 @@ const RELATIVE_TIME_UNITS = [
 /**
  * Formats an exact time relative to the current time.
  *
- * Example output in en-US: "now", "5 minutes ago", "yesterday", "in 3 days".
+ * Example output in en-US: "now", "5 minutes ago", "1 day ago", "in 3 days".
  */
 export function formatRelative(
   value: ExactTime,
@@ -216,10 +285,11 @@ export function formatRelative(
     RELATIVE_TIME_UNITS.find(
       (u) => Math.abs(duration.total({ unit: u, relativeTo: now })) >= 1,
     ) ?? "second";
-  return relativeTimeFormat(locale).format(
-    Math.trunc(duration.total({ unit, relativeTo: now })),
-    unit,
-  );
+  const count = Math.trunc(duration.total({ unit, relativeTo: now }));
+  // "auto" only for a count of 0, to say "now".
+  return count === 0
+    ? relativeTimeFormat(locale, "auto").format(0, "second")
+    : relativeTimeFormat(locale, "always").format(count, unit);
 }
 
 const timeShortFormat = mkDateTimeFormat({ timeStyle: "short" });
@@ -266,4 +336,25 @@ export function formatMonthDay(
   }: LocaleOption & TimeZoneOption = {},
 ): string {
   return monthDayFormat(locale, timeZone).format(value.epochMilliseconds);
+}
+
+/**
+ * Parses an ISO string to an instant. A date-only string, e.g. "2026-11-26",
+ * is midnight in the browser's zone, as Day.js parses it, not in UTC as
+ * `new Date` does.
+ */
+export function parseIsoString(
+  value: string | null | undefined,
+): Temporal.Instant | null {
+  if (!value) {
+    return null;
+  }
+  const ms = new Date(
+    /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00` : value,
+  ).getTime();
+  return Number.isNaN(ms) ? null : Temporal.Instant.fromEpochMilliseconds(ms);
+}
+
+export function toIsoString(value: ExactTime): string {
+  return new Date(value.epochMilliseconds).toISOString();
 }

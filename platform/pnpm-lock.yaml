@@ -1270,6 +1270,9 @@ importers:
       '@graphiql/toolkit':
         specifier: ^0.11.3
         version: 0.11.3(@types/node@24.13.3)(graphql-ws@5.16.0(graphql@16.13.2))(graphql@16.13.2)
+      '@internationalized/date':
+        specifier: 3.10.0
+        version: 3.10.0
       '@octokit/app':
         specifier: 16.1.2
         version: 16.1.2(patch_hash=9e7952e20fd240b64e2d3fed37dbd15ac2b0944cc0d6c9643725b24b6e042d87)
@@ -1711,6 +1714,9 @@ importers:
       react-aria:
         specifier: 3.40.0
         version: 3.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-aria-components:
+        specifier: 1.9.0
+        version: 1.9.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-beautiful-dnd:
         specifier: 13.0.0
         version: 13.0.0(react-dom@18.3.1(react@18.3.1))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)

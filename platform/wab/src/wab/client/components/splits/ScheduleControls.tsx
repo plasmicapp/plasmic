@@ -2,47 +2,89 @@
 // This file is owned by you, feel free to edit as you see fit.
 
 import {
-  DefaultScheduleControlsProps,
-  PlasmicScheduleControls,
-} from "@/wab/client/plasmic/plasmic_kit_optimize/PlasmicScheduleControls";
+  ScheduleRange,
+  makeScheduleCond,
+  parseScheduleCond,
+} from "@/wab/client/components/splits/schedule-utils";
+import { DateTimePicker } from "@/wab/client/components/time/DateTimePicker";
+import { PlasmicScheduleControls } from "@/wab/client/plasmic/plasmic_kit_optimize/PlasmicScheduleControls";
+import { localTimeZone } from "@/wab/shared/utils/date-utils";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import * as React from "react";
+import { Temporal } from "temporal-polyfill";
 
-// Your component props start with props for variants and slots you defined
-// in Plasmic, but you can add more here, like event handlers that you can
-// attach to named nodes in your component.
-//
-// If you don't want to expose certain variants or slots as a prop, you can use
-// Omit to hide them:
-//
-// interface ScheduleControlsProps extends Omit<DefaultScheduleControlsProps, "hideProps1"|"hideProp2"> {
-//   // etc.
-// }
-//
-// You can also stop extending from DefaultScheduleControlsProps altogether and have
-// total control over the props for your component.
-export type ScheduleControlsProps = DefaultScheduleControlsProps;
+export interface ScheduleControlsProps {
+  /** The schedule slice's condition. See {@link parseScheduleCond}. */
+  value: string;
+  onChange: (value: string) => void;
+}
 
 function ScheduleControls_(
   props: ScheduleControlsProps,
   ref: HTMLElementRefOf<"div">,
 ) {
-  // Use PlasmicScheduleControls to render this component as it was
-  // designed in Plasmic, by activating the appropriate variants,
-  // attaching the appropriate event handlers, etc.  You
-  // can also install whatever React hooks you need here to manage state or
-  // fetch data.
-  //
-  // Props you can pass into PlasmicScheduleControls are:
-  // 1. Variants you want to activate,
-  // 2. Contents for slots you want to fill,
-  // 3. Overrides for any named node in the component to attach behavior and data,
-  // 4. Props to set on the root node.
-  //
-  // By default, we are just piping all ScheduleControlsProps here, but feel free
-  // to do whatever works for you.
+  const { value, onChange } = props;
+  const [timeZone, setTimeZone] = React.useState(localTimeZone);
+  const range = parseScheduleCond(value);
+  // The end that was empty and filled from the other end, which it follows
+  // until that picker loses focus. The picker reports a time before it's fully
+  // typed, e.g. 9:03 AM while typing 9:30 PM.
+  const filledEnd = React.useRef<keyof ScheduleRange | null>(null);
 
-  return <PlasmicScheduleControls root={{ ref }} {...props} />;
+  const onDateChange = (
+    picked: Temporal.ZonedDateTime | null,
+    pickedTimeZone: string,
+    end: keyof ScheduleRange,
+  ) => {
+    setTimeZone(pickedTimeZone);
+    const time = picked?.toInstant() ?? null;
+    if (time?.epochMilliseconds === range[end]?.epochMilliseconds) {
+      // Only the zone changed.
+      return;
+    }
+    const otherEnd = end === "from" ? "to" : "from";
+    if (filledEnd.current === end) {
+      filledEnd.current = null;
+    }
+    // Picking one end fills an empty other end with the same time.
+    const fillsOtherEnd =
+      time !== null && (!range[otherEnd] || filledEnd.current === otherEnd);
+    if (fillsOtherEnd) {
+      filledEnd.current = otherEnd;
+    }
+    onChange(
+      makeScheduleCond({
+        ...range,
+        [end]: time,
+        ...(fillsOtherEnd ? { [otherEnd]: time } : {}),
+      }),
+    );
+  };
+
+  const renderPicker = (end: keyof ScheduleRange, ariaLabel: string) => {
+    const time = range[end];
+    return (
+      <DateTimePicker
+        aria-label={ariaLabel}
+        value={time?.toZonedDateTimeISO(timeZone) ?? null}
+        timeZone={timeZone}
+        onChange={(picked, pickedTimeZone) =>
+          onDateChange(picked, pickedTimeZone, end)
+        }
+        onBlur={() => {
+          filledEnd.current = null;
+        }}
+      />
+    );
+  };
+
+  return (
+    <PlasmicScheduleControls
+      root={{ ref }}
+      fromInput={renderPicker("from", "Start date")}
+      toInput={renderPicker("to", "End date")}
+    />
+  );
 }
 
 const ScheduleControls = React.forwardRef(ScheduleControls_);

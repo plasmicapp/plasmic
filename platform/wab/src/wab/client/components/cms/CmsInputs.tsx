@@ -10,6 +10,7 @@ import {
 import { isCmsTextLike } from "@/wab/client/components/cms/utils";
 import Combobox from "@/wab/client/components/plexus/Combobox";
 import MenuItem from "@/wab/client/components/plexus/MenuItem";
+import { DateTimePicker } from "@/wab/client/components/time/DateTimePicker";
 import { FileUploader, Spinner } from "@/wab/client/components/widgets";
 import Button from "@/wab/client/components/widgets/Button";
 import "@/wab/client/components/widgets/ColorPicker/Pickr.overrides.scss";
@@ -38,20 +39,17 @@ import {
 import { assert, ensure, ensureType } from "@/wab/shared/common";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { naturalSort } from "@/wab/shared/sort";
+import {
+  localTimeZone,
+  parseIsoString,
+  toIsoString,
+} from "@/wab/shared/utils/date-utils";
 import { PlasmicImg } from "@plasmicapp/react-web";
 import Pickr from "@simonwep/pickr";
 import "@simonwep/pickr/dist/themes/nano.min.css";
-import {
-  Collapse,
-  DatePicker,
-  Form,
-  Input,
-  InputNumber,
-  notification,
-} from "antd";
+import { Collapse, Form, Input, InputNumber, notification } from "antd";
 import { FormItemProps } from "antd/lib/form";
 import TextArea from "antd/lib/input/TextArea";
-import dayjs, { Dayjs } from "dayjs";
 import { upperFirst } from "lodash";
 import * as React from "react";
 import { ReactElement, ReactNode, createContext, useContext } from "react";
@@ -90,29 +88,9 @@ export function ValueSwitch(
   );
 }
 
-// TODO make sure this is in the local timezone
-export function StringDateTimePicker(props: any) {
-  return (
-    <DatePicker
-      showTime
-      format="YYYY-MM-DDTHH:mm:ss"
-      {...props}
-      value={props.value ? dayjs(new Date(props.value)) : undefined}
-      onChange={
-        props.onChange
-          ? (date: Dayjs | null) => {
-              const curDate = date?.toDate();
-              curDate?.setMilliseconds(0);
-              return props.onChange(curDate?.toISOString());
-            }
-          : undefined
-      }
-    />
-  );
-}
-
 export function CmsRefInput(props: any) {
   const { disabled, typeMeta, database } = useContentEntryFormContext();
+  const ariaLabelledBy = useInputLabelledBy();
   assert(typeMeta.type === CmsMetaType.REF, "");
   const maybeTable = useCmsTableMaybe(database.id, typeMeta.tableId);
   const table = maybeTable?.table;
@@ -166,6 +144,7 @@ export function CmsRefInput(props: any) {
       disabled={isDisabled}
       inputDisplayValue={inputDisplayValue}
       showLabel={false}
+      aria-labelledby={ariaLabelledBy}
       items={menuItems}
     />
   );
@@ -374,6 +353,31 @@ export function CmsListInput(props: any) {
   );
 }
 
+const InputLabelIdsContext = createContext<string[]>([]);
+
+function useInputLabelledBy(): string | undefined {
+  return useContext(InputLabelIdsContext).join(" ") || undefined;
+}
+
+function InputLabel({
+  label,
+  children,
+}: {
+  label: ReactNode;
+  children: (label: ReactNode) => ReactNode;
+}) {
+  const labelId = React.useId();
+  const parentLabelIds = useContext(InputLabelIdsContext);
+  if (label == null) {
+    return <>{children(label)}</>;
+  }
+  return (
+    <InputLabelIdsContext.Provider value={[...parentLabelIds, labelId]}>
+      {children(<span id={labelId}>{label}</span>)}
+    </InputLabelIdsContext.Provider>
+  );
+}
+
 const FormNameContext = createContext<
   { name: NamePathz; label: ReactNode } | undefined
 >(undefined);
@@ -440,7 +444,11 @@ function MaybeFormItem({
       {props.children as any}
     </FormNameContext.Provider>
   ) : (
-    <Form.Item name={name} label={label} {...props} rules={rules} />
+    <InputLabel label={label}>
+      {(labelWithId) => (
+        <Form.Item name={name} label={labelWithId} {...props} rules={rules} />
+      )}
+    </InputLabel>
   );
 }
 
@@ -487,26 +495,69 @@ export function CmsObjectInput(props: any) {
 }
 export function CmsTextInput(props: any) {
   const { disabled } = useContentEntryFormContext();
-  return <Input disabled={disabled} {...props} />;
+  const ariaLabelledBy = useInputLabelledBy();
+  return (
+    <Input disabled={disabled} aria-labelledby={ariaLabelledBy} {...props} />
+  );
 }
 export function CmsLongTextInput(props: any) {
   const { disabled } = useContentEntryFormContext();
-  return <TextArea autoSize={{ minRows: 3 }} disabled={disabled} {...props} />;
+  const ariaLabelledBy = useInputLabelledBy();
+  return (
+    <TextArea
+      autoSize={{ minRows: 3 }}
+      disabled={disabled}
+      aria-labelledby={ariaLabelledBy}
+      {...props}
+    />
+  );
 }
 
 export function CmsNumberInput(props: any) {
   const { disabled } = useContentEntryFormContext();
-  return <InputNumber disabled={disabled} {...props} />;
+  const ariaLabelledBy = useInputLabelledBy();
+  return (
+    <InputNumber
+      disabled={disabled}
+      aria-labelledby={ariaLabelledBy}
+      {...props}
+    />
+  );
 }
 
 export function CmsBooleanInput(props: any) {
   const { disabled } = useContentEntryFormContext();
-  return <ValueSwitch disabled={disabled} {...props} />;
+  const ariaLabelledBy = useInputLabelledBy();
+  return (
+    <ValueSwitch
+      disabled={disabled}
+      aria-labelledby={ariaLabelledBy}
+      {...props}
+    />
+  );
 }
 
-export function CmsDateTimeInput(props: any) {
+export function CmsDateTimeInput(props: {
+  value?: string;
+  onChange?: (value: string | undefined) => void;
+}) {
   const { disabled } = useContentEntryFormContext();
-  return <StringDateTimePicker disabled={disabled} {...props} />;
+  const ariaLabelledBy = useInputLabelledBy();
+  const [timeZone, setTimeZone] = React.useState(localTimeZone);
+  const instant = parseIsoString(props.value);
+  return (
+    <DateTimePicker
+      aria-labelledby={ariaLabelledBy}
+      value={instant?.toZonedDateTimeISO(timeZone) ?? null}
+      onChange={(picked, newTimeZone) => {
+        setTimeZone(newTimeZone);
+        if (picked?.epochMilliseconds !== instant?.epochMilliseconds) {
+          props.onChange?.(picked ? toIsoString(picked) : undefined);
+        }
+      }}
+      isDisabled={disabled}
+    />
+  );
 }
 
 export function CmsImageInput(props: {
@@ -517,6 +568,7 @@ export function CmsImageInput(props: {
   const { value, onChange } = props;
   const [isUploading, setUploading] = React.useState(false);
   const { disabled } = useContentEntryFormContext();
+  const ariaLabelledBy = useInputLabelledBy();
   return (
     <div className="flex flex-vcenter" style={{ gap: 32 }}>
       {value && value.imageMeta && (
@@ -553,6 +605,7 @@ export function CmsImageInput(props: {
             onChange?.(result.files[0]);
           }}
           accept={"image"}
+          aria-labelledby={ariaLabelledBy}
         />
       )}
       {isUploading && <em>Uploading...</em>}
@@ -568,6 +621,7 @@ export function CmsFileInput(props: {
   const { value, onChange } = props;
   const [isUploading, setUploading] = React.useState(false);
   const { disabled } = useContentEntryFormContext();
+  const ariaLabelledBy = useInputLabelledBy();
   const fileSizeLimit = 8;
   return (
     <div
@@ -582,6 +636,7 @@ export function CmsFileInput(props: {
       {!disabled && (
         <FileUploader
           accept={"any"}
+          aria-labelledby={ariaLabelledBy}
           style={{
             alignSelf: "auto",
             width: 200,
@@ -617,6 +672,7 @@ export function CmsColorInput(props: {
   const { disabled } = useContentEntryFormContext();
   const { value, onChange } = props;
   const colorPickerRef = React.useRef<HTMLDivElement>(null);
+  const ariaLabelledBy = useInputLabelledBy();
 
   React.useLayoutEffect(() => {
     const _pickr = Pickr.create({
@@ -648,7 +704,11 @@ export function CmsColorInput(props: {
   }, []);
 
   return (
-    <div className="flex justify-between flex-vcenter">
+    <div
+      role="group"
+      aria-labelledby={ariaLabelledBy}
+      className="flex justify-between flex-vcenter"
+    >
       <div ref={colorPickerRef}></div>
       {disabled ? (
         <>
@@ -674,29 +734,33 @@ export function CmsRichTextInput({
   onChange?: (value: string | undefined) => void;
 }) {
   const { disabled } = useContentEntryFormContext();
+  const ariaLabelledBy = useInputLabelledBy();
   return (
-    <React.Suspense fallback={<Spinner />}>
-      <LazyRichTextEditor
-        value={value ?? ""}
-        onChange={ensure(
-          onChange,
-          "Rich text editor requires onChange callback",
-        )}
-        readOnly={disabled}
-      />
-    </React.Suspense>
+    <div role="group" aria-labelledby={ariaLabelledBy}>
+      <React.Suspense fallback={<Spinner />}>
+        <LazyRichTextEditor
+          value={value ?? ""}
+          onChange={ensure(
+            onChange,
+            "Rich text editor requires onChange callback",
+          )}
+          readOnly={disabled}
+        />
+      </React.Suspense>
+    </div>
   );
 }
 
 export function CmsEnumInput(props: any) {
   const { typeMeta } = useContentEntryFormContext();
+  const ariaLabelledBy = useInputLabelledBy();
 
   if (typeMeta.type !== CmsMetaType.ENUM) {
     return null;
   }
 
   return (
-    <Select {...props} type={"bordered"}>
+    <Select {...props} aria-labelledby={ariaLabelledBy} type={"bordered"}>
       <Select.Option value={undefined}>Unset</Select.Option>
       {typeMeta?.options?.map((row) => (
         <Select.Option key={row} value={row}>
@@ -794,54 +858,69 @@ export function renderMaybeLocalizedInput({
             </MaybeFormItem>
           </ContentEntryFormContext.Provider>
         ) : (
-          <Form.Item
-            {...formItemProps}
-            style={{ marginBottom: "2" }}
-            rules={[
-              { required: required, message: "Field is required" },
-              { max: maxChars },
-              { min: minChars },
-            ]}
-          >
-            <div
-              style={{ padding: "8px 0 8px 8px", borderLeft: "8px solid #eef" }}
-              className={"vlist-gap-xlg"}
-            >
-              {["", ...locales].map((locale) => (
-                <div>
-                  <div style={{ fontWeight: 600, color: "#888" }}>
-                    {locale || "Locale: Default"}
-                  </div>
-                  <ContentEntryFormContext.Provider
-                    value={{
-                      ...ctx,
-                      name: [...fieldPath, locale, ...fieldPathSuffix],
-                    }}
-                  >
-                    <MaybeFormItem
-                      maxChars={maxChars}
-                      minChars={minChars}
-                      required={required}
-                      uniqueStatus={uniqueStatus}
-                      typeName={typeName}
-                      name={[...fieldPath, locale, ...fieldPathSuffix]}
-                      noStyle
-                    >
-                      {children}
-                    </MaybeFormItem>
-                  </ContentEntryFormContext.Provider>
-                </div>
-              ))}
-              <div>
-                <PublicLink
-                  href={APP_ROUTES.cmsSettings.fill({ databaseId })}
-                  target={"_blank"}
+          <InputLabel label={formItemProps.label}>
+            {(fieldLabel) => (
+              <Form.Item
+                {...formItemProps}
+                label={fieldLabel}
+                style={{ marginBottom: "2" }}
+                rules={[
+                  { required: required, message: "Field is required" },
+                  { max: maxChars },
+                  { min: minChars },
+                ]}
+              >
+                <div
+                  style={{
+                    padding: "8px 0 8px 8px",
+                    borderLeft: "8px solid #eef",
+                  }}
+                  className={"vlist-gap-xlg"}
                 >
-                  Setup locales <GrNewWindow />
-                </PublicLink>
-              </div>
-            </div>
-          </Form.Item>
+                  {["", ...locales].map((locale) => (
+                    <InputLabel
+                      key={locale}
+                      label={locale || "Locale: Default"}
+                    >
+                      {(localeLabel) => (
+                        <div>
+                          <div style={{ fontWeight: 600, color: "#888" }}>
+                            {localeLabel}
+                          </div>
+                          <ContentEntryFormContext.Provider
+                            value={{
+                              ...ctx,
+                              name: [...fieldPath, locale, ...fieldPathSuffix],
+                            }}
+                          >
+                            <MaybeFormItem
+                              maxChars={maxChars}
+                              minChars={minChars}
+                              required={required}
+                              uniqueStatus={uniqueStatus}
+                              typeName={typeName}
+                              name={[...fieldPath, locale, ...fieldPathSuffix]}
+                              noStyle
+                            >
+                              {children}
+                            </MaybeFormItem>
+                          </ContentEntryFormContext.Provider>
+                        </div>
+                      )}
+                    </InputLabel>
+                  ))}
+                  <div>
+                    <PublicLink
+                      href={APP_ROUTES.cmsSettings.fill({ databaseId })}
+                      target={"_blank"}
+                    >
+                      Setup locales <GrNewWindow />
+                    </PublicLink>
+                  </div>
+                </div>
+              </Form.Item>
+            )}
+          </InputLabel>
         );
       }}
     </ContentEntryFormContext.Consumer>

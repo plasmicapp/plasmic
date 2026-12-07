@@ -2,7 +2,7 @@
   "projects": [
     {
       "projectId": "tXkSR39sgCDWSitZxC5xFV",
-      "version": "101.2.1",
+      "version": "101.2.3",
       "dependencies": {
         "sDniSX4oPUZFyk2sXXb3nh": "6.1.1",
         "oT38tGyqov9SPWHpf3Y2Rf": "7.1.1",
@@ -1754,12 +1754,12 @@
         {
           "type": "renderModule",
           "assetId": "AMLgt_jB3Pqp",
-          "checksum": "f7e504913e5e45c1a1b73f3de0da3930"
+          "checksum": "9d2f77c4afc70f824717fbfbe83f5265"
         },
         {
           "type": "cssRules",
           "assetId": "AMLgt_jB3Pqp",
-          "checksum": "f7e504913e5e45c1a1b73f3de0da3930"
+          "checksum": "9d2f77c4afc70f824717fbfbe83f5265"
         },
         {
           "assetId": "tXkSR39sgCDWSitZxC5xFV",

@@ -20,9 +20,14 @@ import * as React from "react";
 //
 // You can also stop extending from DefaultComboboxProps altogether and have
 // total control over the props for your component.
-export type ComboboxProps = DefaultComboboxProps;
+export type ComboboxProps = DefaultComboboxProps & {
+  "aria-labelledby"?: string;
+};
 
-function Combobox(props: ComboboxProps) {
+function Combobox({
+  "aria-labelledby": ariaLabelledBy,
+  ...props
+}: ComboboxProps) {
   // Use PlasmicCombobox to render this component as it was
   // designed in Plasmic, by activating the appropriate variants,
   // attaching the appropriate event handlers, etc.  You
@@ -38,7 +43,12 @@ function Combobox(props: ComboboxProps) {
   // By default, we are just piping all ComboboxProps here, but feel free
   // to do whatever works for you.
 
-  return <PlasmicCombobox {...props} />;
+  return (
+    <PlasmicCombobox
+      {...props}
+      ariaComboBox={{ "aria-labelledby": ariaLabelledBy }}
+    />
+  );
 }
 
 export default Combobox;
