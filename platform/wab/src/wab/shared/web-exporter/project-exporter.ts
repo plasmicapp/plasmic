@@ -286,7 +286,7 @@ function buildComponentSummary(comp: Component): ComponentSummaryJson {
   };
 }
 
-function buildGlobalVariantGroupSummary(
+export function buildGlobalVariantGroupSummary(
   group: VariantGroup,
 ): GlobalVariantGroupJson {
   return {

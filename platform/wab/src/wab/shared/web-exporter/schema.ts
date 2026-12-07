@@ -64,6 +64,7 @@ export function readResultSchema() {
     animationSchema(),
     themeSchema(),
     dataContextSchema(),
+    globalVariantGroupSchema(),
     invalidResourceSchema(),
   ]);
 }
@@ -72,6 +73,13 @@ export type ReadResultJson = z.infer<ReturnType<typeof readResultSchema>>;
 export function themeResultSchema() {
   return z.discriminatedUnion("__type", [
     themeSchema(),
+    invalidResourceSchema(),
+  ]);
+}
+
+export function globalVariantGroupResultSchema() {
+  return z.discriminatedUnion("__type", [
+    globalVariantGroupSchema(),
     invalidResourceSchema(),
   ]);
 }
