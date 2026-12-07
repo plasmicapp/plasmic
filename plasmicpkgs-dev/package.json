@@ -1,6 +1,6 @@
 {
   "name": "plasmicpkgs-dev",
-  "version": "0.0.106",
+  "version": "0.0.107",
   "private": true,
   "scripts": {
     "dev": "next dev",
