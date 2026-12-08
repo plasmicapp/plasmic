@@ -383,7 +383,7 @@
     "ts-adt": "^2.1.2",
     "tunnel-rat": "^0.1.2",
     "typeorm": "0.2.45",
-    "typescript": "7.0.2",
+    "typescript": "catalog:",
     "underscore.string": "~3.3.6",
     "url": "0.11.4",
     "url-join": "^4.0.1",
