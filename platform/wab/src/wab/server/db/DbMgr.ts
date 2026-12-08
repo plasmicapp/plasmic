@@ -6541,11 +6541,14 @@ export class DbMgr implements MigrationDbMgr {
     await this.entMgr.save(perm);
   }
 
-  async useCopilotAndCheckRateLimit() {
+  /**
+   * Records one copilot request for the current user. Throws when the user
+   * has already made `dailyLimit` requests in the last 24 hours.
+   */
+  async useCopilotAndCheckRateLimit(dailyLimit: number) {
     if (this.actor.type === "SuperUser") {
       return;
     }
-    const COPILOT_DAILY_RATE_LIMIT = 100;
     this.checkNormalUser();
     const userId = ensure(this.tryGetNormalActorId(), "Must have an user id");
 
@@ -6556,7 +6559,7 @@ export class DbMgr implements MigrationDbMgr {
       createdAt: MoreThan(yesterday),
       ...maybeIncludeDeleted(false),
     });
-    if (todayCount >= COPILOT_DAILY_RATE_LIMIT) {
+    if (todayCount >= dailyLimit) {
       throw new CopilotRateLimitExceededError();
     }
     await this.copilotUsages().save(

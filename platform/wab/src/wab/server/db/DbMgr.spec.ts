@@ -16,6 +16,7 @@ import {
 import { seedTestFeatureTiers } from "@/wab/server/db/seed/feature-tier";
 import {
   CmsRow,
+  CopilotUsage,
   FeatureTier,
   Permission,
   Project,
@@ -25,6 +26,7 @@ import {
 import { createTeam as createTeamRoute } from "@/wab/server/routes/teams";
 import {
   BadRequestError,
+  CopilotRateLimitExceededError,
   UnauthorizedError,
 } from "@/wab/shared/ApiErrors/errors";
 import {
@@ -1955,6 +1957,36 @@ describe("DbMgr", () => {
         },
       });
       expect(updatedTeam.uiConfig?.hideDefaultPageTemplates).toBe(true);
+    }));
+});
+
+describe("DbMgr copilot daily request limit", () => {
+  it("allows the limit's number of requests per user in any 24 hours", () =>
+    withDb(async (_sudo, [user1], [db1, db2], _project, em) => {
+      for (let i = 0; i < 3; i++) {
+        await db1().useCopilotAndCheckRateLimit(3);
+      }
+      await expect(db1().useCopilotAndCheckRateLimit(3)).rejects.toBeInstanceOf(
+        CopilotRateLimitExceededError,
+      );
+
+      // Another user's requests don't count toward this user's limit.
+      await db2().useCopilotAndCheckRateLimit(3);
+
+      // A request stops counting 24 hours after it was made.
+      const dayAndAMinuteAgo = new Date(Date.now() - (24 * 60 + 1) * 60_000);
+      const [oldest] = await em.find(CopilotUsage, {
+        where: { createdById: user1.id },
+        order: { createdAt: "ASC" },
+        take: 1,
+      });
+      await em.update(CopilotUsage, oldest.id, {
+        createdAt: dayAndAMinuteAgo,
+      });
+      await db1().useCopilotAndCheckRateLimit(3);
+      await expect(db1().useCopilotAndCheckRateLimit(3)).rejects.toBeInstanceOf(
+        CopilotRateLimitExceededError,
+      );
     }));
 });
 

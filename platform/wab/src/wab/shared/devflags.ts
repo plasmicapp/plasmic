@@ -448,6 +448,11 @@ const DEFAULT_DEVFLAGS = {
   showCopilot: true,
   enableChatCopilot: false,
   enableQueryMigrationCopilot: false,
+  /**
+   * Copilot requests each logged-in user can make in any 24 hours, on any
+   * plan. A chat sends one request per model step, so one prompt uses several.
+   */
+  copilotDailyRequestLimit: 300,
   /** AI credits per day for each logged-in user without a paid plan. 0 turns free chat off. */
   chatCopilotFreeDailyCredits: 0,
   /** Shows paid teams their monthly AI credits in the chat quota, without enforcing them. */
@@ -511,7 +516,8 @@ const DEFAULT_DEVFLAGS = {
     options: { google: { mediaResolution: "MEDIA_RESOLUTION_LOW" } },
   } as ModelProviderOpts,
   emailPhishingCheckModelProviderOpts: undefined as
-    ModelProviderOpts | undefined,
+    | ModelProviderOpts
+    | undefined,
 
   hostLessWorkspaceId: undefined as WorkspaceId | undefined,
   manuallyUpdatedHostLessProjectIds: [] as string[],
