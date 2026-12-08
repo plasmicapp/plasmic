@@ -22,6 +22,8 @@ import PlasmicLeftImportsPanel, {
 import AlertIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__WarningTriangleSvg";
 import { ProjectDependencyData } from "@/wab/client/ProjectDependencyManager";
 import { StudioCtx, useStudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
+import { UiActionsWrapper } from "@/wab/client/studio-ctx/ui/studio-ui-actions";
+import { mkSiteScopedUiId } from "@/wab/client/studio-ctx/ui/studio-ui-ids";
 import { swallowClick } from "@/wab/commons/components/ReactUtil";
 import { spawn } from "@/wab/shared/common";
 import { isHostLessPackage } from "@/wab/shared/core/sites";
@@ -300,13 +302,20 @@ function _ProjectDependenciesPanel() {
     const filteredItems = items.filter((d) => matcher.matches(d.model.name));
 
     return filteredItems.map((entry) => (
-      <DependencyItem
+      <UiActionsWrapper
         key={entry.model.pkgId}
-        studioCtx={sc}
-        matcher={matcher}
-        data={entry}
-        readOnly={readOnly}
-      />
+        uiId={mkSiteScopedUiId({
+          typeTag: entry.model.typeTag,
+          uuid: entry.model.projectId,
+        })}
+      >
+        <DependencyItem
+          studioCtx={sc}
+          matcher={matcher}
+          data={entry}
+          readOnly={readOnly}
+        />
+      </UiActionsWrapper>
     ));
   };
 

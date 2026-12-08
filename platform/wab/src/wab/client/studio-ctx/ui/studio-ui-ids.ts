@@ -10,6 +10,7 @@ import {
   ImageAsset,
   Mixin,
   Param,
+  ProjectDependency,
   StyleToken,
   Theme,
   TplNode,
@@ -25,6 +26,7 @@ export type SiteScopedModel =
   | Theme
   | AnimationSequence
   | GlobalVariantGroup
+  | ProjectDependency
   | Variant;
 
 export type ComponentScopedModel =

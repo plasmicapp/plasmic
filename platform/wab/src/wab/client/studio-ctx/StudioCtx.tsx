@@ -822,6 +822,9 @@ export class StudioCtx extends WithDbCtx {
               case "AnimationSequence":
                 this.switchLeftTab("animationSequences");
                 break;
+              case "ProjectDependency":
+                this.switchLeftTab("imports");
+                break;
               case "GlobalVariantGroup":
               case "GlobalVariant": {
                 const group = allGlobalVariantGroups(this.site, {

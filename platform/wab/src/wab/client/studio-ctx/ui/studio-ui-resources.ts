@@ -57,6 +57,7 @@ import {
   ImageAsset,
   Mixin,
   Param,
+  ProjectDependency,
   Site,
   StyleToken,
   Theme,
@@ -229,6 +230,7 @@ export function resolveResourceLabel(
         );
         return dep ? `Theme from ${dep.name}` : "This project's theme";
       })
+      .when(ProjectDependency, (dep) => dep.name)
       .when(
         [GlobalVariantGroup, ComponentVariantGroup],
         (group) => group.param.variable.name,
@@ -285,6 +287,8 @@ function findSiteScoped(
       }).find((g) => g.uuid === uuid);
     case "GlobalVariant":
       return tryGetGlobalVariantByUuid(site, uuid, { includeDeps: "direct" });
+    case "ProjectDependency":
+      return site.projectDependencies.find((dep) => dep.projectId === uuid);
     default:
       return unreachable(tag);
   }

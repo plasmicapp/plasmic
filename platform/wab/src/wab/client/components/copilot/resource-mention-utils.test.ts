@@ -567,6 +567,16 @@ describe("resolveResource", () => {
     );
   });
 
+  it("resolves a direct dependency by its project id", () => {
+    expect(siteScoped("ProjectDependency", imported.dep.projectId)).toBe(
+      imported.dep,
+    );
+    expect(siteScoped("ProjectDependency", imported.dep.uuid)).toBeUndefined();
+    expect(
+      siteScoped("ProjectDependency", transitive.dep.projectId),
+    ).toBeUndefined();
+  });
+
   it("does not resolve a transitively imported resource", () => {
     // Mentions stop at direct deps, matching what the `read` tool can fetch.
     expect(siteScoped("Component", transitive.component.uuid)).toBeUndefined();
@@ -745,6 +755,17 @@ describe("resolveResourceLabel", () => {
     expect(label(themeUiId(fx.imported.theme))).toBe(
       "Theme from Imported project",
     );
+  });
+
+  it("names a dependency by its project name", () => {
+    expect(
+      label(
+        mkSiteScopedUiId({
+          typeTag: "ProjectDependency",
+          uuid: fx.imported.dep.projectId,
+        }),
+      ),
+    ).toBe("Imported project");
   });
 
   it("names a slot by the param it fills in", () => {
@@ -926,6 +947,11 @@ describe("mkMentionableResources", () => {
         keywords: ["breakpoint"],
       },
       { tag: "AnimationSequence", uuid: animation.uuid, name: "FadeIn" },
+      {
+        tag: "ProjectDependency",
+        uuid: imported.dep.projectId,
+        name: "Imported project",
+      },
       // An imported project contributes no pages, code components, registered
       // tokens or screen variants
       {

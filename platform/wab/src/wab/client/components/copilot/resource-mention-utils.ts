@@ -134,6 +134,11 @@ export function mkMentionableResources({
   searchable.push(...mkOwnSiteResources(site));
   // Direct deps only, matching what the `read` copilot tool can fetch.
   for (const dep of walkDependencyTree(site, "direct")) {
+    searchable.push({
+      tag: "ProjectDependency",
+      uuid: dep.projectId,
+      name: dep.name,
+    });
     searchable.push(...mkDepSiteResources(site, dep, getDepName(dep)));
   }
   return {
@@ -494,6 +499,8 @@ function getResourceTypeNames(resource: MentionableResource): {
       return { label: "Theme", aliases: ["default styles"] };
     case "AnimationSequence":
       return { label: "Animation" };
+    case "ProjectDependency":
+      return { label: "Imported project", aliases: ["dependency"] };
     case "Variant":
       return { label: "Variant" };
     case "GlobalVariant":

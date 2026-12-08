@@ -21,6 +21,7 @@ export const SITE_SCOPED_MENTION_TAGS = [
   "AnimationSequence",
   "GlobalVariantGroup",
   "GlobalVariant",
+  "ProjectDependency",
 ] as const satisfies readonly SiteScopedTag[];
 
 export type SiteScopedMentionTag = (typeof SITE_SCOPED_MENTION_TAGS)[number];
