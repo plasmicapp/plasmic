@@ -3,6 +3,7 @@ import {
   UniqueViolationError,
   isUniqueViolationError,
 } from "@/wab/shared/ApiErrors/cms-errors";
+import type { CopilotChatQuota } from "@/wab/shared/copilot/prompt-utils";
 
 export class UnauthorizedError extends ApiError {
   name = "UnauthorizedError";
@@ -90,7 +91,10 @@ export class CopilotRateLimitExceededError extends ApiError {
 export class CopilotLimitReachedError extends ApiError {
   name = "CopilotLimitReachedError";
   statusCode = 429;
-  constructor(message: string) {
+  constructor(
+    message: string,
+    public readonly quota: CopilotChatQuota,
+  ) {
     super(message);
   }
 }

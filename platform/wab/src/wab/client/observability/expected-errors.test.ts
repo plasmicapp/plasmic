@@ -26,7 +26,15 @@ describe("isExpectedApiError", () => {
       new PreconditionFailedError("x"),
       new RateLimitedExceeded("x"),
       new CopilotRateLimitExceededError("x"),
-      new CopilotLimitReachedError("x"),
+      new CopilotLimitReachedError("x", {
+        baseTeamId: null,
+        baseResetInterval: "day",
+        baseResetsAt: "2026-12-07T00:00:00Z",
+        baseLimit: 10,
+        baseUsed: 10,
+        extraRemaining: 0,
+        enforced: true,
+      }),
     ]) {
       expect(isExpectedApiError(err)).toBe(true);
     }

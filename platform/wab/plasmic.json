@@ -9014,6 +9014,20 @@
           "cssFilePath": "wab/client/plasmic/plasmic_kit_data_binding/PlasmicMessagePartLabel.module.css",
           "scheme": "blackbox",
           "componentType": "component"
+        },
+        {
+          "id": "44jhh9Aqy4NO",
+          "name": "CopilotErrorCard",
+          "type": "managed",
+          "projectId": "w2GXN278dkQ2gQTVQnPehW",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_data_binding/PlasmicCopilotErrorCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/copilot/CopilotErrorCard.tsx",
+            "exportName": "CopilotErrorCard"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_data_binding/PlasmicCopilotErrorCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
         }
       ],
       "icons": [

@@ -8156,6 +8156,16 @@
           "assetId": "w2GXN278dkQ2gQTVQnPehW",
           "type": "projectCss",
           "checksum": "eff21d3023f6d5dad1bf5f8235157a2e"
+        },
+        {
+          "type": "renderModule",
+          "assetId": "44jhh9Aqy4NO",
+          "checksum": "d106b44c70d5c40304bc69b59ebeab23"
+        },
+        {
+          "type": "cssRules",
+          "assetId": "44jhh9Aqy4NO",
+          "checksum": "d106b44c70d5c40304bc69b59ebeab23"
         }
       ],
       "codegenVersion": "0.0.3"
