@@ -3,7 +3,7 @@ import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import { isSVG } from "@/wab/shared/svg-utils";
 import fileUpload from "express-fileupload";
 import { Request, Response } from "express-serve-static-core";
-import sharp from "sharp";
+import sharp, { type Metadata, type OutputInfo } from "sharp";
 
 const MaxImageDim = 4096;
 
@@ -82,7 +82,7 @@ async function downscaleImage(imgFile: Buffer) {
   };
 }
 
-function getDims(metadata: sharp.Metadata | sharp.OutputInfo): {
+function getDims(metadata: Metadata | OutputInfo): {
   width: number | undefined;
   height: number | undefined;
 } {
