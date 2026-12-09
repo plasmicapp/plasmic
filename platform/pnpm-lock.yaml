@@ -11122,6 +11122,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -14265,8 +14266,8 @@ packages:
     peerDependencies:
       react: '>=16.3.0'
 
-  react-hook-form@7.92.0:
-    resolution: {integrity: sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==}
+  react-hook-form@7.93.0:
+    resolution: {integrity: sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@types/react': 18.3.18
@@ -16257,8 +16258,8 @@ packages:
   vanilla-cookieconsent@3.1.0:
     resolution: {integrity: sha512-/McNRtm/3IXzb9dhqMIcbquoU45SzbN2VB+To4jxEPqMmp7uVniP6BhGLjU8MC7ZCDsNQVOp27fhQTM/ruIXAA==}
 
-  vanilla-cookieconsent@3.3.0:
-    resolution: {integrity: sha512-KkFJL9W9MAOC7ipSmk1CqTY1PHBViDU81jRBRWGw1Zhx5Y3nyAQ2COYwMpEG2z2SM75HNUIOwM7NnkSJe775Tw==}
+  vanilla-cookieconsent@3.3.1:
+    resolution: {integrity: sha512-gfen9i8ulD6grHFKSTL/CWuZX1/Bcsc8DNRr0s68QTqGNFWtQSxqK9vrkmi/t3elpjE9D3Q0YG8wq5ZF6HJN7Q==}
 
   varint@6.0.0:
     resolution: {integrity: sha512-cXEIW6cfr15lFv563k4GuVuW/fiwjknytD37jIOLSdSWuOI6WnO/oKwmP2FQTU2l01LP8/M5TSAJpzUaGe3uWg==}
@@ -20417,7 +20418,7 @@ snapshots:
       js-cookie: 3.0.5
       lodash.debounce: 4.0.8
       react: 18.3.1
-      react-hook-form: 7.92.0(@types/react@18.3.18)(react@18.3.1)
+      react-hook-form: 7.93.0(@types/react@18.3.18)(react@18.3.1)
       swr: 1.3.0(react@18.3.1)
     transitivePeerDependencies:
       - '@types/node-fetch'
@@ -20776,7 +20777,7 @@ snapshots:
   '@plasmicpkgs/vanilla-cookieconsent@0.0.42(@plasmicapp/host@2.0.23(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
     dependencies:
       '@plasmicapp/host': 2.0.23(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      vanilla-cookieconsent: 3.3.0
+      vanilla-cookieconsent: 3.3.1
 
   '@plasmicpkgs/wordpress@0.0.44(@plasmicapp/host@2.0.23(react-dom@18.3.1(react@18.3.1))(react@18.3.1))':
     dependencies:
@@ -22355,7 +22356,7 @@ snapshots:
       metro: 0.84.6
       metro-config: 0.84.6
       metro-core: 0.84.6
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -27994,7 +27995,7 @@ snapshots:
       '@babel/parser': 7.29.3
       '@istanbuljs/schema': 0.1.6
       istanbul-lib-coverage: 3.2.2
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -28810,7 +28811,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   make-error@1.3.6: {}
 
@@ -31458,7 +31459,7 @@ snapshots:
       react-fast-compare: 3.2.2
       react-side-effect: 2.1.2(react@18.3.1)
 
-  react-hook-form@7.92.0(@types/react@18.3.18)(react@18.3.1):
+  react-hook-form@7.93.0(@types/react@18.3.18)(react@18.3.1):
     dependencies:
       react: 18.3.1
     optionalDependencies:
@@ -31590,7 +31591,7 @@ snapshots:
       react-refresh: 0.14.2
       regenerator-runtime: 0.13.11
       scheduler: 0.27.0
-      semver: 7.8.5
+      semver: 7.8.6
       stacktrace-parser: 0.1.11
       tinyglobby: 0.2.17
       whatwg-fetch: 3.6.20
@@ -33697,7 +33698,7 @@ snapshots:
 
   vanilla-cookieconsent@3.1.0: {}
 
-  vanilla-cookieconsent@3.3.0: {}
+  vanilla-cookieconsent@3.3.1: {}
 
   varint@6.0.0: {}
 
