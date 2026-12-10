@@ -1,9 +1,3 @@
-import { ExecaChildProcess } from "execa";
-import fs from "fs";
-import { copySync } from "fs-extra";
-import getPort from "get-port";
-import path from "path";
-import tmp from "tmp";
 import { getEnvVar, PNPM_CACHE_DIR } from "../env";
 import { CraEnv, ProjectContext } from "../playwright-tests/setup-utils";
 import {
@@ -12,6 +6,12 @@ import {
   waitUntilServerDown,
   waitUntilServerUp,
 } from "../utils";
+import { ExecaChildProcess } from "execa";
+import fs from "fs";
+import { copySync } from "fs-extra";
+import getPort from "get-port";
+import path from "path";
+import tmp from "tmp";
 
 export interface CraContext {
   projectId: string;
@@ -72,7 +72,9 @@ export async function setupCraServer(
   tmpdir: string,
 ) {
   // Limit concurrency to avoid Verdaccio overload. Reducing CI workers is another option.
-  const pnpmCiFlags = `--store-dir "${PNPM_CACHE_DIR}" --network-concurrency=8 --fetch-retries=5`;
+  // pnpm 12 accepts these settings as flags on some commands only (`update`
+  // rejects --network-concurrency), but as --config.<key> on every command.
+  const pnpmCiFlags = `--store-dir "${PNPM_CACHE_DIR}" --config.network-concurrency=8 --config.fetch-retries=5`;
   const template = env.template ?? "template";
   const reactVersion = env.reactVersion ?? "18";
   const templateDir = path.resolve(path.join(__dirname, template));

@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/playwright:v1.64.1-noble
 
 WORKDIR /app
-RUN npm install -g pnpm@11.10.0
+RUN npm install -g pnpm@12.27.0
 COPY . /app
 RUN pnpm install --frozen-lockfile
 

@@ -1,5 +1,5 @@
 {
-  "packageManager": "pnpm@11.10.0",
+  "packageManager": "pnpm@12.27.0",
   "dependencies": {
     "esbuild": "^0.24.0",
     "esbuild-register": "^3.0.0",

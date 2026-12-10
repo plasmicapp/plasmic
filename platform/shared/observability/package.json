@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "description": "Shared logging, tracing and error-reporting helpers for platform/ services",
-  "packageManager": "pnpm@11.10.0",
+  "packageManager": "pnpm@12.27.0",
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",

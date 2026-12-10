@@ -14,7 +14,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Install dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends git && \
-    corepack install -g pnpm@11.10.0 && \
+    corepack install -g pnpm@12.27.0 && \
     pnpm install --frozen-lockfile && \
     pnpm store prune && \
     rm -rf /var/lib/apt/lists/*

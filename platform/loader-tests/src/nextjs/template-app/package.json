@@ -1,7 +1,7 @@
 {
   "name": "template-app",
   "version": "0.1.0",
-  "packageManager": "pnpm@11.10.0",
+  "packageManager": "pnpm@12.27.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

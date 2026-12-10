@@ -43,6 +43,9 @@ WORKDIR /platform
 # stage carries the store.
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY patches/ ./patches/
+# canvas-packages depends on register-library as a `file:` directory, which
+# `pnpm fetch` reads from disk, so it must be here too. It is two small files.
+COPY wab/src/wab/shared/register-library/ ./wab/src/wab/shared/register-library/
 # The npmrc secret (registry + short-lived auth token for the Artifact Registry
 # npm mirror) is mounted only for the duration of each install RUN, never baked
 # into a layer. Optional: a plain local `docker build` without the secret falls

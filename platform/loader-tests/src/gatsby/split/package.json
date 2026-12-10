@@ -2,7 +2,7 @@
   "name": "template",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@11.10.0",
+  "packageManager": "pnpm@12.27.0",
   "description": "template",
   "author": "Chung Wu",
   "keywords": [
