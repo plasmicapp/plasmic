@@ -7,7 +7,6 @@ import {
   codegen,
   collectSnapshotForDir,
 } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
-import "core-js";
 import tmp from "tmp";
 
 describe("data tokens: codegen", () => {

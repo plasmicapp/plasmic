@@ -1,19 +1,20 @@
-import { DEVFLAGS } from "@/wab/shared/devflags";
 import * as jestExtendedMatchers from "jest-extended";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 
-DEVFLAGS.hostUrl = "http://localhost";
+vi.mock("@/wab/shared/devflags", async (importOriginal) => {
+  const flags = await importOriginal();
+  flags.DEVFLAGS.hostUrl = "http://localhost";
+  return flags;
+});
 expect.extend(jestExtendedMatchers);
 
 function hasEquals(x) {
   return typeof x === "object" && x && "equals" in x;
 }
 
-// Tells vitest to use this function to test equality in toEquals, toMatchObject, etc.
 expect.addEqualityTesters([
   (a, b) => {
-    // Ignore mobx's boxed ObservableValue since it breaks observable-model.spec.ts.
-    // To fix it, we need to add custom .equals for our generated schema.
+    // MobX boxes use Vitest's default equality.
     if (
       hasEquals(a) &&
       hasEquals(b) &&
@@ -22,6 +23,6 @@ expect.addEqualityTesters([
     ) {
       return a.equals(b) && b.equals(a);
     }
-    return undefined; // continue to next tester
+    return undefined;
   },
 ]);

@@ -8,7 +8,6 @@ import {
 import { Site } from "@/wab/shared/model/classes";
 import "@testing-library/jest-dom/vitest";
 import { render, within } from "@testing-library/react";
-import "core-js";
 import * as React from "react";
 import tmp from "tmp";
 

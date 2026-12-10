@@ -1,3 +1,6 @@
+import { createPreview } from "../../../../../../live-frame/src/preview";
+import { createRenderer } from "../../../../../../live-frame/src/render";
+import { createLiveRuntime } from "../../../../../../live-frame/src/runtime";
 import { syncPreview } from "@/wab/client/components/live/preview-sync";
 import {
   LiveFrame,
@@ -7,9 +10,6 @@ import {
 import { observable, runInAction } from "mobx";
 import React from "react";
 import { Root, createRoot } from "react-dom/client";
-import { createPreview } from "../../../../../../live-frame/src/preview";
-import { createRenderer } from "../../../../../../live-frame/src/render";
-import { createLiveRuntime } from "../../../../../../live-frame/src/runtime";
 
 let container: HTMLDivElement;
 let root: Root;

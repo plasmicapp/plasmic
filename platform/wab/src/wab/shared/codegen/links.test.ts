@@ -6,7 +6,6 @@ import {
   collectSnapshotForDir,
 } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
 import { Site } from "@/wab/shared/model/classes";
-import "core-js";
 import tmp from "tmp";
 
 // This test can be used to test codegen for miscellaneous things. Currently it tests

@@ -9,8 +9,8 @@ import {
   UserId,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
-import { DEVFLAGS } from "@/wab/shared/devflags";
 import { AccessLevel } from "@/wab/shared/EntUtil";
+import { DEVFLAGS } from "@/wab/shared/devflags";
 
 const USER_ID = "user-1" as UserId;
 const PAID_TIER = "enterprise" as FeatureTierId;

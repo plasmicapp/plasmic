@@ -64,6 +64,12 @@ src/wab/shared/core/
     └── fixtures.ts
 ```
 
+Vitest runs tests in Node by default. Add `.browser` before `.test` or `.spec` for jsdom
+and Studio setup.
+Run either group with `pnpm test --project node` or `pnpm test --project browser`.
+For repeated local runs, `pnpm test <file> --experimental.fsModuleCache` reuses transforms.
+If a cached import points to a moved file, run `pnpm exec vitest --clearCache`.
+
 ### Exposing internals with `_testonly`
 
 When a test needs a function or value that a module should not otherwise

@@ -1,5 +1,5 @@
-import { createBindingSession } from "@/wab/client/components/editor-sessions/binding-session";
 import { PanelStack, SessionEntry } from "@/wab/client/components/PanelStack";
+import { createBindingSession } from "@/wab/client/components/editor-sessions/binding-session";
 import { createDataSourceSession } from "@/wab/client/components/sidebar-tabs/DataSource/DataSourceOpPicker";
 import { createServerQuerySession } from "@/wab/client/components/sidebar-tabs/ServerQuery/ServerQueryOpPicker";
 import type { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";

@@ -8,7 +8,6 @@ describe("mkDefinePluginOptsForEnv", () => {
   let originalProcessEnv: NodeJS.ProcessEnv | undefined;
 
   beforeEach(() => {
-    // process.env values set in initTests.js, unset for this test
     originalProcessEnv = process.env;
     process.env = {
       NODE_ENV: "development",

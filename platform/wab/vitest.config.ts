@@ -5,6 +5,9 @@ import path from "path";
 import { defineConfig, Plugin } from "vitest/config";
 
 const srcDir = path.join(__dirname, "src");
+const testRoot = "{src,tools/webpack}/**";
+const testSuffix = "{spec,test}.{js,jsx,ts,tsx}";
+const browserTests = `${testRoot}/*.browser.${testSuffix}`;
 
 // jsdom makes vite resolve for the browser, which picks npm shims such as
 // path@0.12.7 over the real builtins. Tests run in node, so use the builtins.
@@ -79,21 +82,16 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "server",
-          include: [
-            "src/wab/server/**/*.{spec,test}.{js,jsx,ts,tsx}",
-            "tools/webpack/**/*.{spec,test}.{js,jsx,ts,tsx}",
-          ],
-          environment: "node",
+          name: "node",
+          include: [`${testRoot}/*.${testSuffix}`],
+          exclude: [browserTests],
         },
       },
       {
         extends: true,
         test: {
-          name: "studio",
-          // Server and webpack utility tests use the node project above.
-          include: ["src/**/*.{spec,test}.{js,jsx,ts,tsx}"],
-          exclude: ["src/wab/server/**"],
+          name: "browser",
+          include: [browserTests],
           environment: "jsdom",
           setupFiles: ["./src/wab/client/__testonly__/setupTests.js"],
           // DEVFLAGS.hostUrl is http://localhost in tests; keep the document on

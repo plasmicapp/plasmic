@@ -1,14 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { getByText, render } from "@testing-library/react";
-// polyfill some js features like String.matchAll()
 import { Bundle, Bundler } from "@/wab/shared/bundler";
-import { codegen } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
-import { Site } from "@/wab/shared/model/classes";
-import "core-js";
-import * as React from "react";
-import tmp from "tmp";
 // Exported from https://studio.plasmic.app/projects/a76RKRQpJHMAbDDNBWmUVs
 import _bundle from "@/wab/shared/codegen/__testonly__/bundles/hidden-components.json";
+import { codegen } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
+import { Site } from "@/wab/shared/model/classes";
+import { getByText, render } from "@testing-library/react";
+import * as React from "react";
+import tmp from "tmp";
 
 describe("tests codegen for components starting with an underscore", () => {
   const bundle = _bundle[0][1] as Bundle;

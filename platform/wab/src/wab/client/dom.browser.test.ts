@@ -1,26 +1,14 @@
 import * as Dom from "@/wab/client/dom";
 import $ from "jquery";
 
-if (typeof window !== "undefined" && window !== null) {
-  describe("bfs", () =>
-    it("should work", function () {
-      const root = $(`\
-<div>
-  <span>
-    <a></a>
-    <b></b>
-  </span>
-  <p>
-    <em></em>
-    <strong></strong>
-  </p>
-</div>\
-`);
-      return expect(
-        [...Dom.bfs(root)].map((x) => x.get(0).tagName.toLowerCase()),
-      ).toEqual(["div", "span", "p", "a", "b", "em", "strong"]);
-    }));
-}
+it("visits elements in breadth-first order", () => {
+  const root = $(
+    "<div><span><a></a><b></b></span><p><em></em><strong></strong></p></div>",
+  );
+  expect([...Dom.bfs(root)].map((x) => x.get(0).tagName.toLowerCase())).toEqual(
+    ["div", "span", "p", "a", "b", "em", "strong"],
+  );
+});
 
 describe("getFormStringValues", () => {
   it("reads named string fields, skipping disabled and file inputs", () => {

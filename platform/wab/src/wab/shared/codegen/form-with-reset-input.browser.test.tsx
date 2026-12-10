@@ -1,12 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { render, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-// polyfill some js features like String.matchAll()
 import { Bundle, Bundler } from "@/wab/shared/bundler";
 import _bundle from "@/wab/shared/codegen/__testonly__/bundles/form-with-reset-input.json";
 import { codegen } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
 import { Site } from "@/wab/shared/model/classes";
-import "core-js";
+import { render, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import tmp from "tmp";
 

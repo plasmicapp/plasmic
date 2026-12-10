@@ -5,7 +5,8 @@ import React from "react";
 
 const mocks = vi.hoisted(() => ({
   onDragEnd: undefined as
-    ((spec: unknown, result: unknown) => void) | undefined,
+    | ((spec: unknown, result: unknown) => void)
+    | undefined,
   payload: undefined as any,
   getSourceQuery: vi.fn(),
   getSourceUiId: vi.fn(),

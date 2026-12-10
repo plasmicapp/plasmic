@@ -1,11 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-// polyfill some js features like String.matchAll()
 import { Bundle, Bundler } from "@/wab/shared/bundler";
 // Exported from https://studio.plasmic.app/projects/p4ABdMDb4xMuoc9mL7Lf2y
 import _bundle from "@/wab/shared/codegen/__testonly__/bundles/custom-functions-test.json";
 import { codegen } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
 import { Site } from "@/wab/shared/model/classes";
-import "core-js";
 import { render } from "@testing-library/react";
 import fs from "fs";
 import path from "path";

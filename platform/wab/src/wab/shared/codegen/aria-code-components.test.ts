@@ -6,7 +6,6 @@ import {
   collectSnapshotForDir,
 } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
 import { Site } from "@/wab/shared/model/classes";
-import "core-js";
 import tmp from "tmp";
 
 // This test is used to test codegen for Plasmic projects using code components with different metadata settings.

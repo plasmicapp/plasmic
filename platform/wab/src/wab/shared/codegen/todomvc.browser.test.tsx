@@ -1,14 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
-// polyfill some js features like String.matchAll()
 import { Bundler } from "@/wab/shared/bundler";
-import { codegen } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
-import { Site } from "@/wab/shared/model/classes";
-import "core-js";
-import * as React from "react";
-import tmp from "tmp";
 // Exported from https://studio.plasmic.app/projects/uhASAhKsCsKUuxeJL6gacV
 import todomvcBundle from "@/wab/shared/codegen/__testonly__/bundles/todomvc.json";
+import { codegen } from "@/wab/shared/codegen/__testonly__/codegen-tests-util";
+import { Site } from "@/wab/shared/model/classes";
+import { render, screen } from "@testing-library/react";
+import * as React from "react";
+import tmp from "tmp";
 
 describe("todolist blackbox codegen", () => {
   todomvcBundle.version = "some-version";

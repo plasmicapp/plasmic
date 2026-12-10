@@ -1,5 +1,5 @@
-import { MultiSelectEnumPropEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/MultiSelectEnumPropEditor";
 import { XMultiSelect } from "@/wab/client/components/XMultiSelect";
+import { MultiSelectEnumPropEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/MultiSelectEnumPropEditor";
 import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 

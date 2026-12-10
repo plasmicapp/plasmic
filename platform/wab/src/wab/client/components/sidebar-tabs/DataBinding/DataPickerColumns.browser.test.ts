@@ -3,11 +3,11 @@ import {
   Column,
   DataPickerOpts,
 } from "@/wab/client/components/sidebar-tabs/DataBinding/DataPickerUtil";
+import { mkBaseVariant } from "@/wab/shared/Variants";
 import { ComponentType, mkComponent } from "@/wab/shared/core/components";
 import { mkParamsForState } from "@/wab/shared/core/lang";
 import { mkNamedState, mkState } from "@/wab/shared/core/states";
 import { mkTplTagX } from "@/wab/shared/core/tpls";
-import { mkBaseVariant } from "@/wab/shared/Variants";
 
 const { getCurrentItemPath, getFixedInitialColumnsFor, getInitialColumns } =
   _testonly;
