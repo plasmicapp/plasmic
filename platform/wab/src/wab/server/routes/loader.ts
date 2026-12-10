@@ -1,5 +1,4 @@
 import { DbMgr } from "@/wab/server/db/DbMgr";
-import { getDevFlagsMergedWithOverrides } from "@/wab/server/db/appconfig";
 import { Project } from "@/wab/server/entities/Entities";
 import {
   LATEST_LOADER_VERSION,
@@ -19,7 +18,6 @@ import {
   parseComponentProps,
   parseGlobalVariants,
 } from "@/wab/server/loader/parse-query-params";
-import { PreviewBundleCache } from "@/wab/server/loader/preview-bundle-cache";
 import {
   VersionToSync,
   getResolvedProjectVersions,
@@ -364,22 +362,6 @@ export function makeGenPublishedLoaderCodeBundleOpts(opts: {
   };
 }
 
-// Bounds memory held by finished preview bundles in the codegen process.
-const previewBundleCache = new PreviewBundleCache({ maxBytes: 200_000_000 });
-
-export function makePreviewBundleCacheKeys(args: {
-  projectRevs: Record<string, string>;
-  options: Record<string, unknown>;
-}) {
-  const projects = Object.keys(args.projectRevs).sort();
-  const lane = JSON.stringify([LOADER_CACHE_BUST, args.options, projects]);
-  const key = JSON.stringify([
-    lane,
-    projects.map((id) => args.projectRevs[id]),
-  ]);
-  return { lane, key };
-}
-
 /** Preview uses the latest revision on the matching branch, or main for a version tag. */
 async function resolvePreviewProjectBranches(
   mgr: DbMgr,
@@ -579,34 +561,19 @@ async function serveRevision(req: Request, res: Response, fresh: boolean) {
   });
   req.promLabels.projectId = projectIds.join(",");
 
-  const bundleOpts = revisionBundleOptions(
-    opts,
-    loaderVersion,
-    projectRevisions,
+  const bundle = await genRevisionLoaderCodeBundle(
+    mgr,
+    req.workerpool,
+    revisionBundleOptions(opts, loaderVersion, projectRevisions),
+    fresh,
   );
-  const compute = () =>
-    genRevisionLoaderCodeBundle(mgr, req.workerpool, bundleOpts, fresh);
-
-  let body: Buffer;
+  const body = Buffer.from(JSON.stringify(bundle));
   if (fresh) {
-    body = Buffer.from(JSON.stringify(await compute()));
     res.setHeader("Cache-Control", PRIVATE_CACHE_CONTROL);
   } else {
-    const { projectRevisions: projectRevs, ...options } = bundleOpts;
-    const { lane, key } = makePreviewBundleCacheKeys({ projectRevs, options });
-    const cached = await previewBundleCache.get({
-      lane,
-      key,
-      ttlMs: req.devflags.previewLoaderCacheTtlMs,
-      getTtlAfterBuild: async () =>
-        (await getDevFlagsMergedWithOverrides(mgr)).previewLoaderCacheTtlMs,
-      compute,
-    });
-    body = cached.body;
     setAsCacheableResource(req, res);
   }
-  // nginx gzips the body as a stream with no Content-Length, which Media CDN
-  // doesn't reliably cache. Media CDN only compresses bodies up to 1 MiB.
+  // Gzip here so Media CDN gets a Content-Length, even for bundles over its 1 MiB compression limit.
   res.vary("Accept-Encoding");
   res.type("json");
   if (req.acceptsEncodings("gzip") === "gzip") {

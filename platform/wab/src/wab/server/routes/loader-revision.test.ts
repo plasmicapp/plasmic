@@ -16,7 +16,7 @@ import {
   makeCacheableRevisionLoaderQuery,
 } from "@/wab/server/routes/loader";
 import { userDbMgr } from "@/wab/server/routes/util";
-import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
+import { BadRequestError, NotFoundError } from "@/wab/shared/ApiErrors/errors";
 import type { Request, Response } from "express-serve-static-core";
 import { gunzipSync } from "zlib";
 
@@ -35,7 +35,6 @@ const ORIGIN_URL = "https://codegen-origin.plasmic.app";
 
 function mkMgr() {
   return {
-    tryGetDevFlagOverrides: vi.fn(async () => undefined),
     listBranchesForProject: vi.fn(async () => [
       { id: "branchId1", name: "feature" },
     ]),
@@ -73,7 +72,6 @@ function mkReq(opts: {
     acceptsEncodings: vi.fn((encoding: string) =>
       encoding === "gzip" && opts.acceptsGzip ? "gzip" : false,
     ),
-    devflags: { previewLoaderCacheTtlMs: 0 },
     promLabels: {},
     analytics: { track: vi.fn() },
     workerpool: {},
@@ -458,20 +456,24 @@ describe("buildRevisionLoaderAssets", () => {
     );
   });
 
-  it("reuses a pinned bundle on this pod and still rebuilds it for a probe", async () => {
+  it("reads the bundle again for a repeated pin", async () => {
     const req = mkReq({
-      query: { projectId: "pod-cache@rev:r1", loaderVersion: "10" },
+      query: { projectId: "projA@rev:r1", loaderVersion: "10" },
+    });
+    await buildRevisionLoaderAssets(req, mkRes());
+    await buildRevisionLoaderAssets(req, mkRes());
+    expect(genRevisionLoaderCodeBundle).toHaveBeenCalledTimes(2);
+    expect(mgr.checkProjectPerms).toHaveBeenCalledTimes(2);
+  });
+
+  it("requests a fresh, private bundle for an origin probe", async () => {
+    const req = mkReq({
+      query: { projectId: "projA@rev:r1", loaderVersion: "10" },
       headers: { host: new URL(ORIGIN_URL).host },
     });
-    req.devflags.previewLoaderCacheTtlMs = 60_000;
-    await buildRevisionLoaderAssets(req, mkRes());
-    await buildRevisionLoaderAssets(req, mkRes());
-    expect(genRevisionLoaderCodeBundle).toHaveBeenCalledTimes(1);
-    expect(mgr.checkProjectPerms).toHaveBeenCalledTimes(2);
     const res = mkRes();
     await buildLoaderProbe(req, res);
-    expect(genRevisionLoaderCodeBundle).toHaveBeenCalledTimes(2);
-    expect(genRevisionLoaderCodeBundle).toHaveBeenLastCalledWith(
+    expect(genRevisionLoaderCodeBundle).toHaveBeenCalledExactlyOnceWith(
       mgr,
       req.workerpool,
       expect.anything(),
@@ -480,30 +482,32 @@ describe("buildRevisionLoaderAssets", () => {
     expect(res.headers["cache-control"]).toBe("private, no-store");
   });
 
-  it("keeps a bundle authorized by a session private", async () => {
+  it("rejects probes on the CDN host before generating a bundle", () => {
     const req = mkReq({
-      query: { loaderVersion: "10", projectId: "projA@rev:rev1" },
-      user: { id: "user1" },
+      query: { projectId: "projA@rev:r1", loaderVersion: "10" },
+      headers: { host: new URL(CDN_URL).host },
     });
-    const res = mkRes();
-
-    await buildRevisionLoaderAssets(req, res);
-
-    expect(res.send).toHaveBeenCalledOnce();
-    expect(res.headers["cache-control"]).toEqual("private, no-store");
+    expect(() => buildLoaderProbe(req, mkRes())).toThrow(NotFoundError);
+    expect(genRevisionLoaderCodeBundle).not.toHaveBeenCalled();
   });
 
-  it("keeps a bundle authorized by body tokens private", async () => {
-    const req = mkReq({
-      query: { loaderVersion: "10", projectId: "projA@rev:rev1" },
-      body: { projectIdsAndTokens: [{ projectId: "projA", token: "t" }] },
-    });
+  it.each([
+    ["session", { user: { id: "user1" } }],
+    [
+      "body token",
+      { body: { projectIdsAndTokens: [{ projectId: "projA", token: "t" }] } },
+    ],
+  ] as const)("keeps a bundle authorized by %s private", async (_, auth) => {
     const res = mkRes();
-
-    await buildRevisionLoaderAssets(req, res);
-
+    await buildRevisionLoaderAssets(
+      mkReq({
+        query: { loaderVersion: "10", projectId: "projA@rev:rev1" },
+        ...auth,
+      }),
+      res,
+    );
     expect(res.send).toHaveBeenCalledOnce();
-    expect(res.headers["cache-control"]).toEqual("private, no-store");
+    expect(res.headers["cache-control"]).toBe("private, no-store");
   });
 
   it("gzips the bundle when the client accepts gzip", async () => {

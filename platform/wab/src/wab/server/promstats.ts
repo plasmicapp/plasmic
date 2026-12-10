@@ -119,12 +119,6 @@ export const loaderBundleCacheCounter = new Counter<
   labelNames: ["result", "source", "kind"],
 });
 
-export const previewLoaderCacheCounter = new Counter({
-  name: "preview_loader_cache_total",
-  help: "Preview loader bundle requests by result (cache, joined, computed)",
-  labelNames: ["result"],
-});
-
 export const loaderCodegenCacheCounter = new Counter<
   "result" | "source" | "kind"
 >({

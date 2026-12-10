@@ -326,8 +326,6 @@ const DEFAULT_DEVFLAGS = {
   disableETagCaching: false,
   // Used to invalidate etags that use it
   eTagsVersionPrefix: "0",
-  // How long codegen reuses a finished preview bundle. 0 = only share running builds
-  previewLoaderCacheTtlMs: 60_000,
   freeTier: ensureType<ApiFeatureTier>({
     createdAt: "2021-08-05T23:39:21.570Z",
     updatedAt: "2023-05-22T23:39:21.570Z",
