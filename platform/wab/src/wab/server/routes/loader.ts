@@ -677,6 +677,7 @@ export async function buildPublishedLoaderHtml(req: Request, res: Response) {
 }
 
 interface ProjectLoaderProps {
+  versionType: "preview" | "versioned";
   projectId: string;
   version: string | undefined;
   token: string;
@@ -757,7 +758,7 @@ async function buildLoader(
     const suffix = component
       ? `-${encodeURIComponent(normComponentName(component))}`
       : "";
-    const etag = `W/${prefix}${suffix}`;
+    const etag = `W/"${prefix}${suffix}"`;
 
     if (checkEtagSkippable(req, res, etag, previewCacheControl(req))) {
       return;
@@ -771,6 +772,7 @@ async function buildLoader(
   req.promLabels.projectId = projectId;
 
   await func({
+    versionType,
     projectId,
     component: hackyCast(component),
     version: versionOrTag,
@@ -943,6 +945,19 @@ export async function buildLatestLoaderHtml(req: Request, res: Response) {
   });
 }
 
+function sendRepr(
+  req: Request,
+  res: Response,
+  site: unknown,
+  cacheable: boolean,
+) {
+  const body = JSON.stringify({ site });
+  if (cacheable) {
+    setAsCacheableResource(req, res);
+  }
+  res.type("json").send(body);
+}
+
 async function genReprV2(
   req: Request,
   res: Response,
@@ -953,7 +968,7 @@ async function genReprV2(
   const mgr = superDbMgr(req);
 
   const bundler = new Bundler();
-  const { site } = await mgr.tryGetPkgVersionByProjectVersionOrTag(
+  const { site, pkgVersion } = await mgr.tryGetPkgVersionByProjectVersionOrTag(
     bundler,
     projectId,
     props.version || "latest",
@@ -963,7 +978,12 @@ async function genReprV2(
     tuple(c.name, tplToPlasmicElements(c.tplTree)),
   );
 
-  res.json({ site: { components: Object.fromEntries(componentReprs) } });
+  sendRepr(
+    req,
+    res,
+    { components: Object.fromEntries(componentReprs) },
+    props.versionType === "versioned" && !!pkgVersion,
+  );
 }
 
 async function genReprV3(
@@ -976,13 +996,18 @@ async function genReprV3(
   const mgr = superDbMgr(req);
 
   const bundler = new Bundler();
-  const { site } = await mgr.tryGetPkgVersionByProjectVersionOrTag(
+  const { site, pkgVersion } = await mgr.tryGetPkgVersionByProjectVersionOrTag(
     bundler,
     projectId,
     props.version || "latest",
   );
 
-  res.json({ site: toJson(site, bundler) });
+  sendRepr(
+    req,
+    res,
+    toJson(site, bundler),
+    props.versionType === "versioned" && !!pkgVersion,
+  );
 }
 
 async function buildPublishedLoaderRedirect(
