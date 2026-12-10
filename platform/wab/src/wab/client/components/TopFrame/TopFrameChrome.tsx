@@ -94,7 +94,8 @@ export interface TopFrameChromeProps {
   topFrameApi: TopFrameApi;
 
   latestPublishedVersionData:
-    { revisionId: string; version: string } | undefined;
+    | { revisionId: string; version: string }
+    | undefined;
   revisionNum: number;
   noComponents: boolean;
   isLocalizationEnabled: boolean;
@@ -774,12 +775,12 @@ export function useTopFrameState({
           appCtx.perms,
         );
       },
-      promptBilling: async () => {
+      promptBilling: async (opts) => {
         const team = appCtx.getAllTeams().find((t) => t.id === project?.teamId);
         if (!team || !project) {
           return;
         }
-        await promptTeamUpgrade(appCtx, team);
+        await promptTeamUpgrade(appCtx, team, opts);
       },
     }),
     [appCtx, project, applyExperiments, toggleAdminMode],

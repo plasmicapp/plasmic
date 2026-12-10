@@ -5,6 +5,7 @@ import {
 import { ApiFeatureTier, BillingFrequency } from "@/wab/shared/ApiSchema";
 import { calculateBill } from "@/wab/shared/billing/billing-util";
 import { assert } from "@/wab/shared/common";
+import { getPlanDisplayName } from "@/wab/shared/pricing/pricing-utils";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import * as React from "react";
 
@@ -21,6 +22,7 @@ function Bill_(props: BillProps, ref: HTMLElementRefOf<"div">) {
   const minSeats = tier.minUsers;
   assert(seats >= minSeats, `There needs to be at least ${minSeats} seats`);
   const bill = calculateBill(tier, seats, billingFreq);
+  const planName = getPlanDisplayName(tier.name);
   return (
     <PlasmicBill
       root={{ ref }}
@@ -36,13 +38,13 @@ function Bill_(props: BillProps, ref: HTMLElementRefOf<"div">) {
       moreSeats={{
         onClick: () => setSeats(seats + 1),
       }}
-      baseTitle={`${tier.name} plan`}
+      baseTitle={`${planName} plan`}
       baseDescription={
         minSeats > 0 ? `${minSeats} ${getSeatNoun(minSeats)}` : ""
       }
       baseSubtotal={`${bill.baseSubtotal}.00`}
       seatTitle={`${bill.additionalSeats} ${
-        minSeats > 0 ? "additional" : tier.name
+        minSeats > 0 ? "additional" : planName
       } ${getSeatNoun(bill.additionalSeats)}`}
       seatDescription={`$${bill.seatPrice} x ${
         bill.additionalSeats

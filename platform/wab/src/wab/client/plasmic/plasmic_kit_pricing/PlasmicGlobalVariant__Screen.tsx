@@ -3,8 +3,8 @@
 // @ts-nocheck
 /* prettier-ignore-start */
 
-import { createUseScreenVariants } from "@plasmicapp/react-web";
 import * as React from "react";
+import { createUseScreenVariants } from "@plasmicapp/react-web";
 
 export type ScreenValue = "mobile";
 export const ScreenContext = React.createContext<ScreenValue[] | undefined>(
@@ -21,7 +21,7 @@ export function ScreenContextProvider(
 }
 
 export const useScreenVariants = createUseScreenVariants(true, {
-  mobile: "(max-width:768px)",
+  mobile: "(max-width:768px)"
 });
 
 export default ScreenContext;

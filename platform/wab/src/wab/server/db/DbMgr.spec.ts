@@ -2512,9 +2512,10 @@ describe("DbMgr organization entitlements", () => {
       expect(await levels()).toEqual(["commenter", "commenter", "editor"]);
     }));
 
-  it("computes monthly AI credits on self-serve tiers and keeps custom enterprise credits", () =>
+  it("computes monthly AI credits and CDN from the tier and seats", () =>
     withDb(async (sudo, _users, dbs, _project, em) => {
-      const { pro2026Ft, enterpriseFt } = await seedTestFeatureTiers(em);
+      const { pro2026Ft, teamFt, enterpriseFt } =
+        await seedTestFeatureTiers(em);
       const { team } = await getTeamAndWorkspace(dbs[0]());
       const credits = async () =>
         (await sudo.getTeamById(team.id)).monthlyAiCredits;
@@ -2527,18 +2528,23 @@ describe("DbMgr organization entitlements", () => {
         featureTierId: pro2026Ft.id,
         seats: 3,
       });
-      expect(await credits()).toBe(600);
+      expect(await credits()).toBe(3_000);
       expect(await cdnGb()).toBe(100);
       await sudo.sudoUpdateTeam({ id: team.id, seats: 5 });
-      expect(await credits()).toBe(1000);
+      expect(await credits()).toBe(5_000);
+
+      // Upgrading recomputes them from the new tier.
+      await sudo.sudoUpdateTeam({ id: team.id, featureTierId: teamFt.id });
+      expect(await credits()).toBe(6_250);
+      expect(await cdnGb()).toBe(1_000);
 
       // Moving onto enterprise starts from the computed default.
       await sudo.sudoUpdateTeam({
         id: team.id,
         featureTierId: enterpriseFt.id,
       });
-      expect(await credits()).toBe(1250);
-      expect(await cdnGb()).toBe(1000);
+      expect(await credits()).toBe(6_250);
+      expect(await cdnGb()).toBeNull();
       // Custom values survive later seat changes.
       await sudo.sudoUpdateTeam({
         id: team.id,
@@ -2602,7 +2608,7 @@ describe("DbMgr organization entitlements", () => {
       });
       const updated = await sudo.getTeamById(team.id);
       expect(updated.seats).toBe(5);
-      expect(updated.monthlyAiCredits).toBe(1_250);
+      expect(updated.monthlyAiCredits).toBe(6_250);
     }));
 });
 

@@ -102,14 +102,13 @@ export async function moveProjectToDestination(
   project: Pick<ApiProject, "id" | "teamId">,
   destination: ProjectDestination,
   opts: {
-    upgrade?: PromptTeamUpgradeOpts;
+    upgrade: PromptTeamUpgradeOpts;
     paywall?: Parameters<typeof maybeShowPaywall>[2];
-  } = {},
+  },
 ): Promise<boolean> {
   if (
     needsUpgradeToMove(project.teamId, destination.org) &&
     !(await promptTeamUpgrade(appCtx, destination.org, {
-      title: "",
       ...opts.upgrade,
       allowFreeTrial: false,
     }))

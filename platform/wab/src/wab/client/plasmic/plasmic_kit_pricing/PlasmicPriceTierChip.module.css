@@ -42,20 +42,25 @@
   justify-content: flex-start;
   width: 100%;
   max-width: 100%;
-  min-height: 72px;
+  min-height: 54px;
   min-width: 0;
+}
+@media (min-width: 0px) and (max-width: 768px) {
+  .freeBox {
+    min-height: 0px;
+  }
+}
+.freeBoxglobal_environment_website {
+  min-height: 72px;
+}
+@media (min-width: 0px) and (max-width: 768px) {
+  .freeBoxglobal_environment_website {
+    min-height: 0px;
+  }
 }
 .slotTargetDescription {
   letter-spacing: -0.01em;
   color: var(--token-UunsGa2Y3t3);
   font-size: var(--token-YU1H6d7MUtVL);
   line-height: 1.5;
-}
-.text {
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--token-UunsGa2Y3t3);
-}
-.textcurrent {
-  display: block;
 }

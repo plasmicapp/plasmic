@@ -1,0 +1,18 @@
+.card:global(.__wab_instance) {
+  max-width: 320px;
+  min-width: 150px;
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+.priceTierFeatureItem___48Egh:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__dqdWk:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__mXfuo:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__vWaNf:global(.__wab_instance) {
+  max-width: 100%;
+}

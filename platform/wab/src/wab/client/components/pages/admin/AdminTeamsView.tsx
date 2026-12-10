@@ -31,11 +31,11 @@ import {
   tryParseNumLit,
   uncheckedCast,
 } from "@/wab/shared/common";
-import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   BASE_URL,
   PUBLIC_SUPPORT_CATEGORY_ID,
 } from "@/wab/shared/discourse/config";
+import { allFeatureTierNames } from "@/wab/shared/pricing/pricing-utils";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import {
   formatDateMediumTimeShort,
@@ -667,10 +667,7 @@ function TeamTierControls({ team }: TeamProps) {
           value={featureTierName}
           onChange={(v: string) => setFeatureTierName(v)}
         >
-          {[
-            ...DEVFLAGS.featureTierNames.slice(0, -1),
-            ...DEVFLAGS.newFeatureTierNames,
-          ].map((name) => (
+          {allFeatureTierNames.map((name) => (
             <Select.Option value={name}>{name}</Select.Option>
           ))}
         </Select>
@@ -782,10 +779,7 @@ function TeamTierControls({ team }: TeamProps) {
           value={changeFeatureTierName}
           onChange={(v: string) => setChangeFeatureTierName(v)}
         >
-          {[
-            ...DEVFLAGS.featureTierNames.slice(0, -1),
-            ...DEVFLAGS.newFeatureTierNames,
-          ].map((name) => (
+          {allFeatureTierNames.map((name) => (
             <Select.Option value={name}>{name}</Select.Option>
           ))}
         </Select>

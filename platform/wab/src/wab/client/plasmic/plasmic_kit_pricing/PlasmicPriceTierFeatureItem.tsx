@@ -14,19 +14,46 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicIcon as PlasmicIcon__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  SingleChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/styleTokensProvider
@@ -36,8 +63,8 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "./plasmic_plasmic_kit_pricing.css"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/projectcss
 import sty from "./PlasmicPriceTierFeatureItem.module.css"; // plasmic-import: Z40kBWC-Knbn/css
 
-import CheckSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__CheckSvg"; // plasmic-import: f0RrtBrXp/icon
 import Star3SvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__Star3Svg"; // plasmic-import: opf4n115uVEp/icon
+import CheckSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__CheckSvg"; // plasmic-import: f0RrtBrXp/icon
 
 createPlasmicElementProxy;
 
@@ -100,7 +127,7 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -113,21 +140,21 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
         path: "tier",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.tier,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.tier
       },
       {
         path: "specialSectionHeading",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.specialSectionHeading,
+          $props.specialSectionHeading
       },
       {
         path: "checkIcon",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.checkIcon,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.checkIcon
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -139,7 +166,7 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -173,7 +200,7 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
           [sty.roottier_free]: hasVariant($state, "tier", "free"),
           [sty.roottier_pro]: hasVariant($state, "tier", "pro"),
           [sty.roottier_starter]: hasVariant($state, "tier", "starter"),
-          [sty.roottier_team]: hasVariant($state, "tier", "team"),
+          [sty.roottier_team]: hasVariant($state, "tier", "team")
         }
       )}
     >
@@ -201,7 +228,7 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
           [sty.svgtier_free]: hasVariant($state, "tier", "free"),
           [sty.svgtier_pro]: hasVariant($state, "tier", "pro"),
           [sty.svgtier_starter]: hasVariant($state, "tier", "starter"),
-          [sty.svgtier_team]: hasVariant($state, "tier", "team"),
+          [sty.svgtier_team]: hasVariant($state, "tier", "team")
         })}
         role={"img"}
       />
@@ -222,7 +249,7 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
             "enterprise"
           ),
           [sty.freeBoxtier_free]: hasVariant($state, "tier", "free"),
-          [sty.freeBoxtier_team]: hasVariant($state, "tier", "team"),
+          [sty.freeBoxtier_team]: hasVariant($state, "tier", "team")
         })}
       >
         {renderPlasmicSlot({
@@ -264,8 +291,8 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
               $state,
               "tier",
               "team"
-            ),
-          }),
+            )
+          })
         })}
       </div>
     </div>
@@ -275,7 +302,7 @@ function PlasmicPriceTierFeatureItem__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "svg", "freeBox"],
   svg: ["svg"],
-  freeBox: ["freeBox"],
+  freeBox: ["freeBox"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -297,8 +324,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicPriceTierFeatureItem__VariantsArgs;
     args?: PlasmicPriceTierFeatureItem__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicPriceTierFeatureItem__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicPriceTierFeatureItem__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicPriceTierFeatureItem__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -323,7 +351,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicPriceTierFeatureItem__ArgProps,
-          internalVariantPropNames: PlasmicPriceTierFeatureItem__VariantProps,
+          internalVariantPropNames: PlasmicPriceTierFeatureItem__VariantProps
         }),
       [props, nodeName]
     );
@@ -331,7 +359,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -352,7 +380,7 @@ export const PlasmicPriceTierFeatureItem = Object.assign(
 
     // Metadata about props expected for PlasmicPriceTierFeatureItem
     internalVariantProps: PlasmicPriceTierFeatureItem__VariantProps,
-    internalArgProps: PlasmicPriceTierFeatureItem__ArgProps,
+    internalArgProps: PlasmicPriceTierFeatureItem__ArgProps
   }
 );
 

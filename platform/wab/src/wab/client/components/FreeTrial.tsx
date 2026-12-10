@@ -53,10 +53,11 @@ function FreeTrial_(props: FreeTrialProps, ref: HTMLElementRefOf<"a">) {
       }
       trialEnded={status.status === "trialEnded"}
       onClick={async () => {
+        const opts = { title: "Upgrade to keep your trial features" };
         if (appCtx.topFrameApi) {
-          await appCtx.topFrameApi.promptBilling();
+          await appCtx.topFrameApi.promptBilling(opts);
         } else {
-          await promptTeamUpgrade(appCtx, team);
+          await promptTeamUpgrade(appCtx, team, opts);
         }
       }}
     />

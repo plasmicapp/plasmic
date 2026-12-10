@@ -1,6 +1,9 @@
 import { Api } from "@/wab/client/api";
 import { MergeModalContext } from "@/wab/client/components/TopFrame/TopFrameChrome";
-import { TopBarPromptBillingArgs } from "@/wab/client/components/modals/PricingModal";
+import {
+  PromptTeamUpgradeOpts,
+  TopBarPromptBillingArgs,
+} from "@/wab/client/components/modals/PricingModal";
 import type { RemoteFileDragEvent } from "@/wab/client/file-drag/file-drag-monitor";
 import { HostFrameApi } from "@/wab/client/frame-ctx/host-frame-api";
 import { TopFrameTourState } from "@/wab/client/tours/tutorials/TutorialTours";
@@ -66,7 +69,7 @@ export interface TopFrameApi {
   getCurrentTeam(): Promise<ApiTeam | undefined>;
   canEditProjectUiConfig(): Promise<boolean>;
 
-  promptBilling(): Promise<void>;
+  promptBilling(opts: PromptTeamUpgradeOpts): Promise<void>;
 
   setDocumentTitle(val: string): Promise<void>;
   setShowPublishModal(val: boolean): Promise<void>;

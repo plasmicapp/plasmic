@@ -219,14 +219,15 @@ describe("moveProjectToDestination", () => {
     vi.mocked(promptTeamUpgrade).mockResolvedValue(false);
     const appCtx = mkAppCtx([], [], []);
     expect(
-      await moveProjectToDestination(appCtx, project, {
-        type: "newWorkspace",
-        org: agency,
-        name: "Sites",
-      }),
+      await moveProjectToDestination(
+        appCtx,
+        project,
+        { type: "newWorkspace", org: agency, name: "Sites" },
+        { upgrade: { title: "Upgrade to move this project" } },
+      ),
     ).toBe(false);
     expect(promptTeamUpgrade).toHaveBeenCalledWith(appCtx, agency, {
-      title: "",
+      title: "Upgrade to move this project",
       allowFreeTrial: false,
     });
     expect(appCtx.api.createWorkspace).not.toHaveBeenCalled();
@@ -253,11 +254,12 @@ describe("moveProjectToDestination", () => {
     const appCtx = mkAppCtx([], [], []);
     const next = mkWorkspace("Next", home);
     expect(
-      await moveProjectToDestination(appCtx, project, {
-        type: "workspace",
-        org: home,
-        workspace: next,
-      }),
+      await moveProjectToDestination(
+        appCtx,
+        project,
+        { type: "workspace", org: home, workspace: next },
+        { upgrade: { title: "Upgrade to move this project" } },
+      ),
     ).toBe(true);
     expect(promptTeamUpgrade).not.toHaveBeenCalled();
     expect(appCtx.api.setSiteInfo).toHaveBeenCalledWith(project.id, {

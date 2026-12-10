@@ -64,6 +64,10 @@ import {
   createTaggedResourceId,
   pluralizeResourceId,
 } from "@/wab/shared/perms";
+import {
+  allFeatureTierNames,
+  getFeatureTierNamesForSale,
+} from "@/wab/shared/pricing/pricing-utils";
 import { mergeUiConfigs } from "@/wab/shared/ui-config-utils";
 import {
   createProjectUrl,
@@ -133,10 +137,11 @@ export async function listCurrentFeatureTiers(req: Request, res: Response) {
   const includeLegacyTiers = req.query.includeLegacyTiers
     ? (JSON.parse(req.query.includeLegacyTiers as string) as boolean)
     : undefined;
-  const tiers = await mgr.listCurrentFeatureTiers([
-    ...req.devflags.newFeatureTierNames,
-    ...(includeLegacyTiers ? req.devflags.featureTierNames.slice(0, -1) : []),
-  ]);
+  const tiers = await mgr.listCurrentFeatureTiers(
+    includeLegacyTiers
+      ? allFeatureTierNames
+      : getFeatureTierNamesForSale(req.devflags.pricing2026),
+  );
   res.json(ensureType<ListFeatureTiersResponse>({ tiers }));
 }
 

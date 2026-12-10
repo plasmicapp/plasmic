@@ -1963,10 +1963,10 @@ export class DbMgr implements MigrationDbMgr {
    * Anyone can fetch our latest pricing
    */
   async listCurrentFeatureTiers(
-    featureTierNames: readonly string[],
+    names: readonly string[],
   ): Promise<FeatureTier[]> {
     const result: FeatureTier[] = [];
-    for (const name of featureTierNames) {
+    for (const name of names) {
       const tier = await getOneOrFailIfTooMany(
         this.featureTiers()
           .createQueryBuilder("tier")

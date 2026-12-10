@@ -1,0 +1,25 @@
+.card:global(.__wab_instance) {
+  max-width: 320px;
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 150px;
+}
+.priceTierFeatureItem__pf7CP:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__s3B9F:global(.__wab_instance) {
+  max-width: 100%;
+}
+.span__zAsJv {
+  width: auto;
+}
+.priceTierFeatureItem__bNaIu:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__qrqnb:global(.__wab_instance) {
+  animation: none;
+  max-width: 100%;
+}
+.span__qYayo {
+  animation: none;
+}

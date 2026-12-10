@@ -15,10 +15,10 @@ export async function seedTestFeatureTiers(em: EntityManager) {
     enterpriseFt: await db0.addFeatureTier(enterpriseFt),
     teamFt: await db0.addFeatureTier(teamFt),
     pro2026Ft: await db0.addFeatureTier(pro2026Ft),
-    starterFt: await db0.addFeatureTier(starterFt),
 
     // legacy
     proFt: await db0.addFeatureTier(proFt),
+    starterFt: await db0.addFeatureTier(starterFt),
     growthFt: await db0.addFeatureTier(growthFt),
     basicFt: await db0.addFeatureTier(basicFt),
   };
@@ -50,8 +50,8 @@ const enterpriseFt: FeatureTier = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 250,
-  monthlyCdnGb: 1000,
+  monthlyAiCreditsPerSeat: 1_250,
+  monthlyCdnGb: null,
 } as FeatureTier;
 
 /**
@@ -83,10 +83,11 @@ const teamFt: FeatureTier = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 250,
+  monthlyAiCreditsPerSeat: 1_250,
   monthlyCdnGb: 1000,
 } as FeatureTier;
 
+/** Current feature tier. Seats only, no base price. */
 const pro2026Ft: FeatureTier = {
   name: "pro2026",
   monthlyBasePrice: null,
@@ -112,10 +113,11 @@ const pro2026Ft: FeatureTier = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 200,
+  monthlyAiCreditsPerSeat: 1_000,
   monthlyCdnGb: 100,
 } as FeatureTier;
 
+/** Legacy feature tier. Min seats included in base price. */
 const proFt: FeatureTier = {
   name: "Pro",
   monthlyBasePrice: 129,
@@ -141,11 +143,11 @@ const proFt: FeatureTier = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 150,
+  monthlyAiCreditsPerSeat: 625,
   monthlyCdnGb: 100,
 } as FeatureTier;
 
-/** Current feature tier. Min seats included in base price. */
+/** Legacy feature tier. Min seats included in base price. */
 const starterFt = {
   name: "Starter",
   monthlyBasePrice: 49,
@@ -171,7 +173,7 @@ const starterFt = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 100,
+  monthlyAiCreditsPerSeat: 500,
   monthlyCdnGb: 10,
 } as FeatureTier;
 
@@ -201,7 +203,7 @@ const growthFt = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 250,
+  monthlyAiCreditsPerSeat: 1_250,
   monthlyCdnGb: 100,
 } as FeatureTier;
 
@@ -231,7 +233,7 @@ const basicFt = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 125,
+  monthlyAiCreditsPerSeat: 625,
   monthlyCdnGb: 100,
 } as FeatureTier;
 
@@ -261,7 +263,7 @@ const basicSeatsOnly = {
   publicUsersIncluded: null,
   maxPublicUsers: null,
   maxWorkspaces: null,
-  monthlyAiCreditsPerSeat: 125,
+  monthlyAiCreditsPerSeat: 625,
   monthlyCdnGb: 100,
 } as FeatureTier;
 

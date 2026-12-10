@@ -1,0 +1,24 @@
+.card:global(.__wab_instance) {
+  max-width: 320px;
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 150px;
+}
+.priceTierFeatureItem__ra2Zg:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__c4Yd1:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__ztQlA:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__ltSze:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__e7Qs7:global(.__wab_instance) {
+  max-width: 100%;
+}
+.span__ffUga {
+  padding-right: 0px;
+}

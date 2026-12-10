@@ -14,20 +14,46 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicLink as PlasmicLink__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  SingleChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/styleTokensProvider
@@ -122,7 +148,7 @@ function PlasmicPricingButton__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -135,39 +161,38 @@ function PlasmicPricingButton__RenderFunc(props: {
         path: "dark",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.dark,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.dark
       },
       {
         path: "withIcon",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.withIcon,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.withIcon
       },
       {
         path: "state",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.state,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.state
       },
       {
         path: "noBorder",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.noBorder,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.noBorder
       },
       {
         path: "type",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.type,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.type
       },
       {
         path: "interactive",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.interactive,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.interactive
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -179,12 +204,12 @@ function PlasmicPricingButton__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const [isRootHover, triggerRootHoverProps] = useTrigger("useHover", {});
   const triggers = {
-    hover_root: isRootHover,
+    hover_root: isRootHover
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -207,8 +232,8 @@ function PlasmicPricingButton__RenderFunc(props: {
           triggers.hover_root
           ? ``
           : hasVariant($state, "dark", "dark") && triggers.hover_root
-          ? "btn2"
-          : undefined,
+            ? "btn2"
+            : undefined,
         {
           [sty.rootdark]: hasVariant($state, "dark", "dark"),
           [sty.rootdark_noBorder]:
@@ -224,7 +249,7 @@ function PlasmicPricingButton__RenderFunc(props: {
           [sty.rootstate_invisible]: hasVariant($state, "state", "invisible"),
           [sty.rootstate_selected]: hasVariant($state, "state", "selected"),
           [sty.roottype_link]: hasVariant($state, "type", "link"),
-          [sty.rootwithIcon]: hasVariant($state, "withIcon", "withIcon"),
+          [sty.rootwithIcon]: hasVariant($state, "withIcon", "withIcon")
         }
       )}
       data-plasmic-trigger-props={[triggerRootHoverProps]}
@@ -234,7 +259,7 @@ function PlasmicPricingButton__RenderFunc(props: {
           data-plasmic-name={"link"}
           data-plasmic-override={overrides.link}
           className={classNames("all", "a", "a__ehckh", sty.link, {
-            [sty.linktype_link]: hasVariant($state, "type", "link"),
+            [sty.linktype_link]: hasVariant($state, "type", "link")
           })}
           href={args.link}
           platform={"react"}
@@ -275,13 +300,9 @@ function PlasmicPricingButton__RenderFunc(props: {
             "selected"
           ),
           [sty.normalButtontype_link]: hasVariant($state, "type", "link"),
-          [sty.normalButtonwithIcon]: hasVariant(
-            $state,
-            "withIcon",
-            "withIcon"
-          ),
+          [sty.normalButtonwithIcon]: hasVariant($state, "withIcon", "withIcon")
         })}
-        onClick={async (event) => {
+        onClick={async event => {
           const $steps = {};
 
           $steps["runOnClick"] = true
@@ -308,7 +329,7 @@ function PlasmicPricingButton__RenderFunc(props: {
             [sty.svgdark_withIcon]:
               hasVariant($state, "dark", "dark") &&
               hasVariant($state, "withIcon", "withIcon"),
-            [sty.svgwithIcon]: hasVariant($state, "withIcon", "withIcon"),
+            [sty.svgwithIcon]: hasVariant($state, "withIcon", "withIcon")
           })}
           role={"img"}
         />
@@ -330,8 +351,8 @@ function PlasmicPricingButton__RenderFunc(props: {
               $state,
               "state",
               "selected"
-            ),
-          }),
+            )
+          })
         })}
       </div>
     </div>
@@ -342,7 +363,7 @@ const PlasmicDescendants = {
   root: ["root", "link", "normalButton", "svg"],
   link: ["link"],
   normalButton: ["normalButton", "svg"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -365,7 +386,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicPricingButton__VariantsArgs;
     args?: PlasmicPricingButton__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & Omit<PlasmicPricingButton__VariantsArgs, ReservedPropsType> & // Specify variants directly as props
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicPricingButton__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicPricingButton__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -390,7 +413,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicPricingButton__ArgProps,
-          internalVariantPropNames: PlasmicPricingButton__VariantProps,
+          internalVariantPropNames: PlasmicPricingButton__VariantProps
         }),
       [props, nodeName]
     );
@@ -398,7 +421,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -420,7 +443,7 @@ export const PlasmicPricingButton = Object.assign(
 
     // Metadata about props expected for PlasmicPricingButton
     internalVariantProps: PlasmicPricingButton__VariantProps,
-    internalArgProps: PlasmicPricingButton__ArgProps,
+    internalArgProps: PlasmicPricingButton__ArgProps
   }
 );
 

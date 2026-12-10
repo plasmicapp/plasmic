@@ -4,19 +4,32 @@ import { capitalizeFirst } from "@/wab/shared/strs";
 import { maxBy } from "lodash";
 
 const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
-export const featureTiers = ["Basic", "Growth", "Enterprise"] as const;
-const featureTierTypes = ["basic", "growth", "enterprise"] as const;
-export const newFeatureTiers = [
-  "Starter",
-  "Pro",
-  "Team",
-  "Enterprise",
-] as const;
-const newFeatureTierTypes = ["starter", "pro", "team", "enterprise"] as const;
 
-export const tiers = ["free", ...featureTierTypes, "legacy"] as const;
+/** The plans on sale before the 2026 pricing, by ApiFeatureTier name. */
+const featureTiers2023 = ["Starter", "Pro", "Team", "Enterprise"];
+/** The plans on sale once the pricing2026 devflag is on. */
+const featureTiers2026 = ["pro2026", "Team", "Enterprise"];
+/** Plans no longer on sale that teams may still be on. */
+const retiredFeatureTiers = ["Basic", "Growth"];
+
+/** Every plan a team can be on, for admins. */
+export const allFeatureTierNames: readonly string[] = [
+  ...new Set([
+    ...featureTiers2026,
+    ...featureTiers2023,
+    ...retiredFeatureTiers,
+  ]),
+];
+
+/** The plans on sale, as set by the pricing2026 devflag. */
+export function getFeatureTierNamesForSale(
+  pricing2026: boolean,
+): readonly string[] {
+  return pricing2026 ? featureTiers2026 : featureTiers2023;
+}
+
+const newFeatureTierTypes = ["starter", "pro", "team", "enterprise"] as const;
 export const newTiers = ["free", ...newFeatureTierTypes, "legacy"] as const;
-export type PriceTierType = (typeof tiers)[number];
 export type NewPriceTierType = (typeof newTiers)[number];
 
 export const isEnterprise = (tier?: ApiFeatureTier | null) =>
@@ -24,26 +37,6 @@ export const isEnterprise = (tier?: ApiFeatureTier | null) =>
 
 export const isUpgradableTier = (tier?: ApiFeatureTier | null) =>
   !(tier && ["growth", "team", "enterprise"].includes(tier.name.toLowerCase()));
-
-/**
- * Given a ApiFeatureTier name, try to figure out which `type` to use
- * @param name
- * @returns
- */
-export const getPriceTierType = (name?: string): PriceTierType => {
-  const lowerName = !!name ? name.toLowerCase() : "";
-  if (["", "free", "starter"].includes(lowerName)) {
-    return "free";
-  } else if (["basic"].includes(lowerName)) {
-    return "basic";
-  } else if (["growth"].includes(lowerName)) {
-    return "growth";
-  } else if (["enterprise"].includes(lowerName)) {
-    return "enterprise";
-  } else {
-    return "legacy";
-  }
-};
 
 /**
  * Given a ApiFeatureTier name, try to figure out which `type` to use
@@ -85,6 +78,15 @@ export const getExternalPriceTier = (tier: NewPriceTierType): string => {
 
 export const getExternalPriceTierName = (name?: string): string =>
   getExternalPriceTier(getNewPriceTierType(name));
+
+/**
+ * The plan name shown to users. A tier without an external name, such as
+ * Basic or Growth, keeps its own name instead of reading "Legacy".
+ */
+export const getPlanDisplayName = (name: string): string =>
+  getNewPriceTierType(name) === "legacy"
+    ? name
+    : getExternalPriceTierName(name);
 
 /**
  * Given a list of feature tier names, return tier with the maximum level,

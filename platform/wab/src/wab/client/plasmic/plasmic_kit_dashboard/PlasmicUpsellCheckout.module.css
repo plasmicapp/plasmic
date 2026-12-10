@@ -20,69 +20,34 @@
   max-width: 100%;
   min-width: 0;
 }
-.freeBox___48TmO {
+.freeBox__tmBtW {
   display: flex;
-  position: relative;
-  flex-direction: row;
-  align-items: stretch;
-  justify-content: space-between;
-  width: auto;
-  height: auto;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 4px;
   max-width: 100%;
-  column-gap: 5px;
 }
-.operationTitle {
-  position: relative;
-  width: auto;
-  height: auto;
-  max-width: 800px;
-  font-size: 16px;
-}
-.freeBox__ot68 {
-  position: relative;
-  width: 100%;
-  height: auto;
-  max-width: 800px;
+.freeBox__pgDLv {
   display: flex;
   flex-direction: row;
-  min-width: 0;
+  font-size: 11px;
+  color: var(--token-UunsGa2Y3t3);
+  text-align: center;
+  max-width: 800px;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 4px;
 }
-.slotTargetTeamName {
-  font-size: 16px;
-  font-weight: 600;
+.freeBox__o5IWn {
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--token-UunsGa2Y3t3);
+  text-align: center;
+  max-width: 800px;
+  display: none;
 }
-.freeBox__veMFb {
+.freeBoxonFreeTrial__o5IWngSsNx {
   display: flex;
-  position: relative;
-  flex-direction: row;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  margin-top: 16px;
-}
-.text__pa5Ic {
-  width: auto;
-  height: auto;
-  max-width: 800px;
-  font-size: 11px;
-  color: var(--token-UunsGa2Y3t3);
-}
-.operationDescription {
-  width: auto;
-  height: auto;
-  max-width: 800px;
-  font-size: 11px;
-  color: var(--token-UunsGa2Y3t3);
-}
-.text__nm0Di {
-  width: auto;
-  height: auto;
-  max-width: 800px;
-  font-size: 11px;
-  color: var(--token-UunsGa2Y3t3);
-  padding-left: 0px;
 }
 .freeBox__eBvEe {
   display: flex;
@@ -117,9 +82,17 @@
   column-gap: 24px;
   padding: 16px;
 }
-.priceTierPicker:global(.__wab_instance) {
+.priceTierPicker {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   max-width: 100%;
+  min-height: 160px;
   position: relative;
+  justify-content: center;
+  align-items: center;
+  background: rgb(242, 242, 242);
+  border-radius: 8px;
 }
 .freeBox__lrnq {
   display: flex;
@@ -132,9 +105,6 @@
   border-radius: 12px;
   padding: 24px;
   border: 1px solid var(--token-hoA5qaM-91G);
-}
-.freeBoxtempPickOneModal__lrnQzGtUe {
-  display: none;
 }
 .freeBox__tMKh6 {
   display: flex;
@@ -214,9 +184,6 @@
   border: 1px solid var(--token-hoA5qaM-91G);
 }
 .freeBoxskipCreditCard___6BfLa73226 {
-  display: none;
-}
-.freeBoxtempPickOneModal___6BfLAzGtUe {
   display: none;
 }
 .freeBox__eVxan {

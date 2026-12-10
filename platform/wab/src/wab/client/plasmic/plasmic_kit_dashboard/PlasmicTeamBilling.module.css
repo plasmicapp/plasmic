@@ -139,9 +139,23 @@
 .text___0IM {
   font-size: 16px;
 }
-.priceTierPicker:global(.__wab_instance) {
+.priceTierPicker {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   max-width: 100%;
   position: relative;
+}
+.priceTierPickerPlaceholder {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-height: 160px;
+  justify-content: center;
+  align-items: center;
+  background: rgb(242, 242, 242);
+  border-radius: 8px;
 }
 .premiumSections {
   display: flex;
@@ -277,7 +291,7 @@
   align-items: flex-start;
   justify-content: flex-end;
 }
-.svg___60R6O {
+.svg__v2Na3 {
   display: flex;
   position: relative;
   object-fit: cover;
@@ -286,7 +300,7 @@
 .text__iI7N {
   font-size: 14px;
 }
-.svg__nnQv7 {
+.svg__qevmO {
   display: flex;
   position: relative;
   object-fit: cover;

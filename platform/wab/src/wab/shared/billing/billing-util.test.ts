@@ -92,14 +92,14 @@ describe("calculateBill for a seats-only tier with a seat minimum", () => {
 
 describe("calculateAllowances", () => {
   it.each([
-    ["teamFt", 8, 2_000, 1_000],
-    ["teamFt", 10, 2_500, 1_000],
-    ["pro2026Ft", 5, 1_000, 100],
-    ["proFt", 4, 600, 100],
-    ["starterFt", 3, 300, 10],
-    ["growthFt", 8, 2_000, 100],
-    ["basicFt", 4, 500, 100],
-    ["enterpriseFt", 30, 7_500, 1_000],
+    ["teamFt", 8, 10_000, 1_000],
+    ["teamFt", 10, 12_500, 1_000],
+    ["pro2026Ft", 5, 5_000, 100],
+    ["proFt", 4, 2_500, 100],
+    ["starterFt", 3, 1_500, 10],
+    ["growthFt", 8, 10_000, 100],
+    ["basicFt", 4, 2_500, 100],
+    ["enterpriseFt", 30, 37_500, null],
   ] as const)("%s with %d seats", (tier, seats, aiCredits, cdnGb) => {
     expect(calculateAllowances(featureTiers[tier], seats)).toEqual({
       monthlyAiCredits: aiCredits,

@@ -1,0 +1,21 @@
+.card:global(.__wab_instance) {
+  max-width: 320px;
+  min-width: 150px;
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+.priceTierFeatureItem___2UPMf:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__tFiGy:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__iy5ZW:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem___2OMD:global(.__wab_instance) {
+  max-width: 100%;
+}
+.priceTierFeatureItem__zSb0M:global(.__wab_instance) {
+  max-width: 100%;
+}

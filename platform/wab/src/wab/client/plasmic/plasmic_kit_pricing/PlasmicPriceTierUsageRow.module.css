@@ -1,0 +1,29 @@
+.root {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  column-gap: 8px;
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.freeBox__dCoH8 {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-shrink: 0;
+  color: var(--token-UunsGa2Y3t3);
+  font-size: 12px;
+}
+.freeBox__c4A3D {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: right;
+  font-weight: 600;
+  color: var(--token-0IloF6TmFvF);
+  font-size: 12px;
+}

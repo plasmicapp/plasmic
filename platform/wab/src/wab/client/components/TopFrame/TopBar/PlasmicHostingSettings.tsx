@@ -173,7 +173,7 @@ function PlasmicHostingSettings_(
           await promptBilling({
             appCtx,
             availableTiers: tiers,
-            title: "",
+            title: "Upgrade to customize your hosting",
             target: { team: projectTeam },
           });
           await mutate(apiKey("getDomainsForProject", projectId));

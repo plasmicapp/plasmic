@@ -25,7 +25,10 @@ import { assert, ensure, unreachable } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   getExternalPriceTier,
+  getFeatureTierNamesForSale,
   getNewPriceTierType,
+  getPlanDisplayName,
+  isEnterprise,
   isUpgradableTier,
 } from "@/wab/shared/pricing/pricing-utils";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
@@ -133,7 +136,7 @@ export type PromptTeamUpgradeOpts = Pick<
 export async function promptTeamUpgrade(
   appCtx: AppCtx,
   team: ApiTeam,
-  opts: PromptTeamUpgradeOpts = { title: "" },
+  opts: PromptTeamUpgradeOpts,
 ): Promise<boolean> {
   const { tiers } = await appCtx.api.listCurrentFeatureTiers();
   const billing = await promptBilling({
@@ -291,6 +294,20 @@ function UpsellForm(
     seats === team?.seats &&
     billingFreq === team?.billingFrequency;
 
+  // Leaving a plan that's no longer on sale is one-way: the server won't
+  // switch the team back to it
+  const retiredTierBeingLeft =
+    hasActiveSubscription &&
+    team.featureTier &&
+    tier &&
+    tier.id !== team.featureTier.id &&
+    !isEnterprise(team.featureTier) &&
+    !getFeatureTierNamesForSale(DEVFLAGS.pricing2026).includes(
+      team.featureTier.name,
+    )
+      ? team.featureTier
+      : undefined;
+
   /**
    * Change the subscription on the server.
    * This is a terminating function. Either way the modal will be dismissed.
@@ -436,7 +453,7 @@ function UpsellForm(
 
   return (
     <Modal
-      title={title}
+      title={title ? `${title} · ${team.name}` : team.name}
       visible={true}
       footer={null}
       onCancel={() => onCancel()}
@@ -484,12 +501,16 @@ function UpsellForm(
             canStartFreeTrial={allowFreeTrial && !!teamMeta?.canStartFreeTrial}
             onStartFreeTrial={startFreeTrial}
             isFreeTrialTeam={team.onTrial}
-            hideLegacyTier={true}
-            titleBar={{
-              show: true,
-              teamName: team.name,
-            }}
           />
+        )}
+        {errorMsg.type !== "fatal" && tier && retiredTierBeingLeft && (
+          <div style={{ margin: "0 0 20px 0" }}>
+            <Alert
+              type="warning"
+              // Matches the "Legacy" title on the retired plan's card
+              message={`You're on the Legacy ${retiredTierBeingLeft.name} plan, which is no longer offered. If you switch to ${getPlanDisplayName(tier.name)}, you can't switch back to it.`}
+            />
+          </div>
         )}
         {errorMsg.type !== "fatal" && tier && (
           // Chose a tier to upgrade/downgrade to
@@ -500,7 +521,6 @@ function UpsellForm(
               isCurrentSubscription={isCurrentSubscription}
               hasActiveSubscription={hasActiveSubscription}
               onFreeTrial={team.onTrial}
-              teamName={team.name}
               currentTier={team.featureTier}
               tier={tier}
               seats={seats}

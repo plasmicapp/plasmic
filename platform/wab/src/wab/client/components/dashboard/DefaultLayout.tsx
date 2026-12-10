@@ -26,7 +26,10 @@ import { observer } from "mobx-react";
 import * as React from "react";
 
 export type DashboardNav =
-  "allProjects" | "myProjects" | "orgProjects" | "orgSettings";
+  | "allProjects"
+  | "myProjects"
+  | "orgProjects"
+  | "orgSettings";
 
 export type DefaultLayoutProps = DefaultDefaultLayoutProps &
   PlasmicDefaultLayout__OverridesType & {
@@ -131,7 +134,12 @@ function DefaultLayout_(
           onSelectOrg: (org) =>
             history.push(APP_ROUTES.org.fill({ teamId: org.id })),
           onCreateOrg: () => spawn(promptNewTeam(appCtx, history)),
-          onUpgradeOrg: (org) => spawn(promptTeamUpgrade(appCtx, org)),
+          onUpgradeOrg: (org) =>
+            spawn(
+              promptTeamUpgrade(appCtx, org, {
+                title: "Upgrade your Plasmic plan",
+              }),
+            ),
         },
       }}
       workspaces={{

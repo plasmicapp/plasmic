@@ -970,7 +970,7 @@ describe("subscription routes", () => {
   /** Puts the 2026 tiers on sale, which makes "Pro" a legacy tier. */
   async function setup(fixture: Awaited<ReturnType<typeof setupTrial>>) {
     const { sudo, team, req } = fixture;
-    req.devflags.newFeatureTierNames = ["pro2026", "Team", "Enterprise"];
+    req.devflags.pricing2026 = true;
     req.config = { host: "https://studio.example.com" } as Request["config"];
     req.mailer = mock<Request["mailer"]>();
     req.query = {};
@@ -1282,7 +1282,7 @@ describe("subscription routes", () => {
   it("keeps the 2026 Pro plan off sale by default", () =>
     withTrial(async (fixture) => {
       const { pro2026Ft } = await setup(fixture);
-      fixture.req.devflags.newFeatureTierNames = DEVFLAGS.newFeatureTierNames;
+      fixture.req.devflags.pricing2026 = DEVFLAGS.pricing2026;
       await subscribeTo(fixture, fixture.teamFt, 8, []);
       await expect(
         changeSubscription(request(fixture, pro2026Ft, 8), mock<Response>()),

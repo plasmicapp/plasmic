@@ -16,10 +16,6 @@ import type {
   ExperimentDefinition,
   ExperimentKey,
 } from "@/wab/shared/experiments";
-import {
-  featureTiers,
-  newFeatureTiers,
-} from "@/wab/shared/pricing/pricing-utils";
 import { InsertPanelConfig, UiConfig } from "@/wab/shared/ui-config-utils";
 import { cloneDeep, pick } from "lodash";
 
@@ -332,9 +328,6 @@ const DEFAULT_DEVFLAGS = {
   eTagsVersionPrefix: "0",
   // How long codegen reuses a finished preview bundle. 0 = only share running builds
   previewLoaderCacheTtlMs: 60_000,
-  // The tiers to get dynamically retrieve from the server
-  featureTierNames: featureTiers,
-  newFeatureTierNames: newFeatureTiers as readonly string[],
   freeTier: ensureType<ApiFeatureTier>({
     createdAt: "2021-08-05T23:39:21.570Z",
     updatedAt: "2023-05-22T23:39:21.570Z",
@@ -457,6 +450,11 @@ const DEFAULT_DEVFLAGS = {
   chatCopilotFreeDailyCredits: 0,
   /** Shows paid teams their monthly AI credits in the chat quota, without enforcing them. */
   showCopilotTeamCredits: false,
+  /**
+   * Launches 2026 pricing, including:
+   * - Switch to new feature tiers
+   * - Enforce monthly AI credits
+   */
   pricing2026: false,
   /**
    * The chat model, and the price of each model the chat can run, in USD per

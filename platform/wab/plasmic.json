@@ -479,6 +479,7 @@
       "projectId": "ooL7EhXDmFQWnW9sxtchhE",
       "projectName": "[PlasmicKit] Dashboard",
       "version": "latest",
+      "projectBranchName": "pricing2026",
       "cssFilePath": "wab/client/plasmic/PP__plasmickit_dashboard.css",
       "components": [
         {
@@ -10713,32 +10714,6 @@
       "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/plasmic_plasmic_kit_pricing.css",
       "components": [
         {
-          "id": "Xx_WsdQKli-S",
-          "name": "PriceTierPicker",
-          "type": "managed",
-          "projectId": "ehckhYnyDHgCBbV47m9bkf",
-          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierPicker.tsx",
-          "importSpec": {
-            "modulePath": "wab/client/components/pricing/PriceTierPicker.tsx"
-          },
-          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierPicker.module.css",
-          "scheme": "blackbox",
-          "componentType": "component"
-        },
-        {
-          "id": "P7E8qtNzKrbM",
-          "name": "PriceTier",
-          "type": "managed",
-          "projectId": "ehckhYnyDHgCBbV47m9bkf",
-          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTier.tsx",
-          "importSpec": {
-            "modulePath": "wab/client/components/pricing/PriceTier.tsx"
-          },
-          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTier.module.css",
-          "scheme": "blackbox",
-          "componentType": "component"
-        },
-        {
           "id": "Z40kBWC-Knbn",
           "name": "PriceTierFeatureItem",
           "type": "managed",
@@ -10765,32 +10740,6 @@
           "componentType": "component"
         },
         {
-          "id": "aVJYhoS8iDMR",
-          "name": "HoverableText",
-          "type": "managed",
-          "projectId": "ehckhYnyDHgCBbV47m9bkf",
-          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicHoverableText.tsx",
-          "importSpec": {
-            "modulePath": "wab/client/components/pricing/HoverableText.tsx"
-          },
-          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicHoverableText.module.css",
-          "scheme": "blackbox",
-          "componentType": "component"
-        },
-        {
-          "id": "IzGvUfmCzHyO",
-          "name": "ExpandableSection",
-          "type": "managed",
-          "projectId": "ehckhYnyDHgCBbV47m9bkf",
-          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicExpandableSection.tsx",
-          "importSpec": {
-            "modulePath": "wab/client/components/pricing/ExpandableSection.tsx"
-          },
-          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicExpandableSection.module.css",
-          "scheme": "blackbox",
-          "componentType": "component"
-        },
-        {
           "id": "NqVzp6p_r1Wa",
           "name": "PricingButton",
           "type": "managed",
@@ -10804,33 +10753,221 @@
           "componentType": "component"
         },
         {
-          "id": "1T4UNMYLSC7u",
-          "name": "HoverableIcon",
+          "id": "hXNkBAxbpK65",
+          "name": "PriceTierFree",
           "type": "managed",
           "projectId": "ehckhYnyDHgCBbV47m9bkf",
-          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicHoverableIcon.tsx",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierFree.tsx",
           "importSpec": {
-            "modulePath": "wab/client/components/pricing/HoverableIcon.tsx"
+            "modulePath": "wab/client/components/pricing/PriceTierFree.tsx"
           },
-          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicHoverableIcon.module.css",
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierFree.module.css",
           "scheme": "blackbox",
           "componentType": "component"
         },
         {
-          "id": "DHHU9E4NuTqC",
-          "name": "CollaboratorsHoverContent",
+          "id": "CC5ZJJ3NUUSo",
+          "name": "PriceTierPro",
           "type": "managed",
           "projectId": "ehckhYnyDHgCBbV47m9bkf",
-          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicCollaboratorsHoverContent.tsx",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierPro.tsx",
           "importSpec": {
-            "modulePath": "wab/client/components/pricing/CollaboratorsHoverContent.tsx"
+            "modulePath": "wab/client/components/pricing/PriceTierPro.tsx"
           },
-          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicCollaboratorsHoverContent.module.css",
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierPro.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "ysH-2qq_20sw",
+          "name": "PriceTierScale",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierScale.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierScale.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierScale.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "XO18ejfIIMwY",
+          "name": "PriceTierEnterprise",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierEnterprise.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierEnterprise.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierEnterprise.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "RhLwZV02SEcn",
+          "name": "PriceTierStarter",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierStarter.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierStarter.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierStarter.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "7Zn0VCYKS6SD",
+          "name": "PriceTierProLegacy",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierProLegacy.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierProLegacy.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierProLegacy.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "nSRiuKpQvDHY",
+          "name": "PriceTierGrowth",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierGrowth.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierGrowth.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierGrowth.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "nETQ7wbExHIx",
+          "name": "PriceTierBasic",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierBasic.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierBasic.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierBasic.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "lIItoZZiAbXY",
+          "name": "PriceTierFreeLegacy",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierFreeLegacy.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierFreeLegacy.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierFreeLegacy.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "YxAwmfgEXd60",
+          "name": "PriceTierStarterLegacy",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierStarterLegacy.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierStarterLegacy.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierStarterLegacy.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "UptY9vC-lP3s",
+          "name": "PriceTierScaleLegacy",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierScaleLegacy.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierScaleLegacy.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierScaleLegacy.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "Y58_vaOrBdTj",
+          "name": "PriceTierGrandfathered",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierGrandfathered.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierGrandfathered.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierGrandfathered.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "zUptNCCzue-k",
+          "name": "PriceTierEnterpriseLegacy",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierEnterpriseLegacy.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierEnterpriseLegacy.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierEnterpriseLegacy.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "gM4S62e_nUcd",
+          "name": "PriceTierUsageRow",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierUsageRow.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierUsageRow.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierUsageRow.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "eRx7bjJ02iec",
+          "name": "PriceTier",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTier.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTier.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTier.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "sPN-Hxyn1M02",
+          "name": "PriceTierPicker",
+          "type": "managed",
+          "projectId": "ehckhYnyDHgCBbV47m9bkf",
+          "renderModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierPicker.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/pricing/PriceTierPicker.tsx"
+          },
+          "cssFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicPriceTierPicker.module.css",
           "scheme": "blackbox",
           "componentType": "component"
         }
       ],
-      "icons": [],
+      "icons": [
+        {
+          "id": "0093OmtMEUk0",
+          "name": "IconIcon",
+          "moduleFilePath": "wab/client/plasmic/plasmic_kit_pricing/icons/PlasmicIcon__Icon.tsx"
+        }
+      ],
       "images": [],
       "indirect": false,
       "globalContextsFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicGlobalContextsProvider.tsx",
@@ -10852,7 +10989,8 @@
       "customFunctions": [],
       "styleTokensProviderFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicStyleTokensProvider.tsx",
       "projectModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/plasmic.tsx",
-      "dataTokensFilePath": ""
+      "dataTokensFilePath": "",
+      "projectBranchName": "new-plans-2026"
     },
     {
       "projectId": "28e27syQUKgfkErJT9mxWA",

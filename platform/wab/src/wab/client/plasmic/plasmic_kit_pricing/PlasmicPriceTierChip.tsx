@@ -14,17 +14,46 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: ehckhYnyDHgCBbV47m9bkf/styleTokensProvider
@@ -64,7 +93,6 @@ export type PlasmicPriceTierChip__OverridesType = {
   root?: Flex__<"div">;
   h5?: Flex__<"h5">;
   freeBox?: Flex__<"div">;
-  text?: Flex__<"div">;
 };
 
 export interface DefaultPriceTierChipProps {
@@ -98,7 +126,7 @@ function PlasmicPriceTierChip__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -111,14 +139,14 @@ function PlasmicPriceTierChip__RenderFunc(props: {
         path: "current",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.current,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.current
       },
       {
         path: "simplified",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.simplified,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.simplified
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -130,7 +158,7 @@ function PlasmicPriceTierChip__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -150,7 +178,12 @@ function PlasmicPriceTierChip__RenderFunc(props: {
         sty.root,
         {
           [sty.rootcurrent]: hasVariant($state, "current", "current"),
-          [sty.rootsimplified]: hasVariant($state, "simplified", "simplified"),
+          [sty.rootglobal_environment_website]: hasVariant(
+            globalVariants,
+            "environment",
+            "website"
+          ),
+          [sty.rootsimplified]: hasVariant($state, "simplified", "simplified")
         }
       )}
     >
@@ -158,7 +191,7 @@ function PlasmicPriceTierChip__RenderFunc(props: {
         data-plasmic-name={"h5"}
         data-plasmic-override={overrides.h5}
         className={classNames("all", "h5", "h5__ehckh", sty.h5, {
-          [sty.h5simplified]: hasVariant($state, "simplified", "simplified"),
+          [sty.h5simplified]: hasVariant($state, "simplified", "simplified")
         })}
       >
         {renderPlasmicSlot({
@@ -173,8 +206,8 @@ function PlasmicPriceTierChip__RenderFunc(props: {
               $state,
               "current",
               "current"
-            ),
-          }),
+            )
+          })
         })}
       </h5>
       {(hasVariant($state, "simplified", "simplified") ? false : true) ? (
@@ -182,11 +215,16 @@ function PlasmicPriceTierChip__RenderFunc(props: {
           data-plasmic-name={"freeBox"}
           data-plasmic-override={overrides.freeBox}
           className={classNames("all", sty.freeBox, {
+            [sty.freeBoxglobal_environment_website]: hasVariant(
+              globalVariants,
+              "environment",
+              "website"
+            ),
             [sty.freeBoxsimplified]: hasVariant(
               $state,
               "simplified",
               "simplified"
-            ),
+            )
           })}
         >
           {renderPlasmicSlot({
@@ -202,20 +240,9 @@ function PlasmicPriceTierChip__RenderFunc(props: {
                 $state,
                 "simplified",
                 "simplified"
-              ),
-            }),
+              )
+            })
           })}
-          {(hasVariant($state, "current", "current") ? true : false) ? (
-            <div
-              data-plasmic-name={"text"}
-              data-plasmic-override={overrides.text}
-              className={classNames("all", "__wab_text", sty.text, {
-                [sty.textcurrent]: hasVariant($state, "current", "current"),
-              })}
-            >
-              {"Current plan"}
-            </div>
-          ) : null}
         </div>
       ) : null}
     </div>
@@ -223,10 +250,9 @@ function PlasmicPriceTierChip__RenderFunc(props: {
 }
 
 const PlasmicDescendants = {
-  root: ["root", "h5", "freeBox", "text"],
+  root: ["root", "h5", "freeBox"],
   h5: ["h5"],
-  freeBox: ["freeBox", "text"],
-  text: ["text"],
+  freeBox: ["freeBox"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -235,7 +261,6 @@ type NodeDefaultElementType = {
   root: "div";
   h5: "h5";
   freeBox: "div";
-  text: "div";
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -249,8 +274,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicPriceTierChip__VariantsArgs;
     args?: PlasmicPriceTierChip__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicPriceTierChip__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicPriceTierChip__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicPriceTierChip__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -275,7 +301,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicPriceTierChip__ArgProps,
-          internalVariantPropNames: PlasmicPriceTierChip__VariantProps,
+          internalVariantPropNames: PlasmicPriceTierChip__VariantProps
         }),
       [props, nodeName]
     );
@@ -283,7 +309,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -301,11 +327,10 @@ export const PlasmicPriceTierChip = Object.assign(
     // Helper components rendering sub-elements
     h5: makeNodeComponent("h5"),
     freeBox: makeNodeComponent("freeBox"),
-    text: makeNodeComponent("text"),
 
     // Metadata about props expected for PlasmicPriceTierChip
     internalVariantProps: PlasmicPriceTierChip__VariantProps,
-    internalArgProps: PlasmicPriceTierChip__ArgProps,
+    internalArgProps: PlasmicPriceTierChip__ArgProps
   }
 );
 

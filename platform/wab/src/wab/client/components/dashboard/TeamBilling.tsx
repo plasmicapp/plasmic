@@ -5,6 +5,7 @@ import {
   showUpsellConfirm,
 } from "@/wab/client/components/modals/PricingModal";
 import { promptUpdateCc } from "@/wab/client/components/modals/UpdateCreditCardModal";
+import PriceTierPicker from "@/wab/client/components/pricing/PriceTierPicker";
 import {
   reactConfirm,
   reactHardConfirm,
@@ -29,7 +30,10 @@ import {
 import { ensure } from "@/wab/shared/common";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
 import { DEVFLAGS } from "@/wab/shared/devflags";
-import { isUpgradableTier } from "@/wab/shared/pricing/pricing-utils";
+import {
+  getPlanDisplayName,
+  isUpgradableTier,
+} from "@/wab/shared/pricing/pricing-utils";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import { notification } from "antd";
@@ -90,7 +94,7 @@ function TeamBilling_(props: TeamBillingProps, ref: HTMLElementRefOf<"div">) {
     // Load the upsell modal to handle either an upgrade/downgrade or new subscription
     const promptResult = await promptBilling({
       appCtx,
-      title: title ?? `Switch to ${tier.name}`,
+      title: title ?? `Switch to ${getPlanDisplayName(tier.name)}`,
       target: {
         team,
         initialTier: tier,
@@ -185,25 +189,32 @@ function TeamBilling_(props: TeamBillingProps, ref: HTMLElementRefOf<"div">) {
         },
       }}
       priceTierPicker={{
-        appCtx: appCtx,
-        disabled: disabled || billingError,
-        billingFrequency: billingFreq,
-        availableTiers: availFeatureTiers,
-        currentFeatureTier:
-          subStatus.type === "valid"
-            ? subStatus.tier
-            : (team.featureTier ?? subStatus.freeTier),
-        canStartFreeTrial,
-        onSelectFeatureTier: upsell,
-        onManageSeats:
-          subStatus.type === "valid" &&
-          !subStatus.free &&
-          !team.onTrial &&
-          !!team.stripeSubscriptionId
-            ? manageSeats
-            : undefined,
-        onStartFreeTrial: startFreeTrial,
-        isFreeTrialTeam: team.onTrial,
+        render: ({ className }) => (
+          <PriceTierPicker
+            className={className}
+            appCtx={appCtx}
+            disabled={disabled || billingError}
+            billingFrequency={billingFreq}
+            availableTiers={availFeatureTiers}
+            currentFeatureTier={
+              subStatus.type === "valid"
+                ? subStatus.tier
+                : (team.featureTier ?? subStatus.freeTier)
+            }
+            canStartFreeTrial={canStartFreeTrial}
+            onSelectFeatureTier={upsell}
+            onManageSeats={
+              subStatus.type === "valid" &&
+              !subStatus.free &&
+              !team.onTrial &&
+              !!team.stripeSubscriptionId
+                ? manageSeats
+                : undefined
+            }
+            onStartFreeTrial={startFreeTrial}
+            isFreeTrialTeam={team.onTrial}
+          />
+        ),
       }}
       freeTrial={{
         team,

@@ -15,26 +15,51 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
   PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
   generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
   generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import Bill from "../../components/dashboard/Bill"; // plasmic-import: sK-iPs7I1Z/component
-import PriceTierPicker from "../../components/pricing/PriceTierPicker"; // plasmic-import: Xx_WsdQKli-S/component
-import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
 import Switch from "../../components/widgets/Switch"; // plasmic-import: b35JDgXpbiF/component
-import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: ooL7EhXDmFQWnW9sxtchhE/styleTokensProvider
+import Bill from "../../components/dashboard/Bill"; // plasmic-import: sK-iPs7I1Z/component
+import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: ooL7EhXDmFQWnW9sxtchhE/projectModule
+import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: ooL7EhXDmFQWnW9sxtchhE/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
 
@@ -49,32 +74,26 @@ createPlasmicElementProxy;
 export type PlasmicUpsellCheckout__VariantMembers = {
   skipCreditCard: "skipCreditCard";
   onFreeTrial: "onFreeTrial";
-  tempPickOneModal: "tempPickOneModal";
 };
 export type PlasmicUpsellCheckout__VariantsArgs = {
   skipCreditCard?: SingleBooleanChoiceArg<"skipCreditCard">;
   onFreeTrial?: SingleBooleanChoiceArg<"onFreeTrial">;
-  tempPickOneModal?: SingleBooleanChoiceArg<"tempPickOneModal">;
 };
 type VariantPropType = keyof PlasmicUpsellCheckout__VariantsArgs;
 export const PlasmicUpsellCheckout__VariantProps = new Array<VariantPropType>(
   "skipCreditCard",
-  "onFreeTrial",
-  "tempPickOneModal"
+  "onFreeTrial"
 );
 
-export type PlasmicUpsellCheckout__ArgsType = { teamName?: React.ReactNode };
+export type PlasmicUpsellCheckout__ArgsType = {};
 type ArgPropType = keyof PlasmicUpsellCheckout__ArgsType;
-export const PlasmicUpsellCheckout__ArgProps = new Array<ArgPropType>(
-  "teamName"
-);
+export const PlasmicUpsellCheckout__ArgProps = new Array<ArgPropType>();
 
 export type PlasmicUpsellCheckout__OverridesType = {
   root?: Flex__<"div">;
-  operationTitle?: Flex__<"div">;
-  operationDescription?: Flex__<"div">;
+  link?: Flex__<"a">;
   billingFrequencyToggle?: Flex__<typeof Switch>;
-  priceTierPicker?: Flex__<typeof PriceTierPicker>;
+  priceTierPicker?: Flex__<"div">;
   bill?: Flex__<typeof Bill>;
   spinnerContainer?: Flex__<"div">;
   cancelButton?: Flex__<typeof Button>;
@@ -88,10 +107,8 @@ export type PlasmicUpsellCheckout__OverridesType = {
 };
 
 export interface DefaultUpsellCheckoutProps {
-  teamName?: React.ReactNode;
   skipCreditCard?: SingleBooleanChoiceArg<"skipCreditCard">;
   onFreeTrial?: SingleBooleanChoiceArg<"onFreeTrial">;
-  tempPickOneModal?: SingleBooleanChoiceArg<"tempPickOneModal">;
   className?: string;
 }
 
@@ -118,7 +135,7 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -132,40 +149,30 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.skipCreditCard,
+          $props.skipCreditCard
       },
       {
         path: "onFreeTrial",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.onFreeTrial,
-      },
-      {
-        path: "tempPickOneModal",
-        type: "private",
-        variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.tempPickOneModal,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.onFreeTrial
       },
       {
         path: "billingFrequencyToggle.isChecked",
         type: "private",
         variableType: "boolean",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => "isChecked",
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => "isChecked"
+      }
     ],
     [$props, $ctx, $refs]
   );
-
-  const globalVariants = _useGlobalVariants();
 
   const $state = useDollarState(stateSpecs, {
     $props,
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -188,12 +195,7 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
             $state,
             "onFreeTrial",
             "onFreeTrial"
-          ),
-          [sty.roottempPickOneModal]: hasVariant(
-            $state,
-            "tempPickOneModal",
-            "tempPickOneModal"
-          ),
+          )
         }
       )}
     >
@@ -203,339 +205,59 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
             $state,
             "onFreeTrial",
             "onFreeTrial"
-          ),
-          [sty.freeBoxtempPickOneModal___67TlRzGtUe]: hasVariant(
-            $state,
-            "tempPickOneModal",
-            "tempPickOneModal"
-          ),
+          )
         })}
       >
-        <div
-          className={classNames("all", sty.freeBox___48TmO, {
-            [sty.freeBoxonFreeTrial___48TmOgSsNx]: hasVariant(
-              $state,
-              "onFreeTrial",
-              "onFreeTrial"
-            ),
-            [sty.freeBoxtempPickOneModal___48TmOzGtUe]: hasVariant(
-              $state,
-              "tempPickOneModal",
-              "tempPickOneModal"
-            ),
-          })}
-        >
+        <div className={classNames("all", sty.freeBox__tmBtW)}>
+          <div className={classNames("all", sty.freeBox__pgDLv)}>
+            <span
+              className={classNames(
+                "all",
+                "span",
+                "span__ooL7E",
+                "__wab_text",
+                sty.span__ocWdK
+              )}
+            >
+              {"Select a new plan to view details and pricing."}
+            </span>
+            <PlasmicLink__
+              data-plasmic-name={"link"}
+              data-plasmic-override={overrides.link}
+              className={classNames(
+                "all",
+                "a",
+                "a__ooL7E",
+                "__wab_text",
+                sty.link
+              )}
+              href={"https://www.plasmic.app/pricing/"}
+              platform={"react"}
+              target={"_blank"}
+            >
+              {"Learn more."}
+            </PlasmicLink__>
+          </div>
           <div
-            data-plasmic-name={"operationTitle"}
-            data-plasmic-override={overrides.operationTitle}
-            className={classNames("all", "__wab_text", sty.operationTitle, {
-              [sty.operationTitleonFreeTrial]: hasVariant(
+            className={classNames("all", sty.freeBox__o5IWn, {
+              [sty.freeBoxonFreeTrial__o5IWngSsNx]: hasVariant(
                 $state,
                 "onFreeTrial",
                 "onFreeTrial"
-              ),
-              [sty.operationTitletempPickOneModal]: hasVariant(
-                $state,
-                "tempPickOneModal",
-                "tempPickOneModal"
-              ),
+              )
             })}
           >
-            {"Upgrade "}
-          </div>
-          <div
-            className={classNames("all", sty.freeBox__ot68, {
-              [sty.freeBoxtempPickOneModal__ot68ZGtUe]: hasVariant(
-                $state,
-                "tempPickOneModal",
-                "tempPickOneModal"
-              ),
-            })}
-          >
-            {renderPlasmicSlot({
-              defaultContents: "TEAM NAME",
-              value: args.teamName,
-              className: classNames(sty.slotTargetTeamName, {
-                [sty.slotTargetTeamNametempPickOneModal]: hasVariant(
-                  $state,
-                  "tempPickOneModal",
-                  "tempPickOneModal"
-                ),
-              }),
-            })}
-          </div>
-        </div>
-        <div
-          className={classNames("all", sty.freeBox__veMFb, {
-            [sty.freeBoxtempPickOneModal__veMFbzGtUe]: hasVariant(
-              $state,
-              "tempPickOneModal",
-              "tempPickOneModal"
-            ),
-          })}
-        >
-          <div
-            className={classNames("all", "__wab_text", sty.text__pa5Ic, {
-              [sty.textonFreeTrial__pa5ICgSsNx]: hasVariant(
-                $state,
-                "onFreeTrial",
-                "onFreeTrial"
-              ),
-              [sty.texttempPickOneModal__pa5ICzGtUe]: hasVariant(
-                $state,
-                "tempPickOneModal",
-                "tempPickOneModal"
-              ),
-            })}
-          >
-            {hasVariant($state, "tempPickOneModal", "tempPickOneModal")
-              ? "Select a new plan to upgrade. "
-              : hasVariant($state, "onFreeTrial", "onFreeTrial")
-              ? "Select a new plan to upgrade. You'll only be charged after your trial ends. "
-              : "Select a new plan to "}
-          </div>
-          <div
-            data-plasmic-name={"operationDescription"}
-            data-plasmic-override={overrides.operationDescription}
-            className={classNames(
-              "all",
-              "__wab_text",
-              sty.operationDescription,
-              {
-                [sty.operationDescriptiononFreeTrial]: hasVariant(
-                  $state,
-                  "onFreeTrial",
-                  "onFreeTrial"
-                ),
-                [sty.operationDescriptiontempPickOneModal]: hasVariant(
-                  $state,
-                  "tempPickOneModal",
-                  "tempPickOneModal"
-                ),
-              }
-            )}
-          >
-            {hasVariant($state, "tempPickOneModal", "tempPickOneModal") ? (
-              <React.Fragment>
-                <React.Fragment>
-                  {"Select a new plan to upgrade. "}
-                </React.Fragment>
-                {
-                  <PlasmicLink__
-                    className={classNames(
-                      "all",
-                      "a",
-                      "a__ooL7E",
-                      "__wab_text",
-                      "plasmic_default__inline",
-                      sty.link___7C6Pl,
-                      {
-                        [sty.linkonFreeTrial___7C6PLgSsNx]: hasVariant(
-                          $state,
-                          "onFreeTrial",
-                          "onFreeTrial"
-                        ),
-                        [sty.linktempPickOneModal___7C6PLzGtUe]: hasVariant(
-                          $state,
-                          "tempPickOneModal",
-                          "tempPickOneModal"
-                        ),
-                      }
-                    )}
-                    href={"https://www.plasmic.app/pricing/"}
-                    platform={"react"}
-                    target={"_blank"}
-                  >
-                    {hasVariant($state, "tempPickOneModal", "tempPickOneModal")
-                      ? "Learn more."
-                      : hasVariant($state, "onFreeTrial", "onFreeTrial")
-                      ? "Learn more."
-                      : "Learn more."}
-                  </PlasmicLink__>
-                }
-                <React.Fragment>{""}</React.Fragment>
-              </React.Fragment>
-            ) : hasVariant($state, "onFreeTrial", "onFreeTrial") ? (
-              <React.Fragment>
-                <React.Fragment>
-                  {
-                    "Select a new plan to upgrade. You'll only be charged after your trial ends. "
-                  }
-                </React.Fragment>
-                {
-                  <PlasmicLink__
-                    className={classNames(
-                      "all",
-                      "a",
-                      "a__ooL7E",
-                      "__wab_text",
-                      "plasmic_default__inline",
-                      sty.link___7C6Pl,
-                      {
-                        [sty.linkonFreeTrial___7C6PLgSsNx]: hasVariant(
-                          $state,
-                          "onFreeTrial",
-                          "onFreeTrial"
-                        ),
-                        [sty.linktempPickOneModal___7C6PLzGtUe]: hasVariant(
-                          $state,
-                          "tempPickOneModal",
-                          "tempPickOneModal"
-                        ),
-                      }
-                    )}
-                    href={"https://www.plasmic.app/pricing/"}
-                    platform={"react"}
-                    target={"_blank"}
-                  >
-                    {hasVariant($state, "tempPickOneModal", "tempPickOneModal")
-                      ? "Learn more."
-                      : hasVariant($state, "onFreeTrial", "onFreeTrial")
-                      ? "Learn more."
-                      : "Learn more."}
-                  </PlasmicLink__>
-                }
-                <React.Fragment>{""}</React.Fragment>
-              </React.Fragment>
-            ) : (
-              "upgrade"
-            )}
-          </div>
-          <div
-            className={classNames("all", "__wab_text", sty.text__nm0Di, {
-              [sty.textonFreeTrial__nm0DigSsNx]: hasVariant(
-                $state,
-                "onFreeTrial",
-                "onFreeTrial"
-              ),
-              [sty.texttempPickOneModal__nm0DizGtUe]: hasVariant(
-                $state,
-                "tempPickOneModal",
-                "tempPickOneModal"
-              ),
-            })}
-          >
-            {hasVariant($state, "tempPickOneModal", "tempPickOneModal") ? (
-              <React.Fragment>
-                <React.Fragment>
-                  {"Select a new plan to upgrade. "}
-                </React.Fragment>
-                {
-                  <PlasmicLink__
-                    className={classNames(
-                      "all",
-                      "a",
-                      "a__ooL7E",
-                      "__wab_text",
-                      "plasmic_default__inline",
-                      sty.link__py5Bc,
-                      {
-                        [sty.linkonFreeTrial__py5BcgSsNx]: hasVariant(
-                          $state,
-                          "onFreeTrial",
-                          "onFreeTrial"
-                        ),
-                        [sty.linktempPickOneModal__py5BczGtUe]: hasVariant(
-                          $state,
-                          "tempPickOneModal",
-                          "tempPickOneModal"
-                        ),
-                      }
-                    )}
-                    href={"https://www.plasmic.app/pricing/"}
-                    platform={"react"}
-                    target={"_blank"}
-                  >
-                    {hasVariant($state, "tempPickOneModal", "tempPickOneModal")
-                      ? "Learn more."
-                      : hasVariant($state, "onFreeTrial", "onFreeTrial")
-                      ? "Learn more."
-                      : "Learn more."}
-                  </PlasmicLink__>
-                }
-                <React.Fragment>{""}</React.Fragment>
-              </React.Fragment>
-            ) : hasVariant($state, "onFreeTrial", "onFreeTrial") ? (
-              <React.Fragment>
-                <React.Fragment>
-                  {
-                    "Select a new plan to upgrade. You'll only be charged after your trial ends. "
-                  }
-                </React.Fragment>
-                {
-                  <PlasmicLink__
-                    className={classNames(
-                      "all",
-                      "a",
-                      "a__ooL7E",
-                      "__wab_text",
-                      "plasmic_default__inline",
-                      sty.link__py5Bc,
-                      {
-                        [sty.linkonFreeTrial__py5BcgSsNx]: hasVariant(
-                          $state,
-                          "onFreeTrial",
-                          "onFreeTrial"
-                        ),
-                        [sty.linktempPickOneModal__py5BczGtUe]: hasVariant(
-                          $state,
-                          "tempPickOneModal",
-                          "tempPickOneModal"
-                        ),
-                      }
-                    )}
-                    href={"https://www.plasmic.app/pricing/"}
-                    platform={"react"}
-                    target={"_blank"}
-                  >
-                    {hasVariant($state, "tempPickOneModal", "tempPickOneModal")
-                      ? "Learn more."
-                      : hasVariant($state, "onFreeTrial", "onFreeTrial")
-                      ? "Learn more."
-                      : "Learn more."}
-                  </PlasmicLink__>
-                }
-                <React.Fragment>{""}</React.Fragment>
-              </React.Fragment>
-            ) : (
-              <React.Fragment>
-                <React.Fragment>{". "}</React.Fragment>
-                {
-                  <PlasmicLink__
-                    className={classNames(
-                      "all",
-                      "a",
-                      "a__ooL7E",
-                      "__wab_text",
-                      "plasmic_default__inline",
-                      sty.link__py5Bc,
-                      {
-                        [sty.linkonFreeTrial__py5BcgSsNx]: hasVariant(
-                          $state,
-                          "onFreeTrial",
-                          "onFreeTrial"
-                        ),
-                        [sty.linktempPickOneModal__py5BczGtUe]: hasVariant(
-                          $state,
-                          "tempPickOneModal",
-                          "tempPickOneModal"
-                        ),
-                      }
-                    )}
-                    href={"https://www.plasmic.app/pricing/"}
-                    platform={"react"}
-                    target={"_blank"}
-                  >
-                    {hasVariant($state, "tempPickOneModal", "tempPickOneModal")
-                      ? "Learn more."
-                      : hasVariant($state, "onFreeTrial", "onFreeTrial")
-                      ? "Learn more."
-                      : "Learn more."}
-                  </PlasmicLink__>
-                }
-                <React.Fragment>{""}</React.Fragment>
-              </React.Fragment>
-            )}
+            <span
+              className={classNames(
+                "all",
+                "span",
+                "span__ooL7E",
+                "__wab_text",
+                sty.span__te91T
+              )}
+            >
+              {"You'll only be charged after your trial ends."}
+            </span>
           </div>
         </div>
       </div>
@@ -547,14 +269,14 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
           isChecked={
             generateStateValueProp($state, [
               "billingFrequencyToggle",
-              "isChecked",
+              "isChecked"
             ]) ?? false
           }
           onChange={async (...eventArgs: any) => {
             ((...eventArgs) => {
               generateStateOnChangeProp($state, [
                 "billingFrequencyToggle",
-                "isChecked",
+                "isChecked"
               ])(eventArgs[0]);
             }).apply(null, eventArgs);
 
@@ -578,35 +300,33 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
             $state,
             "skipCreditCard",
             "skipCreditCard"
-          ),
+          )
         })}
       >
-        <PriceTierPicker
+        <div
           data-plasmic-name={"priceTierPicker"}
           data-plasmic-override={overrides.priceTierPicker}
-          billingFrequency={"month"}
-          className={classNames("__wab_instance", sty.priceTierPicker, {
-            [sty.priceTierPickertempPickOneModal]: hasVariant(
-              $state,
-              "tempPickOneModal",
-              "tempPickOneModal"
-            ),
-          })}
-          noScrolling={true}
-        />
-
+          className={classNames("all", sty.priceTierPicker)}
+        >
+          <span
+            className={classNames(
+              "all",
+              "span",
+              "span__ooL7E",
+              "__wab_text",
+              sty.span__ybzlu
+            )}
+          >
+            {"Price tier picker (rendered in code)"}
+          </span>
+        </div>
         <div
           className={classNames("all", sty.freeBox__lrnq, {
             [sty.freeBoxskipCreditCard__lrnq73226]: hasVariant(
               $state,
               "skipCreditCard",
               "skipCreditCard"
-            ),
-            [sty.freeBoxtempPickOneModal__lrnQzGtUe]: hasVariant(
-              $state,
-              "tempPickOneModal",
-              "tempPickOneModal"
-            ),
+            )
           })}
         >
           <div className={classNames("all", sty.freeBox__tMKh6)}>
@@ -629,7 +349,7 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
                 $state,
                 "skipCreditCard",
                 "skipCreditCard"
-              ),
+              )
             })}
           >
             <div
@@ -687,12 +407,7 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
               $state,
               "skipCreditCard",
               "skipCreditCard"
-            ),
-            [sty.freeBoxtempPickOneModal___6BfLAzGtUe]: hasVariant(
-              $state,
-              "tempPickOneModal",
-              "tempPickOneModal"
-            ),
+            )
           })}
         >
           <div className={classNames("all", sty.freeBox__eVxan)}>
@@ -767,7 +482,7 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
                 $state,
                 "skipCreditCard",
                 "skipCreditCard"
-              ),
+              )
             })}
           >
             <div
@@ -827,8 +542,7 @@ function PlasmicUpsellCheckout__RenderFunc(props: {
 const PlasmicDescendants = {
   root: [
     "root",
-    "operationTitle",
-    "operationDescription",
+    "link",
     "billingFrequencyToggle",
     "priceTierPicker",
     "bill",
@@ -840,10 +554,9 @@ const PlasmicDescendants = {
     "stripeCvcElement",
     "spinnerContainer2",
     "cancelButton2",
-    "confirmButton2",
+    "confirmButton2"
   ],
-  operationTitle: ["operationTitle"],
-  operationDescription: ["operationDescription"],
+  link: ["link"],
   billingFrequencyToggle: ["billingFrequencyToggle"],
   priceTierPicker: ["priceTierPicker"],
   bill: ["bill"],
@@ -855,17 +568,16 @@ const PlasmicDescendants = {
   stripeCvcElement: ["stripeCvcElement"],
   spinnerContainer2: ["spinnerContainer2"],
   cancelButton2: ["cancelButton2"],
-  confirmButton2: ["confirmButton2"],
+  confirmButton2: ["confirmButton2"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
   (typeof PlasmicDescendants)[T][number];
 type NodeDefaultElementType = {
   root: "div";
-  operationTitle: "div";
-  operationDescription: "div";
+  link: "a";
   billingFrequencyToggle: typeof Switch;
-  priceTierPicker: typeof PriceTierPicker;
+  priceTierPicker: "div";
   bill: typeof Bill;
   spinnerContainer: "div";
   cancelButton: typeof Button;
@@ -889,8 +601,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicUpsellCheckout__VariantsArgs;
     args?: PlasmicUpsellCheckout__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicUpsellCheckout__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicUpsellCheckout__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicUpsellCheckout__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -915,7 +628,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicUpsellCheckout__ArgProps,
-          internalVariantPropNames: PlasmicUpsellCheckout__VariantProps,
+          internalVariantPropNames: PlasmicUpsellCheckout__VariantProps
         }),
       [props, nodeName]
     );
@@ -923,7 +636,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -939,8 +652,7 @@ export const PlasmicUpsellCheckout = Object.assign(
   makeNodeComponent("root"),
   {
     // Helper components rendering sub-elements
-    operationTitle: makeNodeComponent("operationTitle"),
-    operationDescription: makeNodeComponent("operationDescription"),
+    link: makeNodeComponent("link"),
     billingFrequencyToggle: makeNodeComponent("billingFrequencyToggle"),
     priceTierPicker: makeNodeComponent("priceTierPicker"),
     bill: makeNodeComponent("bill"),
@@ -956,7 +668,7 @@ export const PlasmicUpsellCheckout = Object.assign(
 
     // Metadata about props expected for PlasmicUpsellCheckout
     internalVariantProps: PlasmicUpsellCheckout__VariantProps,
-    internalArgProps: PlasmicUpsellCheckout__ArgProps,
+    internalArgProps: PlasmicUpsellCheckout__ArgProps
   }
 );
 
