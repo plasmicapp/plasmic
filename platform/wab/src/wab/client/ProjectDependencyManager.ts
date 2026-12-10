@@ -1,6 +1,7 @@
 import { checkDepPkgHosts } from "@/wab/client/init-ctx";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { PkgInfo, PkgVersionInfoMeta } from "@/wab/shared/SharedApi";
+import { UserError } from "@/wab/shared/UserError";
 import { FastBundler } from "@/wab/shared/bundler";
 import { getUsedDataSourcesFromDep } from "@/wab/shared/cached-selectors";
 import { Dict } from "@/wab/shared/collections";
@@ -454,7 +455,8 @@ export class ProjectDependencyManager {
       // If we've already seen this pkgId, make sure its the right version
       if (result[dep.pkgId]) {
         if (result[dep.pkgId].version !== dep.version) {
-          throw new Error(
+          throw new UserError(
+            "Cannot upgrade imported projects",
             `Upgrading '${dep.name}' (${
               dep.projectId
             }) failed due to conflicting dependencies. ${

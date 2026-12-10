@@ -1,3 +1,9 @@
+import { homepage } from "./package.json";
+import { StudioHtmlPlugin } from "./tools/webpack/StudioHtmlPlugin";
+import {
+  getCommitHash,
+  mkSharedRsbuildConfig,
+} from "./tools/webpack/sharedRsbuildConfig";
 import { defineConfig, mergeRsbuildConfig } from "@rsbuild/core";
 import {
   Assets,
@@ -7,12 +13,6 @@ import {
 } from "@rspack/core";
 import HtmlWebpackPlugin from "html-webpack-plugin";
 import MonacoWebpackPlugin from "monaco-editor-webpack-plugin";
-import { homepage } from "./package.json";
-import { StudioHtmlPlugin } from "./tools/webpack/StudioHtmlPlugin";
-import {
-  getCommitHash,
-  mkSharedRsbuildConfig,
-} from "./tools/webpack/sharedRsbuildConfig";
 
 const commitHash = getCommitHash();
 const buildEnv = process.env.NODE_ENV ?? "production";
@@ -170,6 +170,10 @@ const appConfig = defineConfig({
     // html plugin so it works with StudioHtmlPlugin.
     htmlPlugin: false,
     rspack: {
+      output: {
+        // Load lazy chunks with CORS so the Studio frame sees their errors
+        crossOriginLoading: "anonymous",
+      },
       plugins: [
         // For most files, we are appending a commitHash to the file name
         // for caching and cache-busting. Ideally they'd be using a

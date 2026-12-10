@@ -7,10 +7,10 @@ import {
 import { loadSiteDbCtx } from "@/wab/client/init-ctx";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ProjectId } from "@/wab/shared/ApiSchema";
+import { SiteInfo } from "@/wab/shared/SharedApi";
 import { spawn } from "@/wab/shared/common";
 import { observeModel } from "@/wab/shared/core/observable-model";
 import { meta } from "@/wab/shared/model/classes-metas";
-import { SiteInfo } from "@/wab/shared/SharedApi";
 import * as mobx from "mobx";
 
 (window as any).mobx = mobx;
