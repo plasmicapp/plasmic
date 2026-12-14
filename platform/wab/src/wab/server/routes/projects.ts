@@ -363,7 +363,8 @@ export async function importProject(req: Request, res: Response) {
   };
 
   const bundles = JSON.parse(data) as
-    [string, Bundle][] | ProjectFullDataResponse;
+    | [string, Bundle][]
+    | ProjectFullDataResponse;
   const mgr = userDbMgr(req);
 
   if (!Array.isArray(bundles)) {
@@ -2465,11 +2466,14 @@ async function doResolveSync(
 }
 
 export async function resolveSync(req: Request, res: Response) {
+  const { projects: projectParams, recursive }: ResolveSyncRequest = req.body;
+  if (!Array.isArray(projectParams)) {
+    throw new BadRequestError("projects must be an array");
+  }
   // Resolve performs its own auth checks using the project API tokens inside
   // body.projects.
   const umgr = userDbMgr(req);
   const smgr = superDbMgr(req);
-  const { projects: projectParams, recursive }: ResolveSyncRequest = req.body;
   const metas: VersionResolution[] = await Promise.all(
     projectParams.map((p) =>
       doResolveSync(

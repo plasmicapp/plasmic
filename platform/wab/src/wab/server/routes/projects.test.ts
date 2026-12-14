@@ -1,5 +1,9 @@
 import { DbMgr } from "@/wab/server/db/DbMgr";
-import { getPkgVersionPublishStatus } from "@/wab/server/routes/projects";
+import {
+  getPkgVersionPublishStatus,
+  resolveSync,
+} from "@/wab/server/routes/projects";
+import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import * as Sentry from "@sentry/node";
 import { Request, Response } from "express-serve-static-core";
 
@@ -86,5 +90,19 @@ describe("getPkgVersionPublishStatus", () => {
     expect(await getStatus(redirectTo(location), { isPrefilled: false })).toBe(
       "pre-filling",
     );
+  });
+});
+
+describe("resolveSync", () => {
+  it.each([
+    ["missing", {}],
+    ["an object", { projects: { projectId: "abc" } }],
+    ["a string", { projects: "abc" }],
+  ])("rejects a request whose projects is %s", async (_name, body) => {
+    const res = { json: vi.fn() } as unknown as Response;
+    await expect(
+      resolveSync({ body } as unknown as Request, res),
+    ).rejects.toBeInstanceOf(BadRequestError);
+    expect(res.json).not.toHaveBeenCalled();
   });
 });
