@@ -2,7 +2,7 @@
   "name": "react-web-bundle",
   "dependencies": {
     "@plasmicapp/data-sources-context": "^0.1.28",
-    "@plasmicapp/react-web": "^1.0.51"
+    "@plasmicapp/react-web": "^1.0.52"
   },
   "scripts": {
     "build": "NODE_ENV=production rollup -c rollup.config.js",

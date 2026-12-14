@@ -189,8 +189,8 @@ importers:
         specifier: ^0.1.28
         version: 0.1.28(react@18.3.1)
       '@plasmicapp/react-web':
-        specifier: ^1.0.51
-        version: 1.0.51(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.52
+        version: 1.0.52(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.0
@@ -407,8 +407,8 @@ packages:
   '@plasmicapp/isomorphic-unfetch@1.0.3':
     resolution: {integrity: sha512-cJtPOCf2/FWlFB42Q/n0MK/C47NSZr+YQJbCvQwvyjOrOgOQ4gJ/+gkr4avpMa7UPMa8qLovDAuaR+5k+hMlZQ==}
 
-  '@plasmicapp/loader-splits@1.0.86':
-    resolution: {integrity: sha512-ESzzVbnUz2xlmS2Bs/7mBuwfygTZKZ4N83fpG3Jtrzlf4R2SBjp4g61oBBMZJOgSbztw11I7g71G8hnM1XpNAg==}
+  '@plasmicapp/loader-splits@1.0.87':
+    resolution: {integrity: sha512-uRXs+75mlLFV69j2qBLn8XBmsm7LBARMrK8dfbgaDLVjFdlEeHbAVDJX04NTIg4nHYMzvyYGv6jqitm9Tvl+Tg==}
     engines: {node: '>=18'}
 
   '@plasmicapp/prepass@1.0.32':
@@ -429,8 +429,8 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0
 
-  '@plasmicapp/react-web@1.0.51':
-    resolution: {integrity: sha512-byWPAtYgjCCU7ohDrQG/xPKF41v2+ic+zsHddgayp8+MPiXl5gxY6VMLESOIsGS+tIMReeSXDM7ogHBWEpvttA==}
+  '@plasmicapp/react-web@1.0.52':
+    resolution: {integrity: sha512-LIQ41A2R669ptG94QOz/djA2p8KXnCxxyUNpSLT+B2hwfS2N/fZRy7KMklmw8bTcivH0xEWx0tKSmjq0pJQBcA==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1966,7 +1966,7 @@ snapshots:
     dependencies:
       unfetch: 4.2.0
 
-  '@plasmicapp/loader-splits@1.0.86':
+  '@plasmicapp/loader-splits@1.0.87':
     dependencies:
       json-logic-js: 2.0.5
 
@@ -1986,13 +1986,13 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/react-web@1.0.51(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/react-web@1.0.52(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/auth-react': 0.0.36(react@18.3.1)
       '@plasmicapp/data-sources': 1.0.34(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
       '@plasmicapp/data-sources-context': 0.1.28(react@18.3.1)
       '@plasmicapp/host': 2.0.23(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/loader-splits': 1.0.86
+      '@plasmicapp/loader-splits': 1.0.87
       '@plasmicapp/prepass': 1.0.32(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
       '@plasmicapp/query': 0.1.90(react@18.3.1)
       '@react-aria/checkbox': 3.17.1(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
