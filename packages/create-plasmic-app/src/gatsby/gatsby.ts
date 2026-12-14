@@ -1,5 +1,3 @@
-import { existsSync, promises as fs } from "fs";
-import path from "path";
 import { spawnOrFail } from "../utils/cmd-utils";
 import { installCodegenDeps, runCodegenSync } from "../utils/codegen";
 import {
@@ -8,7 +6,11 @@ import {
   getPlasmicConfig,
 } from "../utils/file-utils";
 import { ensure } from "../utils/lang-utils";
-import { initYarnBerryProject, installUpgrade } from "../utils/npm-utils";
+import {
+  initHoistedPnpmProject,
+  initYarnBerryProject,
+  installUpgrade,
+} from "../utils/npm-utils";
 import { CPAStrategy } from "../utils/strategy";
 import {
   GATSBY_404,
@@ -20,6 +22,8 @@ import {
   makeGatsbyPlasmicInit,
   wrapAppRootForCodegen,
 } from "./template";
+import { existsSync, promises as fs } from "fs";
+import path from "path";
 
 export const GATSBY_TEMPLATES = {
   js: `https://github.com/gatsbyjs/gatsby-starter-minimal.git`,
@@ -37,10 +41,8 @@ export const gatsbyStrategy: CPAStrategy = {
     const gatsbyTemplate = GATSBY_TEMPLATES[jsOrTs];
     const createCommand = `git clone ${gatsbyTemplate} ${projectPath} --recursive --depth 1 --quiet`;
     await spawnOrFail(`${createCommand}`);
-    // Remove package-lock.json since the user might be using a different package manager
-    await spawnOrFail(
-      `rm -rf ${projectPath}/.git ${projectPath}/LICENSE ${projectPath}/package-lock.json`,
-    );
+    await fs.rm(path.join(projectPath, ".git"), { recursive: true });
+    await fs.rm(path.join(projectPath, "LICENSE"), { force: true });
 
     // Rename before installing; Yarn Berry rejects `yarn run` once the lockfile's
     // workspace name no longer matches package.json
@@ -59,6 +61,19 @@ export const gatsbyStrategy: CPAStrategy = {
 
     if (packageManager === "yarn2") {
       await initYarnBerryProject(projectPath);
+    } else if (packageManager === "pnpm") {
+      // Gatsby's .cache imports transitive dependencies from the app root.
+      await initHoistedPnpmProject(projectPath);
+    }
+
+    // Preserve the starter's dependency versions. Fresh resolutions can break
+    // Gatsby's TypeScript compiler through Parcel's JSON parser.
+    const lockfile = path.join(projectPath, "package-lock.json");
+    if (packageManager !== "npm" && existsSync(lockfile)) {
+      if (packageManager === "pnpm") {
+        await spawnOrFail("pnpm --ignore-workspace import", projectPath);
+      }
+      await fs.rm(lockfile);
     }
   },
   installDeps: async ({ projectPath, scheme, jsOrTs, packageManager }) => {

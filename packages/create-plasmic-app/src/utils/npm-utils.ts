@@ -2,12 +2,12 @@
 @typescript-eslint/no-var-requires: 0,
 */
 
+import { PackageManagerType } from "./types";
 import * as execa from "execa";
 import { promises as fs } from "fs";
 import path from "path";
 import * as semver from "semver";
 import updateNotifier from "update-notifier";
-import { PackageManagerType } from "./types";
 
 /**
  * Call this to check if there's an update available
@@ -45,7 +45,7 @@ export function checkEngineStrict(): boolean {
  */
 export async function spawn(
   cmd: string,
-  workingDir?: string
+  workingDir?: string,
 ): Promise<boolean> {
   console.log(cmd);
   const cp = await execa.command(cmd, {
@@ -71,7 +71,7 @@ interface InstallOpts {
  */
 export async function installUpgrade(
   pkg: string,
-  opts: InstallOpts
+  opts: InstallOpts,
 ): Promise<boolean> {
   const cmd = installCommand(pkg, opts);
   const r = await spawn(cmd, opts.workingDir);
@@ -80,7 +80,7 @@ export async function installUpgrade(
     return true;
   } else {
     console.warn(
-      `Cannot add ${pkg} to your project dependencies. Please add it manually.`
+      `Cannot add ${pkg} to your project dependencies. Please add it manually.`,
     );
     return false;
   }
@@ -135,7 +135,7 @@ function installCommand(pkg: string, opts: InstallOpts): string {
  * nested create commands.
  */
 export function resolvePackageManager(
-  requested?: PackageManagerType
+  requested?: PackageManagerType,
 ): PackageManagerType {
   if (requested) {
     return requested === "yarn"
@@ -166,7 +166,7 @@ function installedYarnVersion(): string | undefined {
 
 /** Scaffolders and run scripts only know the `yarn` command. */
 export function packageManagerCommand(
-  mgr: PackageManagerType
+  mgr: PackageManagerType,
 ): "npm" | "yarn" | "pnpm" {
   return mgr === "yarn2" ? "yarn" : mgr;
 }
@@ -187,6 +187,16 @@ export async function initYarnBerryProject(projectPath: string): Promise<void> {
   await fs.writeFile(path.join(projectPath, "yarn.lock"), "");
   await fs.writeFile(
     path.join(projectPath, ".yarnrc.yml"),
-    "nodeLinker: node-modules\n"
+    "nodeLinker: node-modules\n",
+  );
+}
+
+// Let pnpm choose the config file for its version and leave parent workspaces alone.
+export async function initHoistedPnpmProject(
+  projectPath: string,
+): Promise<void> {
+  await execa.command(
+    "pnpm --ignore-workspace config set --location=project node-linker hoisted",
+    { cwd: projectPath },
   );
 }
