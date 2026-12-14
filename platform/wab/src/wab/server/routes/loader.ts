@@ -592,7 +592,10 @@ export async function getLoaderChunk(req: Request, res: Response) {
 
   const bundleKey = req.query.bundleKey;
 
-  if (typeof bundleKey !== "string" || !isChunkableBundleKey(bundleKey)) {
+  if (typeof bundleKey !== "string") {
+    throw new BadRequestError("Invalid `bundleKey` param");
+  }
+  if (!isChunkableBundleKey(bundleKey)) {
     throw new BadRequestError("Invalid `bundleKey` param: " + bundleKey);
   }
 

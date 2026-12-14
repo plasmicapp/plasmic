@@ -259,12 +259,12 @@ describe("genPublishedLoaderCodeBundle", () => {
   });
 });
 
-describe("makeBundleBucketPath/extractBundleKeyProjectIds", () => {
-  it("should work", () => {
+describe("loader bundle keys", () => {
+  it("sorts direct projects and omits indirect dependencies", () => {
     const bundleKey = _testonly.makeBundleBucketPath({
       projectVersions: {
-        p1: { version: "10.0.0", indirect: false },
         p2: { version: "1.2.3", indirect: false },
+        p1: { version: "10.0.0", indirect: false },
         p3: { version: "0.0.1", indirect: true },
       },
       platform: "react",
@@ -277,6 +277,50 @@ describe("makeBundleBucketPath/extractBundleKeyProjectIds", () => {
       "bundle/cb=23/loaderVersion=7/ps=p1@10.0.0,p2@1.2.3/platform=react/browserOnly=true/opts=22a86211efc9ac67440fb332014652a6010e993f48c3068b936afe2128f03e3c",
     );
     expect(extractBundleKeyProjectIds(bundleKey)).toEqual(["p1", "p2"]);
+    expect(isChunkableBundleKey(bundleKey)).toBe(true);
+  });
+
+  it("accepts production keys with prerelease versions and revisions", () => {
+    const key = _testonly.makeBundleBucketPath({
+      projectVersions: {
+        p2: mkRevisionToSync("rev2"),
+        "proj-a_1": { version: "2.0.0-beta.1+build.5", indirect: false },
+      },
+      platform: "gatsby",
+      loaderVersion: LATEST_LOADER_VERSION,
+      browserOnly: false,
+      mode: "production",
+      exportOpts: LOADER_CODEGEN_OPTS_DEFAULTS,
+    });
+    expect(isChunkableBundleKey(key)).toBe(true);
+  });
+
+  const key =
+    "bundle/cb=19/loaderVersion=10/ps=p1@1.0.0,p2@rev:r2/" +
+    "platform=nextjs/browserOnly=false/opts=" +
+    "a".repeat(64);
+
+  it.each([
+    ["invalid cache bust", key.replace("cb=19", "cb=x")],
+    ["leading zero", key.replace("Version=10", "Version=010")],
+    [
+      "explicit production mode",
+      key.replace("/loader", "/mode=production/loader"),
+    ],
+    ["duplicate segment", key.replace("/ps=", "/cb=19/ps=")],
+    ["extra segment", key + "/extra=1"],
+    ["parent segment", key.replace("/ps=", "/../ps=")],
+    ["empty project", key.replace("p1@1.0.0", "")],
+    ["invalid version", key.replace("1.0.0", "latest")],
+    ["missing revision", key.replace("rev:r2", "rev:")],
+    ["duplicate project", key.replace("p2@", "p1@")],
+    ["unsorted projects", key.replace("p1@", "p3@")],
+    ["unknown platform", key.replace("nextjs", "unknown")],
+    ["invalid boolean", key.replace("false", "0")],
+    ["short hash", key.slice(0, -1)],
+    ["oversized key", key.replace("p1", "a".repeat(1024))],
+  ])("rejects a key with %s", (_, invalid) => {
+    expect(isChunkableBundleKey(invalid)).toBe(false);
   });
 });
 
@@ -300,6 +344,7 @@ describe("revision cache keys", () => {
       "bundle/cb=23/mode=development/loaderVersion=10/ps=p1@rev:rev1,p2@rev:rev2/platform=react/browserOnly=false/opts=",
     );
     expect(extractBundleKeyProjectIds(bundleKey)).toEqual(["p1", "p2"]);
+    expect(isChunkableBundleKey(bundleKey)).toBe(false);
   });
 
   it("bounds the storage key for large project sets and distinguishes revisions", () => {
@@ -326,31 +371,6 @@ describe("revision cache keys", () => {
     expect(key([...projects].reverse())).toBe(result);
     projects[0] = [projects[0][0], mkRevisionToSync("b".repeat(36))];
     expect(key(projects)).not.toBe(result);
-  });
-
-  it("serves /chunks only for production bundle keys", () => {
-    const opts = {
-      projectVersions: { p1: mkRevisionToSync("rev1") },
-      platform: "react",
-      loaderVersion: 10,
-      browserOnly: false,
-      exportOpts,
-    };
-    expect(
-      isChunkableBundleKey(
-        _testonly.makeBundleBucketPath({ ...opts, mode: "production" }),
-      ),
-    ).toBe(true);
-    expect(
-      isChunkableBundleKey(
-        _testonly.makeBundleBucketPath({ ...opts, mode: "development" }),
-      ),
-    ).toBe(false);
-  });
-
-  it("rejects keys outside the bundle prefix and parent path segments", () => {
-    expect(isChunkableBundleKey("bundle/cb=23/../other")).toBe(false);
-    expect(isChunkableBundleKey("codegen/cb=23")).toBe(false);
   });
 
   it("keys revision codegen on rev=<revisionId>", () => {

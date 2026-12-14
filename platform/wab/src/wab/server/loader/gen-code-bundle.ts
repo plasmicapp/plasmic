@@ -2,10 +2,10 @@ import { getSerializableConnectionOptions } from "@/wab/server/db/DbCon";
 import { DbMgr } from "@/wab/server/db/DbMgr";
 import { LoaderBundleOutput } from "@/wab/server/loader/module-bundler";
 import {
-  extractProjectId,
   isRevisionToSync,
   makeRevisionSpec,
   mkRevisionToSync,
+  parseProjectIdSpec,
   resolveProjectDeps,
   VersionToSync,
 } from "@/wab/server/loader/resolve-projects";
@@ -189,7 +189,7 @@ async function genLoaderCodeBundleForProjectVersions(
     source: "prefill" | "live";
     platform?: string;
     platformOptions: ExportPlatformOptions;
-    mode: "production" | "development";
+    mode: BundleKeyMode;
     kind: LoaderCacheKind;
     fresh?: boolean;
     loaderVersion: number;
@@ -370,12 +370,14 @@ function makeCodegenBucketPath(opts: {
   )}`;
 }
 
+const MAX_BUNDLE_KEY_BYTES = 1024;
+
 function makeBundleBucketPath(opts: {
   projectVersions: Record<string, VersionToSync>;
   platform: string;
   loaderVersion: number;
   browserOnly: boolean;
-  mode: "production" | "development";
+  mode: BundleKeyMode;
   exportOpts: ExportOpts;
 }) {
   const projectSpecs = Object.entries(opts.projectVersions)
@@ -384,34 +386,123 @@ function makeBundleBucketPath(opts: {
       isRevisionToSync(v)
         ? makeRevisionSpec(p, v.revisionId)
         : `${p}@${v.version}`,
-    )
-    .sort();
-  const modePart = opts.mode === "production" ? "" : `/mode=${opts.mode}`;
-  const key = `bundle/cb=${LOADER_CACHE_BUST}${modePart}/loaderVersion=${
-    opts.loaderVersion
-  }/ps=${projectSpecs.join(",")}/platform=${
-    opts.platform
-  }/browserOnly=${!!opts.browserOnly}/opts=${makeExportOptsKey(
-    opts.exportOpts,
-  )}`;
+    );
+  const key = formatBundleKey({
+    cacheBust: LOADER_CACHE_BUST,
+    mode: opts.mode,
+    loaderVersion: opts.loaderVersion,
+    projectSpecs,
+    platform: opts.platform,
+    browserOnly: !!opts.browserOnly,
+    exportOptsHash: makeExportOptsKey(opts.exportOpts),
+  });
   // Revision bundles never expose a chunk key. Keep ordinary keys readable.
-  if (opts.mode === "development" && Buffer.byteLength(key) > 1024) {
+  if (
+    opts.mode === "development" &&
+    Buffer.byteLength(key) > MAX_BUNDLE_KEY_BYTES
+  ) {
     return `bundle/mode=development/sha256=${createHash("sha256").update(key).digest("hex")}`;
   }
   return key;
 }
 
-export function isChunkableBundleKey(bundleKey: string) {
-  return (
-    bundleKey.startsWith("bundle/cb=") &&
-    !bundleKey.split("/").includes("..") &&
-    !bundleKey.includes("/mode=")
-  );
+type BundleKeyMode = "production" | "development";
+
+interface BundleKeyFields {
+  cacheBust: string;
+  mode: BundleKeyMode;
+  loaderVersion: number;
+  projectSpecs: string[];
+  platform: string;
+  browserOnly: boolean;
+  exportOptsHash: string;
 }
 
-export function extractBundleKeyProjectIds(bundleKey: string): ProjectId[] {
-  const ps = bundleKey.split("/ps=")[1].split("/")[0];
-  return ps.split(",").map(extractProjectId);
+function formatBundleKey(fields: BundleKeyFields) {
+  const projects = [...fields.projectSpecs].sort().join(",");
+  const modePart = fields.mode === "production" ? "" : `/mode=${fields.mode}`;
+  return `bundle/cb=${fields.cacheBust}${modePart}/loaderVersion=${
+    fields.loaderVersion
+  }/ps=${projects}/platform=${
+    fields.platform
+  }/browserOnly=${fields.browserOnly}/opts=${fields.exportOptsHash}`;
+}
+
+function parseBundleKey(bundleKey: string) {
+  if (Buffer.byteLength(bundleKey) > MAX_BUNDLE_KEY_BYTES) {
+    return null;
+  }
+  const [root, ...segments] = bundleKey.split("/");
+  if (root !== "bundle") {
+    return null;
+  }
+  const values = new Map<string, string>();
+  for (const segment of segments) {
+    const eq = segment.indexOf("=");
+    if (eq < 0) {
+      return null;
+    }
+    values.set(segment.slice(0, eq), segment.slice(eq + 1));
+  }
+
+  const cacheBust = values.get("cb");
+  const mode = values.get("mode") ?? "production";
+  const loaderVersion = values.get("loaderVersion");
+  const projectSpecs = values.get("ps")?.split(",");
+  const platform = values.get("platform");
+  const browserOnly = values.get("browserOnly");
+  const exportOptsHash = values.get("opts");
+  if (
+    !cacheBust ||
+    !/^(0|[1-9]\d*)$/.test(cacheBust) ||
+    (mode !== "production" && mode !== "development") ||
+    !loaderVersion ||
+    !/^\d+$/.test(loaderVersion) ||
+    !projectSpecs ||
+    !platform ||
+    !["react", "nextjs", "gatsby", "tanstack"].includes(platform) ||
+    (browserOnly !== "true" && browserOnly !== "false") ||
+    !exportOptsHash ||
+    !/^[a-f0-9]{64}$/.test(exportOptsHash)
+  ) {
+    return null;
+  }
+
+  const projectIds = new Set<ProjectId>();
+  for (const spec of projectSpecs) {
+    const { projectId, version, tag } = parseProjectIdSpec(spec);
+    if (
+      !/^[\w-]+@[\w.+:-]+$/.test(spec) ||
+      (!version && !/^rev:[\w-]+$/.test(tag ?? "")) ||
+      projectIds.has(projectId)
+    ) {
+      return null;
+    }
+    projectIds.add(projectId);
+  }
+
+  const fields: BundleKeyFields = {
+    cacheBust,
+    mode,
+    loaderVersion: Number(loaderVersion),
+    projectSpecs,
+    platform,
+    browserOnly: browserOnly === "true",
+    exportOptsHash,
+  };
+  // Round-trip to reject extra, duplicate, or out-of-order segments.
+  return formatBundleKey(fields) === bundleKey ? { mode, projectIds } : null;
+}
+
+export function isChunkableBundleKey(bundleKey: string) {
+  return parseBundleKey(bundleKey)?.mode === "production";
+}
+
+export function extractBundleKeyProjectIds(
+  bundleKey: string,
+): ProjectId[] | null {
+  const key = parseBundleKey(bundleKey);
+  return key ? [...key.projectIds] : null;
 }
 
 function makeExportOptsKey(opts: ExportOpts) {
@@ -454,7 +545,7 @@ function makeExportOpts(opts: ExportOptsInputs): ExportOpts {
 function withBundleKey(
   bundle: LoaderBundleOutput,
   bundleKey: string,
-  mode: "production" | "development",
+  mode: BundleKeyMode,
 ) {
   if (mode === "production") {
     bundle.bundleKey = bundleKey;
@@ -468,7 +559,7 @@ async function tryGetCachedBundle(
     source: "prefill" | "live";
     projectVersions: Record<string, VersionToSync>;
     browserOnly: boolean;
-    mode: "production" | "development";
+    mode: BundleKeyMode;
     kind: LoaderCacheKind;
   },
 ): Promise<LoaderBundleOutput | null> {
