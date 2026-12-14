@@ -12,7 +12,6 @@ export class Api {
             token: string;
         }[];
         host?: string;
-        apiHost?: string;
         cdnHost?: string;
         nativeFetch?: boolean;
         manualRedirect?: boolean;
@@ -100,10 +99,11 @@ export interface ExperimentSlice extends Slice {
 
 // @public (undocumented)
 export interface FetcherOptions {
-    apiHost?: string;
     // (undocumented)
     cache?: LoaderBundleCache;
+    // (undocumented)
     cdnHost?: string;
+    // (undocumented)
     host?: string;
     // (undocumented)
     i18n?: {

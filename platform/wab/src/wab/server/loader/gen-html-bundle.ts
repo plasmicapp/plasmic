@@ -46,7 +46,6 @@ export async function genLoaderHtmlBundle(opts: {
       },
     ],
     preview: !version,
-    apiHost: internalCodegenUrl,
     cdnHost: internalCodegenUrl,
   });
 

@@ -1,3 +1,15 @@
+import type { GlobalVariantSpec } from "./PlasmicRootProvider";
+import { mergeBundles, prepComponentData } from "./bundles";
+import { ComponentLookup } from "./component-lookup";
+import {
+  ComponentLookupSpec,
+  getCompMetas,
+  getLookupSpecName,
+  isBrowser,
+  isDynamicPagePath,
+  uniq,
+} from "./utils";
+import { getPlasmicCookieValues, updatePlasmicCookieValue } from "./variation";
 import type {
   ComponentHelpers,
   ComponentHelpers as InternalCodeComponentHelpers,
@@ -26,18 +38,6 @@ import {
 } from "@plasmicapp/loader-fetcher";
 import { getActiveVariation, getExternalIds } from "@plasmicapp/loader-splits";
 import type { useMutablePlasmicQueryData } from "@plasmicapp/query";
-import type { GlobalVariantSpec } from "./PlasmicRootProvider";
-import { mergeBundles, prepComponentData } from "./bundles";
-import { ComponentLookup } from "./component-lookup";
-import {
-  ComponentLookupSpec,
-  getCompMetas,
-  getLookupSpecName,
-  isBrowser,
-  isDynamicPagePath,
-  uniq,
-} from "./utils";
-import { getPlasmicCookieValues, updatePlasmicCookieValue } from "./variation";
 
 export interface InitOptions {
   projects: {
@@ -53,11 +53,7 @@ export interface InitOptions {
     };
   };
   preview?: boolean;
-  /** Fallback for apiHost and cdnHost. */
   host?: string;
-  /** Preview host. Defaults to `host`, then `cdnHost`. */
-  apiHost?: string;
-  /** Used for fetching published content. */
   cdnHost?: string;
   onClientSideFetch?: "warn" | "error";
   i18n?: {

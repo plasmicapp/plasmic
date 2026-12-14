@@ -1,4 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Api, LoaderBundleOutput } from "./api";
 import {
   FetcherOptions,
@@ -6,6 +5,7 @@ import {
   internal_getCachedBundleInNodeServer,
   internal_setPreviewMinRev,
 } from "./fetcher";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const FETCHER_OPTIONS: FetcherOptions = {
   projects: [
@@ -34,9 +34,9 @@ describe("PlasmicModulesFetcher", () => {
 
     it.each([
       [
-        "API host",
-        { preview: true, apiHost: "https://one.example" },
-        { preview: true, apiHost: "https://two.example" },
+        "host",
+        { host: "https://one.example" },
+        { host: "https://two.example" },
       ],
       [
         "CDN host",

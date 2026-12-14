@@ -141,19 +141,11 @@ export function transformApiLoaderBundleOutput(
   };
 }
 
-const DEFAULT_CDN_HOST = "https://codegen.plasmic.app";
-
 const REDIRECT_STATUSES = new Set([301, 302, 307, 308]);
 
-const BROWSER_FETCH_FAILED = Symbol("BROWSER_FETCH_FAILED");
-const ROUTE_NOT_FOUND = Symbol("ROUTE_NOT_FOUND");
-
 export class Api {
-  private readonly previewHost: string;
   private readonly cdnHost: string;
   private fetch: typeof globalThis.fetch;
-
-  private useLegacyPreview = false;
 
   private lastResponse:
     | {
@@ -166,15 +158,13 @@ export class Api {
     private opts: {
       projects: { id: string; token: string }[];
       host?: string;
-      apiHost?: string;
       cdnHost?: string;
       /** @deprecated No-op. Native fetch is always used now. */
       nativeFetch?: boolean;
       manualRedirect?: boolean;
     },
   ) {
-    this.cdnHost = opts.cdnHost ?? opts.host ?? DEFAULT_CDN_HOST;
-    this.previewHost = opts.apiHost ?? opts.host ?? this.cdnHost;
+    this.cdnHost = opts.cdnHost ?? opts.host ?? "https://codegen.plasmic.app";
     this.fetch = globalThis.fetch.bind(globalThis);
   }
 
@@ -215,58 +205,21 @@ export class Api {
         : []),
     ]).toString();
 
-    if (!preview) {
-      const host = this.cdnHost;
-      return this.fetchFromRoute(
-        host,
-        `${host}/api/v1/loader/code/published?${query}`,
-        { preview: false },
-      );
-    }
-
-    const host = this.previewHost;
-    const legacyUrl = `${host}/api/v1/loader/code/preview?${query}`;
-    if (this.useLegacyPreview) {
-      return this.fetchFromRoute(host, legacyUrl, { preview: true });
-    }
-    const result = await this.fetchFromRoute(
+    const host = this.cdnHost;
+    const route = preview ? "revision/latest" : "published";
+    return this.fetchFromRoute(
       host,
-      `${host}/api/v1/loader/code/revision/latest?${query}`,
-      { preview: true, allowRouteNotFound: true },
+      `${host}/api/v1/loader/code/${route}?${query}`,
+      { preview: !!preview },
     );
-    if (result !== ROUTE_NOT_FOUND && result !== BROWSER_FETCH_FAILED) {
-      return result;
-    }
-    const bundle = await this.fetchFromRoute(host, legacyUrl, {
-      preview: true,
-    });
-    // A browser network error can be temporary. Only remember a confirmed 404.
-    if (result === ROUTE_NOT_FOUND) {
-      this.useLegacyPreview = true;
-    }
-    return bundle;
   }
 
   private async fetchFromRoute(
     host: string,
     url: string,
-    opts: { preview: boolean; allowRouteNotFound?: false },
-  ): Promise<LoaderBundleOutput>;
-  private async fetchFromRoute(
-    host: string,
-    url: string,
-    opts: { preview: boolean; allowRouteNotFound: true },
-  ): Promise<
-    LoaderBundleOutput | typeof ROUTE_NOT_FOUND | typeof BROWSER_FETCH_FAILED
-  >;
-  private async fetchFromRoute(
-    host: string,
-    url: string,
-    opts: { preview: boolean; allowRouteNotFound?: boolean },
-  ): Promise<
-    LoaderBundleOutput | typeof ROUTE_NOT_FOUND | typeof BROWSER_FETCH_FAILED
-  > {
-    const { preview, allowRouteNotFound } = opts;
+    opts: { preview: boolean },
+  ): Promise<LoaderBundleOutput> {
+    const { preview } = opts;
 
     // Browsers hide manual redirect targets. Node can reuse the last bundle by URL.
     const useManualRedirect = this.opts.manualRedirect !== false && !isBrowser;
@@ -277,10 +230,6 @@ export class Api {
         headers: this.makeGetHeaders(),
         redirect: "manual",
       });
-
-      if (allowRouteNotFound && redirectResp.status === 404) {
-        return ROUTE_NOT_FOUND;
-      }
 
       if (!REDIRECT_STATUSES.has(redirectResp.status)) {
         if (preview) {
@@ -323,25 +272,10 @@ export class Api {
       return json;
     }
 
-    let resp: Response;
-    try {
-      resp = await this.fetch(url, {
-        method: "GET",
-        headers: this.makeGetHeaders(),
-      });
-    } catch (error) {
-      // Browsers reject fetch with TypeError when an older host omits CORS on its 404.
-      if (isBrowser && allowRouteNotFound && error instanceof TypeError) {
-        return BROWSER_FETCH_FAILED;
-      }
-      throw error;
-    }
-
-    // A followed redirect can return 404 for a missing revision.
-    if (allowRouteNotFound && resp.status === 404 && !resp.redirected) {
-      return ROUTE_NOT_FOUND;
-    }
-
+    const resp = await this.fetch(url, {
+      method: "GET",
+      headers: this.makeGetHeaders(),
+    });
     return this.handleBundleResponse(resp, host);
   }
 

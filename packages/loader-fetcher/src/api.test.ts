@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Api, ProjectMeta, transformApiLoaderBundleOutput } from "./api";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Api", () => {
   describe("transformApiLoaderBundleOutput", () => {
@@ -116,20 +116,6 @@ describe("Api", () => {
         await expect(api.fetchLoaderData(["test"], {})).rejects.toThrow(
           "Bad request",
         );
-      });
-
-      it("should not fall back on a published 404", async () => {
-        const mockFetch = vi
-          .fn()
-          .mockResolvedValue(
-            mockResponse(404, { error: { message: "Not found" } }),
-          );
-        (api as any).fetch = mockFetch;
-
-        await expect(api.fetchLoaderData(["test"], {})).rejects.toThrow(
-          "Not found",
-        );
-        expect(mockFetch).toHaveBeenCalledTimes(1);
       });
 
       it("should throw error after redirectUrl fetch failure", async () => {
@@ -386,20 +372,6 @@ describe("Api", () => {
           );
         });
 
-        it("should accept a 200 full bundle (server-side rollback)", async () => {
-          const mockFetch = vi
-            .fn()
-            .mockResolvedValue(mockResponse(200, mockBundle));
-          (api as any).fetch = mockFetch;
-
-          const result = await api.fetchLoaderData(["test"], {
-            preview: true,
-          });
-
-          expect(mockFetch).toHaveBeenCalledTimes(1);
-          expect(result).toMatchObject(mockBundle);
-        });
-
         it.each([
           ["https://codegen.plasmic.app", "https://codegen-origin.plasmic.app"],
           [
@@ -471,81 +443,6 @@ describe("Api", () => {
           expect(result).toMatchObject(mockBundle);
         });
 
-        it("should fall back to /code/preview once on a 404, and remember it", async () => {
-          const mockFetch = vi
-            .fn()
-            .mockResolvedValueOnce(
-              mockResponse(404, { error: { message: "Not found" } }),
-            )
-            .mockResolvedValueOnce(mockResponse(200, mockBundle))
-            .mockResolvedValueOnce(mockResponse(200, mockBundle));
-          (api as any).fetch = mockFetch;
-
-          const result = await api.fetchLoaderData(["test"], {
-            preview: true,
-          });
-          await api.fetchLoaderData(["test"], { preview: true });
-
-          const legacyUrl =
-            "https://codegen.plasmic.app/api/v1/loader/code/preview?platform=react&projectId=test&loaderVersion=10";
-          expect(mockFetch).toHaveBeenCalledTimes(3);
-          expect(mockFetch).toHaveBeenNthCalledWith(
-            1,
-            previewUrl("https://codegen.plasmic.app"),
-            expect.any(Object),
-          );
-          expect(mockFetch).toHaveBeenNthCalledWith(
-            2,
-            legacyUrl,
-            expect.any(Object),
-          );
-          expect(mockFetch).toHaveBeenNthCalledWith(
-            3,
-            legacyUrl,
-            expect.any(Object),
-          );
-          expect(result).toMatchObject(mockBundle);
-        });
-
-        it("should not remember the fallback if /code/preview also fails", async () => {
-          const notFound = mockResponse(404, {
-            error: { message: "Not found" },
-          });
-          const mockFetch = vi
-            .fn()
-            .mockResolvedValueOnce(notFound)
-            .mockResolvedValueOnce(notFound)
-            .mockResolvedValueOnce(redirectResponse(302, revisionPath))
-            .mockResolvedValueOnce(mockResponse(200, mockBundle));
-          (api as any).fetch = mockFetch;
-
-          await expect(
-            api.fetchLoaderData(["test"], { preview: true }),
-          ).rejects.toThrow("Not found");
-          await api.fetchLoaderData(["test"], { preview: true });
-
-          expect(mockFetch).toHaveBeenNthCalledWith(
-            3,
-            previewUrl("https://codegen.plasmic.app"),
-            expect.any(Object),
-          );
-        });
-
-        it("should not fall back when the redirect target 404s", async () => {
-          const mockFetch = vi
-            .fn()
-            .mockResolvedValueOnce(redirectResponse(302, revisionPath))
-            .mockResolvedValueOnce(
-              mockResponse(404, { error: { message: "Not found" } }),
-            );
-          (api as any).fetch = mockFetch;
-
-          await expect(
-            api.fetchLoaderData(["test"], { preview: true }),
-          ).rejects.toThrow("Not found");
-          expect(mockFetch).toHaveBeenCalledTimes(2);
-        });
-
         it("should send sorted minRev hints", async () => {
           const mockFetch = vi
             .fn()
@@ -595,23 +492,19 @@ describe("Api", () => {
         };
         const projects = [{ id: "test", token: "token" }];
 
-        it("should let an explicit apiHost override the CDN host", async () => {
-          expect(
-            await run({
-              projects,
-              apiHost: "https://api.example.com",
-              cdnHost: "https://cdn.example.com",
-            }),
-          ).toBe(previewUrl("https://api.example.com"));
-        });
-
-        it("should let an explicit host override cdnHost", async () => {
+        it("should use cdnHost over host", async () => {
           expect(
             await run({
               projects,
               host: "https://host.example.com",
               cdnHost: "https://cdn.example.com",
             }),
+          ).toBe(previewUrl("https://cdn.example.com"));
+        });
+
+        it("should fall back to host", async () => {
+          expect(
+            await run({ projects, host: "https://host.example.com" }),
           ).toBe(previewUrl("https://host.example.com"));
         });
 
@@ -619,23 +512,6 @@ describe("Api", () => {
           expect(
             await run({ projects, cdnHost: "https://cdn.example.com" }),
           ).toBe(previewUrl("https://cdn.example.com"));
-        });
-
-        it("should resolve a relative Location against apiHost", async () => {
-          const a = new Api({ projects, apiHost: "https://api.example.com" });
-          const mockFetch = vi
-            .fn()
-            .mockResolvedValueOnce(redirectResponse(302, revisionPath))
-            .mockResolvedValueOnce(mockResponse(200, mockBundle));
-          (a as any).fetch = mockFetch;
-
-          await a.fetchLoaderData(["test"], { preview: true });
-
-          expect(mockFetch).toHaveBeenNthCalledWith(
-            2,
-            `https://api.example.com${revisionPath}`,
-            expect.any(Object),
-          );
         });
       });
 
@@ -699,64 +575,6 @@ describe("Api", () => {
           expect.any(Object),
         );
         expect(result).toMatchObject(mockBundle);
-      });
-
-      it("should fall back to /code/preview on a 404 from the route", async () => {
-        const a = new BrowserApi({
-          projects: [{ id: "test", token: "token" }],
-        });
-        const mockFetch = vi
-          .fn()
-          .mockResolvedValueOnce({
-            ...mockResponse(404, { error: { message: "Not found" } }),
-            redirected: false,
-          })
-          .mockResolvedValueOnce(mockResponse(200, mockBundle));
-        (a as any).fetch = mockFetch;
-
-        await a.fetchLoaderData(["test"], { preview: true });
-
-        expect(mockFetch).toHaveBeenNthCalledWith(
-          2,
-          "https://codegen.plasmic.app/api/v1/loader/code/preview?platform=react&projectId=test&loaderVersion=10",
-          expect.any(Object),
-        );
-      });
-
-      it("retries the revision route after a browser network error", async () => {
-        const browserApi = new BrowserApi({
-          projects: [{ id: "test", token: "token" }],
-        });
-        const fetch = vi
-          .fn()
-          .mockRejectedValueOnce(new TypeError("Failed to fetch"))
-          .mockResolvedValue(mockResponse(200, mockBundle));
-        (browserApi as any).fetch = fetch;
-
-        await browserApi.fetchLoaderData(["test"], { preview: true });
-        await browserApi.fetchLoaderData(["test"], { preview: true });
-
-        expect(fetch.mock.calls.map(([url]) => new URL(url).pathname)).toEqual([
-          "/api/v1/loader/code/revision/latest",
-          "/api/v1/loader/code/preview",
-          "/api/v1/loader/code/revision/latest",
-        ]);
-      });
-
-      it("should not fall back on a 404 after a followed redirect", async () => {
-        const a = new BrowserApi({
-          projects: [{ id: "test", token: "token" }],
-        });
-        const mockFetch = vi.fn().mockResolvedValueOnce({
-          ...mockResponse(404, { error: { message: "Not found" } }),
-          redirected: true,
-        });
-        (a as any).fetch = mockFetch;
-
-        await expect(
-          a.fetchLoaderData(["test"], { preview: true }),
-        ).rejects.toThrow("Not found");
-        expect(mockFetch).toHaveBeenCalledTimes(1);
       });
 
       it("should let fetch follow the published redirect", async () => {

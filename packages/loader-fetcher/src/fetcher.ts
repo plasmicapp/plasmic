@@ -14,11 +14,7 @@ export interface FetcherOptions {
     };
   };
   preview?: boolean;
-  /** Fallback for apiHost and cdnHost. */
   host?: string;
-  /** Preview host. Defaults to `host`, then `cdnHost`. */
-  apiHost?: string;
-  /** Used for fetching published content. */
   cdnHost?: string;
   i18n?: {
     keyScheme: "content" | "hash" | "path";
@@ -42,7 +38,6 @@ export class PlasmicModulesFetcher {
     this.api = new Api({
       projects: opts.projects,
       host: opts.host,
-      apiHost: opts.apiHost,
       cdnHost: opts.cdnHost,
       nativeFetch: opts.nativeFetch,
       manualRedirect: opts.manualRedirect,
@@ -166,7 +161,6 @@ export function internal_getCachedBundleInNodeServer(
 
 function getBundleKey({
   host,
-  apiHost,
   cdnHost,
   platform,
   platformOptions,
@@ -177,7 +171,6 @@ function getBundleKey({
 }: FetcherOptions) {
   return JSON.stringify({
     host,
-    apiHost,
     cdnHost,
     platform,
     nextjsAppDir: platformOptions?.nextjs?.appDir,
@@ -194,9 +187,6 @@ export function internal_setPreviewMinRev(
   projectId: string,
   revisionNum: number,
 ) {
-  if (isBrowser || !Number.isFinite(revisionNum)) {
-    return;
-  }
   const global = globalThis as GlobalWithBundles;
   if (global.__PLASMIC_PREVIEW_MIN_REVS === undefined) {
     global.__PLASMIC_PREVIEW_MIN_REVS = {};
