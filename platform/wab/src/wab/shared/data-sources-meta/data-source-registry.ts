@@ -1,3 +1,4 @@
+import { DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
 import { ensure } from "@/wab/shared/common";
 import {
   AIRTABLE_META,
@@ -5,11 +6,6 @@ import {
   QueryBuilderAirtableConfig,
 } from "@/wab/shared/data-sources-meta/airtable-meta";
 import { DataSourceMeta } from "@/wab/shared/data-sources-meta/data-sources";
-import {
-  FAKE_META,
-  FakeDataSource,
-  QueryBuilderFakeConfig,
-} from "@/wab/shared/data-sources-meta/fake-meta";
 import {
   GRAPHQL_META,
   GraphqlDataSource,
@@ -32,7 +28,6 @@ import {
   ZapierDataSource,
 } from "@/wab/shared/data-sources-meta/zapier-meta";
 import { DEVFLAGS } from "@/wab/shared/devflags";
-import { DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
 import { Config } from "@react-awesome-query-builder/antd";
 
 export type GenericDataSource =
@@ -41,8 +36,7 @@ export type GenericDataSource =
   | GraphqlDataSource
   | SupabaseDataSource
   | PostgresDataSource
-  | ZapierDataSource
-  | FakeDataSource;
+  | ZapierDataSource;
 
 const DATA_SOURCE_METAS = {
   airtable: AIRTABLE_META,
@@ -51,7 +45,6 @@ const DATA_SOURCE_METAS = {
   supabase: SUPABASE_META,
   postgres: POSTGRES_META,
   zapier: ZAPIER_META,
-  fake: FAKE_META,
 } as const;
 
 export type DataSourceType = keyof typeof DATA_SOURCE_METAS;
@@ -85,7 +78,6 @@ export function getAllDataSourceTypes() {
 export const DATA_SOURCE_QUERY_BUILDER_CONFIG = {
   postgres: QueryBuilderPostgresConfig,
   airtable: QueryBuilderAirtableConfig,
-  fake: QueryBuilderFakeConfig,
 };
 
 export function getDataSourceQueryBuilderConfig(type: string): Config {

@@ -24,6 +24,7 @@ import {
   ProjectId,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
+import { DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
 import { assert, ensureType, hackyCast } from "@/wab/shared/common";
 import {
   GenericDataSource,
@@ -36,12 +37,10 @@ import {
   OperationTemplate,
   SettingFieldMeta,
 } from "@/wab/shared/data-sources-meta/data-sources";
-import { dropFakeDatabase } from "@/wab/shared/data-sources-meta/fake-meta";
 import {
   generatedDefaultHeaders,
   isGeneratedDefaultHeader,
 } from "@/wab/shared/data-sources-meta/legacy-query-migration";
-import { DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
 import { canEditDataSource } from "@/wab/shared/perms";
 import * as Sentry from "@sentry/node";
 import { Request, Response } from "express-serve-static-core";
@@ -261,10 +260,7 @@ export async function updateDataSource(req: Request, res: Response) {
 export async function deleteDataSource(req: Request, res: Response) {
   const mgr = userDbMgr(req);
   const id: string = req.params.dataSourceId;
-  const deletedDataSource = await mgr.deleteDataSource(id);
-  if (deletedDataSource.source === "fake") {
-    dropFakeDatabase(id);
-  }
+  await mgr.deleteDataSource(id);
   res.json({});
 }
 

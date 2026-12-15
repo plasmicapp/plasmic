@@ -1,6 +1,5 @@
 import { makeAirtableFetcher } from "@/wab/server/data-sources/airtable-fetcher";
 import { getMigratedUserPropsOpBundle } from "@/wab/server/data-sources/end-user-utils";
-import { makeFakeFetcher } from "@/wab/server/data-sources/fake-fetcher";
 import { makeGraphqlFetcher } from "@/wab/server/data-sources/graphql-fetcher";
 import { makeHttpFetcher } from "@/wab/server/data-sources/http-fetcher";
 import { makePostgresFetcher } from "@/wab/server/data-sources/postgres-fetcher";
@@ -87,18 +86,14 @@ export async function executeDataSourceOperation(
     throw new Error(`Unknown operation ${source.source}.${operation.name}`);
   }
 
-  // GenericDataSource is a union of real data sources and a fake data source.
-  // The real data sources have "workspaceId" since they extend from DataSource.
-  if ("workspaceId" in source) {
-    logger.debug("executeDataSourceOperation", {
-      source: source.source,
-      sourceId: source.id,
-      sourceName: source.name,
-      sourceWorkspaceId: source.workspaceId,
-      operationName: operation.name,
-      operationRoleId: operation.roleId,
-    });
-  }
+  logger.debug("executeDataSourceOperation", {
+    source: source.source,
+    sourceId: source.id,
+    sourceName: source.name,
+    sourceWorkspaceId: source.workspaceId,
+    operationName: operation.name,
+    operationRoleId: operation.roleId,
+  });
   const finalArgs = substituteArgs(
     source,
     opMeta,
@@ -134,8 +129,10 @@ export async function makeFetcher(
       return makePostgresFetcher(source);
     case "zapier":
       return makeZapierFetcher(source);
-    case "fake":
-      return await makeFakeFetcher(source);
+    default:
+      throw new BadRequestError(
+        `Unsupported data source type ${(source as { source: unknown }).source}`,
+      );
   }
 }
 
