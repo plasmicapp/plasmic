@@ -59,9 +59,11 @@ function buildConnectionString(
     source.settings.user !== undefined,
     "Postgres user should not be undefined",
   );
+  // Empty password falls back to ~/.pgpass
   assert(
-    source.credentials.password !== undefined,
-    "Postgres password should not be undefined",
+    typeof source.credentials.password === "string" &&
+      source.credentials.password !== "",
+    "Postgres password should be a non-empty string",
   );
   assert(
     source.settings.host !== undefined,

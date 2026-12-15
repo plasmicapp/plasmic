@@ -35,15 +35,17 @@ const SCHEMA: DataSourceSchema = {
   ],
 };
 
+const SETTINGS = {
+  host: "localhost",
+  port: "5432",
+  name: "db",
+  user: "user",
+};
+
 function makeFetcher() {
   const fetcher = new PostgresFetcher({
     credentials: { password: "pass" },
-    settings: {
-      host: "localhost",
-      port: "5432",
-      name: "db",
-      user: "user",
-    },
+    settings: SETTINGS,
   } as any);
   const queryMock = vi.fn().mockResolvedValue({ rows: [], fields: [] });
   // Inject a fake pool with schema so getList builds SQL without touching a real database.
@@ -103,4 +105,19 @@ describe("PostgresFetcher.getList ORDER BY", () => {
       }),
     ).rejects.toThrow(DataSourceError);
   });
+});
+
+describe("PostgresFetcher password", () => {
+  it.each([undefined, null, "", 123])(
+    "rejects invalid password %j",
+    (password) => {
+      expect(
+        () =>
+          new PostgresFetcher({
+            credentials: { password },
+            settings: SETTINGS,
+          } as any),
+      ).toThrow(/Postgres password should be a non-empty string/);
+    },
+  );
 });

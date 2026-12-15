@@ -1,7 +1,20 @@
 import { base64StringToBuffer } from "@/wab/server/data-sources/data-utils";
+import { fetchUntrusted } from "@/wab/server/util/url";
 import { DataSourceError } from "@/wab/shared/data-sources-meta/data-sources";
 import { SupabaseDataSource } from "@/wab/shared/data-sources-meta/supabase-meta";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+
+async function untrustedFetch(input: RequestInfo | URL, init?: RequestInit) {
+  const req = new Request(input, init);
+  const res = await fetchUntrusted<ArrayBuffer>({
+    url: req.url,
+    method: req.method,
+    headers: Object.fromEntries(req.headers),
+    data: Buffer.from(await req.arrayBuffer()),
+    responseType: "arraybuffer",
+  });
+  return new Response(res.data, { status: res.status });
+}
 
 export function makeSupabaseFetcher(source: SupabaseDataSource) {
   return new SupabaseFetcher(source);
@@ -13,6 +26,7 @@ export class SupabaseFetcher {
     this.supabaseClient = createClient(
       source.settings.url,
       source.credentials.apiKey,
+      { global: { fetch: untrustedFetch } },
     );
   }
 
