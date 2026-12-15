@@ -58,6 +58,7 @@ import {
   uncheckedCast,
   xGroupBy,
 } from "@/wab/shared/common";
+import { parseEmailAddress } from "@/wab/shared/email-address";
 import {
   ResourceId,
   ResourceType,
@@ -204,15 +205,18 @@ export async function createTeam(req: Request, res: Response) {
 }
 
 /**
- * Trims `email` and throws a BadRequestError if it isn't a valid email
+ * Normalizes `email` and throws a BadRequestError if it isn't a valid email
  * address. Uses the same validator as the entities' `@IsEmail` checks.
  */
 function ensureValidEmail(email: unknown, field: string): string {
-  const trimmed = typeof email === "string" ? email.trim() : undefined;
-  if (!trimmed || !validator.isEmail(trimmed, { ignore_max_length: true })) {
+  const parsed = typeof email === "string" && parseEmailAddress(email);
+  if (
+    !parsed ||
+    !validator.isEmail(parsed.normalized, { ignore_max_length: true })
+  ) {
     throw new BadRequestError(`${field} must be a valid email address`);
   }
-  return trimmed;
+  return parsed.normalized;
 }
 
 export async function updateTeam(req: Request, res: Response) {

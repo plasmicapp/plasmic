@@ -1859,7 +1859,7 @@ export class DbMgr implements MigrationDbMgr {
 
   async getUserByEmail(email: string) {
     this.checkSuperUser();
-    email = email.toLowerCase();
+    email = ensure(parseEmailAddress(email), "Invalid email").normalized;
     return ensureFound<User>(
       await this.users().findOne({
         where: { email, ...excludeDeleted() },
@@ -2010,10 +2010,16 @@ export class DbMgr implements MigrationDbMgr {
   }
 
   async tryGetUserByEmail(email: string) {
+    const parsed = typeof email === "string" && parseEmailAddress(email);
+    if (!parsed) {
+      return undefined;
+    }
     const user = await getOneOrFailIfTooMany(
       this.users()
         .createQueryBuilder("users")
-        .where(`lower(users.email) = lower(:email)`, { email })
+        .where(`lower(users.email) = lower(:email)`, {
+          email: parsed.normalized,
+        })
         .andWhere("users.deletedAt is null"),
     );
     if (!user) {
@@ -2110,7 +2116,7 @@ export class DbMgr implements MigrationDbMgr {
     await this.entMgr.save(personalWorkspace);
     await this.entMgr.save(personalTeamPermission);
 
-    const perms = await this._changeUserEmail(user, email);
+    const perms = await this._changeUserEmail(user, parsedEmail);
     if (perms.some((val) => val.workspaceId || val.teamId)) {
       return await this.updateUser({
         id: user.id,
@@ -2158,8 +2164,10 @@ export class DbMgr implements MigrationDbMgr {
     return await this.entMgr.save(user);
   }
 
-  private async _changeUserEmail(user: User, email: string) {
-    email = email.toLowerCase();
+  private async _changeUserEmail(
+    user: User,
+    { normalized: email }: ParsedEmailAddress,
+  ) {
     user.email = email;
 
     // Eagerly adopt all the permissions associated with this email.
@@ -6199,7 +6207,9 @@ export class DbMgr implements MigrationDbMgr {
       "editor",
       "revoke permission on",
     );
-    const emailSet = new Set(emails.map((e) => e.toLowerCase()));
+    const emailSet = new Set(
+      emails.map((e) => parseEmailAddress(e)?.normalized),
+    );
     const perms = await this.getPermissionsForResources(
       taggedResourceIds,
       true,
@@ -6333,7 +6343,11 @@ export class DbMgr implements MigrationDbMgr {
       "grant permission",
     );
 
-    email = email.toLowerCase();
+    const parsed = parseEmailAddress(email);
+    if (!parsed) {
+      throw new BadRequestError("Invalid invite email");
+    }
+    email = parsed.normalized;
 
     const levelToGrant = isForcedAccessLevel(rawLevelToGrant)
       ? rawLevelToGrant.force
@@ -6693,7 +6707,7 @@ export class DbMgr implements MigrationDbMgr {
     }
 
     const apiToken = await this.personalApiTokens().findOne({
-      where: { token },
+      where: { token, ...excludeDeleted() },
     });
     if (!apiToken) {
       return undefined;
@@ -6906,7 +6920,6 @@ export class DbMgr implements MigrationDbMgr {
 
   async logSignUpAttempt(email: string) {
     this.checkSuperUser();
-    email = email.toLowerCase();
     const attempt = this.signUpAttempts().create({
       ...this.stampNew(),
       email,

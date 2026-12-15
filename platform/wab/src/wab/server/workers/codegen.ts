@@ -208,7 +208,6 @@ export async function doGenCode(
       .map((asset) => [asset.uuid, asset.dataUri as string]),
   );
 
-  // Just using the default DEVFLAGS here
   if (isAdminTeamEmail(project.createdBy?.email, DEVFLAGS)) {
     exportOpts.isPlasmicTeamUser = true;
   }

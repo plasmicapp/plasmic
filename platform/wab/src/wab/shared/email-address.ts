@@ -12,7 +12,7 @@ export function parseEmailAddress(input: string): ParsedEmailAddress | null {
     return null;
   }
 
-  const match = original.match(/^(\S+)@(\S+\.\S*[^\s.])$/);
+  const match = original.match(/^([^\s@]+)@([^\s@]+\.[^\s@]*[^\s@.])$/);
   if (!match) {
     return null;
   }

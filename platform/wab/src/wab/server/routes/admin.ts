@@ -58,6 +58,7 @@ import {
   isNonNil,
   uncheckedCast,
 } from "@/wab/shared/common";
+import { isGoogleAuthRequiredEmailDomain } from "@/wab/shared/devflag-utils";
 import { isEnterprise } from "@/wab/shared/pricing/pricing-utils";
 import { PG_INTEGER_MAX } from "@/wab/shared/utils/pg-utils";
 import { initServer } from "@ts-rest/express";
@@ -200,29 +201,29 @@ export async function restoreProject(req: Request, res: Response) {
   res.json({});
 }
 
-export async function resetPassword(req: Request, res: Response) {
-  const mgr = superDbMgr(req);
-  const email = req.body.email;
-  const user = await mgr.tryGetUserByEmail(email);
-  if (user) {
-    const resetSecret = await mgr.createResetPasswordForUser(user);
-    res.json({ secret: resetSecret });
-  } else {
+async function getPasswordUser(req: Request, mgr: DbMgr) {
+  const user = await mgr.tryGetUserByEmail(req.body.email);
+  if (!user) {
     throw new NotFoundError("No user found.");
   }
+  if (isGoogleAuthRequiredEmailDomain(user.email, req.devflags)) {
+    throw new BadRequestError("This account requires Google sign-in");
+  }
+  return user;
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const mgr = superDbMgr(req);
+  const user = await getPasswordUser(req, mgr);
+  const secret = await mgr.createResetPasswordForUser(user);
+  res.json({ secret });
 }
 
 export async function setPassword(req: Request, res: Response) {
   const mgr = superDbMgr(req);
-  const email = req.body.email;
-  const newPassword = req.body.newPassword;
-  const user = await mgr.tryGetUserByEmail(email);
-  if (user) {
-    await mgr.updateUserPassword(user, newPassword, true);
-    res.json({});
-  } else {
-    throw new NotFoundError("No user found.");
-  }
+  const user = await getPasswordUser(req, mgr);
+  await mgr.updateUserPassword(user, req.body.newPassword, true);
+  res.json({});
 }
 
 export async function adminLoginAs(req: Request, res: Response) {

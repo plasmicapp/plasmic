@@ -1,21 +1,3 @@
-import { expressRequestContextMiddleware } from "@plasmic-shared/observability/node";
-import * as Sentry from "@sentry/node";
-import * as bodyParser from "body-parser";
-import cookieParser from "cookie-parser";
-import cors from "cors";
-import errorHandler from "errorhandler";
-import express, { ErrorRequestHandler, RequestHandler } from "express";
-import "express-async-errors";
-import promMetrics from "express-prom-bundle";
-import { NextFunction, Request, Response } from "express-serve-static-core";
-import session from "express-session";
-import * as lusca from "lusca";
-import { nanoid } from "nanoid";
-import cron from "node-cron";
-import passport from "passport";
-import * as path from "path";
-import { getConnection } from "typeorm";
-import v8 from "v8";
 // API keys and Passport configuration
 import { setupPassport } from "@/wab/server/auth/passport-cfg";
 import * as authRoutes from "@/wab/server/auth/routes";
@@ -24,11 +6,11 @@ import { doLogout } from "@/wab/server/auth/util";
 import { checkCaptchaToken } from "@/wab/server/captcha";
 import { Config } from "@/wab/server/config";
 import { DbMgr, SUPER_USER } from "@/wab/server/db/DbMgr";
+import "express-async-errors";
 import { getDevFlagsMergedWithOverrides } from "@/wab/server/db/appconfig";
 import { getE2eDevFlags } from "@/wab/server/e2e-devflags";
 import { createMailer } from "@/wab/server/emails/Mailer";
 import { ExpressSession } from "@/wab/server/entities/Entities";
-import "@/wab/server/extensions";
 import { logger, withLogContext } from "@/wab/server/observability";
 import { initAnalyticsFactory } from "@/wab/server/observability/analytics";
 import { shouldIgnoreErrorByMessage } from "@/wab/server/observability/sentry-filters";
@@ -109,6 +91,7 @@ import {
   getFakeTweets,
 } from "@/wab/server/routes/demodata";
 import { discourseConnect } from "@/wab/server/routes/discourse";
+import "@/wab/server/extensions";
 import {
   addDirectoryEndUsers,
   changeAppRolesOrder,
@@ -314,7 +297,24 @@ import {
   isStampedIgnoreError,
   stampIgnoreError,
 } from "@/wab/shared/error-handling";
+import { expressRequestContextMiddleware } from "@plasmic-shared/observability/node";
+import * as Sentry from "@sentry/node";
+import * as bodyParser from "body-parser";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import errorHandler from "errorhandler";
+import express, { ErrorRequestHandler, RequestHandler } from "express";
 import fileUpload from "express-fileupload";
+import promMetrics from "express-prom-bundle";
+import { NextFunction, Request, Response } from "express-serve-static-core";
+import session from "express-session";
+import * as lusca from "lusca";
+import { nanoid } from "nanoid";
+import cron from "node-cron";
+import passport from "passport";
+import * as path from "path";
+import { getConnection } from "typeorm";
+import v8 from "v8";
 
 const csrfFreeStaticRoutes = [
   "/api/v1/plume-pkg/versions",
@@ -1196,10 +1196,12 @@ export function addMainAppServerRoutes(
     sensitiveRateLimiter,
     withNext(authRoutes.sendEmailVerification),
   );
-  app.get(
-    "/api/v1/auth/getEmailVerificationToken",
-    authRoutes.getEmailVerificationToken,
-  );
+  if (!config.production) {
+    app.get(
+      "/api/v1/auth/getEmailVerificationToken",
+      authRoutes.getEmailVerificationToken,
+    );
+  }
   app.get("/api/v1/auth/google", authRoutes.googleLogin);
   app.get(
     "/api/v1/oauth2/google/callback",

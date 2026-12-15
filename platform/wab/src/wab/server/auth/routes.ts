@@ -47,7 +47,10 @@ import {
 } from "@/wab/shared/ApiSchema";
 import { ensureType, uncheckedCast } from "@/wab/shared/common";
 import { isGoogleAuthRequiredEmailDomain } from "@/wab/shared/devflag-utils";
-import { parseEmailAddress } from "@/wab/shared/email-address";
+import {
+  ParsedEmailAddress,
+  parseEmailAddress,
+} from "@/wab/shared/email-address";
 import { getPublicUrl } from "@/wab/shared/urls";
 import * as Sentry from "@sentry/node";
 import { NextFunction, Request, Response } from "express-serve-static-core";
@@ -95,7 +98,7 @@ export async function login(req: Request, res: Response, next: NextFunction) {
 
 export async function createUserFull({
   mgr,
-  email,
+  email: parsedEmail,
   password,
   firstName,
   lastName,
@@ -105,7 +108,7 @@ export async function createUserFull({
   appInfo,
 }: {
   mgr: DbMgr;
-  email: string;
+  email: ParsedEmailAddress;
   password?: string;
   firstName: string;
   lastName: string;
@@ -117,10 +120,6 @@ export async function createUserFull({
     authorizationPath: string;
   };
 }): Promise<User> {
-  const parsedEmail = parseEmailAddress(email);
-  if (!parsedEmail) {
-    throw new BadRequestError();
-  }
   if (hasBlockedEmailDomain(parsedEmail)) {
     logger.info(
       `Blocked signup from email domain ${parsedEmail.normalizedDomain}`,
@@ -175,10 +174,36 @@ export async function createUserFull({
 }
 
 export async function signUp(req: Request, res: Response, next: NextFunction) {
-  const { email, password, firstName, lastName, nextPath, appInfo } =
-    uncheckedCast<SignUpRequest>(req.body);
+  const {
+    email: rawEmail,
+    password,
+    firstName,
+    lastName,
+    nextPath,
+    appInfo,
+  } = uncheckedCast<SignUpRequest>(req.body);
   const mgr = superDbMgr(req);
 
+  const parsedEmail =
+    typeof rawEmail === "string" && parseEmailAddress(rawEmail);
+  if (
+    !parsedEmail ||
+    typeof password !== "string" ||
+    typeof firstName !== "string" ||
+    !firstName.trim() ||
+    typeof lastName !== "string" ||
+    !lastName.trim()
+  ) {
+    res.json(
+      ensureType<SignUpResponse>({
+        status: false,
+        reason:
+          rawEmail && !parsedEmail ? "BadEmailError" : "MissingFieldsError",
+      }),
+    );
+    return;
+  }
+  const { normalized: email } = parsedEmail;
   await mgr.logSignUpAttempt(email);
 
   if (isGoogleAuthRequiredEmailDomain(email, req.devflags)) {
@@ -215,30 +240,10 @@ export async function signUp(req: Request, res: Response, next: NextFunction) {
     return;
   }
 
-  if (!email.trim() || !firstName.trim() || !lastName.trim()) {
-    res.json(
-      ensureType<SignUpResponse>({
-        status: false,
-        reason: "MissingFieldsError",
-      }),
-    );
-    return;
-  }
-
-  if (!parseEmailAddress(email)) {
-    res.json(
-      ensureType<SignUpResponse>({
-        status: false,
-        reason: "BadEmailError",
-      }),
-    );
-    return;
-  }
-
   try {
     const user = await createUserFull({
       mgr,
-      email,
+      email: parsedEmail,
       password,
       firstName,
       lastName,
@@ -319,6 +324,9 @@ export async function updateSelf(req: Request, res: Response) {
 export async function updateSelfPassword(req: Request, res: Response) {
   const superMgr = superDbMgr(req);
   const dbMgr = userDbMgr(req);
+  if (isGoogleAuthRequiredEmailDomain(getUser(req).email, req.devflags)) {
+    throw new BadRequestError("This account requires Google sign-in");
+  }
   const oldPassword = (req.body.oldPassword as string) || "";
   const newPassword = (req.body.newPassword as string) || "";
   try {
@@ -369,11 +377,11 @@ export async function forgotPassword(req: Request, res: Response) {
 
   const mgr = superDbMgr(req);
   const user = await mgr.tryGetUserByEmail(email);
-  if (user) {
+  if (user && !isGoogleAuthRequiredEmailDomain(user.email, req.devflags)) {
     const secret = await mgr.createResetPasswordForUser(user);
     await sendResetPasswordEmail(
       req,
-      email,
+      user.email,
       secret,
       appName
         ? {
@@ -398,7 +406,7 @@ export async function resetPassword(req: Request, res: Response) {
   const mgr = superDbMgr(req);
   const user = await mgr.tryGetUserByEmail(email);
 
-  if (!user) {
+  if (!user || isGoogleAuthRequiredEmailDomain(user.email, req.devflags)) {
     res.json(
       ensureType<ResetPasswordResponse>({
         status: false,
@@ -514,7 +522,13 @@ export async function sendEmailVerification(req: Request, res: Response) {
   const user = await mgr.tryGetUserByEmail(email);
   if (user) {
     const token = await mgr.createEmailVerificationForUser(user);
-    await sendEmailVerificationToUser(req, email, token, nextPath, appName);
+    await sendEmailVerificationToUser(
+      req,
+      user.email,
+      token,
+      nextPath,
+      appName,
+    );
   }
 
   res.json(ensureType<SendEmailVerificationResponse>({ status: true }));

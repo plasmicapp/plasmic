@@ -5,6 +5,7 @@ import {
   createBackend,
   createDatabase,
 } from "@/wab/server/__testonly__/backend-util";
+import { upsertOauthUser } from "@/wab/server/auth/passport-cfg";
 import { DbMgr, SUPER_USER } from "@/wab/server/db/DbMgr";
 import {
   BadRequestError,
@@ -12,7 +13,9 @@ import {
   UnauthorizedError,
 } from "@/wab/shared/ApiErrors/errors";
 import { MAX_GRANTS_PER_REQUEST, TeamId } from "@/wab/shared/ApiSchema";
+import { DEVFLAGS } from "@/wab/shared/devflags";
 import { MAX_PASSWORD_LENGTH } from "@/wab/shared/password-policy";
+import { Request } from "express-serve-static-core";
 
 describe("auth", () => {
   let api: SharedApiTester;
@@ -50,7 +53,7 @@ describe("auth", () => {
     const email = `${Date.now()}@example.com`;
     expect(
       await api.signUp({
-        email,
+        email: ` ${email.toUpperCase()} `,
         password: "SuperStrongPassword!!",
         firstName: "GivenName",
         lastName: "FamilyName",
@@ -78,6 +81,23 @@ describe("auth", () => {
   });
 
   describe("signup", () => {
+    it.each([
+      "user@PLASMIC.APP",
+      "user@Plasmic.App",
+      "user@plasmic.app ",
+      " user@plasmic.app",
+      "user@other.com@plasmic.app",
+    ])("rejects password signup for %j", async (email) => {
+      expect(
+        await api.signUp({
+          email,
+          password: "SuperStrongPassword!!",
+          firstName: "GivenName",
+          lastName: "FamilyName",
+        }),
+      ).toEqual({ status: false, reason: "BadEmailError" });
+    });
+
     it("rejects weak passwords", async () => {
       const email = `${Date.now()}@example.com`;
       expect(
@@ -132,7 +152,61 @@ describe("auth", () => {
     });
   });
 
+  it("requires verified Google identity before linking an existing admin address", async () => {
+    const email = "link@plasmic.app";
+    const user = await sudoDbMgr.createUser({
+      email,
+      password: "SuperStrongPassword!!",
+      needsTeamCreationPrompt: true,
+    });
+    const req = {
+      devflags: DEVFLAGS,
+      noTxMgr: sudoDbMgr.getEntMgr(),
+    } as Request;
+    const link = (provider: "google" | "okta", verified: boolean) => {
+      const profile = {
+        provider,
+        id: "identity",
+        displayName: "Staff",
+        emails: [{ value: " Link@Plasmic.App " }],
+        _json: { email, email_verified: verified, hd: "plasmic.app" },
+      };
+      return upsertOauthUser(req, provider, "access", "refresh", profile, {});
+    };
+    await expect(link("okta", true)).rejects.toThrow(/verified Google/);
+    await expect(link("google", false)).rejects.toThrow(/verified Google/);
+    const linked = await link("google", true);
+    expect(linked.id).toBe(user.id);
+  });
+
   describe("login", () => {
+    it("blocks existing passwords and reset tokens for Google-only accounts", async () => {
+      const email = "staff@plasmic.app";
+      const password = "SuperStrongPassword!!";
+      const user = await sudoDbMgr.createUser({
+        email,
+        password,
+        needsTeamCreationPrompt: true,
+      });
+      await sudoDbMgr.markEmailAsVerified(user);
+      const resetPasswordToken =
+        await sudoDbMgr.createResetPasswordForUser(user);
+      expect(await api.login({ email, password })).toEqual({
+        status: false,
+        reason: "IncorrectLoginError",
+      });
+      expect(
+        await api.resetPassword({
+          email,
+          resetPasswordToken,
+          newPassword: password,
+        }),
+      ).toEqual({
+        status: false,
+        reason: "InvalidToken",
+      });
+    });
+
     it("is rate limited", async () => {
       await api.dispose();
       api = new SharedApiTester(baseURL, {

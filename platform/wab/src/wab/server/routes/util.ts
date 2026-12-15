@@ -271,7 +271,8 @@ function isTransactionRollback<T>(x: unknown): x is TransactionRollback<T> {
 }
 
 export type TransactionEnd<TCommit, TRollback> =
-  TransactionCommit<TCommit> | TransactionRollback<TRollback>;
+  | TransactionCommit<TCommit>
+  | TransactionRollback<TRollback>;
 
 export function commitTransaction(): TransactionCommit<undefined>;
 export function commitTransaction<T>(data: T): TransactionCommit<T>;

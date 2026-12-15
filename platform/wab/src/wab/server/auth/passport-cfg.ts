@@ -31,6 +31,7 @@ import {
 } from "@/wab/shared/common";
 import { isGoogleAuthRequiredEmailDomain } from "@/wab/shared/devflag-utils";
 import { DevFlagsType } from "@/wab/shared/devflags";
+import { parseEmailAddress } from "@/wab/shared/email-address";
 import { getPublicUrl } from "@/wab/shared/urls";
 import { Request } from "express-serve-static-core";
 import { omit } from "lodash";
@@ -75,7 +76,10 @@ export async function setupPassport(
           const mgr = superDbMgr(req);
           const user = await mgr.tryGetUserByEmail(email);
 
-          if (!user) {
+          if (
+            !user ||
+            isGoogleAuthRequiredEmailDomain(user.email, req.devflags)
+          ) {
             return false;
           }
 
@@ -290,23 +294,22 @@ export async function upsertOauthUser(
   const mgr = superDbMgr(req);
 
   const userFields = deriveOAuthUserFields(profile);
-
-  const email = userFields.email;
-
-  assert(
-    email,
-    `Oauth2Error: unable to get profile email. Profile: ${JSON.stringify(
-      profile,
-    )}`,
-  );
-
-  // NOTE: devflags is loaded on startup, not per request!
-  const devflags = req.devflags;
-  const googleRequiredDom = isGoogleAuthRequiredEmailDomain(email, devflags);
-  assert(
-    !googleRequiredDom || provider === "google",
-    `${googleRequiredDom} users should sign in with Google`,
-  );
+  const userInfo = (profile as any)._json;
+  const parsedEmail = userFields.email && parseEmailAddress(userFields.email);
+  assert(parsedEmail, "OAuth2Error: invalid profile email");
+  const email = parsedEmail.normalized;
+  const googleRequired = isGoogleAuthRequiredEmailDomain(email, req.devflags);
+  if (googleRequired) {
+    assert(
+      provider === "google" &&
+        !opts.ssoConfigId &&
+        userInfo?.email_verified === true &&
+        userInfo.hd?.toLowerCase() === parsedEmail.normalizedDomain &&
+        typeof userInfo.email === "string" &&
+        parseEmailAddress(userInfo.email)?.normalized === email,
+      "A verified Google Workspace account is required",
+    );
+  }
 
   assert(
     userFields.emailVerified !== false,
@@ -317,7 +320,7 @@ export async function upsertOauthUser(
   if (!user) {
     user = await createUserFull({
       mgr,
-      email,
+      email: parsedEmail,
       firstName: userFields.firstName,
       lastName: userFields.lastName ?? "",
       req,
@@ -325,6 +328,9 @@ export async function upsertOauthUser(
   } else {
     // Prefer OAuth over password login
     await mgr.clearUserPassword(user.id);
+    if (googleRequired && user.waitingEmailVerification) {
+      await mgr.markEmailAsVerified(user);
+    }
   }
 
   await updateUserFromProfile(mgr, user.id, profile);
@@ -336,7 +342,7 @@ export async function upsertOauthUser(
       user.id,
       provider,
       { accessToken, refreshToken },
-      (profile as any)._json,
+      userInfo,
       opts.ssoConfigId,
     );
   }
@@ -375,7 +381,9 @@ function deriveOAuthUserFields(profile: any) {
     profile?.name?.familyName ?? profile?.familyName ?? profile?.family_name;
   const avatarUrl = maybes(profile?.photos)((x) => x[0])((x) => x.value)();
   const emailVerified: boolean | undefined =
-    profile?.emailVerified ?? profile?.email_verified;
+    profile?.emailVerified ??
+    profile?.email_verified ??
+    profile?.emails?.[0]?.verified;
   return {
     email,
     firstName,
