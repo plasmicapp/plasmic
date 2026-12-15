@@ -418,7 +418,7 @@ export class PostgresFetcher {
           buildInsertQuery(resource, currentColumns),
           values,
         );
-        rowCount += result.rowCount;
+        rowCount += result.rowCount ?? 0;
         rows.push(...result.rows);
       }
       await client.query("COMMIT");

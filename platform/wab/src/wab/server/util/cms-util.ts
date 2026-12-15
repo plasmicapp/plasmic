@@ -26,6 +26,7 @@ import {
   xDifference,
 } from "@/wab/shared/common";
 import L from "lodash";
+import { escapeLiteral } from "pg";
 
 export function traverseSchemaFields(
   fields: CmsFieldMeta[],
@@ -610,7 +611,7 @@ export const makeTypedFieldSql = (
   // Simple field access
   const meta = fieldMetaMap[field];
   if (meta) {
-    return `(${dataRef}->''->>'${meta.identifier}')::${typeToPgType(
+    return `(${dataRef}->''->>${escapeLiteral(meta.identifier)})::${typeToPgType(
       meta.type,
     )}`;
   }
@@ -627,9 +628,11 @@ export const makeTypedFieldSql = (
       );
 
       if (nestedFieldMeta) {
-        return `(${dataRef}->''->'${objectFieldMeta.identifier}'->>'${
-          nestedFieldMeta.identifier
-        }')::${typeToPgType(nestedFieldMeta.type)}`;
+        return `(${dataRef}->''->${escapeLiteral(
+          objectFieldMeta.identifier,
+        )}->>${escapeLiteral(nestedFieldMeta.identifier)})::${typeToPgType(
+          nestedFieldMeta.type,
+        )}`;
       }
     }
   }

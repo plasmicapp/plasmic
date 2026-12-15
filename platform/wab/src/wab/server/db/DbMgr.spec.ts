@@ -668,6 +668,85 @@ describe("DbMgr.CMS", () => {
       );
     }));
 
+  it("treats field identifiers with quotes as data, not SQL", () =>
+    withDb(async (_sudo, _users, [db1]) => {
+      const { workspace } = await getTeamAndWorkspace(db1());
+      const database = await db1().createCmsDatabase({
+        name: "Unsafe identifiers",
+        workspaceId: workspace.id,
+      });
+      const textField = (identifier: string) => ({
+        identifier,
+        name: identifier,
+        type: CmsMetaType.TEXT as const,
+        helperText: "",
+        required: false,
+        hidden: false,
+        localized: false,
+        unique: false,
+        defaultValueByLocale: {},
+      });
+      // Only top-level identifiers are normalized on save, so these nested
+      // identifiers are stored as written.
+      const quote = "n') IS NOT NULL OR ('";
+      const backslash = "back\\slash";
+      const space = "alt text";
+      const table = await db1().createCmsTable({
+        databaseId: database.id,
+        identifier: "unsafe",
+        name: "Unsafe",
+        schema: {
+          fields: [
+            {
+              ...textField("obj"),
+              type: CmsMetaType.OBJECT,
+              fields: [
+                textField(quote),
+                textField(backslash),
+                textField(space),
+              ],
+            },
+          ],
+        },
+      });
+      const nested = (val: string) => ({
+        [quote]: val,
+        [backslash]: val,
+        [space]: val,
+      });
+      const a = await db1().createCmsRow(table.id, {
+        identifier: "a",
+        data: { "": { obj: nested("a") } },
+      });
+      const b = await db1().createCmsRow(table.id, {
+        identifier: "b",
+        data: { "": { obj: nested("b") } },
+      });
+      for (const field of [quote, backslash, space]) {
+        await expectCmsRows(
+          db1(),
+          table.id,
+          { where: { [`obj.${field}`]: "b" } },
+          [b],
+          true,
+        );
+        await expectCmsRows(
+          db1(),
+          table.id,
+          { order: [{ field: `obj.${field}`, dir: "asc" }] },
+          [a, b],
+          true,
+        );
+        await expectCmsRows(
+          db1(),
+          table.id,
+          { order: [{ field: `obj.${field}`, dir: "desc" }] },
+          [b, a],
+          true,
+        );
+      }
+    }));
+
   it("can query for rows", () =>
     withDb(async (sudo, [user1], [db1]) => {
       const { team, workspace } = await getTeamAndWorkspace(db1());

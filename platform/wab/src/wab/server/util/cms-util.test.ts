@@ -617,6 +617,77 @@ describe("makeSqlCondition", () => {
       new BadRequestError('Unknown field or logical operator "unknownField"'),
     );
   });
+
+  describe("quotes field identifiers as SQL literals", () => {
+    const INJECTION = "n')::text||pg_sleep(5)||('";
+    const UNSAFE_TABLE = {
+      id: "unsafe-table-id",
+      schema: {
+        fields: [
+          createField(INJECTION, CmsMetaType.TEXT),
+          createField("back\\slash", CmsMetaType.TEXT),
+          createField("obj", CmsMetaType.OBJECT, [
+            createField(INJECTION, CmsMetaType.TEXT),
+            createField("alt text", CmsMetaType.TEXT),
+          ]),
+        ],
+      } as CmsTableSchema,
+    } as any;
+
+    it("escapes quotes in nested identifiers", () => {
+      expect(
+        makeSqlCondition(
+          UNSAFE_TABLE,
+          { [`obj.${INJECTION}`]: "x" },
+          { useDraft: false },
+        ),
+      ).toEqual({
+        condition:
+          "((r.data->''->'obj'->>'n'')::text||pg_sleep(5)||(''')::text = :val0)",
+        params: { val0: "x" },
+      });
+    });
+
+    it("escapes quotes in top-level identifiers", () => {
+      expect(
+        makeSqlCondition(
+          UNSAFE_TABLE,
+          { [INJECTION]: "x" },
+          { useDraft: false },
+        ),
+      ).toEqual({
+        condition:
+          "((r.data->''->>'n'')::text||pg_sleep(5)||(''')::text = :val0)",
+        params: { val0: "x" },
+      });
+    });
+
+    it("escapes backslashes", () => {
+      expect(
+        makeSqlCondition(
+          UNSAFE_TABLE,
+          { "back\\slash": "x" },
+          { useDraft: false },
+        ),
+      ).toEqual({
+        condition: "((r.data->''->> E'back\\\\slash')::text = :val0)",
+        params: { val0: "x" },
+      });
+    });
+
+    it("leaves identifiers with spaces unchanged", () => {
+      expect(
+        makeSqlCondition(
+          UNSAFE_TABLE,
+          { "obj.alt text": "x" },
+          { useDraft: false },
+        ),
+      ).toEqual({
+        condition: "((r.data->''->'obj'->>'alt text')::text = :val0)",
+        params: { val0: "x" },
+      });
+    });
+  });
 });
 
 describe("makeSelectionTree", () => {
