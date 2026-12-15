@@ -1,4 +1,7 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
+import ipaddr from "ipaddr.js";
+import dns from "node:dns";
+import { isIP, LookupFunction, Socket } from "node:net";
 import {
   RequestFilteringHttpAgent,
   RequestFilteringHttpsAgent,
@@ -85,6 +88,60 @@ export class UnsafeUrlError extends Error {
 
   constructor(url: string) {
     super(`Unsafe URL: ${url}`);
+  }
+}
+
+/** Same rule as request-filtering-agent. */
+export function isInternalIpAddress(address: string): boolean {
+  if (ssrfAllowedIpAddresses.includes(address)) {
+    return false;
+  }
+  if (!ipaddr.isValid(address)) {
+    return true;
+  }
+  return ipaddr.parse(address).range() !== "unicast";
+}
+
+/** Checked at lookup time to prevent DNS rebinding. */
+const untrustedLookup: LookupFunction = (hostname, options, callback) => {
+  dns.lookup(hostname, options, (err, address, family) => {
+    if (!err) {
+      const addresses =
+        typeof address === "string" ? [address] : address.map((a) => a.address);
+      if (addresses.some(isInternalIpAddress)) {
+        err = new UnsafeAddressError(hostname);
+      }
+    }
+    callback(err, address as any, family);
+  });
+};
+
+/** Like {@link fetchUntrusted}, for non-HTTP protocols. */
+export class UntrustedSocket extends Socket {
+  override connect(...args: any[]): this {
+    const [port, host] = args;
+    if (typeof port !== "number" || typeof host !== "string") {
+      // Unix socket
+      return this.refuse(typeof port === "string" ? port : "socket");
+    }
+    if (isIP(host) !== 0 && isInternalIpAddress(host)) {
+      // No lookup for IP literals
+      return this.refuse(host);
+    }
+    return super.connect({ port, host, lookup: untrustedLookup });
+  }
+
+  private refuse(address: string): this {
+    process.nextTick(() => this.destroy(new UnsafeAddressError(address)));
+    return this;
+  }
+}
+
+export class UnsafeAddressError extends Error {
+  readonly name = "UnsafeAddressError";
+
+  constructor(address: string) {
+    super(`Connecting to ${address} is not allowed`);
   }
 }
 

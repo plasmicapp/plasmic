@@ -1741,6 +1741,9 @@ importers:
       inquirer:
         specifier: 9.2.9
         version: 9.2.9
+      ipaddr.js:
+        specifier: 2.4.0
+        version: 2.4.0
       is-hotkey:
         specifier: ^0.1.6
         version: 0.1.8

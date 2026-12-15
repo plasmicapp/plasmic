@@ -277,6 +277,7 @@
     "immer": "^10.2.0",
     "immutable": "5.1.5",
     "inquirer": "9.2.9",
+    "ipaddr.js": "2.4.0",
     "is-hotkey": "^0.1.6",
     "jquery": "~3.5.1",
     "js-cookie": "3.0.5",

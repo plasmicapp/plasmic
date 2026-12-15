@@ -1,5 +1,6 @@
 import { logger } from "@/wab/server/observability";
 import { asyncTimed } from "@/wab/server/timing-util";
+import { UntrustedSocket } from "@/wab/server/util/url";
 import { NotFoundError } from "@/wab/shared/ApiErrors/errors";
 import { assert, ensure } from "@/wab/shared/common";
 import {
@@ -107,6 +108,7 @@ export class PostgresFetcher {
       connectionString: buildConnectionString(source),
       max: 20,
       ...poolOptions,
+      stream: () => new UntrustedSocket(),
     });
     // An idle client dropped by the database emits on the pool, an unhandled
     // 'error' event would take down the server.
