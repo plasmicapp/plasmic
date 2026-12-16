@@ -170,7 +170,16 @@ import {
   renameParamAndFixExprs,
   renameTplAndFixExprs,
 } from "@/wab/shared/refactoring";
-import { isArray, keys, last, mapValues, omit, omitBy, uniqBy } from "lodash";
+import {
+  isArray,
+  keys,
+  last,
+  mapValues,
+  omit,
+  omitBy,
+  sortBy,
+  uniqBy,
+} from "lodash";
 
 export type DependencyWalkScope = "all" | "direct";
 
@@ -221,6 +230,14 @@ export function extractTransitiveDepsFromComponents(
   components: Component[],
   _depMap?: ObjDepMap,
 ) {
+  const refs = getImportableObjsUsedByComponents(site, components);
+  return getTransitiveDepsFromObjs(site, [...refs], _depMap);
+}
+
+function getImportableObjsUsedByComponents(
+  site: Site,
+  components: Component[],
+) {
   const refs = new Set<ImportableObject>();
   const allTokensDict = siteFinalStyleTokensAllDepsDict(site);
   for (const component of components) {
@@ -234,8 +251,7 @@ export function extractTransitiveDepsFromComponents(
       );
     }
   }
-
-  return getTransitiveDepsFromObjs(site, [...refs], _depMap);
+  return refs;
 }
 
 function collectUsedImportableObjectsForTpl(
@@ -376,6 +392,15 @@ export function getTransitiveDepsFromObjs(
         transitiveDeps.has(dep) && !site.projectDependencies.includes(dep),
     ),
     "projectId",
+  );
+}
+
+function getDirectDepsFromObjs(
+  site: Site,
+  objs: ReadonlySet<ImportableObject>,
+) {
+  return site.projectDependencies.filter((dep) =>
+    [...genImportableObjs(dep.site)].some((obj) => objs.has(obj)),
   );
 }
 
@@ -676,18 +701,69 @@ export function upgradeProjectDeps(
     "all",
   ).flatMap((dep) => dep.site.customFunctions);
   const newDeps: ProjectDependency[] = [];
-  deps.forEach(({ oldDep, newDep, futureDeps = [] }) => {
-    upgradeProjectDep(
+  // Each dep that cloned objects use, with the new version of the dep those
+  // objects were cloned from.
+  const depsUsedByClonedObjs = new Map<
+    ProjectDependency,
+    ProjectDependency | undefined
+  >();
+  const upgrade = (
+    oldDep: ProjectDependency,
+    newDep: ProjectDependency | undefined,
+    futureDeps: ProjectDependency[],
+  ) => {
+    const usedDeps = upgradeProjectDep(
       site,
       oldDep,
       newDep,
       futureDeps,
       remainingDependencyFunctions,
     );
+    depsUsedByClonedObjs.delete(oldDep);
+    usedDeps.forEach((dep) => depsUsedByClonedObjs.set(dep, newDep));
     if (newDep) {
       newDeps.push(newDep);
     }
-  });
+  };
+
+  deps.forEach(({ oldDep, newDep, futureDeps = [] }) =>
+    upgrade(oldDep, newDep, futureDeps),
+  );
+
+  // The site must have what the cloned objects use as direct deps, and should
+  // end with one version of each package. So each dep left here is added as
+  // it is, or the cloned objects move to the version the rest of the site
+  // uses.
+  while (depsUsedByClonedObjs.size > 0) {
+    // A dep is taken before the deps it imports. Upgrading it can add those
+    // deps to the map, and each of them is then upgraded once.
+    const candidates = [...depsUsedByClonedObjs.keys()];
+    const oldDep =
+      candidates.find((dep) =>
+        candidates.every(
+          (other) => !other.site.projectDependencies.includes(dep),
+        ),
+      ) ?? candidates[0];
+    const clonedFromDep = depsUsedByClonedObjs.get(oldDep);
+    depsUsedByClonedObjs.delete(oldDep);
+    if (site.projectDependencies.includes(oldDep)) {
+      continue;
+    }
+    const newDep =
+      walkDependencyTree(
+        {
+          projectDependencies: sortBy(site.projectDependencies, (dep) =>
+            dep === clonedFromDep ? 0 : 1,
+          ),
+        },
+        "all",
+      ).find((dep) => dep.pkgId === oldDep.pkgId) ?? oldDep;
+    if (newDep === oldDep) {
+      ensureDirectDep(site, oldDep);
+    } else {
+      upgrade(oldDep, newDep, []);
+    }
+  }
 
   // The new components may have content in their default slots that
   // reference transitive deps; they will also need to be installed
@@ -711,6 +787,8 @@ export function upgradeProjectDeps(
  * existing ProjectDependency for the same `pkgId`.  Basically will look
  * for all instances from the current ProjectDependency, and replace them
  * with new instances from `newDep`.
+ *
+ * Returns the deps of `oldDep` that the cloned objects uses.
  */
 function upgradeProjectDep(
   site: Site,
@@ -736,6 +814,16 @@ function upgradeProjectDep(
   // style token / mixin / assets removed), we make a clone from the current
   // version and add it to the local site instead.
   const tplMgr = new TplMgr({ site });
+  const clonedComponents: Component[] = [];
+  const clonedMixins: Mixin[] = [];
+
+  const restoreOldDepNames: (() => void)[] = [];
+  const getShouldFixExpr = (oldComp: Component) => {
+    const oldCompExprs = new Set(
+      findExprsInComponent(oldComp).map(({ expr }) => expr),
+    );
+    return (expr: Expr) => !oldCompExprs.has(expr);
+  };
 
   // Mapping old to new component
   const oldToNewComp = new Map<Component, Component | undefined>();
@@ -791,12 +879,17 @@ function upgradeProjectDep(
           // TextInput component with a state "value" that was renamed to "new
           // value"; we want exprs in current site to be updated replacing
           // `$state.textInput.value` with `$state.textInput.newValue`.
+          const oldName = oldParam.variable.name;
           renameParamAndFixExprs(
             site,
             oldComp,
             oldParam,
             newParam.variable.name,
+            { shouldFixExpr: getShouldFixExpr(oldComp) },
           );
+          restoreOldDepNames.push(() => {
+            oldParam.variable.name = oldName;
+          });
         }
       }
     }
@@ -833,7 +926,13 @@ function upgradeProjectDep(
         continue;
       }
       if (tpl.name !== newTpl.name) {
-        renameTplAndFixExprs(site, tpl, newTpl.name);
+        const oldName = tpl.name;
+        renameTplAndFixExprs(site, tpl, newTpl.name, undefined, {
+          shouldFixExpr: getShouldFixExpr(oldComp),
+        });
+        restoreOldDepNames.push(() => {
+          tpl.name = oldName;
+        });
       }
     }
   };
@@ -985,11 +1084,7 @@ function upgradeProjectDep(
       for (const tpl of flattenComponent(newComp)) {
         tplsToFix.add(tpl);
       }
-      for (const subDep of extractTransitiveDepsFromComponents(site, [
-        newComp,
-      ])) {
-        ensureDirectDep(site, subDep, oldDep);
-      }
+      clonedComponents.push(newComp);
     }
     return newComp;
   };
@@ -1013,9 +1108,7 @@ function upgradeProjectDep(
       const mixinName = tplMgr.getUniqueMixinName(oldMixin.name);
       newMixin = tplMgr.addMixin(mixinName, cloneMixin(oldMixin));
       oldToNewMixin.set(oldMixin, newMixin);
-      for (const subDep of extractTransitiveDepsFromMixins(site, [newMixin])) {
-        ensureDirectDep(site, subDep, oldDep);
-      }
+      clonedMixins.push(newMixin);
     }
     return newMixin;
   };
@@ -1168,6 +1261,10 @@ function upgradeProjectDep(
   // we know whether the token was deleted or not.
   styleTokenOverridesForDep(site, oldDep.site).forEach(
     (override: StyleTokenOverride) => {
+      if (!oldToNewToken.has(override.token)) {
+        // The override is already on another version of the token.
+        return;
+      }
       const newToken = oldToNewToken.get(override.token);
       if (!newToken) {
         // Token removed case.
@@ -1828,8 +1925,12 @@ function upgradeProjectDep(
     Object.values(theme.addItemPrefs).forEach((rs) => fixRefsForRuleset(rs));
   });
 
-  // Fix activeTheme, if we used to be using oldDep's activeTheme
-  if (site.activeTheme === oldDep.site.activeTheme) {
+  // Fix activeTheme, if we used to be using oldDep's activeTheme. Only a
+  // direct dep can provide it.
+  if (
+    site.projectDependencies.includes(oldDep) &&
+    site.activeTheme === oldDep.site.activeTheme
+  ) {
     if (newDep) {
       site.activeTheme = newDep.site.activeTheme;
     } else if (oldDep.site.activeTheme) {
@@ -1880,9 +1981,15 @@ function upgradeProjectDep(
     (pw) => oldToNewComp.get(pw) ?? pw,
   );
 
+  restoreOldDepNames.reverse().forEach((restore) => restore());
+
   // Finally, swap out oldDep with newDep
-  if (newDep) {
-    const index = site.projectDependencies.indexOf(oldDep);
+  const index = site.projectDependencies.indexOf(oldDep);
+  if (index < 0) {
+    if (newDep) {
+      ensureDirectDep(site, newDep);
+    }
+  } else if (newDep) {
     site.projectDependencies = arrayReplaceAt(
       site.projectDependencies,
       index,
@@ -1891,4 +1998,15 @@ function upgradeProjectDep(
   } else {
     site.projectDependencies = arrayWithout(site.projectDependencies, oldDep);
   }
+
+  if (clonedComponents.length === 0 && clonedMixins.length === 0) {
+    return [];
+  }
+  const usedObjs = new Set<ImportableObject>([
+    ...getImportableObjsUsedByComponents(oldDep.site, clonedComponents),
+    ...extractUsedTokensForMixins(clonedMixins, oldDep.site, {
+      derefTokens: false,
+    }),
+  ]);
+  return getDirectDepsFromObjs(oldDep.site, usedObjs);
 }

@@ -344,13 +344,15 @@ export function replaceDollarVarWithPropInCodeExprs(
 
 /**
  * If `tplTreeToFixExprs` is given, only exprs in the given tpl tree will
- * be fixed.
+ * be fixed. If `opts.shouldFixExpr` is given, only exprs it accepts will be
+ * fixed.
  */
 export function renameTplAndFixExprs(
   site: Site,
   tpl: Tpls.TplNamable,
   newName: string | null | undefined,
   tplTreeToFixExprs?: TplNode,
+  opts?: { shouldFixExpr?: (expr: Expr) => boolean },
 ) {
   const component = Tpls.tryGetTplOwnerComponent(tpl);
   const states = (component?.states || []).filter((s) => s.tplNode === tpl);
@@ -383,6 +385,9 @@ export function renameTplAndFixExprs(
               isStateUsedInExpr(st, expr),
             );
         for (const { expr } of stateRefs) {
+          if (opts?.shouldFixExpr && !opts.shouldFixExpr(expr)) {
+            continue;
+          }
           renameObjectInExpr(
             expr,
             "$state",

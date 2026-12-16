@@ -1,5 +1,5 @@
 import { createComponentState } from "@/wab/client/operations/create-component-state";
-import { mkTokenRef } from "@/wab/commons/StyleToken";
+import { mkStyleToken, mkTokenRef } from "@/wab/commons/StyleToken";
 import { getArenaFrames, setFocusedFrame } from "@/wab/shared/Arenas";
 import { RSH } from "@/wab/shared/RuleSetHelpers";
 import { fillVirtualSlotContents, getTplSlots } from "@/wab/shared/SlotUtils";
@@ -29,6 +29,8 @@ import {
 } from "@/wab/shared/core/components";
 import { getCustomFunctionParams } from "@/wab/shared/core/custom-functions";
 import { codeLit, customCode } from "@/wab/shared/core/exprs";
+import { ImageAssetType } from "@/wab/shared/core/image-asset-type";
+import { mkImageAsset } from "@/wab/shared/core/image-assets";
 import { mkParam } from "@/wab/shared/core/lang";
 import {
   getDependenciesWithReferencedCss,
@@ -37,6 +39,7 @@ import {
 } from "@/wab/shared/core/project-deps";
 import { customFunctionId } from "@/wab/shared/core/query-ids";
 import { createSite } from "@/wab/shared/core/sites";
+import { ensureCorrectImplicitStates } from "@/wab/shared/core/states";
 import {
   TplTagType,
   findExprsInNode,
@@ -53,11 +56,14 @@ import { DEVFLAGS } from "@/wab/shared/devflags";
 import {
   Arg,
   ColumnsSetting,
+  Component,
   CustomFunction,
   CustomFunctionExpr,
   EventHandler,
   FunctionArg,
   HostLessPackageInfo,
+  ImageAsset,
+  ImageAssetRef,
   Interaction,
   NameArg,
   ProjectDependency,
@@ -66,11 +72,14 @@ import {
   StyleToken,
   StyleTokenOverride,
   VariantedValue,
+  ensureKnownImageAssetRef,
   ensureKnownProjectDependency,
   ensureKnownTplComponent,
+  ensureKnownTplTag,
   isKnownCustomFunctionExpr,
 } from "@/wab/shared/model/classes";
 import { typeFactory } from "@/wab/shared/model/model-util";
+import { genSiteErrors } from "@/wab/shared/site-invariants";
 import { ok } from "neverthrow";
 import React from "react";
 
@@ -831,6 +840,365 @@ describe("upgradeProjectDeps", () => {
       { oldDep: kit1.dep, newDep: kit2.dep, futureDeps: [kit3.dep] },
     ]);
     expect(intro.vsettings[0].args).toEqual([]);
+  });
+
+  // Kit A and kit B both import the Design System, and the project does not.
+  // A page uses the Picker of kit B. The Picker uses the Design System's
+  // Switch and chevron icon, and shows the Switch's `value` state in a label.
+  // Version 2.0.0 of each kit imports Design System 2.0.0, and kit B 2.0.0 no
+  // longer has the Picker. Kit C also imports the Design System, and the
+  // project does not import kit C.
+  function setupKitsSharingDesignSystem() {
+    const mkDep = (name: string, version: string, depSite: Site) =>
+      new ProjectDependency({
+        name,
+        pkgId: `${name}-pkg-id`,
+        projectId: `${name}-project-id`,
+        version,
+        uuid: mkShortId(),
+        site: depSite,
+      });
+    const getDesignSystem = (dep: ProjectDependency) => ({
+      dep,
+      switchComp: ensure(
+        dep.site.components.find((c) => c.name === "Switch"),
+        "Missing Switch",
+      ),
+      chevron: dep.site.imageAssets[0],
+      brand: ensure(
+        dep.site.styleTokens.find((t) => t.name === "brand"),
+        "Missing brand token",
+      ),
+    });
+
+    const designSystemSite = createSite();
+    const switchComp = new TplMgr({ site: designSystemSite }).addComponent({
+      name: "Switch",
+      type: ComponentType.Plain,
+    });
+    switchComp.params = [
+      ...switchComp.params,
+      mkParam({
+        name: "isChecked",
+        type: typeFactory.bool(),
+        paramType: "prop",
+      }),
+    ];
+    createComponentState({
+      site: designSystemSite,
+      tplMgr: new TplMgr({ site: designSystemSite }),
+      component: switchComp,
+      name: "value",
+      accessType: "writable",
+    })._unsafeUnwrap();
+    const chevron = mkImageAsset({
+      name: "chevron",
+      type: ImageAssetType.Icon,
+    });
+    designSystemSite.imageAssets = [chevron];
+    designSystemSite.styleTokens = [
+      ...designSystemSite.styleTokens,
+      mkStyleToken({ name: "brand", type: "Color", value: "#0000ff" }),
+    ];
+    const designSystem1 = getDesignSystem(
+      mkDep("design-system", "1.0.0", designSystemSite),
+    );
+    const designSystem2 = getDesignSystem(release(designSystem1.dep, "2.0.0"));
+
+    const kitBSite = createSite({ projectDependencies: [designSystem1.dep] });
+    const picker = new TplMgr({ site: kitBSite }).addComponent({
+      name: "Picker",
+      type: ComponentType.Plain,
+    });
+    const toggle = mkTplComponentX({
+      name: "toggle",
+      component: switchComp,
+      args: { isChecked: codeLit(true) },
+      baseVariant: getBaseVariant(picker),
+    });
+    $$$(picker.tplTree).append(toggle);
+    ensureCorrectImplicitStates(kitBSite, picker, toggle);
+    $$$(picker.tplTree).append(
+      mkTplTagX("svg", {
+        type: TplTagType.Image,
+        baseVariant: getBaseVariant(picker),
+        attrs: { outerHTML: new ImageAssetRef({ asset: chevron }) },
+      }),
+    );
+    $$$(picker.tplTree).append(
+      mkTplTagX("div", {
+        baseVariant: getBaseVariant(picker),
+        attrs: { title: customCode("$state.toggle.value") },
+      }),
+    );
+    const mkKit = (name: string, v1Site: Site) => ({
+      v1: mkDep(name, "1.0.0", v1Site),
+      v2: mkDep(
+        name,
+        "2.0.0",
+        createSite({ projectDependencies: [designSystem2.dep] }),
+      ),
+    });
+    const kitA = mkKit(
+      "kit-a",
+      createSite({ projectDependencies: [designSystem1.dep] }),
+    );
+    const kitB = mkKit("kit-b", kitBSite);
+    const kitC = mkKit(
+      "kit-c",
+      createSite({ projectDependencies: [designSystem1.dep] }),
+    );
+
+    const site = createSite({ projectDependencies: [kitA.v1, kitB.v1] });
+    const page = new TplMgr({ site }).addComponent({
+      name: "Page",
+      type: ComponentType.Page,
+    });
+    $$$(page.tplTree).append(
+      mkTplComponentX({ component: picker, baseVariant: getBaseVariant(page) }),
+    );
+    for (const s of [designSystemSite, kitBSite, site]) {
+      s.components.forEach((c) => {
+        trackComponentRoot(c);
+        trackComponentSite(c, s);
+      });
+    }
+    return { site, kitA, kitB, kitC, designSystem1, designSystem2 };
+  }
+
+  const getImportNames = (site: Site) =>
+    site.projectDependencies.map((dep) => `${dep.name} ${dep.version}`);
+
+  function getPickerCopy(site: Site) {
+    const copy = ensure(
+      site.components.find((c) => c.name === "Picker"),
+      "Picker should be copied",
+    );
+    const [toggle, icon, label] = tplChildren(copy.tplTree);
+    return {
+      toggle: ensureKnownTplComponent(toggle),
+      icon: ensureKnownTplTag(icon),
+      label: ensureKnownTplTag(label),
+    };
+  }
+
+  // The project must save, and its copy of the Picker must use exactly the
+  // given Switch and chevron, with the `isChecked` value still set.
+  function expectPickerCopyUses(
+    site: Site,
+    expected: { switchComp: Component; chevron: ImageAsset },
+  ) {
+    const { toggle: instance, icon } = getPickerCopy(site);
+    expect(instance.component).toBe(expected.switchComp);
+    expect(instance.vsettings[0].args).toHaveLength(1);
+    expect(instance.vsettings[0].args[0].param).toBe(
+      expected.switchComp.params.find((p) => p.variable.name === "isChecked"),
+    );
+    const iconRef = icon.vsettings[0].attrs.outerHTML;
+    expect(ensureKnownImageAssetRef(iconRef).asset).toBe(expected.chevron);
+    expect([...genSiteErrors(site)].map((e) => e.message)).toEqual([]);
+  }
+
+  test("keeps a copied component usable when another kit already moved their shared import to a new version", () => {
+    const { site, kitA, kitB, designSystem2 } = setupKitsSharingDesignSystem();
+
+    upgradeProjectDeps(site, [
+      { oldDep: kitA.v1, newDep: kitA.v2 },
+      { oldDep: kitB.v1, newDep: kitB.v2 },
+    ]);
+
+    expect(getImportNames(site)).toEqual([
+      "kit-a 2.0.0",
+      "kit-b 2.0.0",
+      "design-system 2.0.0",
+    ]);
+    expectPickerCopyUses(site, designSystem2);
+  });
+
+  test("keeps a copied component usable when the project also imports the shared import and upgrades it first", () => {
+    const { site, kitB, designSystem1, designSystem2 } =
+      setupKitsSharingDesignSystem();
+    site.projectDependencies = [designSystem1.dep, kitB.v1];
+    // Design System 2.0.0 renames the Switch's `value` state to `checked`.
+    designSystem2.switchComp.states[0].param.variable.name = "checked";
+
+    upgradeProjectDeps(site, [
+      { oldDep: designSystem1.dep, newDep: designSystem2.dep },
+      { oldDep: kitB.v1, newDep: kitB.v2 },
+    ]);
+
+    expect(getImportNames(site)).toEqual([
+      "design-system 2.0.0",
+      "kit-b 2.0.0",
+    ]);
+    expectPickerCopyUses(site, designSystem2);
+    expect(getPickerCopy(site).label.vsettings[0].attrs.title).toMatchObject({
+      code: "($state.toggle.checked)",
+    });
+  });
+
+  test("keeps a copied component usable when an earlier upgrade already moved the project to the new version of the shared import", () => {
+    const { site, kitB, designSystem1, designSystem2 } =
+      setupKitsSharingDesignSystem();
+    site.projectDependencies = [designSystem1.dep, kitB.v1];
+    // Design System 2.0.0 renames the Switch's `value` state to `checked`.
+    designSystem2.switchComp.states[0].param.variable.name = "checked";
+
+    upgradeProjectDeps(site, [
+      { oldDep: designSystem1.dep, newDep: designSystem2.dep },
+    ]);
+    upgradeProjectDeps(site, [{ oldDep: kitB.v1, newDep: kitB.v2 }]);
+
+    expectPickerCopyUses(site, designSystem2);
+    expect(getPickerCopy(site).label.vsettings[0].attrs.title).toMatchObject({
+      code: "($state.toggle.checked)",
+    });
+  });
+
+  const getTitle = (component: Component) =>
+    ensureKnownTplTag(component.tplTree).vsettings[0].attrs.title;
+  const setTitle = (component: Component, code: string) => {
+    const vs = ensureKnownTplTag(component.tplTree).vsettings[0];
+    vs.attrs = { ...vs.attrs, title: customCode(code) };
+  };
+
+  test("leaves the old version of an import unchanged when the new version renames a state", () => {
+    const { site, designSystem1 } = setupKitsSharingDesignSystem();
+    setTitle(designSystem1.switchComp, "$state.value");
+    const designSystem2 = release(designSystem1.dep, "2.0.0");
+    designSystem2.site.components[0].states[0].param.variable.name = "checked";
+    site.projectDependencies = [designSystem1.dep];
+
+    upgradeProjectDeps(site, [
+      { oldDep: designSystem1.dep, newDep: designSystem2 },
+    ]);
+
+    const { switchComp } = designSystem1;
+    expect(switchComp.states[0].param.variable.name).toBe("value");
+    expect(getTitle(switchComp)).toMatchObject({ code: "($state.value)" });
+  });
+
+  test("leaves the old version of an import unchanged when the new version renames an element", () => {
+    const { site, designSystem1 } = setupKitsSharingDesignSystem();
+    const designSystemSite = designSystem1.dep.site;
+    // The Field of the Design System has a Switch named `toggle` and reads
+    // its `value` state.
+    const field = new TplMgr({ site: designSystemSite }).addComponent({
+      name: "Field",
+      type: ComponentType.Plain,
+    });
+    const toggle = mkTplComponentX({
+      name: "toggle",
+      component: designSystem1.switchComp,
+      baseVariant: getBaseVariant(field),
+    });
+    $$$(field.tplTree).append(toggle);
+    ensureCorrectImplicitStates(designSystemSite, field, toggle);
+    setTitle(field, "$state.toggle.value");
+    trackComponentRoot(field);
+    trackComponentSite(field, designSystemSite);
+    const designSystem2 = release(designSystem1.dep, "2.0.0");
+    const newField = ensure(
+      designSystem2.site.components.find((c) => c.name === "Field"),
+      "Missing Field",
+    );
+    ensureKnownTplComponent(tplChildren(newField.tplTree)[0]).name = "switch";
+    site.projectDependencies = [designSystem1.dep];
+
+    upgradeProjectDeps(site, [
+      { oldDep: designSystem1.dep, newDep: designSystem2 },
+    ]);
+
+    expect(toggle.name).toBe("toggle");
+    expect(getTitle(field)).toMatchObject({ code: "($state.toggle.value)" });
+  });
+
+  test("keeps a token override when the project is already on the new version of the shared import", () => {
+    const { site, kitB, designSystem2 } = setupKitsSharingDesignSystem();
+    site.projectDependencies = [designSystem2.dep, kitB.v1];
+    const override = new StyleTokenOverride({
+      token: designSystem2.brand,
+      value: "#00ff00",
+      variantedValues: [],
+    });
+    site.styleTokenOverrides = [override];
+
+    upgradeProjectDeps(site, [{ oldDep: kitB.v1, newDep: kitB.v2 }]);
+
+    expect(site.styleTokenOverrides).toEqual([override]);
+    expect(override.token).toBe(designSystem2.brand);
+    expectPickerCopyUses(site, designSystem2);
+  });
+
+  test("imports what a copied component uses when the new kit version still imports the same version", () => {
+    const { site, kitB, designSystem1 } = setupKitsSharingDesignSystem();
+    site.projectDependencies = [kitB.v1];
+    kitB.v2.site.projectDependencies = [designSystem1.dep];
+
+    upgradeProjectDeps(site, [{ oldDep: kitB.v1, newDep: kitB.v2 }]);
+
+    expect(getImportNames(site)).toEqual([
+      "kit-b 2.0.0",
+      "design-system 1.0.0",
+    ]);
+    expectPickerCopyUses(site, designSystem1);
+  });
+
+  test("moves a copied component to the shared import of the upgraded kits when another kit stays on the old version", () => {
+    const { site, kitA, kitB, kitC, designSystem2 } =
+      setupKitsSharingDesignSystem();
+    site.projectDependencies = [kitC.v1, kitA.v1, kitB.v1];
+
+    upgradeProjectDeps(site, [
+      { oldDep: kitA.v1, newDep: kitA.v2 },
+      { oldDep: kitB.v1, newDep: kitB.v2 },
+    ]);
+
+    expect(getImportNames(site)).toEqual([
+      "kit-c 1.0.0",
+      "kit-a 2.0.0",
+      "kit-b 2.0.0",
+      "design-system 2.0.0",
+    ]);
+    expectPickerCopyUses(site, designSystem2);
+  });
+
+  test("moves a copied component to the shared import of its own kit when another upgraded kit stays on the old version", () => {
+    const { site, kitA, kitB, designSystem1, designSystem2 } =
+      setupKitsSharingDesignSystem();
+    // The project lists kit A first, and kit A 2.0.0 still imports Design
+    // System 1.0.0.
+    kitA.v2.site.projectDependencies = [designSystem1.dep];
+
+    upgradeProjectDeps(site, [
+      { oldDep: kitA.v1, newDep: kitA.v2 },
+      { oldDep: kitB.v1, newDep: kitB.v2 },
+    ]);
+
+    expect(getImportNames(site)).toEqual([
+      "kit-a 2.0.0",
+      "kit-b 2.0.0",
+      "design-system 2.0.0",
+    ]);
+    expectPickerCopyUses(site, designSystem2);
+  });
+
+  test("also copies a component that the new version of the shared import removed", () => {
+    const { site, kitA, kitB, designSystem2 } = setupKitsSharingDesignSystem();
+    designSystem2.dep.site.components = [];
+
+    upgradeProjectDeps(site, [
+      { oldDep: kitA.v1, newDep: kitA.v2 },
+      { oldDep: kitB.v1, newDep: kitB.v2 },
+    ]);
+
+    expectPickerCopyUses(site, {
+      switchComp: ensure(
+        site.components.find((c) => c.name === "Switch"),
+        "Switch should be copied",
+      ),
+      chevron: designSystem2.chevron,
+    });
   });
 });
 
