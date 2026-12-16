@@ -4,7 +4,6 @@ import {
   substituteArgs,
 } from "@/wab/server/data-sources/data-source-utils";
 import { DbMgr } from "@/wab/server/db/DbMgr";
-import { getOpEncryptionKey } from "@/wab/server/secrets";
 import { makeStableEncryptor } from "@/wab/server/util/crypt";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import {
@@ -206,54 +205,45 @@ describe("substituteArgs", () => {
 });
 
 describe("getDataSourceOperation", () => {
-  const mgr = {} as DbMgr;
-  const encryptor = makeStableEncryptor(getOpEncryptionKey());
+  const uuid = "e524286a-4f09-46b3-a78d-d12b7c74b31c";
   const op = { name: "getList", templates: { resource: "athletes" } };
+  const getOperation = vi.fn();
+  const mgr = { getDataSourceOperation: getOperation } as unknown as DbMgr;
 
-  it.each([
-    ["missing", undefined],
-    ["not hex", "not-an-op-id"],
-    ["too short for an auth tag", "abc"],
-    ["wrong auth tag", "00".repeat(32)],
-    ["invalid decrypted JSON", encryptor.to("{")],
-  ])("throws BadRequestError for an opId that is %s", async (_, opId) => {
+  it("rejects encrypted IDs before querying the database", async () => {
+    const encrypted = makeStableEncryptor("test").to(JSON.stringify(op));
     await expect(
-      getDataSourceOperation(mgr, "dataSourceId", opId as string),
+      getDataSourceOperation(mgr, "source", encrypted),
     ).rejects.toThrow(BadRequestError);
+    expect(getOperation).not.toHaveBeenCalled();
   });
 
-  it("decodes a valid encrypted operation", async () => {
-    await expect(
-      getDataSourceOperation(mgr, "source", encryptor.to(JSON.stringify(op))),
-    ).resolves.toEqual(op);
-  });
+  it.each([undefined, { dataSourceId: "other", operationInfo: op }])(
+    "rejects a UUID with no matching operation on the source (%j)",
+    async (row) => {
+      getOperation.mockResolvedValueOnce(row);
+      await expect(getDataSourceOperation(mgr, "source", uuid)).rejects.toThrow(
+        BadRequestError,
+      );
+    },
+  );
 
   it("looks up a UUID operation", async () => {
-    const getOperation = vi.fn().mockResolvedValue({
+    getOperation.mockResolvedValueOnce({
       dataSourceId: "source",
       operationInfo: op,
     });
-    const uuid = "e524286a-4f09-46b3-a78d-d12b7c74b31c";
-    await expect(
-      getDataSourceOperation(
-        { getDataSourceOperation: getOperation } as unknown as DbMgr,
-        "source",
-        uuid,
-      ),
-    ).resolves.toEqual(op);
+    await expect(getDataSourceOperation(mgr, "source", uuid)).resolves.toEqual(
+      op,
+    );
     expect(getOperation).toHaveBeenCalledWith(uuid);
   });
 
   it("preserves database failures", async () => {
     const error = new Error("Database unavailable");
-    await expect(
-      getDataSourceOperation(
-        {
-          getDataSourceOperation: vi.fn().mockRejectedValue(error),
-        } as unknown as DbMgr,
-        "source",
-        "e524286a-4f09-46b3-a78d-d12b7c74b31c",
-      ),
-    ).rejects.toBe(error);
+    getOperation.mockRejectedValueOnce(error);
+    await expect(getDataSourceOperation(mgr, "source", uuid)).rejects.toBe(
+      error,
+    );
   });
 });

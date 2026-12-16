@@ -8,8 +8,6 @@ import { makeZapierFetcher } from "@/wab/server/data-sources/zapier-fetcher";
 import { getLastBundleVersion } from "@/wab/server/db/BundleMigrator";
 import { DbMgr } from "@/wab/server/db/DbMgr";
 import { logger } from "@/wab/server/observability";
-import { getOpEncryptionKey as getDataSourceOperationEncryptionKey } from "@/wab/server/secrets";
-import { makeStableEncryptor } from "@/wab/server/util/crypt";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import { ProjectId } from "@/wab/shared/ApiSchema";
 import { FastBundler } from "@/wab/shared/bundler";
@@ -280,7 +278,6 @@ export const parameterSubstituteDynamicValues = (
   return { value: finalBinding, parameters };
 };
 
-const encryptor = makeStableEncryptor(getDataSourceOperationEncryptionKey());
 export async function makeDataSourceOperationId(
   mgr: DbMgr,
   dataSourceId: string,
@@ -299,22 +296,16 @@ export async function makeDataSourceOperationId(
 export async function getDataSourceOperation(
   mgr: DbMgr,
   dataSourceId: string,
-  str: string,
+  opId: string,
 ) {
-  if (isUUID(str)) {
-    const dataSourceOperation = await mgr.getDataSourceOperation(str);
-    assert(
-      dataSourceOperation !== undefined &&
-        dataSourceOperation.dataSourceId === dataSourceId,
-      `Unable to find data source operation ${str} for data source ${dataSourceId}`,
-    );
-    return dataSourceOperation.operationInfo;
-  }
-  try {
-    return JSON.parse(encryptor.from(str)) as OperationTemplate;
-  } catch {
+  if (!isUUID(opId)) {
     throw new BadRequestError("Invalid opId");
   }
+  const operation = await mgr.getDataSourceOperation(opId);
+  if (!operation || operation.dataSourceId !== dataSourceId) {
+    throw new BadRequestError("Invalid opId");
+  }
+  return operation.operationInfo;
 }
 
 export const JSON_LOGIC_REVERSE_OPERATORS = {

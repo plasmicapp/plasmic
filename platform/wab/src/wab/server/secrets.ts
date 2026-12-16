@@ -29,7 +29,6 @@ interface Secrets {
     clientSecret: string;
   };
   encryptionKey?: string;
-  dataSourceOperationEncryptionKey?: string;
   resendApiKey?: string;
   smtpAuth?: {
     user: string;
@@ -69,10 +68,6 @@ interface Secrets {
 
 export function getEncryptionKey() {
   return loadSecrets().encryptionKey ?? "fake";
-}
-
-export function getOpEncryptionKey() {
-  return loadSecrets().dataSourceOperationEncryptionKey ?? "fake";
 }
 
 export function getGoogleClientId() {
