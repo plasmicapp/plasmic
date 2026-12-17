@@ -1,5 +1,8 @@
 import "server-only";
 
+import { initPlasmicLoaderWithCache } from "./cache";
+import { lazyServerModule } from "./server-require";
+import type { InitOptions } from "./shared-exports";
 import {
   InternalPlasmicComponentLoader,
   PlasmicComponentLoader,
@@ -9,9 +12,6 @@ import NextHead from "next/head.js";
 import NextLink from "next/link.js";
 import type * as NextNavigationModule from "next/navigation.js";
 import type * as NextRouterModule from "next/router.js";
-import { initPlasmicLoaderWithCache } from "./cache";
-import { lazyServerModule } from "./server-require";
-import type { InitOptions } from "./shared-exports";
 
 const NextNavigation =
   lazyServerModule<typeof NextNavigationModule>("next/navigation");
@@ -39,7 +39,7 @@ export class NextJsPlasmicComponentLoader extends PlasmicComponentLoader {
     const extractBuiltinTraits = () => {
       const url = new URL(
         opts.req?.url ?? "/",
-        `https://${opts.req?.headers.host ?? "server.side"}`
+        `https://${opts.req?.headers.host ?? "server.side"}`,
       );
       return {
         pageUrl: url.href,
@@ -77,12 +77,14 @@ export class NextJsPlasmicComponentLoader extends PlasmicComponentLoader {
 }
 
 export function initPlasmicLoader(
-  opts: InitOptions
+  opts: InitOptions,
 ): NextJsPlasmicComponentLoader {
   const loader = initPlasmicLoaderWithCache<NextJsPlasmicComponentLoader>(
     (opts_) =>
-      new PlasmicComponentLoader(new InternalPlasmicComponentLoader(opts_)),
-    opts
+      new NextJsPlasmicComponentLoader(
+        new InternalPlasmicComponentLoader(opts_),
+      ),
+    opts,
   );
   loader.registerModules({
     "next/head": NextHead,
