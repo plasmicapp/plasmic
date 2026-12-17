@@ -1,3 +1,7 @@
+import { fillVirtualSlotContents } from "@/wab/shared/SlotUtils";
+import { TplMgr, VariantOptionsType } from "@/wab/shared/TplMgr";
+import { $$$ } from "@/wab/shared/TplQuery";
+import { getBaseVariant, mkVariantSetting } from "@/wab/shared/Variants";
 import { Bundler } from "@/wab/shared/bundler";
 import { ensure, jsonClone } from "@/wab/shared/common";
 import {
@@ -12,6 +16,7 @@ import { createSite } from "@/wab/shared/core/sites";
 import { getStateVarName } from "@/wab/shared/core/states";
 import {
   flattenTpls,
+  isTplSlot,
   mkSlot,
   mkTplComponentX,
   mkTplInlinedText,
@@ -21,6 +26,7 @@ import {
 } from "@/wab/shared/core/tpls";
 import {
   Arg,
+  Component,
   ensureKnownCustomCode,
   ensureKnownProjectDependency,
   ensureKnownRawText,
@@ -28,24 +34,24 @@ import {
   ensureKnownSite,
   ensureKnownTplComponent,
   ensureKnownTplTag,
+  isKnownTplTag,
+  isKnownVariantsRef,
   isKnownVirtualRenderExpr,
   ObjectPath,
   ProjectDependency,
   RenderExpr,
   Site,
+  TplComponent,
   VariantsRef,
 } from "@/wab/shared/model/classes";
 import { typeFactory } from "@/wab/shared/model/model-util";
 import {
   BranchSide,
   DirectConflictPickMap,
+  MergeStep,
   tryMerge,
 } from "@/wab/shared/site-diffs/merge-core";
 import { assertSiteInvariants } from "@/wab/shared/site-invariants";
-import { fillVirtualSlotContents } from "@/wab/shared/SlotUtils";
-import { TplMgr, VariantOptionsType } from "@/wab/shared/TplMgr";
-import { $$$ } from "@/wab/shared/TplQuery";
-import { getBaseVariant, mkVariantSetting } from "@/wab/shared/Variants";
 
 function findInstance(site: Site, name: string) {
   const page = ensure(
@@ -58,6 +64,17 @@ function findInstance(site: Site, name: string) {
         (tpl) => "name" in tpl && tpl.name === name,
       ),
       `Missing ${name}`,
+    ),
+  );
+}
+
+function getConflictPicks(
+  result: Extract<MergeStep, { status: "needs-resolution" }>,
+  pickSide: "left" | "right",
+) {
+  return Object.fromEntries(
+    result.genericDirectConflicts.flatMap((conflict) =>
+      conflict.conflictDetails.map((detail) => [detail.pathStr, pickSide]),
     ),
   );
 }
@@ -727,10 +744,8 @@ it.each(["left", "right"] as const)(
     if (result.status !== "needs-resolution") {
       throw new Error("Expected a conflict");
     }
-    expect(result.specialDirectConflicts).toHaveLength(1);
-    const resolved = merge({
-      [result.specialDirectConflicts[0].pathStr]: pickSide,
-    });
+    expect(result.genericDirectConflicts).toHaveLength(1);
+    const resolved = merge(getConflictPicks(result, pickSide));
     expect(resolved.status).toBe("merged");
     const args = findInstance(resolved.mergedSite, "intro").vsettings[0].args;
     expect(
@@ -743,8 +758,9 @@ it.each(["left", "right"] as const)(
   },
 );
 
-// Kit 2.0.0 deletes Intro's `title` prop and adds it again. Left upgrades to
-// 2.0.0 and right stays on 1.0.0; each side sets `title` when given a value.
+// Kit 2.0.0 deletes Intro's `title` prop and adds it again, or only deletes it
+// with `deleteTitle`. Left upgrades to 2.0.0 and right stays on 1.0.0; each side
+// sets `title` when given a value.
 // With `variantTitles`, each side also sets `title` in a page variant. With
 // `editInPlace`, a side changes an existing value's code instead of replacing
 // the value, as Studio does for some values such as interactions.
@@ -754,12 +770,14 @@ function setupRecreatedTitleMerge({
   rightTitle,
   variantTitles,
   editInPlace = false,
+  deleteTitle = false,
 }: {
   ancestorTitle?: string;
   leftTitle?: string;
   rightTitle?: string;
   variantTitles?: { left: string; right: string };
   editInPlace?: boolean;
+  deleteTitle?: boolean;
 }) {
   const bundler = new Bundler();
   const kitSite = createSite();
@@ -788,7 +806,9 @@ function setupRecreatedTitleMerge({
   dep2.version = "2.0.0";
   const intro2 = findComponent(dep2.site, "Intro");
   intro2.params = intro2.params.filter((p) => p.variable.name !== "title");
-  intro2.params = [...intro2.params, mkTitle()];
+  if (!deleteTitle) {
+    intro2.params = [...intro2.params, mkTitle()];
+  }
   bundler.bundle(dep2, "kit-2.0.0", "");
 
   const site = createSite();
@@ -883,10 +903,8 @@ function expectTitleConflict(
   if (result.status !== "needs-resolution") {
     throw new Error("Expected a conflict");
   }
-  expect(result.specialDirectConflicts).toHaveLength(1);
-  const resolved = merge({
-    [result.specialDirectConflicts[0].pathStr]: pickSide,
-  });
+  expect(result.genericDirectConflicts).toHaveLength(1);
+  const resolved = merge(getConflictPicks(result, pickSide));
   expect(resolved.status).toBe("merged");
   const args = findInstance(resolved.mergedSite, "intro").vsettings[0].args;
   expect(args.map((arg) => arg.expr)).toMatchObject([{ code: expected }]);
@@ -919,30 +937,36 @@ it.each(["left", "right"] as const)(
   },
 );
 
-it("asks which value to keep for a prop that a dependency kit release recreated separately in each variant", () => {
-  const merge = setupRecreatedTitleMerge({
-    leftTitle: "A",
-    rightTitle: "B",
-    variantTitles: { left: "X", right: "Y" },
-  });
-  const result = merge();
-  expect(result.status).toBe("needs-resolution");
-  if (result.status !== "needs-resolution") {
-    throw new Error("Expected conflicts");
-  }
-  const [basePath, variantPath] = result.specialDirectConflicts.map(
-    (conflict) => conflict.pathStr,
-  );
-  expect(basePath).not.toEqual(variantPath);
-  const resolved = merge({ [basePath]: "left", [variantPath]: "right" });
-  expect(resolved.status).toBe("merged");
-  expect(
-    findInstance(resolved.mergedSite, "intro").vsettings.map((vs) =>
-      vs.args.map((arg) => arg.expr),
-    ),
-  ).toMatchObject([[{ code: '"A"' }], [{ code: '"Y"' }]]);
-  assertSiteInvariants(resolved.mergedSite);
-});
+it.each(["left", "right"] as const)(
+  "asks which side to keep for a prop that a dependency kit release recreated when both branches set it in each variant, resolving to %s",
+  (pickSide) => {
+    const merge = setupRecreatedTitleMerge({
+      leftTitle: "A",
+      rightTitle: "B",
+      variantTitles: { left: "X", right: "Y" },
+    });
+    const result = merge();
+    expect(result.status).toBe("needs-resolution");
+    if (result.status !== "needs-resolution") {
+      throw new Error("Expected conflicts");
+    }
+    // Studio shows one picker per conflict and applies it to every detail.
+    expect(result.genericDirectConflicts).toHaveLength(1);
+    expect(result.genericDirectConflicts[0].conflictDetails).toHaveLength(2);
+    const resolved = merge(getConflictPicks(result, pickSide));
+    expect(resolved.status).toBe("merged");
+    expect(
+      findInstance(resolved.mergedSite, "intro").vsettings.map((vs) =>
+        vs.args.map((arg) => arg.expr),
+      ),
+    ).toMatchObject(
+      pickSide === "left"
+        ? [[{ code: '"A"' }], [{ code: '"X"' }]]
+        : [[{ code: '"B"' }], [{ code: '"Y"' }]],
+    );
+    assertSiteInvariants(resolved.mergedSite);
+  },
+);
 
 it.each(["left", "right"] as const)(
   "keeps the picked value when both branches edit in place a prop that one branch's dependency kit release recreated, resolving to %s",
@@ -960,6 +984,82 @@ it.each(["left", "right"] as const)(
   },
 );
 
+for (const editInPlace of [false, true]) {
+  it(`tells the user when it drops a value that a branch ${
+    editInPlace ? "edited in place" : "set"
+  } on a prop the newest kit deleted`, () => {
+    const result = setupRecreatedTitleMerge({
+      ancestorTitle: "X",
+      rightTitle: "B",
+      deleteTitle: true,
+      editInPlace,
+    })();
+    expect(result.status).toBe("merged");
+    const intro = findInstance(result.mergedSite, "intro");
+    expect(intro.vsettings[0].args).toEqual([]);
+    expect(result.autoReconciliations).toEqual([
+      {
+        violation: "deleted-dep-param",
+        mergedInst: intro,
+        paramName: "title",
+        depName: "Kit",
+        depVersion: "2.0.0",
+      },
+    ]);
+    assertSiteInvariants(result.mergedSite);
+  });
+}
+
+it("tells the user when it drops text that a branch edited in place in a slot the newest kit deleted", () => {
+  const result = setupDefaultLabelMerge({
+    upgradeSide: "left",
+    ancestorLabels: ["Welcome"],
+    changeKit: deleteLabel,
+    editSide: "right",
+    editLabel: (label) => setLabelText(label, "Edited"),
+  });
+  expect(result.status).toBe("merged");
+  expect(result.autoReconciliations).toMatchObject([
+    { violation: "deleted-dep-param", paramName: "label" },
+  ]);
+  assertSiteInvariants(result.mergedSite);
+});
+
+it("keeps an element with the other branch's edit when a branch moves it out of a slot and upgrades to a kit that deleted the slot", () => {
+  const result = setupDefaultLabelMerge({
+    upgradeSide: "left",
+    ancestorLabels: ["Welcome"],
+    changeKit: deleteLabel,
+    beforeUpgrade: (left) => {
+      const [welcome] = ensureKnownRenderExpr(findLabelArg(left).expr).tpl;
+      $$$(findComponent(left, "Page").tplTree).append(welcome);
+    },
+    editSide: "right",
+    editLabel: (label) => setLabelText(label, "Edited"),
+  });
+  expect(result.status).toBe("merged");
+  const page = findComponent(result.mergedSite, "Page");
+  expect(
+    ensureKnownTplTag(page.tplTree)
+      .children.filter(isKnownTplTag)
+      .map((tpl) => ensureKnownRawText(tpl.vsettings[0].text).text),
+  ).toEqual(["Edited", "Elsewhere"]);
+  expect(result.autoReconciliations).toEqual([]);
+  assertSiteInvariants(result.mergedSite);
+});
+
+it("drops a value on a prop the newest kit deleted without a notice when no branch changed it", () => {
+  const result = setupRecreatedTitleMerge({
+    ancestorTitle: "X",
+    deleteTitle: true,
+  })();
+  expect(result.status).toBe("merged");
+  expect(findInstance(result.mergedSite, "intro").vsettings[0].args).toEqual(
+    [],
+  );
+  expect(result.autoReconciliations).toEqual([]);
+});
+
 it("keeps an edit to a prop that the other branch's dependency kit release recreated", () => {
   const result = setupRecreatedTitleMerge({
     ancestorTitle: "X",
@@ -972,18 +1072,38 @@ it("keeps an edit to a prop that the other branch's dependency kit release recre
 });
 
 // Kit Link has a `label` slot whose default content is the text "Link", and
-// the page's link shows that default content. Kit 2.0.0 doesn't change Link,
-// so upgrading only rebuilds the default content. `editSide` changes the
-// label, `upgradeSide` upgrades the kit, and the side that doesn't change
-// the label adds an element elsewhere on the page.
+// the page's link shows that default content, or `ancestorLabels` as its own
+// content. Kit 2.0.0 doesn't change Link unless `changeKit` does, so upgrading
+// only rebuilds the default content. `upgradeSide` upgrades the kit,
+// `editSide` changes the label, and the other side runs `editOther`, which by
+// default adds an element elsewhere on the page. With `otherSlot`, kit 1.0.0
+// has a second slot and the ancestor fills it with `texts`. With `size`, kit
+// 1.0.0 has a `size` variant group and the ancestor's link selects `size`.
 function setupDefaultLabelMerge({
   editSide,
   upgradeSide,
+  ancestorLabels,
+  otherSlot,
+  size,
+  changeKit,
+  beforeUpgrade,
   editLabel,
+  editOther = (branch) => {
+    const branchPage = findComponent(branch, "Page");
+    $$$(branchPage.tplTree).append(
+      mkTplInlinedText("Elsewhere", [getBaseVariant(branchPage)]),
+    );
+  },
 }: {
   editSide: BranchSide;
   upgradeSide: BranchSide;
+  ancestorLabels?: string[];
+  otherSlot?: { name: string; texts: string[] };
+  size?: string;
+  changeKit?: (kit: Site, link: Component) => void;
+  beforeUpgrade?: (branch: Site) => void;
   editLabel: (label: Arg, branch: Site) => void;
+  editOther?: (branch: Site) => void;
 }) {
   const bundler = new Bundler();
   const kitSite = createSite();
@@ -1001,6 +1121,14 @@ function setupDefaultLabelMerge({
     mkVariantSetting({ variants: [getBaseVariant(kitLink)] }),
   ];
   $$$(kitLink.tplTree).append(labelSlot);
+  if (otherSlot) {
+    addKitSlot(kitSite, kitLink, otherSlot.name);
+  }
+  if (size) {
+    const kitMgr = new TplMgr({ site: kitSite });
+    kitMgr.createVariantGroup({ component: kitLink, name: "size" });
+    addKitSizes(kitSite, kitLink);
+  }
   const dep1 = new ProjectDependency({
     name: "Kit",
     projectId: "kit",
@@ -1017,6 +1145,7 @@ function setupDefaultLabelMerge({
     ),
   );
   dep2.version = "2.0.0";
+  changeKit?.(dep2.site, findComponent(dep2.site, "Link"));
   bundler.bundle(dep2, "kit-2.0.0", "");
 
   const site = createSite();
@@ -1030,6 +1159,21 @@ function setupDefaultLabelMerge({
   });
   $$$(page.tplTree).append(link);
   fillVirtualSlotContents(mgr, link);
+  if (ancestorLabels) {
+    setSlotTexts(site, "label", ancestorLabels);
+  }
+  if (otherSlot) {
+    setSlotTexts(site, otherSlot.name, otherSlot.texts);
+  }
+  if (size) {
+    link.vsettings[0].args = [
+      ...link.vsettings[0].args,
+      new Arg({
+        param: kitLink.variantGroups[0].param,
+        expr: mkSize(link, size),
+      }),
+    ];
+  }
 
   const bundle = bundler.bundle(site, "initial", "");
   const unbundle = (id: string) =>
@@ -1042,24 +1186,18 @@ function setupDefaultLabelMerge({
     trackComponentRoot(c);
     trackComponentSite(c, upgrading);
   });
+  // An upgrade renames the old kit's params in place. Stored kit versions never
+  // change, so this restores them for the other sites that share 1.0.0.
+  const kit1ParamNames = kitLink.params.map((p) => p.variable.name);
+  beforeUpgrade?.(upgrading);
   upgradeProjectDeps(upgrading, [{ oldDep: dep1, newDep: dep2 }]);
+  kitLink.params.forEach((p, i) => (p.variable.name = kit1ParamNames[i]));
   for (const side of ["left", "right"] as const) {
     const branch = branches[side];
     if (side === editSide) {
-      editLabel(
-        ensure(
-          findInstance(branch, "link").vsettings[0].args.find(
-            (arg) => arg.param.variable.name === "label",
-          ),
-          "Missing label",
-        ),
-        branch,
-      );
+      editLabel(findLabelArg(branch), branch);
     } else {
-      const branchPage = findComponent(branch, "Page");
-      $$$(branchPage.tplTree).append(
-        mkTplInlinedText("Elsewhere", [getBaseVariant(branchPage)]),
-      );
+      editOther(branch);
     }
   }
   branches.left.components.forEach((c) => (c.updatedAt = 1));
@@ -1068,7 +1206,17 @@ function setupDefaultLabelMerge({
   bundler.bundle(branches.right, "right", "");
   assertSiteInvariants(branches.left);
   assertSiteInvariants(branches.right);
-  return tryMerge(
+  const inputSites = [ancestor, branches.left, branches.right];
+  const getInstanceRefs = (branch: Site) => {
+    const instance = findInstance(branch, "link");
+    return [
+      instance.component,
+      ...instance.vsettings[0].args.map((arg) => arg.param),
+      ...getSelectedVariants(branch),
+    ];
+  };
+  const refsBefore = inputSites.map(getInstanceRefs);
+  const result = tryMerge(
     ancestor,
     branches.left,
     branches.right,
@@ -1076,6 +1224,132 @@ function setupDefaultLabelMerge({
     bundler,
     undefined,
   );
+  // The merge's callers read these sites afterwards.
+  inputSites.forEach((inputSite, i) =>
+    getInstanceRefs(inputSite).forEach((ref, j) =>
+      expect(ref).toBe(refsBefore[i][j]),
+    ),
+  );
+  return result;
+}
+
+function addKitSizes(kit: Site, link: Component) {
+  const kitMgr = new TplMgr({ site: kit });
+  for (const name of ["small", "large"]) {
+    kitMgr.createVariant(link, link.variantGroups[0], name);
+  }
+}
+
+function mkSize(link: TplComponent, name: string) {
+  const [group] = link.component.variantGroups;
+  const variant = ensure(
+    group.variants.find((v) => v.name === name),
+    `Missing ${name}`,
+  );
+  return new VariantsRef({ variants: [variant] });
+}
+
+function getSelectedVariants(site: Site) {
+  return findInstance(site, "link").vsettings[0].args.flatMap(({ expr }) =>
+    isKnownVariantsRef(expr) ? expr.variants : [],
+  );
+}
+
+function addKitSlot(kit: Site, link: Component, name: string) {
+  const slot = mkSlot(addSlotParam(kit, link, name));
+  slot.vsettings = [mkVariantSetting({ variants: [getBaseVariant(link)] })];
+  $$$(link.tplTree).append(slot);
+}
+
+function renameLabelAndAddNewLabel(kit: Site, link: Component) {
+  ensure(
+    link.params.find((p) => p.variable.name === "label"),
+    "Missing label",
+  ).variable.name = "oldLabel";
+  addKitSlot(kit, link, "label");
+}
+
+function deleteLabel(_kit: Site, link: Component) {
+  $$$(ensure(flattenTpls(link.tplTree).find(isTplSlot), "Missing slot")).remove(
+    { deep: true },
+  );
+  link.params = link.params.filter((p) => p.variable.name !== "label");
+}
+
+function deleteLabelAndRenameCaption(kit: Site, link: Component) {
+  deleteLabel(kit, link);
+  ensure(
+    link.params.find((p) => p.variable.name === "caption"),
+    "Missing caption",
+  ).variable.name = "label";
+}
+
+function setLabelText(label: Arg, text: string) {
+  const [element] = ensureKnownRenderExpr(label.expr).tpl;
+  ensureKnownRawText(ensureKnownTplTag(element).vsettings[0].text).text = text;
+}
+
+function findLabelArg(site: Site) {
+  return ensure(
+    findInstance(site, "link").vsettings[0].args.find(
+      (arg) => arg.param.variable.name === "label",
+    ),
+    "Missing label",
+  );
+}
+
+function addToLabel(label: Arg, branch: Site, text: string) {
+  const element = mkTplInlinedText(text, [
+    getBaseVariant(findComponent(branch, "Page")),
+  ]);
+  element.parent = findInstance(branch, "link");
+  const expr = ensureKnownRenderExpr(label.expr);
+  expr.tpl = [...expr.tpl, element];
+}
+
+function setSlotTexts(branch: Site, name: string, texts: string[]) {
+  const link = findInstance(branch, "link");
+  const vs = link.vsettings[0];
+  const expr = new RenderExpr({
+    tpl: texts.map((text) => {
+      const element = mkTplInlinedText(text, [
+        getBaseVariant(findComponent(branch, "Page")),
+      ]);
+      element.parent = link;
+      return element;
+    }),
+  });
+  vs.args = [
+    ...vs.args.filter((arg) => arg.param.variable.name !== name),
+    new Arg({
+      param: ensure(
+        link.component.params.find((p) => p.variable.name === name),
+        `Missing ${name}`,
+      ),
+      expr,
+    }),
+  ];
+}
+
+function expectSlotTexts(
+  result: ReturnType<typeof setupDefaultLabelMerge>,
+  name: string,
+  ...texts: string[]
+) {
+  expect(result.status).toBe("merged");
+  const arg = ensure(
+    findInstance(result.mergedSite, "link").vsettings[0].args.find(
+      (a) => a.param.variable.name === name,
+    ),
+    `Missing ${name}`,
+  );
+  expect(
+    ensureKnownRenderExpr(arg.expr).tpl.map(
+      (tpl) =>
+        ensureKnownRawText(ensureKnownTplTag(tpl).vsettings[0].text).text,
+    ),
+  ).toEqual(texts);
+  assertSiteInvariants(result.mergedSite);
 }
 
 function expectLabelText(
@@ -1131,5 +1405,98 @@ it.each(["left", "right"] as const)(
       },
     });
     expectLabelText(result, "Edited");
+  },
+);
+
+it("keeps content that a branch put in a slot that only its dependency kit release has", () => {
+  const result = setupDefaultLabelMerge({
+    upgradeSide: "left",
+    ancestorLabels: ["Welcome"],
+    changeKit: (kit, link) => addKitSlot(kit, link, "footer"),
+    editSide: "left",
+    editLabel: (_label, branch) =>
+      setSlotTexts(branch, "footer", ["Left footer"]),
+  });
+  expectSlotTexts(result, "footer", "Left footer");
+  expectSlotTexts(result, "label", "Welcome");
+});
+
+it("merges into the right slots when a dependency kit release renames a slot and adds a new one with its old name", () => {
+  const result = setupDefaultLabelMerge({
+    upgradeSide: "left",
+    ancestorLabels: ["Welcome"],
+    changeKit: renameLabelAndAddNewLabel,
+    editSide: "left",
+    editLabel: (_label, branch) => setSlotTexts(branch, "label", ["Fresh"]),
+    editOther: (branch) => addToLabel(findLabelArg(branch), branch, "Extra"),
+  });
+  expectSlotTexts(result, "oldLabel", "Welcome", "Extra");
+  expectSlotTexts(result, "label", "Fresh");
+});
+
+it("keeps an element that a branch moved into the new slot when a dependency kit release renames a slot and adds a new one with its old name", () => {
+  const result = setupDefaultLabelMerge({
+    upgradeSide: "left",
+    ancestorLabels: ["Welcome", "B"],
+    changeKit: renameLabelAndAddNewLabel,
+    editSide: "left",
+    editLabel: (_label, branch) => {
+      const link = findInstance(branch, "link");
+      const [oldLabel, newLabel] = ["oldLabel", "label"].map((name) =>
+        ensure(
+          link.vsettings[0].args.find((a) => a.param.variable.name === name),
+          `Missing ${name}`,
+        ),
+      );
+      const [welcome, ...rest] = ensureKnownRenderExpr(oldLabel.expr).tpl;
+      oldLabel.expr = new RenderExpr({ tpl: rest });
+      newLabel.expr = new RenderExpr({ tpl: [welcome] });
+    },
+    editOther: (branch) => addToLabel(findLabelArg(branch), branch, "C"),
+  });
+  expectSlotTexts(result, "label", "Welcome");
+  expectSlotTexts(result, "oldLabel", "B", "C");
+});
+
+it("drops content that a branch added to a slot the newest kit deleted when that kit renames another slot to the deleted slot's name", () => {
+  const result = setupDefaultLabelMerge({
+    upgradeSide: "left",
+    otherSlot: { name: "caption", texts: ["Caption"] },
+    changeKit: deleteLabelAndRenameCaption,
+    editSide: "right",
+    editLabel: (_label, branch) => setSlotTexts(branch, "label", ["Added"]),
+  });
+  expectSlotTexts(result, "label", "Caption");
+  expect(result.autoReconciliations).toMatchObject([
+    { violation: "deleted-dep-param", paramName: "label" },
+  ]);
+});
+
+it.each(["left", "right"] as const)(
+  "keeps the size that a branch picks when the %s branch's kit release recreated the sizes",
+  (upgradeSide) => {
+    const result = setupDefaultLabelMerge({
+      upgradeSide,
+      size: "small",
+      changeKit: (kit, link) => {
+        link.variantGroups[0].variants = [];
+        addKitSizes(kit, link);
+      },
+      editSide: upgradeSide === "left" ? "right" : "left",
+      // Like Studio's variant picker, keeps the arg and replaces its expr.
+      editLabel: (_label, branch) => {
+        const link = findInstance(branch, "link");
+        const sizeArg = ensure(
+          link.vsettings[0].args.find((arg) => isKnownVariantsRef(arg.expr)),
+          "Missing size",
+        );
+        sizeArg.expr = mkSize(link, "large");
+      },
+    });
+    expect(result.status).toBe("merged");
+    const [group] = findInstance(result.mergedSite, "link").component
+      .variantGroups;
+    expect(getSelectedVariants(result.mergedSite)).toEqual([group.variants[1]]);
+    assertSiteInvariants(result.mergedSite);
   },
 );

@@ -34,6 +34,7 @@ import { mkImageAsset } from "@/wab/shared/core/image-assets";
 import { mkParam } from "@/wab/shared/core/lang";
 import {
   getDependenciesWithReferencedCss,
+  getOldToNewDepMap,
   upgradeProjectDeps,
   walkDependencyTree,
 } from "@/wab/shared/core/project-deps";
@@ -72,6 +73,7 @@ import {
   StyleToken,
   StyleTokenOverride,
   VariantedValue,
+  VariantsRef,
   ensureKnownImageAssetRef,
   ensureKnownProjectDependency,
   ensureKnownTplComponent,
@@ -660,19 +662,6 @@ describe("upgradeProjectDeps", () => {
     expect(columns.columnsSetting?.screenBreakpoint).toBeNull();
   });
 
-  // Like a real publish, keeps the uuids of unchanged objects.
-  function release(dep: ProjectDependency, version: string) {
-    const bundler = new Bundler();
-    const next = ensureKnownProjectDependency(
-      bundler.unbundle(
-        jsonClone(bundler.bundle(dep, `kit-${dep.version}`, "")),
-        `kit-${version}`,
-      ),
-    );
-    next.version = version;
-    return next;
-  }
-
   test.each(["default", "customized", "removed"] as const)(
     "updates implicit state when upgrading a %s slot",
     (kind) => {
@@ -756,8 +745,7 @@ describe("upgradeProjectDeps", () => {
     },
   );
 
-  // Three versions of a kit whose Intro gets an `align` prop in 3.0.0, and a
-  // page with an Intro instance on 1.0.0.
+  // Two versions of a kit, and a page with an Intro instance on 1.0.0.
   function setupIntroUpgrades() {
     const kitSite = createSite();
     new TplMgr({ site: kitSite }).addComponent({
@@ -773,21 +761,13 @@ describe("upgradeProjectDeps", () => {
       site: kitSite,
     });
     const kit2Dep = release(kit1Dep, "2.0.0");
-    const kit3Dep = release(kit2Dep, "3.0.0");
-    const [kit1, kit2, kit3] = [kit1Dep, kit2Dep, kit3Dep].map((dep) => ({
+    const [kit1, kit2] = [kit1Dep, kit2Dep].map((dep) => ({
       dep,
       intro: ensure(
         dep.site.components.find((c) => c.name === "Intro"),
         "Missing Intro",
       ),
     }));
-    const align = mkParam({
-      name: "align",
-      type: typeFactory.text(),
-      paramType: "prop",
-    });
-    kit3.intro.params = [...kit3.intro.params, align];
-
     const site = createSite({ projectDependencies: [kit1.dep] });
     const page = new TplMgr({ site }).addComponent({
       name: "Page",
@@ -803,29 +783,11 @@ describe("upgradeProjectDeps", () => {
       trackComponentRoot(c);
       trackComponentSite(c, site);
     });
-    return { site, intro, kit1, kit2, kit3, align };
+    return { site, intro, kit1, kit2 };
   }
 
-  test("keeps an arg on a future version's param until the upgrade to that version", () => {
-    const { site, intro, kit1, kit2, kit3, align } = setupIntroUpgrades();
-    intro.vsettings[0].args = [
-      ...intro.vsettings[0].args,
-      new Arg({ param: align, expr: codeLit("center") }),
-    ];
-
-    upgradeProjectDeps(site, [
-      { oldDep: kit1.dep, newDep: kit2.dep, futureDeps: [kit3.dep] },
-    ]);
-    expect(intro.component).toBe(kit2.intro);
-    expect(intro.vsettings[0].args.map((arg) => arg.param)).toEqual([align]);
-
-    upgradeProjectDeps(site, [{ oldDep: kit2.dep, newDep: kit3.dep }]);
-    expect(intro.component).toBe(kit3.intro);
-    expect(intro.vsettings[0].args.map((arg) => arg.param)).toEqual([align]);
-  });
-
-  test("removes an arg whose param no future version has", () => {
-    const { site, intro, kit1, kit2, kit3 } = setupIntroUpgrades();
+  test("removes an arg whose param the new version doesn't have", () => {
+    const { site, intro, kit1, kit2 } = setupIntroUpgrades();
     const orphan = mkParam({
       name: "orphan",
       type: typeFactory.text(),
@@ -836,10 +798,54 @@ describe("upgradeProjectDeps", () => {
       new Arg({ param: orphan, expr: codeLit("lost") }),
     ];
 
-    upgradeProjectDeps(site, [
-      { oldDep: kit1.dep, newDep: kit2.dep, futureDeps: [kit3.dep] },
-    ]);
+    upgradeProjectDeps(site, [{ oldDep: kit1.dep, newDep: kit2.dep }]);
     expect(intro.vsettings[0].args).toEqual([]);
+  });
+
+  test("keeps one arg when a release renames a prop to the name of a prop it deleted", () => {
+    const { site, instance, kit1, kit2 } = setupKitRelease(renameXOntoY);
+    const [xArg] = instance.vsettings[0].args;
+
+    upgradeProjectDeps(site, [{ oldDep: kit1, newDep: kit2 }]);
+    expect(instance.vsettings[0].args).toHaveLength(1);
+    expect(xArg.param).toBe(findParam(findIntro(kit2), "y"));
+    expect(instance.vsettings[0].args[0]).toBe(xArg);
+  });
+
+  test("keeps one arg when a release renames a slot to the name of a slot it deleted", () => {
+    const { site, instance, kit1, kit2 } = setupKitRelease(renameXOntoY, {
+      slots: true,
+    });
+    expect(instance.vsettings[0].args).toHaveLength(2);
+
+    upgradeProjectDeps(site, [{ oldDep: kit1, newDep: kit2 }]);
+    expect(instance.vsettings[0].args).toHaveLength(1);
+    expect(instance.vsettings[0].args[0].param).toBe(
+      findParam(findIntro(kit2), "y"),
+    );
+  });
+
+  test("keeps the selected variant when a release renames it and gives its old name to another variant", () => {
+    const { site, instance, kit1 } = setupKitRelease();
+    const group1 = new TplMgr({ site: kit1.site }).createVariantGroup({
+      component: findIntro(kit1),
+      name: "size",
+    });
+    group1.variants = ["small", "medium"].map((name) =>
+      mkVariant({ name, parent: group1 }),
+    );
+    const medium = group1.variants[1];
+    const selection = new VariantsRef({ variants: [medium] });
+    instance.vsettings[0].args = [
+      new Arg({ param: group1.param, expr: selection }),
+    ];
+    const kit2 = release(kit1, "2.0.0");
+    const [newMedium, newLarge] = findIntro(kit2).variantGroups[0].variants;
+    newMedium.name = "medium";
+    newLarge.name = "large";
+
+    upgradeProjectDeps(site, [{ oldDep: kit1, newDep: kit2 }]);
+    expect(selection.variants).toEqual([newLarge]);
   });
 
   // Kit A and kit B both import the Design System, and the project does not.
@@ -1199,6 +1205,146 @@ describe("upgradeProjectDeps", () => {
       ),
       chevron: designSystem2.chevron,
     });
+  });
+});
+
+// Like a real publish, keeps the uuids of unchanged objects.
+function release(dep: ProjectDependency, version: string) {
+  const bundler = new Bundler();
+  const next = ensureKnownProjectDependency(
+    bundler.unbundle(
+      jsonClone(bundler.bundle(dep, `kit-${dep.version}`, "")),
+      `kit-${version}`,
+    ),
+  );
+  next.version = version;
+  return next;
+}
+
+// Kit Intro has `x` and `y`, and the page's instance sets both. They are props
+// with values, or with `slots`, slots showing their empty default content.
+function setupKitRelease(
+  editKit?: (kit2: ProjectDependency) => void,
+  { slots = false }: { slots?: boolean } = {},
+) {
+  const kitSite = createSite();
+  const kitMgr = new TplMgr({ site: kitSite });
+  const intro = kitMgr.addComponent({
+    name: "Intro",
+    type: ComponentType.Plain,
+  });
+  if (slots) {
+    const slotParams = [mkSlotParam("x"), mkSlotParam("y")];
+    intro.params = [...intro.params, ...slotParams];
+    slotParams.forEach((param) => $$$(intro.tplTree).append(mkSlot(param)));
+  } else {
+    intro.params = [...intro.params, mkProp("x"), mkProp("y")];
+  }
+  const kit1 = new ProjectDependency({
+    name: "Kit",
+    pkgId: "kit-pkg-id",
+    projectId: "kit-project-id",
+    version: "1.0.0",
+    uuid: "kit-dep-uuid",
+    site: kitSite,
+  });
+  const kit2 = release(kit1, "2.0.0");
+  editKit?.(kit2);
+
+  const site = createSite({ projectDependencies: [kit1] });
+  const mgr = new TplMgr({ site });
+  const page = mgr.addComponent({
+    name: "Page",
+    type: ComponentType.Page,
+  });
+  const instance = mkTplComponentX({
+    name: "intro",
+    component: intro,
+    baseVariant: getBaseVariant(page),
+  });
+  $$$(page.tplTree).append(instance);
+  if (slots) {
+    fillVirtualSlotContents(mgr, instance);
+  } else {
+    instance.vsettings[0].args = intro.params.map(
+      (param) => new Arg({ param, expr: codeLit(param.variable.name) }),
+    );
+  }
+  site.components.forEach((c) => {
+    trackComponentRoot(c);
+    trackComponentSite(c, site);
+  });
+  const [x, y] = intro.params;
+  return { site, instance, kit1, kit2, x, y };
+}
+
+function mkProp(name: string) {
+  return mkParam({ name, type: typeFactory.text(), paramType: "prop" });
+}
+
+function mkSlotParam(name: string) {
+  return mkParam({ name, type: typeFactory.renderable(), paramType: "slot" });
+}
+
+function findIntro(dep: ProjectDependency) {
+  return ensure(
+    dep.site.components.find((c) => c.name === "Intro"),
+    "Missing Intro",
+  );
+}
+
+function findParam(component: Component, name: string) {
+  return ensure(
+    component.params.find((p) => p.variable.name === name),
+    `Missing ${name}`,
+  );
+}
+
+// 2.0.0 deletes `y` and renames `x` to `y`.
+function renameXOntoY(kit2: ProjectDependency) {
+  const intro = findIntro(kit2);
+  getTplSlots(intro)
+    .filter((slot) => slot.param.variable.name === "y")
+    .forEach((slot) => $$$(slot).remove({ deep: true }));
+  intro.params = intro.params.filter((p) => p.variable.name !== "y");
+  findParam(intro, "x").variable.name = "y";
+}
+
+describe("getOldToNewDepMap", () => {
+  test("matches a renamed param by its variable uuid, and a param made again by its name", () => {
+    const { kit1, kit2, x, y } = setupKitRelease((dep) => {
+      const intro = findIntro(dep);
+      findParam(intro, "x").variable.name = "renamedX";
+      intro.params = [
+        ...intro.params.filter((p) => p.variable.name !== "y"),
+        mkProp("y"),
+      ];
+    });
+
+    const oldToNew = getOldToNewDepMap(kit1, kit2);
+    expect(oldToNew.components.get(findIntro(kit1))).toBe(findIntro(kit2));
+    expect(oldToNew.params.get(x)).toBe(findParam(findIntro(kit2), "renamedX"));
+    expect(oldToNew.params.get(y)).toBe(findParam(findIntro(kit2), "y"));
+  });
+
+  test("maps a param to null when the release gives its name to a renamed param", () => {
+    const { kit1, kit2, x, y } = setupKitRelease(renameXOntoY);
+
+    const oldToNew = getOldToNewDepMap(kit1, kit2);
+    expect(oldToNew.params.get(x)).toBe(findParam(findIntro(kit2), "y"));
+    expect(oldToNew.params.get(y)).toBeNull();
+  });
+
+  test("maps a deleted component and its params to null", () => {
+    const { kit1, kit2, x } = setupKitRelease((dep) => {
+      dep.site.components = dep.site.components.filter(
+        (c) => c.name !== "Intro",
+      );
+    });
+
+    const oldToNew = getOldToNewDepMap(kit1, kit2);
+    expect(oldToNew.components.get(findIntro(kit1))).toBeNull();
+    expect(oldToNew.params.get(x)).toBeNull();
   });
 });
 

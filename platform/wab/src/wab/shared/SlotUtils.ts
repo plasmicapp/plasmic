@@ -79,12 +79,11 @@ export function isSlotVar(component: Component, variable: Var) {
 }
 
 export function getSlotArgs(comp: TplComponent) {
-  const slotParams = getSlotParams(comp.component);
   const vs = tryGetBaseVariantSetting(comp);
   if (!vs) {
     return [];
   }
-  return vs.args.filter((arg) => (slotParams as Param[]).includes(arg.param));
+  return vs.args.filter((arg) => isSlot(arg.param));
 }
 
 export function getSlotArg(comp: TplComponent, param: Param) {

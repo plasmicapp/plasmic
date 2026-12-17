@@ -1956,13 +1956,15 @@ export function allGlobalVariantGroups(
 }
 
 /**
- * Returns all attached tpls from `site_`, including in project dependencies.
- * This is the mirror of isTplAttachedToSite() and should follwo the same
- * logic.
+ * Returns all attached tpls from `site_`, and from its project dependencies
+ * when `includeDeps` is set.
  * @param site_
  * @returns
  */
-export function getAllAttachedTpls(site_: Site) {
+export function getAllAttachedTpls(
+  site_: Site,
+  opts: { includeDeps?: DependencyWalkScope } = {},
+) {
   const tpls = new Set<TplNode>();
 
   const collectFromSite = (site: Site) => {
@@ -1973,11 +1975,14 @@ export function getAllAttachedTpls(site_: Site) {
     getFrameRootTplComponents(site).forEach((tpl) => tpls.add(tpl));
 
     site.globalContexts.forEach((tpl) => tpls.add(tpl));
-
-    site.projectDependencies.forEach((dep) => collectFromSite(dep.site));
   };
 
   collectFromSite(site_);
+  if (opts.includeDeps) {
+    walkDependencyTree(site_, opts.includeDeps).forEach((dep) =>
+      collectFromSite(dep.site),
+    );
+  }
   return tpls;
 }
 

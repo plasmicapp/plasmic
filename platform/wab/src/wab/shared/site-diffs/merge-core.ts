@@ -31,6 +31,7 @@ import {
   getComponentDisplayName,
 } from "@/wab/shared/core/components";
 import { ChangeRecorder } from "@/wab/shared/core/observable-model";
+import { getAllAttachedTpls } from "@/wab/shared/core/sites";
 import { SplitType } from "@/wab/shared/core/splits";
 import {
   TplNamable,
@@ -46,6 +47,7 @@ import * as classes from "@/wab/shared/model/classes";
 import {
   Arena,
   ArenaChild,
+  Arg,
   Component,
   ComponentArena,
   Expr,
@@ -54,13 +56,16 @@ import {
   ObjInst,
   PageArena,
   Param,
+  ProjectDependency,
   Site,
   Split,
   State,
   StyleToken,
   StyleTokenOverride,
+  TplComponent,
   Variant,
   VariantGroup,
+  isKnownRenderExpr,
   isKnownTplComponent,
   isKnownTplNode,
   isKnownVirtualRenderExpr,
@@ -94,6 +99,7 @@ import {
   differenceBy,
   groupBy,
   intersectionBy,
+  isEqual,
   memoize,
   pick,
   set,
@@ -115,7 +121,11 @@ import {
   fixDuplicatedCodeLibraries,
   fixDuplicatedCustomFunctions,
 } from "@/wab/shared/site-diffs/merge-custom-functions";
-import { fixProjectDependencies } from "@/wab/shared/site-diffs/merge-deps";
+import {
+  DepMapEntry,
+  fixProjectDependencies,
+  mapSitesToNewestDep,
+} from "@/wab/shared/site-diffs/merge-deps";
 import { fixDuplicatedRegisteredTokens } from "@/wab/shared/site-diffs/merge-tokens";
 import {
   FieldConflictDescriptorMeta,
@@ -176,6 +186,13 @@ export type AutoReconciliation =
       mergedInst: PageComponent;
       origPath: string;
       newPath: string;
+    }
+  | {
+      violation: "deleted-dep-param";
+      mergedInst: TplComponent;
+      paramName: string;
+      depName: string;
+      depVersion: string;
     };
 
 export type AutoReconciliationOfDuplicateNames = Extract<
@@ -654,20 +671,6 @@ export function cloneFieldValueToMergedSite(
   } else {
     unexpected();
   }
-}
-
-export function cloneContentsToMergedSite<T extends ObjInst>(
-  value: T,
-  branch: Site,
-  mergedSite: Site,
-  bundler: Bundler,
-): T {
-  return cloneObjInstToMergedSite(
-    cloneContents(value, bundler, bundler.addrOfUnsafe(branch).uuid),
-    branch,
-    mergedSite,
-    bundler,
-  );
 }
 
 export function cloneObjInstToMergedSite<T extends ObjInst>(
@@ -2016,7 +2019,10 @@ function runMergeFnAndApplyFixes(
       mergedSite.components.flatMap((c) => flattenTpls(c.tplTree)),
     );
     return arr.flatMap((r): AutoReconciliation[] => {
-      if (r.violation === "duplicate-page-path") {
+      if (
+        r.violation === "duplicate-page-path" ||
+        r.violation === "deleted-dep-param"
+      ) {
         return [r];
       }
       const mergedInst = getMergedInst(r.mergedInst) ?? r.mergedInst;
@@ -2158,6 +2164,152 @@ export function tryMerge(
     "Initial merged site must be identical to ancestor site",
   );
 
+  const { restoreInputSites, maps } = mobx.runInAction(() =>
+    mapSitesToNewestDep(ancestor, a, b, mergedSite),
+  );
+
+  try {
+    return mergeMappedSites(ancestor, a, b, mergedSite, bundler, picks, maps);
+  } finally {
+    mobx.runInAction(restoreInputSites);
+  }
+}
+
+function getInstances(site: Site) {
+  return [...getAllAttachedTpls(site)].filter(isKnownTplComponent);
+}
+
+function getInstanceArgs(site: Site) {
+  return getInstances(site).flatMap((tpl) =>
+    tpl.vsettings.flatMap((vs) => vs.args.map((arg) => ({ tpl, arg }))),
+  );
+}
+
+/**
+ * Whether a branch changed an arg's value from the ancestor's, including an
+ * edit made in place. This compares owned contents field by field, and references by iid.
+ */
+function isArgChanged(ancestorArg: Arg, arg: Arg, bundler: Bundler) {
+  const getRefKey = (ref: unknown): unknown =>
+    Array.isArray(ref)
+      ? ref.map(getRefKey)
+      : instUtil.isObjInst(ref)
+        ? bundler.addrOf(ref)?.iid
+        : ref;
+  const isChanged = (v1: any, v2: any): boolean => {
+    if (Array.isArray(v1) || Array.isArray(v2)) {
+      return (
+        !Array.isArray(v1) ||
+        !Array.isArray(v2) ||
+        v1.length !== v2.length ||
+        v1.some((v, i) => isChanged(v, v2[i]))
+      );
+    }
+    if (instUtil.isObjInst(v1) && instUtil.isObjInst(v2)) {
+      const cls = instUtil.getInstClass(v1);
+      return (
+        cls !== instUtil.getInstClass(v2) ||
+        meta
+          .allFields(cls)
+          .filter((field) => !field.annotations.includes("Transient"))
+          .some((field) =>
+            isWeakRefField(field)
+              ? !isEqual(getRefKey(v1[field.name]), getRefKey(v2[field.name]))
+              : isChanged(v1[field.name], v2[field.name]),
+          )
+      );
+    }
+    if (isLiteralObject(v1) && isLiteralObject(v2)) {
+      const keys = Object.keys(v1);
+      return (
+        !isEqual(keys.sort(), Object.keys(v2).sort()) ||
+        keys.some((key) => isChanged(v1[key], v2[key]))
+      );
+    }
+    return v1 !== v2;
+  };
+  return isChanged(ancestorArg.expr, arg.expr);
+}
+
+/**
+ * Returns a notice for each value that a branch set or changed on a param that
+ * the newest version of its dependency deleted, on instances the merge kept.
+ * The merge can't keep such a value: when the other branch upgraded, the args
+ * merge takes the upgrade's deletion, and otherwise the upgrade after the merge
+ * drops it. Slot content needs no notice when the merged site still has all
+ * of its elements, as it does when a branch moved them elsewhere.
+ */
+function getDeletedParamNotices(
+  ancestor: Site,
+  a: Site,
+  b: Site,
+  mergedSite: Site,
+  depMaps: DepMapEntry[],
+  bundler: Bundler,
+): AutoReconciliation[] {
+  const deletedParams = new Map<Param, ProjectDependency>();
+  for (const { newDep, map } of depMaps) {
+    for (const [oldComp, newComp] of map.components) {
+      if (!newComp) {
+        continue;
+      }
+      for (const param of oldComp.params) {
+        if (map.params.get(param) === null) {
+          deletedParams.set(param, newDep);
+        }
+      }
+    }
+  }
+  if (deletedParams.size === 0) {
+    return [];
+  }
+
+  const getIid = (obj: ObjInst) => bundler.addrOf(obj)?.iid;
+  const ancestorArgs = new Map(
+    getInstanceArgs(ancestor).map(({ arg }) => [getIid(arg), arg]),
+  );
+  const mergedTpls = new Map(
+    [...getAllAttachedTpls(mergedSite)].map((tpl) => [tpl.uuid, tpl]),
+  );
+  const notices = new Map<string, AutoReconciliation>();
+
+  for (const { tpl, arg } of [...getInstanceArgs(a), ...getInstanceArgs(b)]) {
+    const dep = deletedParams.get(arg.param);
+    const ancestorArg = ancestorArgs.get(getIid(arg));
+    const mergedInst = mergedTpls.get(tpl.uuid);
+    if (
+      !dep ||
+      !isKnownTplComponent(mergedInst) ||
+      isKnownVirtualRenderExpr(arg.expr) ||
+      (ancestorArg && !isArgChanged(ancestorArg, arg, bundler)) ||
+      (isKnownRenderExpr(arg.expr) &&
+        arg.expr.tpl.every((child) => mergedTpls.has(child.uuid)))
+    ) {
+      continue;
+    }
+
+    const paramName = arg.param.variable.name;
+    notices.set(`${tpl.uuid} ${paramName}`, {
+      violation: "deleted-dep-param",
+      mergedInst,
+      paramName,
+      depName: dep.name,
+      depVersion: dep.version,
+    });
+  }
+
+  return [...notices.values()];
+}
+
+function mergeMappedSites(
+  ancestor: Site,
+  a: Site,
+  b: Site,
+  mergedSite: Site,
+  bundler: Bundler,
+  picks: DirectConflictPickMap | undefined,
+  depMaps: DepMapEntry[],
+): MergeStep {
   const updatedComponentsUuids = inferUpdatedComponents(ancestor, a, b);
   const unchangedComponentsUuids = new Set(
     ancestor.components
@@ -2192,7 +2344,7 @@ export function tryMerge(
     },
   });
 
-  const { autoReconciliations } = runMergeFnAndApplyFixes(
+  const mergeFixes = runMergeFnAndApplyFixes(
     ancestor,
     a,
     b,
@@ -2213,6 +2365,11 @@ export function tryMerge(
   );
 
   recorder.dispose();
+
+  const autoReconciliations = [
+    ...mergeFixes.autoReconciliations,
+    ...getDeletedParamNotices(ancestor, a, b, mergedSite, depMaps, bundler),
+  ];
 
   // We don't need to assert invariants for components that were not updated, as they should have
   // valid content from the last time they were verified.

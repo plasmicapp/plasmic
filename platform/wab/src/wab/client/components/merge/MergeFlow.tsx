@@ -480,6 +480,20 @@ function MergeFlow_(
             </span>
           </LineItem>
         );
+      case "deleted-dep-param":
+        return (
+          <LineItem icon={objIcon(semverItem, tplIcon)}>
+            <span>
+              {typeName}{" "}
+              <strong>
+                {rec.mergedInst.name ??
+                  getComponentDisplayName(rec.mergedInst.component)}
+              </strong>{" "}
+              had a value for <strong>{rec.paramName}</strong>, which{" "}
+              {rec.depName} {rec.depVersion} no longer has, so we removed it.
+            </span>
+          </LineItem>
+        );
     }
   }
   // Find the nearest grouping and use its label / name functions

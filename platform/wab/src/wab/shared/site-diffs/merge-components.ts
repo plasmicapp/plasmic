@@ -37,7 +37,6 @@ import {
   removeWhere,
   switchType,
   tuple,
-  xGroupBy,
   xSetDefault,
 } from "@/wab/shared/common";
 import {
@@ -46,7 +45,6 @@ import {
   isCodeComponent,
 } from "@/wab/shared/core/components";
 import { ChangeRecorder } from "@/wab/shared/core/observable-model";
-import { getEquivalentParam } from "@/wab/shared/core/project-deps";
 import { visitComponentRefs } from "@/wab/shared/core/sites";
 import {
   fixParentPointers,
@@ -94,7 +92,6 @@ import {
   AutoReconciliation,
   DirectConflict,
   SpecialDirectConflict,
-  cloneContentsToMergedSite,
   cloneFieldValueToMergedSite,
   cloneObjInstToMergedSite,
   deriveKeyFunc,
@@ -161,9 +158,20 @@ function getMatchingParam(
   paramComponent: Component,
   param: Param,
 ) {
-  return component.uuid === paramComponent.uuid
-    ? getEquivalentParam(component, param)
-    : component.params.find((p) => p.uuid === param.uuid);
+  if (component.uuid !== paramComponent.uuid) {
+    return component.params.find((p) => p.uuid === param.uuid);
+  }
+
+  if (component === paramComponent) {
+    return component.params.includes(param) ? param : undefined;
+  }
+
+  const sameKind = component.params.filter((p) => isSlot(p) === isSlot(param));
+  return (
+    sameKind.find((p) => p === param) ??
+    sameKind.find((p) => p.variable.uuid === param.variable.uuid) ??
+    sameKind.find((p) => p.variable.name === param.variable.name)
+  );
 }
 
 // The nearest instance above `tpl` and its slot arg that holds `tpl`.
@@ -718,6 +726,7 @@ export const tryMergeComponents: MergeSpecialFieldHandler<Site> = (
         const argContainingA = $$$(tplA.parent).getArgContainingTpl(tplA);
         const argContainingB = $$$(tplB.parent).getArgContainingTpl(tplB);
         return (
+          argContainingA.param === argContainingB.param ||
           getMatchingParam(
             tplA.parent.component,
             tplB.parent.component,
@@ -842,180 +851,6 @@ export const tryMergeComponents: MergeSpecialFieldHandler<Site> = (
                 recorder,
               }),
             );
-            // Args merged from an upgraded dep point at another version's params,
-            // so getSlotArgs() (identity) would skip these slots. Rebind before
-            // descending; merge-deps completes the upgrade afterwards.
-            if (isKnownTplComponent(tplMerged)) {
-              const paramsByUuid = new Map(
-                tplMerged.component.params.map((param) => [param.uuid, param]),
-              );
-              const branchTpls = [tplA, tplB].filter(isKnownTplComponent);
-              for (const vs of tplMerged.vsettings) {
-                // Record each arg's branch now, since the rebind below replaces
-                // the param that tells the branches apart.
-                const argBranches = new Map<Arg, TplComponent>();
-                for (const arg of vs.args) {
-                  const branchTpl = branchTpls.find((tpl) =>
-                    tpl.component.params.includes(arg.param),
-                  );
-                  if (branchTpl) {
-                    argBranches.set(arg, branchTpl);
-                  }
-                  const param = branchTpl
-                    ? getMatchingParam(
-                        tplMerged.component,
-                        branchTpl.component,
-                        arg.param,
-                      )
-                    : paramsByUuid.get(arg.param.uuid);
-                  if (param && param !== arg.param) {
-                    arg.param = param;
-                  }
-                }
-                const askWhichValue = (
-                  name: string,
-                  pickSide: SpecialDirectConflict["pickSide"],
-                ) => {
-                  // Each variant setting can ask about the same prop, so the
-                  // key includes its variants for each pick to stay separate.
-                  const pathStr = JSON.stringify([
-                    ...getCompPath(mergedComp, bundler),
-                    ...nodePathMerged,
-                    "vsettings",
-                    JSON.stringify(
-                      vs.variants.map((v) => toVariantKey(v)).sort(),
-                    ),
-                    "args",
-                    name,
-                  ]);
-                  const conf: SpecialDirectConflict = {
-                    conflictType: "special",
-                    objectType: "components",
-                    conflictParts: [`tpl ${tplMerged.uuid} arg ${name}`],
-                    objectInsts: [compA, compB],
-                    pathStr,
-                    pickSide,
-                  };
-                  if (picks) {
-                    const side = ensure(
-                      picks[pathStr],
-                      `Could not find the corresponding pick with pathStr ${pathStr}, got resolutions for: ${JSON.stringify(
-                        Object.keys(picks),
-                      )}`,
-                    );
-                    conf.pickSide(side);
-                  } else {
-                    directConflicts.push(conf);
-                  }
-                };
-                // A recreated prop has a new param uuid, so the merge keeps
-                // both branches' args for it. Swapped instances are skipped,
-                // since fixSwappedTplComponents removes the other component's
-                // args.
-                const propArgs = vs.args.filter(
-                  (arg) =>
-                    !isSlot(arg.param) &&
-                    (tplMerged.component.params.includes(arg.param) ||
-                      argBranches.get(arg)?.component.uuid ===
-                        tplMerged.component.uuid),
-                );
-                for (const [name, args] of xGroupBy(
-                  propArgs,
-                  (arg) => arg.param.variable.name,
-                )) {
-                  if (args.length < 2) {
-                    continue;
-                  }
-                  const keepOnly = (keep: Arg) => {
-                    vs.args = vs.args.filter(
-                      (arg) => !args.includes(arg) || arg === keep,
-                    );
-                  };
-                  if (
-                    args.every((arg) =>
-                      instUtil.deepEquals(arg.expr, args[0].expr, true),
-                    )
-                  ) {
-                    keepOnly(args[0]);
-                    continue;
-                  }
-                  const argFrom = (tpl: TplNode) =>
-                    args.find((arg) => argBranches.get(arg) === tpl);
-                  askWhichValue(name, (side) =>
-                    keepOnly(
-                      ensure(
-                        argFrom(side === "left" ? tplA : tplB),
-                        `Each branch set ${name}`,
-                      ),
-                    ),
-                  );
-                }
-                // An upgrade that recreated a prop points its arg at the new
-                // param, so the merge doesn't compare the two branches' edits
-                // and keeps the upgrading branch's value. The upgrade keeps the
-                // arg's iid, so the iid finds the same arg on each side.
-                if (
-                  !isKnownTplComponent(tplAnc) ||
-                  !isKnownTplComponent(tplA) ||
-                  !isKnownTplComponent(tplB) ||
-                  tplA.component.uuid !== tplMerged.component.uuid ||
-                  tplB.component.uuid !== tplMerged.component.uuid
-                ) {
-                  continue;
-                }
-                const iidOf = (inst: ObjInst) => bundler.addrOfUnsafe(inst).iid;
-                const sameArg = (tpl: TplComponent, ancArg: Arg) =>
-                  findEquivVS(tpl, vs)?.args.find(
-                    (arg) => iidOf(arg) === iidOf(ancArg),
-                  );
-                for (const ancArg of findEquivVS(tplAnc, vs)?.args ?? []) {
-                  const [leftArg, rightArg] = [tplA, tplB].map((tpl) =>
-                    sameArg(tpl, ancArg),
-                  );
-                  if (
-                    !leftArg ||
-                    !rightArg ||
-                    isSlot(ancArg.param) ||
-                    leftArg.param.uuid === rightArg.param.uuid
-                  ) {
-                    continue;
-                  }
-                  const edited = (arg: Arg) =>
-                    !instUtil.deepEquals(arg.expr, ancArg.expr, true);
-                  if (
-                    !edited(leftArg) ||
-                    !edited(rightArg) ||
-                    instUtil.deepEquals(leftArg.expr, rightArg.expr, true)
-                  ) {
-                    continue;
-                  }
-                  const name = ancArg.param.variable.name;
-                  const mergedArgs = vs.args.filter(
-                    (arg) =>
-                      !isSlot(arg.param) && arg.param.variable.name === name,
-                  );
-                  if (mergedArgs.length !== 1) {
-                    continue;
-                  }
-                  askWhichValue(name, (side) => {
-                    mergedArgs[0].expr =
-                      side === "left"
-                        ? cloneContentsToMergedSite(
-                            leftArg.expr,
-                            siteA,
-                            mergedSite,
-                            bundler,
-                          )
-                        : cloneContentsToMergedSite(
-                            rightArg.expr,
-                            siteB,
-                            mergedSite,
-                            bundler,
-                          );
-                  });
-                }
-              }
-            }
           } else if (
             tplAnc &&
             !tplA !== !tplB &&

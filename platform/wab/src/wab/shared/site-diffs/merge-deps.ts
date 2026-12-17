@@ -1,8 +1,128 @@
 import { lt, sortAsc } from "@/wab/commons/semver";
 import { Bundler } from "@/wab/shared/bundler";
 import { ensure, isNonNil, removeWhere } from "@/wab/shared/common";
-import { upgradeProjectDeps } from "@/wab/shared/core/project-deps";
-import { ProjectDependency, Site } from "@/wab/shared/model/classes";
+import {
+  OldToNewDepMap,
+  getOldToNewDepMap,
+  upgradeProjectDeps,
+} from "@/wab/shared/core/project-deps";
+import { getAllAttachedTpls } from "@/wab/shared/core/sites";
+import { flattenExprs, isTplComponent } from "@/wab/shared/core/tpls";
+import {
+  ProjectDependency,
+  Site,
+  isKnownVariantsRef,
+} from "@/wab/shared/model/classes";
+
+export interface DepMapEntry {
+  oldDep: ProjectDependency;
+  newDep: ProjectDependency;
+  map: OldToNewDepMap;
+}
+
+/**
+ * Rebinds matching component, param and variant references on all four sites
+ * to the newest version of each dependency present on either branch.
+ *
+ * restoreInputSites() restores the original references on the ancestor and
+ * both branches. The merged site keeps its new references.
+ *
+ * Returns one map per distinct old/new dependency pair so mergeMappedSites()
+ * can identify discarded param edits after the merge fixes run.
+ */
+export function mapSitesToNewestDep(
+  ancestor: Site,
+  left: Site,
+  right: Site,
+  merged: Site,
+): { restoreInputSites: () => void; maps: DepMapEntry[] } {
+  const pkgIds = new Set(
+    [ancestor, left, right].flatMap((site) =>
+      site.projectDependencies.map((dep) => dep.pkgId),
+    ),
+  );
+
+  const restores: (() => void)[] = [];
+  const maps: DepMapEntry[] = [];
+
+  for (const pkgId of pkgIds) {
+    const branchDeps = [left, right]
+      .map((site) =>
+        site.projectDependencies.find((dep) => dep.pkgId === pkgId),
+      )
+      .filter(isNonNil);
+    if (branchDeps.length === 0) {
+      continue;
+    }
+
+    const newestDep = branchDeps.reduce((newest, dep) =>
+      lt(newest.version, dep.version) ? dep : newest,
+    );
+    for (const site of [ancestor, left, right, merged]) {
+      const oldDep = site.projectDependencies.find((d) => d.pkgId === pkgId);
+      if (!oldDep || oldDep === newestDep) {
+        continue;
+      }
+
+      let depMap = maps.find((m) => m.oldDep === oldDep);
+      if (!depMap) {
+        depMap = {
+          oldDep,
+          newDep: newestDep,
+          map: getOldToNewDepMap(oldDep, newestDep),
+        };
+        maps.push(depMap);
+      }
+
+      const restore = mapInstancesToDep(site, depMap.map);
+      if (site !== merged) {
+        restores.push(restore);
+      }
+    }
+  }
+
+  return {
+    restoreInputSites: () =>
+      [...restores].reverse().forEach((restore) => restore()),
+    maps,
+  };
+}
+
+function mapInstancesToDep(site: Site, oldToNew: OldToNewDepMap) {
+  const restores: (() => void)[] = [];
+  for (const tpl of getAllAttachedTpls(site)) {
+    if (!isTplComponent(tpl)) {
+      continue;
+    }
+    const newComp = oldToNew.components.get(tpl.component);
+    if (!newComp) {
+      continue;
+    }
+
+    const oldComp = tpl.component;
+    restores.push(() => (tpl.component = oldComp));
+    tpl.component = newComp;
+
+    for (const vs of tpl.vsettings) {
+      for (const arg of vs.args) {
+        const oldParam = arg.param;
+        const newParam = oldToNew.params.get(oldParam);
+        if (newParam) {
+          restores.push(() => (arg.param = oldParam));
+          arg.param = newParam;
+        }
+
+        for (const expr of flattenExprs(arg.expr).filter(isKnownVariantsRef)) {
+          const oldVariants = expr.variants;
+          restores.push(() => (expr.variants = oldVariants));
+          expr.variants = oldVariants.map((v) => oldToNew.variants.get(v) ?? v);
+        }
+      }
+    }
+  }
+
+  return () => [...restores].reverse().forEach((restore) => restore());
+}
 
 export function fixProjectDependencies(
   ancestor: Site,
@@ -103,10 +223,9 @@ export function fixProjectDependencies(
 
   while (updates.length > 0) {
     // Get the next list of updates
-    const nextUpdateRound = updates.map(([[oldDep, newDep], ...rest]) => ({
+    const nextUpdateRound = updates.map(([[oldDep, newDep]]) => ({
       oldDep,
       newDep,
-      futureDeps: rest.map(([, dep]) => dep).filter(isNonNil),
     }));
     updates.forEach((list) => list.splice(0, 1));
     removeWhere(updates, (list) => list.length === 0);
@@ -138,3 +257,5 @@ export function fixProjectDependencies(
   // make sure they all have `iid`s
   bundler.bundle(merged, bundler.addrOfUnsafe(merged).uuid, "");
 }
+
+export const _testonly = { mapInstancesToDep };

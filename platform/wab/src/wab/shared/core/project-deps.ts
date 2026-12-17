@@ -46,7 +46,11 @@ import {
   extractUsedTokensForProjectCss,
   extractUsedTokensForTokens,
 } from "@/wab/shared/codegen/style-tokens";
-import { arrayReplaceAt, arrayWithout } from "@/wab/shared/collections";
+import {
+  arrayReplaceAt,
+  arrayWithout,
+  tryArrayWithout,
+} from "@/wab/shared/collections";
 import {
   assert,
   assignReadonly,
@@ -132,6 +136,7 @@ import {
   ArenaFrameGrid,
   ArenaFrameRow,
   Component,
+  ComponentVariantGroup,
   CustomFunction,
   Expr,
   GlobalVariantGroup,
@@ -664,15 +669,139 @@ function ensureDirectDep(
 }
 
 /**
- * Returns the param of `component` that matches `param` from another version
- * of the same imported component.
+ * A `null` value means the new version deleted that object.
  */
-export function getEquivalentParam(component: Component, param: Param) {
-  const sameKind = component.params.filter((p) => isSlot(p) === isSlot(param));
+export interface OldToNewDepMap {
+  components: Map<Component, Component | null>;
+  params: Map<Param, Param | null>;
+  variants: Map<Variant, Variant | null>;
+  states: Map<State, State | null>;
+  pages: Map<PageComponent, PageComponent | null>;
+}
+
+export function getOldToNewDepMap(
+  oldDep: ProjectDependency,
+  newDep: ProjectDependency | undefined,
+): OldToNewDepMap {
+  const oldToNew: OldToNewDepMap = {
+    components: new Map(),
+    params: new Map(),
+    variants: new Map(),
+    states: new Map(),
+    pages: new Map(),
+  };
+
+  const newComponents = new Map(
+    (newDep?.site.components ?? []).map((c) => [c.uuid, c]),
+  );
+  for (const oldComp of oldDep.site.components) {
+    const newComp = newComponents.get(oldComp.uuid);
+    if (isPageComponent(oldComp)) {
+      oldToNew.pages.set(
+        oldComp,
+        newComp && isPageComponent(newComp) ? newComp : null,
+      );
+    } else if (isReusableComponent(oldComp)) {
+      const newReusable =
+        newComp && isReusableComponent(newComp) ? newComp : null;
+      oldToNew.components.set(oldComp, newReusable);
+
+      const paramMap = newReusable
+        ? getParamMap(oldComp, newReusable)
+        : new Map(oldComp.params.map((p) => [p, null]));
+      paramMap.forEach((newParam, oldParam) =>
+        oldToNew.params.set(oldParam, newParam),
+      );
+
+      getVariantMap(oldComp, newReusable, paramMap).forEach(
+        (newVariant, oldVariant) =>
+          oldToNew.variants.set(oldVariant, newVariant),
+      );
+
+      getStateMap(oldComp, newReusable, paramMap).forEach(
+        (newState, oldState) => oldToNew.states.set(oldState, newState),
+      );
+    }
+  }
+  return oldToNew;
+}
+
+function getParamMap(oldComp: Component, newComp: Component) {
+  const paramMap = new Map<Param, Param | null>();
+  const taken = new Set<Param>();
+  const match = (oldParam: Param, isSame: (newParam: Param) => boolean) => {
+    const newParam = newComp.params.find(
+      (p) => !taken.has(p) && isSlot(p) === isSlot(oldParam) && isSame(p),
+    );
+    if (newParam) {
+      paramMap.set(oldParam, newParam);
+      taken.add(newParam);
+    }
+  };
+
+  for (const oldParam of oldComp.params) {
+    match(oldParam, (p) => p.variable.uuid === oldParam.variable.uuid);
+  }
+
+  for (const oldParam of oldComp.params) {
+    if (!paramMap.has(oldParam)) {
+      match(oldParam, (p) => p.variable.name === oldParam.variable.name);
+    }
+  }
+
+  for (const oldParam of oldComp.params) {
+    if (!paramMap.has(oldParam)) {
+      paramMap.set(oldParam, null);
+    }
+  }
+
+  return paramMap;
+}
+
+function getVariantMap(
+  oldComp: Component,
+  newComp: Component | null,
+  paramMap: ReadonlyMap<Param, Param | null>,
+) {
+  return new Map(
+    oldComp.variantGroups.flatMap((oldGroup) => {
+      const newParam = paramMap.get(oldGroup.param);
+      const newGroup = newParam
+        ? newComp?.variantGroups.find((group) => group.param === newParam)
+        : undefined;
+      return oldGroup.variants.map((variant) =>
+        tuple(
+          variant,
+          (newGroup && findMatchingVariant(newGroup, variant)) ?? null,
+        ),
+      );
+    }),
+  );
+}
+
+function findMatchingVariant(
+  newGroup: ComponentVariantGroup,
+  oldVariant: Variant,
+) {
   return (
-    sameKind.find((p) => p === param) ??
-    sameKind.find((p) => p.variable.uuid === param.variable.uuid) ??
-    sameKind.find((p) => p.variable.name === param.variable.name)
+    newGroup.variants.find((v) => v.uuid === oldVariant.uuid) ??
+    newGroup.variants.find((v) => v.name === oldVariant.name)
+  );
+}
+
+function getStateMap(
+  oldComp: Component,
+  newComp: Component | null,
+  paramMap: ReadonlyMap<Param, Param | null>,
+) {
+  return new Map(
+    oldComp.states.map((oldState) => {
+      const newParam = paramMap.get(oldState.param);
+      const newState = newParam
+        ? newComp?.states.find((s) => s.param === newParam)
+        : undefined;
+      return tuple(oldState, newState ?? null);
+    }),
   );
 }
 
@@ -681,11 +810,6 @@ export function upgradeProjectDeps(
   deps: {
     oldDep: ProjectDependency;
     newDep?: ProjectDependency;
-    /**
-     * Versions after `newDep`. Args that already point at one of their params
-     * stay, and a later upgrade rebinds them.
-     */
-    futureDeps?: ProjectDependency[];
   }[],
 ) {
   // Resolve providers after the entire batch, before any old dependent can
@@ -710,13 +834,11 @@ export function upgradeProjectDeps(
   const upgrade = (
     oldDep: ProjectDependency,
     newDep: ProjectDependency | undefined,
-    futureDeps: ProjectDependency[],
   ) => {
     const usedDeps = upgradeProjectDep(
       site,
       oldDep,
       newDep,
-      futureDeps,
       remainingDependencyFunctions,
     );
     depsUsedByClonedObjs.delete(oldDep);
@@ -726,9 +848,7 @@ export function upgradeProjectDeps(
     }
   };
 
-  deps.forEach(({ oldDep, newDep, futureDeps = [] }) =>
-    upgrade(oldDep, newDep, futureDeps),
-  );
+  deps.forEach(({ oldDep, newDep }) => upgrade(oldDep, newDep));
 
   // The site must have what the cloned objects use as direct deps, and should
   // end with one version of each package. So each dep left here is added as
@@ -761,7 +881,7 @@ export function upgradeProjectDeps(
     if (newDep === oldDep) {
       ensureDirectDep(site, oldDep);
     } else {
-      upgrade(oldDep, newDep, []);
+      upgrade(oldDep, newDep);
     }
   }
 
@@ -794,7 +914,6 @@ function upgradeProjectDep(
   site: Site,
   oldDep: ProjectDependency,
   newDep: ProjectDependency | undefined,
-  futureDeps: ProjectDependency[],
   remainingDependencyFunctions: CustomFunction[],
 ) {
   // We need to look for and replace these references:
@@ -825,11 +944,12 @@ function upgradeProjectDep(
     return (expr: Expr) => !oldCompExprs.has(expr);
   };
 
-  // Mapping old to new component
-  const oldToNewComp = new Map<Component, Component | undefined>();
-  const oldToNewParam = new Map<Param, Param | undefined>();
-  const oldToNewState = new Map<State, State | undefined>();
-  const oldToNewPage = new Map<PageComponent, PageComponent | undefined>();
+  const {
+    components: oldToNewComp,
+    params: oldToNewParam,
+    states: oldToNewState,
+    pages: oldToNewPage,
+  } = getOldToNewDepMap(oldDep, newDep);
   const oldToNewCustomFunctions = getOldToNewCustomFunctions(oldDep, newDep);
   const removedFunctions = new Map(
     [...oldToNewCustomFunctions]
@@ -861,48 +981,41 @@ function upgradeProjectDep(
     }
   };
 
-  const isFutureParam = (component: Component, param: Param) =>
-    futureDeps.some((dep) =>
-      dep.site.components.some(
-        (c) => c.uuid === component.uuid && c.params.includes(param),
-      ),
-    );
-
-  const mapParams = (oldComp: Component, newComp: Component) => {
+  const renameParams = (
+    oldComp: Component,
+    paramMap: ReadonlyMap<Param, Param | null>,
+  ) => {
     for (const oldParam of oldComp.params) {
-      const newParam = getEquivalentParam(newComp, oldParam);
-      if (newParam) {
-        oldToNewParam.set(oldParam, newParam);
-        if (oldParam.variable.name !== newParam.variable.name) {
-          // If the param was renamed, we must fix exprs in current site
-          // accordingly. For example, suppose the dependency contains a
-          // TextInput component with a state "value" that was renamed to "new
-          // value"; we want exprs in current site to be updated replacing
-          // `$state.textInput.value` with `$state.textInput.newValue`.
-          const oldName = oldParam.variable.name;
-          renameParamAndFixExprs(
-            site,
-            oldComp,
-            oldParam,
-            newParam.variable.name,
-            { shouldFixExpr: getShouldFixExpr(oldComp) },
-          );
-          restoreOldDepNames.push(() => {
-            oldParam.variable.name = oldName;
-          });
-        }
+      const newParam = paramMap.get(oldParam);
+      if (newParam && oldParam.variable.name !== newParam.variable.name) {
+        // If the param was renamed, we must fix exprs in current site
+        // accordingly. For example, suppose the dependency contains a
+        // TextInput component with a state "value" that was renamed to "new
+        // value"; we want exprs in current site to be updated replacing
+        // `$state.textInput.value` with `$state.textInput.newValue`.
+        const oldName = oldParam.variable.name;
+        renameParamAndFixExprs(
+          site,
+          oldComp,
+          oldParam,
+          newParam.variable.name,
+          { shouldFixExpr: getShouldFixExpr(oldComp) },
+        );
+        restoreOldDepNames.push(() => {
+          oldParam.variable.name = oldName;
+        });
       }
     }
   };
-  // mapStates should be performed after mapParams, because it depends on it
-  const mapStates = (oldComp: Component, newComp?: Component) => {
-    for (const oldState of oldComp.states) {
-      const newParam = oldToNewParam.get(oldState.param);
-      const newState = newComp
-        ? newComp.states.find((s) => s.param === newParam)
-        : undefined;
-      oldToNewState.set(oldState, newState);
-    }
+  const mapComponent = (oldComp: Component, newComp: Component) => {
+    const paramMap = getParamMap(oldComp, newComp);
+    paramMap.forEach((newParam, oldParam) =>
+      oldToNewParam.set(oldParam, newParam),
+    );
+    getStateMap(oldComp, newComp, paramMap).forEach((newState, oldState) =>
+      oldToNewState.set(oldState, newState),
+    );
+    renameParams(oldComp, paramMap);
   };
   const fixRenamedTpls = (oldComp: Component, newComp: Component) => {
     // We iterate in the tpl tree of oldComp/newComp to fix exprs in case
@@ -936,34 +1049,15 @@ function upgradeProjectDep(
       }
     }
   };
-  const oldDepComponents = oldDep.site.components.filter((c) =>
-    isReusableComponent(c),
-  );
   const newDepComponents = newDep
     ? newDep.site.components.filter((c) => isReusableComponent(c))
     : undefined;
-  for (const oldComp of oldDepComponents) {
-    const newComp = newDepComponents
-      ? newDepComponents.find((c) => c.uuid === oldComp.uuid)
-      : undefined;
-    oldToNewComp.set(oldComp, newComp);
+  oldToNewComp.forEach((newComp, oldComp) => {
     if (newComp) {
-      mapParams(oldComp, newComp);
+      renameParams(oldComp, oldToNewParam);
       fixRenamedTpls(oldComp, newComp);
     }
-    // Perform mapStates even if newComp is undefined, because we need to
-    // know the oldToNewState mapping for implicit states, which may need
-    // to be removed.
-    mapStates(oldComp, newComp);
-  }
-  const oldDepPages = oldDep.site.components.filter(isPageComponent);
-  const newDepPages = newDep
-    ? newDep.site.components.filter(isPageComponent)
-    : [];
-  for (const oldPage of oldDepPages) {
-    const newPage = newDepPages.find((c) => c.uuid === oldPage.uuid);
-    oldToNewPage.set(oldPage, newPage);
-  }
+  });
 
   // Mapping old to new token
   const oldToNewToken = new Map(
@@ -1063,8 +1157,7 @@ function upgradeProjectDep(
         `Failed to clone code component ${getComponentDisplayName(oldComp)}.
         The imported project is using a code component that isn't registered.`,
       );
-      mapParams(oldComp, newComp);
-      mapStates(oldComp, newComp);
+      mapComponent(oldComp, newComp);
       return newComp;
     }
     assert(
@@ -1077,8 +1170,7 @@ function upgradeProjectDep(
       const res = tplMgr.cloneComponent(oldComp, componentName, true);
       newComp = res.component;
       oldToNewComp.set(oldComp, newComp);
-      mapParams(oldComp, newComp);
-      mapStates(oldComp, newComp);
+      mapComponent(oldComp, newComp);
 
       // Cloned components still reference the old dependency.
       for (const tpl of flattenComponent(newComp)) {
@@ -1460,7 +1552,7 @@ function upgradeProjectDep(
   const parentDefaultSlots: any[] = [];
 
   // Fresh slot contents already reference the upgraded dependency.
-  const tplsToFix = getAllAttachedTpls(site);
+  const tplsToFix = getAllAttachedTpls(site, { includeDeps: "all" });
   const fixTpl = (tpl: TplNode, owner: Component | ArenaFrame) => {
     if (!tplsToFix.has(tpl)) {
       return false;
@@ -1547,9 +1639,14 @@ function upgradeProjectDep(
       }
     }
 
-    if (isTplComponent(tpl) && oldToNewComp.has(tpl.component)) {
+    if (
+      isTplComponent(tpl) &&
+      (oldToNewComp.has(tpl.component) ||
+        newDepComponents?.includes(tpl.component))
+    ) {
       if (
         isHostLessCodeComponent(tpl.component) &&
+        oldToNewComp.has(tpl.component) &&
         !oldToNewComp.get(tpl.component)
       ) {
         if (isKnownComponent(owner) && owner.tplTree === tpl) {
@@ -1564,7 +1661,9 @@ function upgradeProjectDep(
       // For TplComponent, replace reference to Component and Params
       // in our args.
       const oldComp = tpl.component;
-      const newComp = getOrCloneNewComponent(oldComp);
+      const newComp = oldToNewComp.has(oldComp)
+        ? getOrCloneNewComponent(oldComp)
+        : oldComp;
       tpl.component = newComp;
 
       // Ensure that TplComponents of components with public states are named.
@@ -1583,15 +1682,9 @@ function upgradeProjectDep(
       for (const vs of tpl.vsettings) {
         for (const arg of [...vs.args]) {
           const oldParam = arg.param;
-          // After a branch merge, an arg copied from a branch on a newer
-          // version still points at that version's param.
-          const isOldParam = oldComp.params.includes(oldParam);
-          const newParam = isOldParam
-            ? oldToNewParam.get(oldParam)
-            : getEquivalentParam(newComp, oldParam);
-          if (!newParam && isFutureParam(newComp, oldParam)) {
-            continue;
-          }
+          const newParam = newComp.params.includes(oldParam)
+            ? oldParam
+            : oldToNewParam.get(oldParam);
           if (!newParam) {
             if (isKnownRenderExpr(arg.expr) && isKnownComponent(owner)) {
               for (const root of arg.expr.tpl) {
@@ -1603,7 +1696,7 @@ function upgradeProjectDep(
                 }
               }
             }
-            vs.args = arrayWithout(vs.args, arg);
+            vs.args = tryArrayWithout(vs.args, arg);
             continue;
           }
           arg.param = newParam;
@@ -1617,11 +1710,7 @@ function upgradeProjectDep(
               // Match up the newVariants by uuid, filtering out any
               // variant that has since been deleted.
               let newVariants = expr.variants
-                .map((v) =>
-                  newGroup.variants.find(
-                    (newv) => newv.uuid === v.uuid || newv.name === v.name,
-                  ),
-                )
+                .map((v) => findMatchingVariant(newGroup, v))
                 .filter(isNonNil);
               if (!newGroup.multi && newVariants.length > 1) {
                 // It's possible the new group has switched from multi to
