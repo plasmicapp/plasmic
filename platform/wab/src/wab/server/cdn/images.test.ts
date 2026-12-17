@@ -1,8 +1,10 @@
 import {
   loadSiteAssetUrl,
   loadUploadedImage,
+  uploadDataUriToS3,
   uploadFileToS3,
 } from "@/wab/server/cdn/images";
+import { md5 } from "@/wab/server/util/hash";
 import { BadRequestError, NotFoundError } from "@/wab/shared/ApiErrors/errors";
 import { UploadedFile } from "express-fileupload";
 import sharp from "sharp";
@@ -45,9 +47,17 @@ describe("uploadFileToS3", () => {
     mockUploadDone.mockResolvedValue({ Location: "https://s3/x.jpg" });
   });
 
-  it("uploads a valid jpeg", async () => {
-    const result = await uploadFileToS3(await makeJpeg());
-    expect(result.isOk()).toBe(true);
+  it("compresses JPEG data URIs and hashes the stored bytes", async () => {
+    const input = await makeJpeg();
+    const expected = await sharp(input)
+      .jpeg({ quality: 80, progressive: true, mozjpeg: true })
+      .toBuffer();
+    const result = await uploadDataUriToS3(
+      `data:image/jpeg;base64,${input.toString("base64")}`,
+    );
+    expect(result._unsafeUnwrap()).toBe(
+      `${SITE_ASSETS_BASE_URL}${md5(expected)}.jpg`,
+    );
     expect(mockUploadDone).toHaveBeenCalledTimes(1);
   });
 

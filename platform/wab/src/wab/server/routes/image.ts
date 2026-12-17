@@ -1,4 +1,4 @@
-import { uploadFileToS3 } from "@/wab/server/cdn/images";
+import { jpegOptions, uploadFileToS3 } from "@/wab/server/cdn/images";
 import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import { isSVG } from "@/wab/shared/svg-utils";
 import fileUpload from "express-fileupload";
@@ -17,8 +17,10 @@ export async function uploadImage(req: Request, res: Response) {
   }
   const imgFile = req.files.file as fileUpload.UploadedFile;
   try {
-    const { fileBuffer, dims } = await downscaleImage(imgFile.data);
-    const result = await uploadFileToS3(fileBuffer);
+    const { fileBuffer, dims, jpegAlreadyOptimized } = await downscaleImage(
+      imgFile.data,
+    );
+    const result = await uploadFileToS3(fileBuffer, { jpegAlreadyOptimized });
     if (result.isErr()) {
       throw result.error;
     }
@@ -55,29 +57,29 @@ async function downscaleImage(imgFile: Buffer) {
   const metadata = await sharpObj.metadata();
   const { width, height } = getDims(metadata);
   if (
-    !width ||
-    !height ||
-    !metadata.size ||
-    (width <= MaxImageDim &&
-      height <= MaxImageDim &&
-      metadata.size < DownscaleImageSizeThreshold)
+    width &&
+    height &&
+    metadata.size &&
+    (width > MaxImageDim ||
+      height > MaxImageDim ||
+      metadata.size >= DownscaleImageSizeThreshold)
   ) {
-    return {
-      fileBuffer: await sharpObj.toBuffer(),
-      dims: { width, height },
-    };
-  }
-
-  const { data, info } = await sharpObj
-    .resize({
+    sharpObj.resize({
       width: width > height ? Math.min(width, MaxImageDim) : undefined,
       height: width <= height ? Math.min(height, MaxImageDim) : undefined,
       fit: "inside",
       withoutEnlargement: true,
-    })
-    .toBuffer({ resolveWithObject: true });
+    });
+  }
+
+  const jpegAlreadyOptimized = metadata.format === "jpeg";
+  if (jpegAlreadyOptimized) {
+    sharpObj.jpeg(jpegOptions);
+  }
+  const { data, info } = await sharpObj.toBuffer({ resolveWithObject: true });
   return {
     fileBuffer: data,
+    jpegAlreadyOptimized,
     dims: getDims(info),
   };
 }

@@ -102,9 +102,15 @@ export async function uploadDataUriToS3(
   );
 }
 
+export const jpegOptions = { quality: 80, progressive: true, mozjpeg: true };
+
 export async function uploadFileToS3(
   fileBuffer: Buffer,
-  opts?: { imageOnly?: boolean; contentType?: string },
+  opts?: {
+    imageOnly?: boolean;
+    contentType?: string;
+    jpegAlreadyOptimized?: boolean;
+  },
 ): Promise<Result<{ url: string; mimeType: string | undefined }, Error>> {
   const imageOnly = opts?.imageOnly ?? true;
 
@@ -113,10 +119,14 @@ export async function uploadFileToS3(
   const ext = fileType?.ext ?? (mime && extension(mime));
 
   let optimizedBuffer = fileBuffer;
-  if (fileType?.mime === "image/jpeg" || fileType?.mime === "image/png") {
+  const isJpeg = fileType?.mime === "image/jpeg";
+  if (
+    (isJpeg && !opts?.jpegAlreadyOptimized) ||
+    fileType?.mime === "image/png"
+  ) {
     try {
       optimizedBuffer = await sharp(fileBuffer)
-        .jpeg({ progressive: true, force: false, mozjpeg: true })
+        .jpeg({ ...jpegOptions, force: false })
         .png({ progressive: true, force: false })
         .toBuffer();
     } catch (e) {
@@ -128,7 +138,7 @@ export async function uploadFileToS3(
     return err(new BadRequestError("Unsupported file type"));
   }
 
-  const fileHash = md5(fileBuffer);
+  const fileHash = md5(isJpeg ? optimizedBuffer : fileBuffer);
   const storagePath = `${fileHash}.${ext}`;
 
   try {
