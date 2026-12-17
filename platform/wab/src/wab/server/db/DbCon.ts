@@ -64,6 +64,11 @@ export function getWabConnectionOptions(): Promise<ConnectionOptions> {
   }).get("default");
 }
 
+export function parseDbUriForTypeorm(dburi: string) {
+  const { user, ...rest } = parseDbUri(dburi);
+  return user ? { ...rest, username: user } : rest;
+}
+
 function getDatabaseUriForConnectionOptions(
   dburi: string | ConnectionOptions,
 ): string | undefined {
@@ -143,7 +148,7 @@ export async function ensureDbConnection(
         ? {
             // We parse dbUri into its component options, instead of specifying
             // `url:`, because we can't use `url:` in combination with `password:`
-            ...parseDbUri(dburi),
+            ...parseDbUriForTypeorm(dburi),
             password: envPassword,
           }
         : {

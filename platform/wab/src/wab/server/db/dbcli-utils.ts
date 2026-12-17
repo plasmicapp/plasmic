@@ -1,7 +1,9 @@
 import { DEFAULT_DATABASE_URI } from "@/wab/server/config";
-import { getWabConnectionOptions } from "@/wab/server/db/DbCon";
+import {
+  getWabConnectionOptions,
+  parseDbUriForTypeorm,
+} from "@/wab/server/db/DbCon";
 import { logger } from "@/wab/server/observability";
-import { parse as parseDbUri } from "pg-connection-string";
 import { createConnection } from "typeorm";
 
 export async function createDbConnection(dburi?: string) {
@@ -18,7 +20,7 @@ export async function createDbConnection(dburi?: string) {
 
     // We parse dbUri into its component options, instead of specifying
     // `url:`, because we can't use `url:` in combination with `password:`
-    parseDbUri(dburi),
+    parseDbUriForTypeorm(dburi),
     password
       ? {
           password,
