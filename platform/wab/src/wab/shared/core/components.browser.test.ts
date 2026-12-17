@@ -582,23 +582,32 @@ describe("getCodeComponentImportName", () => {
   });
 });
 
-it("reports duplicate component names through the browser SDK", () => {
+it("reports a duplicate component name once until it is resolved", () => {
   const capture = vi.spyOn(Sentry, "captureException").mockReturnValue("test");
   const site = createSite();
-  site.components = [
-    ...site.components,
-    ...[1, 2].map(() =>
-      mkComponent({
-        name: "Duplicate",
-        tplTree: mkTplTagX("div"),
-        type: ComponentType.Plain,
-      }),
-    ),
-  ];
+  const duplicates = Array.from({ length: 3 }, () =>
+    mkComponent({
+      name: "Duplicate",
+      tplTree: mkTplTagX("div"),
+      type: ComponentType.Plain,
+    }),
+  );
+  site.components = duplicates;
   Array.from(genSiteErrors(site));
+  const skipped = new Set(duplicates.map((c) => c.uuid));
+  Array.from(genSiteErrors(site, skipped));
+  Array.from(genSiteErrors(site));
+  expect(capture).toHaveBeenCalledTimes(1);
   expect(capture).toHaveBeenCalledWith(
     expect.objectContaining({
       message: "Cannot save project - Duplicated component name: Duplicate",
     }),
   );
+
+  duplicates[1].name = "Unique";
+  duplicates[2].name = "Other";
+  Array.from(genSiteErrors(site));
+  duplicates[1].name = "Duplicate";
+  Array.from(genSiteErrors(site));
+  expect(capture).toHaveBeenCalledTimes(2);
 });

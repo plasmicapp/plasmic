@@ -791,3 +791,42 @@ describe("fetchHostPageHtml", () => {
     },
   );
 });
+
+it("keeps component names unique when editing an artboard label", async () => {
+  const { studioCtx } = fakeStudioCtx();
+  const component = await studioCtx.changeUnsafe(() => {
+    const mgr = studioCtx.tplMgr();
+    mgr.addComponent({ type: ComponentType.Plain, name: "Card" });
+    return mgr.addComponent({ type: ComponentType.Plain, name: "Panel" });
+  });
+  const frame = getArenaFrames(
+    getDedicatedArena(studioCtx.site, component)!,
+  )[0];
+  const viewCtx = studioCtx.tryGetViewCtxForFrame(frame)!;
+  await studioCtx.changeUnsafe(() =>
+    viewCtx.getViewOps().renameNode(frame, "Card"),
+  );
+  expect(component.name).toBe("Card2");
+});
+
+it("queued page copies skip equivalent class names", async () => {
+  const { studioCtx } = fakeStudioCtx();
+  const mgr = studioCtx.tplMgr();
+  const [home] = await studioCtx.changeUnsafe(() => [
+    mgr.addComponent({ type: ComponentType.Page, name: "1. Home" }),
+    mgr.addComponent({ type: ComponentType.Page, name: "_1. Home 2" }),
+  ]);
+  const duplicate = () =>
+    studioCtx
+      .siteOps()
+      .tryDuplicatingComponent(home, { focusNewComponent: false });
+  await Promise.all([duplicate(), duplicate()]);
+  const pages = mgr.getPageComponents();
+  expect(pages.map((page) => page.name)).toEqual([
+    "1. Home",
+    "_1. Home 2",
+    "1. Home 3",
+    "1. Home 4",
+  ]);
+  expect(new Set(pages.map((page) => page.pageMeta.path)).size).toBe(4);
+});

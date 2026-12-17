@@ -4121,8 +4121,10 @@ export class ViewOps {
   }
 
   renameNode(nameable: ArenaFrame | Tpls.TplNamable, name: string) {
-    if (isKnownArenaFrame(nameable) && nameable?.container.component.name) {
-      nameable.container.component.name = name;
+    if (isKnownArenaFrame(nameable) && nameable.container.component.name) {
+      this.studioCtx()
+        .siteOps()
+        .tryRenameComponent(nameable.container.component, name);
       nameable.name = "";
     } else {
       nameable.name = name;

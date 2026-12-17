@@ -1698,12 +1698,8 @@ export class TplMgr {
 
   renameComponent(component: Component, name: string) {
     const oldName = component.name;
-    if (toClassName(name) !== toClassName(component.name)) {
-      component.name = component.superComp
-        ? this.getUniqueSubComponentName(component.superComp, name)
-        : this.getUniqueComponentName(name);
-    } else {
-      component.name = name;
+    if (name !== oldName) {
+      component.name = this.getUniqueComponentName(name, component);
     }
 
     if (!oldName && name) {
@@ -1834,25 +1830,14 @@ export class TplMgr {
     this.ensureDedicatedArena(component);
   }
 
-  getUniqueComponentName(name?: string) {
-    if (name && name.trim() === "") {
-      return "";
-    }
-    const nameBase = (name || "Unnamed Component").trim();
-    const existingNames = [
-      ...this.site()
-        .components.filter((c) => !isCodeComponent(c))
-        .map((t) => t.name),
-    ];
-    return uniqueName(existingNames, nameBase, {
-      separator: "",
-      normalize: toClassName,
-    });
-  }
-
-  getUniqueSubComponentName(superComp: Component, name: string) {
-    const nameBase = (name || "Unnamed Component").trim();
-    const existingNames = [...superComp.subComps.map((t) => t.name)];
+  getUniqueComponentName(name?: string, renaming?: Component) {
+    const nameBase = name?.trim() || "Unnamed Component";
+    const siblings =
+      renaming?.superComp?.subComps ??
+      this.site().components.filter((c) => !isCodeComponent(c));
+    const existingNames = siblings
+      .filter((c) => c !== renaming)
+      .map((c) => c.name);
     return uniqueName(existingNames, nameBase, {
       separator: "",
       normalize: toClassName,
@@ -2158,7 +2143,10 @@ export class TplMgr {
     timingFunction: string = "ease",
     iterationCount: string = "1",
     direction:
-      "normal" | "reverse" | "alternate" | "alternate-reverse" = "normal",
+      | "normal"
+      | "reverse"
+      | "alternate"
+      | "alternate-reverse" = "normal",
     fillMode: "none" | "forwards" | "backwards" | "both" = "none",
     playState: "paused" | "running" = "running",
   ) {

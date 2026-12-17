@@ -597,3 +597,25 @@ describe("TplMgr global contexts", () => {
     expect(site.globalContexts).toEqual([]);
   });
 });
+
+it("excludes only the renamed page from class name checks", () => {
+  const site = createSite();
+  const mgr = new TplMgr({ site });
+  const home = mgr.addComponent({ type: ComponentType.Page, name: "1. Home" });
+  const { component: copy } = mgr.cloneComponent(home, "_1. Home", true);
+  mgr.renameComponent(copy, "1. Home");
+  expect(copy.name).toBe("1. Home2");
+  mgr.renameComponent(home, "_1. Home");
+  expect(home.name).toBe("_1. Home");
+});
+
+it("keeps whitespace-only names unique", () => {
+  const mgr = new TplMgr({ site: createSite() });
+  const first = mgr.addComponent({ type: ComponentType.Page, name: " " });
+  const second = mgr.addComponent({ type: ComponentType.Page, name: "Page" });
+  mgr.renameComponent(second, " ");
+  expect([first.name, second.name]).toEqual([
+    "Unnamed Component",
+    "Unnamed Component2",
+  ]);
+});

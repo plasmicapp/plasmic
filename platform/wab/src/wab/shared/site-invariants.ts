@@ -111,8 +111,14 @@ export function assertSiteInvariants(
   }
 }
 
+// Report each duplicate once until a full check confirms it has been resolved.
+const reportedDuplicates = new WeakMap<Site, Set<string>>();
+
 export function* genSiteErrors(site: Site, componentUuidsToSkip?: Set<string>) {
   const componentNames = new Set<string>();
+  const previous = reportedDuplicates.get(site);
+  // Partial checks cannot tell whether skipped components still have duplicates.
+  const duplicates = new Set(componentUuidsToSkip?.size ? previous : undefined);
   componentToVariants = new WeakMap();
   siteToGlobalVariants = new WeakMap();
   siteToValidRefs = new WeakMap();
@@ -127,6 +133,13 @@ export function* genSiteErrors(site: Site, componentUuidsToSkip?: Set<string>) {
       continue;
     }
     if (componentNames.has(component.name)) {
+      if (duplicates.has(component.name)) {
+        continue;
+      }
+      duplicates.add(component.name);
+      if (previous?.has(component.name)) {
+        continue;
+      }
       const error = new InvariantError(
         `Duplicated component name: ${component.name}`,
       );
@@ -139,6 +152,8 @@ export function* genSiteErrors(site: Site, componentUuidsToSkip?: Set<string>) {
       componentNames.add(component.name);
     }
   }
+
+  reportedDuplicates.set(site, duplicates);
 
   yield* genGlobalContextErrors(site);
 

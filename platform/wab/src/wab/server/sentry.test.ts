@@ -147,14 +147,15 @@ it("keeps WAB Sentry tags, users, and error contexts isolated", async () => {
       ),
     ];
     Array.from(genSiteErrors(site));
+    Array.from(genSiteErrors(site));
     expect(await Sentry.flush(1000)).toBe(true);
     expect(
-      events.some(
+      events.filter(
         (event) =>
           event.exception?.values?.[0]?.value ===
           "Cannot save project - Duplicated component name: Duplicate",
       ),
-    ).toBe(true);
+    ).toHaveLength(1);
   } finally {
     release();
     server.closeAllConnections();

@@ -76,7 +76,7 @@ import {
   getComponentsUsingImageAsset,
 } from "@/wab/shared/cached-selectors";
 import { ServerQueryOp } from "@/wab/shared/codegen/react-p/server-queries/utils";
-import { toVarName } from "@/wab/shared/codegen/util";
+import { toClassName, toVarName } from "@/wab/shared/codegen/util";
 import { arrayRemoveAt, arrayWithout } from "@/wab/shared/collections";
 import {
   assert,
@@ -927,11 +927,6 @@ export class SiteOps {
       return;
     }
 
-    const newName = uniqueName(
-      this.site.components.map((it) => it.name),
-      component.name,
-    );
-
     return this.studioCtx.change(() => {
       for (const dep of transitiveDeps) {
         this.studioCtx.projectDependencyManager.addTransitiveDepAsDirectDep(
@@ -939,6 +934,12 @@ export class SiteOps {
         );
       }
 
+      // Earlier queued changes may have already taken the next name.
+      const newName = uniqueName(
+        this.site.components.map((it) => it.name),
+        component.name,
+        { normalize: toClassName },
+      );
       const newComp = this.tplMgr.cloneComponent(component, newName, true);
 
       if (opts.focusNewComponent) {
