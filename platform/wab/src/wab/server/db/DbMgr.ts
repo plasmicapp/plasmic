@@ -103,6 +103,7 @@ import {
   normalizeTableSchema,
   traverseSchemaFields,
 } from "@/wab/server/util/cms-util";
+import { tokenVariants } from "@/wab/server/util/credential-encryption";
 import { stringToPair } from "@/wab/server/util/hash";
 import { KnownProvider } from "@/wab/server/util/passport-multi-oauth2";
 import { UniqueViolationError } from "@/wab/shared/ApiErrors/cms-errors";
@@ -548,6 +549,23 @@ const FREE_TRIAL_ONCE_MESSAGE = `Free trials are only available once per account
 
 function isForcedAccessLevel(x: any): x is ForcedAccessLevel {
   return !!x?.force;
+}
+
+async function findActiveToken<
+  T extends TeamApiToken | TemporaryTeamApiToken | AppAuthConfig,
+>(repo: Repository<T>, token: unknown) {
+  if (typeof token !== "string") {
+    return undefined;
+  }
+  // Object-style In() passes the operator through the column transformer.
+  const rows = await repo
+    .createQueryBuilder("t")
+    .where("t.deletedAt IS NULL")
+    .andWhere("t.token IN (:...variants)", {
+      variants: tokenVariants(token),
+    })
+    .getMany();
+  return maybeOne(rows);
 }
 
 async function findExactlyOne<T extends ObjectLiteral>(
@@ -6793,9 +6811,7 @@ export class DbMgr implements MigrationDbMgr {
       return undefined;
     }
 
-    const apiToken = await this.teamApiTokens().findOne({
-      where: { token, deletedAt: IsNull() },
-    });
+    const apiToken = await findActiveToken(this.teamApiTokens(), token);
     if (!apiToken) {
       return undefined;
     }
@@ -6820,7 +6836,7 @@ export class DbMgr implements MigrationDbMgr {
   async revokeTeamApiToken(token: string) {
     const apiToken = await this.getTeamApiToken(token);
     if (!apiToken) {
-      throw new NotFoundError("Cannot find token " + token);
+      throw new NotFoundError("Cannot find team token");
     }
     if (apiToken) {
       mergeSane(apiToken, this.stampUpdate(), { deletedAt: new Date() });
@@ -6832,16 +6848,17 @@ export class DbMgr implements MigrationDbMgr {
     if (!this.teamApiToken) {
       throw new UnauthorizedError("Missing team API token");
     }
-    const apiToken = await findExactlyOne(this.teamApiTokens(), {
-      where: { token: this.teamApiToken, deletedAt: IsNull() },
-    });
+    const apiToken = ensure(
+      await findActiveToken(this.teamApiTokens(), this.teamApiToken),
+      "Team token not found",
+    );
     const temporaryToken = generateSomeApiToken();
 
     const tempApiToken = this.temporaryTeamApiTokens().create({
       ...this.stampNew(),
       token: temporaryToken,
       teamId: apiToken.teamId,
-      fromTeamTokenId: this.teamApiToken,
+      fromTeamTokenId: apiToken.id,
     });
     await this.entMgr.save(tempApiToken);
     return tempApiToken;
@@ -6851,12 +6868,13 @@ export class DbMgr implements MigrationDbMgr {
     if (!this.temporaryTeamApiToken) {
       throw new UnauthorizedError("Missing API token");
     }
-    const tempToken = await findExactlyOne(this.temporaryTeamApiTokens(), {
-      where: {
-        token: this.temporaryTeamApiToken,
-        deletedAt: IsNull(),
-      },
-    });
+    const tempToken = ensure(
+      await findActiveToken(
+        this.temporaryTeamApiTokens(),
+        this.temporaryTeamApiToken,
+      ),
+      "Temporary team token not found",
+    );
     mergeSane(tempToken, this.stampUpdate(), { deletedAt: new Date() });
     await this.temporaryTeamApiTokens().save(tempToken);
   }
@@ -9249,13 +9267,9 @@ export class DbMgr implements MigrationDbMgr {
     });
   }
 
-  async getAppAuthConfigForToken(token: string) {
+  async getAppAuthConfigForToken(token: unknown) {
     await this.checkSuperUser();
-    const appAuthConfig = await this.appAuthConfigs().findOne({
-      token,
-      ...excludeDeleted(),
-    });
-    return appAuthConfig;
+    return findActiveToken(this.appAuthConfigs(), token);
   }
 
   async deleteAppAuthConfig(projectId: ProjectId) {

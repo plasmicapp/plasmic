@@ -7,8 +7,9 @@
  * By default, secrets are read from ~/.plasmic/secrets.json.
  */
 
-import { ensure, uncheckedCast } from "@/wab/shared/common";
+import { assert, ensure, uncheckedCast } from "@/wab/shared/common";
 import fs from "fs";
+import memoizeOne from "memoize-one";
 import * as os from "os";
 
 interface Secrets {
@@ -29,6 +30,7 @@ interface Secrets {
     clientSecret: string;
   };
   encryptionKey?: string;
+  encryptionKeyV2?: string;
   resendApiKey?: string;
   smtpAuth?: {
     user: string;
@@ -66,8 +68,36 @@ interface Secrets {
   };
 }
 
-export function getEncryptionKey() {
-  return loadSecrets().encryptionKey ?? "fake";
+const devEncryptionKeyV2 = "ab".repeat(32);
+
+const readEncryptionKeys = memoizeOne(() => {
+  const {
+    encryptionKey: legacy = "fake",
+    encryptionKeyV2: v2 = devEncryptionKeyV2,
+  } = loadSecrets();
+  return { legacy, v2 };
+});
+
+export function validateEncryptionKeys() {
+  const { legacy, v2 } = readEncryptionKeys();
+  if (process.env.NODE_ENV === "production") {
+    assert(
+      legacy !== "fake" && v2 !== devEncryptionKeyV2,
+      "Production requires both encryption keys",
+    );
+  }
+  assert(typeof legacy === "string" && legacy.trim(), "Missing encryptionKey");
+  assert(
+    typeof v2 === "string" && /^[0-9a-f]{64}$/.test(v2),
+    "Expected 32-byte hex encryptionKeyV2",
+  );
+  assert(legacy.toLowerCase() !== v2, "Encryption keys must be distinct");
+}
+
+// Jobs can use encrypted columns without going through server startup.
+export function getEncryptionKeys() {
+  validateEncryptionKeys();
+  return readEncryptionKeys();
 }
 
 export function getGoogleClientId() {

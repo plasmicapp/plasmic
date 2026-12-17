@@ -4,7 +4,7 @@
   "description": "Plasmic main codebase",
   "private": true,
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^24.22.0 || >=26.8.0"
   },
   "homepage": "https://studio.plasmic.app",
   "scripts": {

@@ -60,3 +60,18 @@ export interface SocketUser {
   actor: Actor;
   projectIdAndTokens?: ProjectIdAndToken[];
 }
+
+// Node 24 supports AES-SIV, but @types/node omits its authentication tag methods.
+declare module "crypto" {
+  function createCipheriv(
+    algorithm: "aes-256-siv",
+    key: Buffer,
+    iv: null,
+  ): Cipheriv & Pick<CipherGCM, "getAuthTag">;
+
+  function createDecipheriv(
+    algorithm: "aes-256-siv",
+    key: Buffer,
+    iv: null,
+  ): Decipheriv & Pick<DecipherGCM, "setAuthTag">;
+}

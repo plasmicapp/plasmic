@@ -1,6 +1,7 @@
 import { loadConfig } from "@/wab/server/config";
 import { closeDbConnections } from "@/wab/server/db/DbCon";
 import { logger } from "@/wab/server/observability";
+import { validateEncryptionKeys } from "@/wab/server/secrets";
 import { createTerminus, HealthCheckError } from "@godaddy/terminus";
 import { Application } from "express";
 import http from "http";
@@ -80,6 +81,7 @@ Send SIGINT to shutdown gracefully: kill -INT ${process.pid}
 }
 
 export function setupServerCli(argv: string[] = process.argv) {
+  validateEncryptionKeys();
   const { Command } = require("commander");
   const opts = new Command("plasmic server")
     .option(

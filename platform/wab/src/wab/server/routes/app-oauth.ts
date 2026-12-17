@@ -5,7 +5,7 @@ import {
   getUserRoleForApp,
 } from "@/wab/server/routes/end-user";
 import { superDbMgr } from "@/wab/server/routes/util";
-import { getEncryptionKey } from "@/wab/server/secrets";
+import { getEncryptionKeys } from "@/wab/server/secrets";
 import { makeStableEncryptor } from "@/wab/server/util/crypt";
 import { UnauthorizedError } from "@/wab/shared/ApiErrors/errors";
 import { ProjectId, UserId } from "@/wab/shared/ApiSchema";
@@ -13,7 +13,8 @@ import crypto from "crypto";
 import { Request, Response } from "express-serve-static-core";
 import jwt from "jsonwebtoken";
 
-const encryptor = makeStableEncryptor(getEncryptionKey());
+const oauthKey = getEncryptionKeys().legacy;
+const encryptor = makeStableEncryptor(oauthKey);
 interface OauthCodeMeta {
   id: string;
   clientId: string;
@@ -158,7 +159,7 @@ function generateUserToken(appId: string, endUserId: string) {
       appId,
       endUserId,
     },
-    getEncryptionKey(),
+    oauthKey,
     {
       expiresIn: "7d",
     },
@@ -168,7 +169,7 @@ function generateUserToken(appId: string, endUserId: string) {
 
 function decodeUserToken(token: string) {
   try {
-    const info = jwt.verify(token, getEncryptionKey()) as {
+    const info = jwt.verify(token, oauthKey) as {
       appId: string;
       endUserId: string;
     };

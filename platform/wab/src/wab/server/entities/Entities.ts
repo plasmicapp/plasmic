@@ -1,8 +1,10 @@
 // TODO Debug why explicit type strings are nec for Column() / why reflect-metadata doesn't work
 // TODO Use real UUID type, both in PG and in Typescript.
 
-import { getEncryptionKey } from "@/wab/server/secrets";
-import { makeStableEncryptor } from "@/wab/server/util/crypt";
+import {
+  randomizedTransformer,
+  stableTransformer,
+} from "@/wab/server/util/credential-encryption";
 import type {
   AppAuthProvider,
   BillingFrequency,
@@ -37,12 +39,12 @@ import type {
   UserWhiteLabelInfo,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
+import type { AccessLevel, GrantableAccessLevel } from "@/wab/shared/EntUtil";
 import type { Bundle } from "@/wab/shared/bundles";
 import { Dict } from "@/wab/shared/collections";
 import type { DataSourceType } from "@/wab/shared/data-sources-meta/data-source-registry";
 import type { OperationTemplate } from "@/wab/shared/data-sources-meta/data-sources";
 import { WebhookHeader } from "@/wab/shared/db-json-blobs";
-import type { AccessLevel, GrantableAccessLevel } from "@/wab/shared/EntUtil";
 import { LocalizationKeyScheme } from "@/wab/shared/localization";
 import { UiConfig } from "@/wab/shared/ui-config-utils";
 import {
@@ -53,7 +55,6 @@ import {
   validateOrReject,
 } from "class-validator";
 import { ISession } from "connect-typeorm";
-import Cryptr from "cryptr";
 import _ from "lodash";
 import type { Tagged } from "type-fest";
 import {
@@ -738,15 +739,11 @@ export class LoaderPublishment extends Base<"LoaderPublishmentId"> {
 }
 
 export type OauthTokenProvider =
-  "google" | "okta" | "ping" | "airtable" | "google-sheets";
-
-const cryptr = new Cryptr(getEncryptionKey());
-const encryptTransformer = {
-  from: (value: any): any => cryptr.decrypt(value),
-  to: (value: any): any => cryptr.encrypt(value),
-};
-
-const stableEncryptTranformer = makeStableEncryptor(getEncryptionKey());
+  | "google"
+  | "okta"
+  | "ping"
+  | "airtable"
+  | "google-sheets";
 
 export interface TokenData {
   accessToken: string;
@@ -758,7 +755,7 @@ export abstract class OauthTokenBase extends Base<"OauthTokenBaseId"> {
 
   @Column("jsonb") userInfo: any;
   @Column("jsonb", {
-    transformer: [jsonTransformer, encryptTransformer],
+    transformer: [jsonTransformer, randomizedTransformer],
   })
   token: TokenData;
 
@@ -804,7 +801,7 @@ export class TeamApiToken extends Base<"TeamApiTokenId"> {
 
   @Index({ unique: true })
   @Column("text", {
-    transformer: [stableEncryptTranformer],
+    transformer: [stableTransformer],
   })
   token: string;
 }
@@ -823,7 +820,7 @@ export class TemporaryTeamApiToken extends Base<"TemporaryTeamApiTokenId"> {
 
   @Index({ unique: true })
   @Column("text", {
-    transformer: [stableEncryptTranformer],
+    transformer: [stableTransformer],
   })
   token: string;
 }
@@ -1016,7 +1013,7 @@ export class DataSource extends Base<"DataSourceId"> {
   name: string;
 
   @Column("jsonb", {
-    transformer: [jsonTransformer, encryptTransformer],
+    transformer: [jsonTransformer, randomizedTransformer],
   })
   credentials: Record<string, any>;
 
@@ -1078,7 +1075,9 @@ export class SsoConfig extends Base<"SsoConfigId"> {
 }
 
 export type KeyValueNamespace =
-  "hosting-hit" | "copilot-cache" | "notification-settings";
+  | "hosting-hit"
+  | "copilot-cache"
+  | "notification-settings";
 
 export interface HostingHit {
   path: string;
@@ -1257,7 +1256,7 @@ export class WorkspaceApiToken extends Base<"WorkspaceApiTokenId"> {
   @Column("text")
   workspaceId: WorkspaceId;
 
-  @Column("text", { transformer: [stableEncryptTranformer] })
+  @Column("text", { transformer: [stableTransformer] })
   token: string;
 }
 
@@ -1302,7 +1301,7 @@ export class WorkspaceUser extends Base<"WorkspaceUserId"> {
 
   @Index({ unique: true })
   @Column("text", {
-    transformer: [stableEncryptTranformer],
+    transformer: [stableTransformer],
   })
   token: string;
 }
@@ -1438,7 +1437,7 @@ export class EndUserDirectory extends Base<"EndUserDirectoryId"> {
   config: Record<string, any>;
 
   @Index({ unique: true })
-  @Column("text", { transformer: [stableEncryptTranformer] })
+  @Column("text", { transformer: [stableTransformer] })
   token: string;
 }
 
@@ -1545,7 +1544,7 @@ export class AppAuthConfig extends Base<"AppAuthConfigId"> {
   provider?: AppAuthProvider;
 
   @Index({ unique: true })
-  @Column("text", { transformer: [stableEncryptTranformer], nullable: true })
+  @Column("text", { transformer: [stableTransformer], nullable: true })
   token?: string;
 
   @Column("text", { array: true, default: "{}" })
