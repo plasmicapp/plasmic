@@ -8,7 +8,6 @@ const stableSalt =
 /**
  * Legacy token lookups rely on the same token always producing the same ciphertext.
  * This implementation reuses a fixed IV with AES-GCM, which is unsafe.
- * During rollout, stableTransformer still writes this format for older servers.
  */
 export function makeStableEncryptor(key: string) {
   const stableKey = crypto.pbkdf2Sync(key, stableSalt, 100000, 32, "sha512");

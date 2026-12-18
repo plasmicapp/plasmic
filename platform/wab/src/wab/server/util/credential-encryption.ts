@@ -6,7 +6,11 @@ import memoizeOne from "memoize-one";
 
 const prefix = "v2:";
 
-function deriveKey(purpose: string, length: number) {
+export function isV2(value: string) {
+  return value.startsWith(prefix);
+}
+
+export function deriveKey(purpose: string, length: number) {
   return Buffer.from(
     crypto.hkdfSync(
       "sha256",
@@ -32,13 +36,13 @@ function versionedTransformer({
 }) {
   return {
     to(value: string | null) {
-      return value == null ? value : legacy().to(value);
+      return value == null ? value : prefix + v2().to(value);
     },
     from(value: string | null) {
       if (value == null) {
         return value;
       }
-      const current = typeof value === "string" && value.startsWith(prefix);
+      const current = typeof value === "string" && isV2(value);
       const hex = current ? value.slice(prefix.length) : value;
       if (
         typeof hex !== "string" ||
@@ -80,7 +84,7 @@ export const stableTransformer = versionedTransformer({
 });
 
 export function tokenVariants(token: string) {
-  return [legacyStable().to(token), prefix + stableV2().to(token)];
+  return [legacyStable().to(token), stableTransformer.to(token)!];
 }
 
 export const _testonly = { legacyRandomized, legacyStable };

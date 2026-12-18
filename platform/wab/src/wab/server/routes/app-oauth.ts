@@ -5,16 +5,18 @@ import {
   getUserRoleForApp,
 } from "@/wab/server/routes/end-user";
 import { superDbMgr } from "@/wab/server/routes/util";
-import { getEncryptionKeys } from "@/wab/server/secrets";
-import { makeStableEncryptor } from "@/wab/server/util/crypt";
+import { deriveKey } from "@/wab/server/util/credential-encryption";
 import { UnauthorizedError } from "@/wab/shared/ApiErrors/errors";
 import { ProjectId, UserId } from "@/wab/shared/ApiSchema";
 import crypto from "crypto";
 import { Request, Response } from "express-serve-static-core";
 import jwt from "jsonwebtoken";
 
-const oauthKey = getEncryptionKeys().legacy;
-const encryptor = makeStableEncryptor(oauthKey);
+const oauthKey = deriveKey("app-oauth-jwt", 32);
+const codeKey = deriveKey("app-oauth-code", 32);
+const nonceLength = 12;
+const tagLength = 16;
+
 interface OauthCodeMeta {
   id: string;
   clientId: string;
@@ -29,11 +31,39 @@ interface OauthCodeMeta {
 }
 
 const encryptCodeMeta = (meta: OauthCodeMeta) => {
-  return encryptor.to(JSON.stringify(meta));
+  const nonce = crypto.randomBytes(nonceLength);
+  const cipher = crypto.createCipheriv("aes-256-gcm", codeKey, nonce);
+  return Buffer.concat([
+    nonce,
+    cipher.update(JSON.stringify(meta)),
+    cipher.final(),
+    cipher.getAuthTag(),
+  ]).toString("hex");
 };
 
 const decryptCodeMeta = (code: string): OauthCodeMeta => {
-  return JSON.parse(encryptor.from(code)) as OauthCodeMeta;
+  // The serialized code is also the replay check key. Accept only canonical hex.
+  if (
+    typeof code !== "string" ||
+    code.length <= 2 * (nonceLength + tagLength) ||
+    code.length % 2 ||
+    !/^[a-f0-9]+$/.test(code)
+  ) {
+    throw new Error("Invalid OAuth code");
+  }
+  const bytes = Buffer.from(code, "hex");
+  const decipher = crypto.createDecipheriv(
+    "aes-256-gcm",
+    codeKey,
+    bytes.subarray(0, nonceLength),
+    { authTagLength: tagLength },
+  );
+  decipher.setAuthTag(bytes.subarray(-tagLength));
+  const plaintext = Buffer.concat([
+    decipher.update(bytes.subarray(nonceLength, -tagLength)),
+    decipher.final(),
+  ]);
+  return JSON.parse(plaintext.toString("utf8")) as OauthCodeMeta;
 };
 
 function isValidRedirectUri(redirectUri: string): boolean {
@@ -190,7 +220,13 @@ export async function grantOauthToken(req: Request, res: Response) {
     return;
   }
 
-  const codeMeta = decryptCodeMeta(code as string);
+  let codeMeta: OauthCodeMeta;
+  try {
+    codeMeta = decryptCodeMeta(code as string);
+  } catch {
+    res.status(400).json({ error: "invalid_code" });
+    return;
+  }
   if (Date.now() > codeMeta.expiration) {
     res.status(400).json({ error: "code_expired" });
     return;

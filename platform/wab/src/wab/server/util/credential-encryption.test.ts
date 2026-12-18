@@ -21,14 +21,12 @@ it("matches both token formats byte for byte", () => {
   );
 });
 
-it("keeps writes readable by the legacy transformers", () => {
-  const token = stableTransformer.to(value)!;
-  expect(token).toBe(oldToken);
-  expect(legacyStable.from(token)).toBe(value);
-
-  const credential = randomizedTransformer.to(value)!;
-  expect(credential).not.toBe(randomizedTransformer.to(value));
-  expect(legacyRandomized.from(credential)).toBe(value);
+it("writes v2 tokens and randomized credentials", () => {
+  expect(stableTransformer.to(value)).toBe(currentToken);
+  const encrypted = randomizedTransformer.to(value);
+  expect(encrypted).toMatch(/^v2:/);
+  expect(randomizedTransformer.from(encrypted)).toBe(value);
+  expect(randomizedTransformer.to(value)).not.toBe(encrypted);
 });
 
 it.each([
