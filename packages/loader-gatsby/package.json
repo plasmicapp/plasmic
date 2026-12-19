@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "build": "pnpm build:types && pnpm build:index && pnpm build:gatsby-node && pnpm build:gatsby-ssr",
-    "build:types": "tsc",
+    "build:types": "node ../../scripts/build-types",
     "build:index": "node ../../build.mjs src/index.ts --no-esm",
     "build:gatsby-node": "node ../../build.mjs src/gatsby-node.ts --no-esm",
     "build:gatsby-ssr": "node ../../build.mjs src/gatsby-ssr.ts --no-esm",

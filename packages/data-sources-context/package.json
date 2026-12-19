@@ -26,7 +26,7 @@
   },
   "scripts": {
     "build": "pnpm build:types && pnpm build:index",
-    "build:types": "tsc",
+    "build:types": "node ../../scripts/build-types",
     "build:index": "node ../../build.mjs ./src/index.tsx --use-client",
     "test": "TEST_CWD=`pwd` pnpm -w test --passWithNoTests",
     "lint": "oxlint",

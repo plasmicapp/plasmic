@@ -1,0 +1,8 @@
+{
+  "name": "@plasmicapp/build-types",
+  "private": true,
+  "main": "node_modules/typescript7/bin/tsc",
+  "devDependencies": {
+    "typescript7": "npm:typescript@7.1.2"
+  }
+}

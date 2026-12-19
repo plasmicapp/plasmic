@@ -1,3 +1,19 @@
+import { DatabaseConfig, HttpError, QueryParams, mkApi } from "./api";
+import { DEFAULT_HOST } from "./constants";
+import {
+  CountProvider,
+  DatabaseProvider,
+  QueryResultProvider,
+  RowProvider,
+  TableSchemaProvider,
+  TablesProvider,
+  makeDatabaseCacheKey,
+  useCount,
+  useDatabase,
+  useRow,
+  useTables,
+  useTablesWithDataLoaded,
+} from "./context";
 import { repeatedElement, usePlasmicCanvasContext } from "@plasmicapp/host";
 import {
   CanvasComponentProps,
@@ -16,22 +32,6 @@ import {
 } from "@plasmicpkgs/cms";
 import dayjs from "dayjs";
 import React from "react";
-import { DatabaseConfig, HttpError, QueryParams, mkApi } from "./api";
-import { DEFAULT_HOST } from "./constants";
-import {
-  CountProvider,
-  DatabaseProvider,
-  QueryResultProvider,
-  RowProvider,
-  TableSchemaProvider,
-  TablesProvider,
-  makeDatabaseCacheKey,
-  useCount,
-  useDatabase,
-  useRow,
-  useTables,
-  useTablesWithDataLoaded,
-} from "./context";
 
 const modulePath = "@plasmicpkgs/plasmic-cms";
 const componentPrefix = "hostless-plasmic-cms";
@@ -46,7 +46,7 @@ function renderMaybeData<T>(
   loaderProps: FetcherComponentProps,
   inEditor: boolean,
   loadingMessage?: React.ReactNode,
-  forceLoadingState?: boolean
+  forceLoadingState?: boolean,
 ): React.ReactElement | null {
   if ("error" in maybeData) {
     const error = maybeData.error;
@@ -179,8 +179,7 @@ function isDatabaseConfigured(config?: DatabaseConfig) {
 }
 
 interface CmsQueryRepeaterProps
-  extends QueryParams,
-    CanvasComponentProps<TableContextData> {
+  extends QueryParams, CanvasComponentProps<TableContextData> {
   children: React.ReactNode;
   table: string;
   emptyMessage?: React.ReactNode;
@@ -270,7 +269,7 @@ export const cmsQueryRepeaterMeta: CodeComponentMeta<CmsQueryRepeaterProps> = {
           ],
           {
             includeSystemId: true,
-          }
+          },
         ),
     },
     filterValue: {
@@ -295,7 +294,7 @@ export const cmsQueryRepeaterMeta: CodeComponentMeta<CmsQueryRepeaterProps> = {
           ],
           {
             includeSystemId: true,
-          }
+          },
         ),
       hidden: (ps) => ps.mode === "count",
     },
@@ -449,7 +448,7 @@ export function CmsQueryRepeater({
       { hideIfNotFound: false },
       inEditor,
       loadingMessage,
-      forceLoadingState
+      forceLoadingState,
     );
     return (
       <TableSchemaProvider table={table}>
@@ -482,7 +481,7 @@ export function CmsQueryRepeater({
       { hideIfNotFound: false },
       inEditor,
       loadingMessage,
-      forceLoadingState
+      forceLoadingState,
     );
     return (
       <TableSchemaProvider table={table}>
@@ -555,7 +554,7 @@ export const cmsRowFieldMeta: CodeComponentMeta<CmsRowFieldProps> = {
           return true;
         }
         const fieldMeta = table.schema.fields.find(
-          (f) => f.identifier === field
+          (f) => f.identifier === field,
         );
         if (!fieldMeta) {
           return true;
@@ -728,7 +727,8 @@ export const cmsCountFieldMeta: CodeComponentMeta<CmsCountProps> = {
 export function CmsCount({
   className,
   table,
-  setControlContextData: _,
+  // oxlint-disable-next-line no-unused-vars -- Keep the prop name in declarations.
+  setControlContextData,
   ...rest
 }: CmsCountProps) {
   const tables = useTablesWithDataLoaded("count");
@@ -768,7 +768,7 @@ function deriveInferredTableField(opts: {
   const fieldMeta = field
     ? schema?.fields.find((f) => f.identifier === field)
     : schema?.fields.find((f) =>
-        (typeFilters ?? DEFAULT_TYPE_FILTERS).includes(f.type)
+        (typeFilters ?? DEFAULT_TYPE_FILTERS).includes(f.type),
       );
   return fieldMeta;
 }
@@ -938,8 +938,8 @@ export function CmsRowLink({
           fieldMeta.type === CmsMetaType.FILE
             ? value.url
             : prefix || suffix
-            ? `${prefix || ""}${value}${suffix || ""}`
-            : value,
+              ? `${prefix || ""}${value}${suffix || ""}`
+              : value,
       });
     }
     return child;
@@ -1087,7 +1087,7 @@ export const cmsRowFieldValueMeta: CodeComponentMeta<CmsRowFieldValueProps> = {
       description: "Field (from model schema) to use.",
       options: (
         { table }: CmsRowFieldValueProps,
-        ctx: TableContextData | null
+        ctx: TableContextData | null,
       ) => mkFieldOptions(ctx?.tables, ctx?.table ?? table),
       defaultValueHint: (_, ctx) =>
         ctx?.fieldMeta?.label || ctx?.fieldMeta?.identifier,

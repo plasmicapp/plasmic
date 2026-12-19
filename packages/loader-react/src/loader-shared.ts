@@ -1,3 +1,5 @@
+/// <reference types="react" preserve="true" />
+
 import type { GlobalVariantSpec } from "./PlasmicRootProvider";
 import { mergeBundles, prepComponentData } from "./bundles";
 import { ComponentLookup } from "./component-lookup";

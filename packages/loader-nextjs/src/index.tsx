@@ -1,3 +1,8 @@
+/// <reference types="node" preserve="true" />
+
+import { initPlasmicLoaderWithCache } from "./cache";
+import { wrapRouterContext } from "./mocks";
+import type { ComponentRenderData, InitOptions } from "./shared-exports";
 import type { CodeModule } from "@plasmicapp/loader-core";
 import {
   PlasmicRootProvider as CommonPlasmicRootProvider,
@@ -14,9 +19,6 @@ import * as NextNavigation from "next/navigation.js";
 import * as NextRouter from "next/router.js";
 import Script from "next/script";
 import * as React from "react";
-import { initPlasmicLoaderWithCache } from "./cache";
-import { wrapRouterContext } from "./mocks";
-import type { ComponentRenderData, InitOptions } from "./shared-exports";
 
 export * from "./shared-exports";
 
@@ -100,7 +102,7 @@ export class NextJsPlasmicComponentLoader extends PlasmicComponentLoader {
     const extractBuiltinTraits = () => {
       const url = new URL(
         opts.req?.url ?? "/",
-        `https://${opts.req?.headers.host ?? "server.side"}`
+        `https://${opts.req?.headers.host ?? "server.side"}`,
       );
       return {
         pageUrl: url.href,
@@ -139,7 +141,7 @@ export class NextJsPlasmicComponentLoader extends PlasmicComponentLoader {
 
   maybeFetchComponentData(
     specs: ComponentLookupSpec[],
-    opts?: FetchComponentDataOpts
+    opts?: FetchComponentDataOpts,
   ): Promise<ComponentRenderData | null>;
   maybeFetchComponentData(
     ...specs: ComponentLookupSpec[]
@@ -164,7 +166,7 @@ export class NextJsPlasmicComponentLoader extends PlasmicComponentLoader {
   ): Promise<ComponentRenderData>;
   fetchComponentData(
     specs: ComponentLookupSpec[],
-    opts?: FetchComponentDataOpts
+    opts?: FetchComponentDataOpts,
   ): Promise<ComponentRenderData>;
   async fetchComponentData(...args: any[]): Promise<ComponentRenderData> {
     const data = await super.fetchComponentData(...args);
@@ -181,7 +183,7 @@ export class NextJsPlasmicComponentLoader extends PlasmicComponentLoader {
 
 function parseFetchComponentDataArgs(
   specs: ComponentLookupSpec[],
-  opts?: FetchComponentDataOpts
+  opts?: FetchComponentDataOpts,
 ): { specs: ComponentLookupSpec[]; opts?: FetchComponentDataOpts };
 function parseFetchComponentDataArgs(...specs: ComponentLookupSpec[]): {
   specs: ComponentLookupSpec[];
@@ -201,14 +203,14 @@ function parseFetchComponentDataArgs(...args: any[]) {
 }
 
 export function initPlasmicLoader(
-  opts: InitOptions
+  opts: InitOptions,
 ): NextJsPlasmicComponentLoader {
   const loader = initPlasmicLoaderWithCache<NextJsPlasmicComponentLoader>(
     (opts_) =>
       new NextJsPlasmicComponentLoader(
-        new InternalPlasmicComponentLoader(opts_)
+        new InternalPlasmicComponentLoader(opts_),
       ),
-    opts
+    opts,
   );
   loader.registerModules({
     "next/head": NextHead,
@@ -261,7 +263,7 @@ export async function extractPlasmicQueryData(element: React.ReactElement) {
 
 const PlasmicNextLink = React.forwardRef(function PlasmicNextLink(
   props: React.ComponentProps<typeof NextLink>,
-  ref: React.Ref<HTMLAnchorElement>
+  ref: React.Ref<HTMLAnchorElement>,
 ) {
   // Basically renders NextLink, except when href is undefined,
   // which freaks out NextLink :-/
@@ -288,7 +290,7 @@ export function PlasmicRootProvider(
   props: Omit<
     React.ComponentProps<typeof CommonPlasmicRootProvider>,
     "Head"
-  > & { skipChunks?: boolean }
+  > & { skipChunks?: boolean },
 ) {
   return (
     <>
@@ -305,12 +307,12 @@ export function PlasmicRootProvider(
 
 function renderDynamicPayloadScripts(
   loader: PlasmicComponentLoader,
-  prefetchedData: ComponentRenderData | undefined
+  prefetchedData: ComponentRenderData | undefined,
 ) {
   const missingModulesData =
     prefetchedData &&
     prefetchedData.bundle.modules.browser.filter(
-      (module): module is CodeModule => module.type === "code" && !module.code
+      (module): module is CodeModule => module.type === "code" && !module.code,
     );
   if (!missingModulesData || missingModulesData.length === 0) {
     return null;
@@ -335,7 +337,7 @@ function renderDynamicPayloadScripts(
             (globalThis as any).__PlasmicBundlePromises[
               "__promise_resolve_" + fileName
             ] = resolve;
-          }
+          },
         );
       }
     }
@@ -355,19 +357,19 @@ function renderDynamicPayloadScripts(
             ${missingModulesData
               .map(
                 (
-                  module
+                  module,
                 ) => `if (!globalThis.__PlasmicBundlePromises[${JSON.stringify(
-                  module.fileName
+                  module.fileName,
                 )}]) {
                   globalThis.__PlasmicBundlePromises[${JSON.stringify(
-                    module.fileName
+                    module.fileName,
                   )}] = new Promise((resolve) => {
                     globalThis.__PlasmicBundlePromises[${JSON.stringify(
-                      "__promise_resolve_" + module.fileName
+                      "__promise_resolve_" + module.fileName,
                     )}] = resolve;
                   })
                 }
-              `
+              `,
               )
               .join("\n")}`.trim(),
         }}

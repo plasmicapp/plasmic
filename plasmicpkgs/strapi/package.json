@@ -27,7 +27,7 @@
   ],
   "scripts": {
     "build": "pnpm build:types && pnpm build:index",
-    "build:types": "tsc",
+    "build:types": "node ../../scripts/build-types",
     "build:index": "node ../../build.mjs ./src/index.ts",
     "test": "vitest run",
     "prepublishOnly": "npm run build",

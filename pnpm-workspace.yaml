@@ -1,5 +1,7 @@
 # PNPM workspace for packages/ and plasmicpkgs/
 packages:
+  # Isolate the native tsc binary from the workspace compiler.
+  - scripts/build-types
   - packages/*
   # Deprecated stub packages with no version
   - "!packages/loader-angular"

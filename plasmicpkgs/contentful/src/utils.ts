@@ -1,4 +1,4 @@
-export const _uniq = <T>(xs: Array<T>): T[] => Array.from(new Set(xs));
+export const _uniq = <T>(xs: T[]): T[] => Array.from(new Set(xs));
 export const BASE_URL =
   (typeof process !== "undefined" &&
     process.env?.NEXT_PUBLIC_CONTENTFUL_BASE_URL) ||

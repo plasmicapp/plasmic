@@ -34,7 +34,7 @@
   ],
   "scripts": {
     "build": "pnpm build:types && pnpm build:index",
-    "build:types": "tsc",
+    "build:types": "node ../../scripts/build-types",
     "build:index": "node ../../build.mjs ./src/index.tsx",
     "test": "TEST_CWD=`pwd` pnpm -w test --passWithNoTests",
     "prepublishOnly": "npm run build",

@@ -22,7 +22,7 @@
   },
   "scripts": {
     "build": "pnpm build:types && pnpm build:index && pnpm build:react-server && pnpm build:with-dev-server",
-    "build:types": "tsc",
+    "build:types": "node ../../scripts/build-types",
     "build:index": "node ../../build.mjs ./src/index.ts --use-client",
     "build:with-dev-server": "esbuild --format=cjs --target=node18 --bundle --outfile=./dist/with-plasmic-prepass.cjs.js --platform=node ./src/with-dev-server.mts",
     "build:react-server": "node ../../build.mjs ./src/react-server.ts",

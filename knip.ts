@@ -1,7 +1,12 @@
 import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
-  ignoreWorkspaces: [".", "packages/**/*", "plasmicpkgs/**/*"],
+  ignoreWorkspaces: [
+    ".",
+    "packages/**/*",
+    "plasmicpkgs/**/*",
+    "scripts/build-types",
+  ],
   workspaces: {
     "platform/analytics-rproxy": {
       entry: ["src/entry-app.ts", "src/entry-prepare-salt.ts"],

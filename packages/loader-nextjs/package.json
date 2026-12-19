@@ -52,7 +52,7 @@
   },
   "scripts": {
     "build": "pnpm build:types && pnpm build:index && pnpm build:edge && pnpm build:react-server",
-    "build:types": "tsc",
+    "build:types": "node ../../scripts/build-types",
     "build:index": "node ../../build.mjs ./src/index.tsx --use-client",
     "build:edge": "node ../../build.mjs ./src/edge.ts --no-esm",
     "build:react-server": "node ../../build.mjs ./src/react-server.tsx",
@@ -82,6 +82,7 @@
     "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitest/coverage-v8": "catalog:",
