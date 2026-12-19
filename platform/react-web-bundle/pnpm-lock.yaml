@@ -186,11 +186,11 @@ importers:
   .:
     dependencies:
       '@plasmicapp/data-sources-context':
-        specifier: ^0.1.28
-        version: 0.1.28(react@18.3.1)
+        specifier: ^0.1.29
+        version: 0.1.29(react@18.3.1)
       '@plasmicapp/react-web':
-        specifier: ^1.0.52
-        version: 1.0.52(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.53
+        version: 1.0.53(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.0
@@ -376,30 +376,30 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@plasmicapp/auth-api@0.0.22':
-    resolution: {integrity: sha512-7+Dn/ERFOcJYqQFEviOYDZT+3CCwuiwZrCpItawd24GAc8ku5mKfliw4JxokZ2E43WlEP1nGfe2ORDWBDbcnUw==}
+  '@plasmicapp/auth-api@0.0.23':
+    resolution: {integrity: sha512-se64CoyWW2JXNcGznAH0Ynz4PgQlFqY4jP04/eEWgQYq/vg2QBWSo9Fn4EepQ94M74Gaat9V2FHprnhpKMm7bw==}
     engines: {node: '>=10'}
 
-  '@plasmicapp/auth-react@0.0.36':
-    resolution: {integrity: sha512-Rt+FV9VZgeCS+t6clD67nXkgMc8qNykHc2QycmqJ+rWgeYR7qteUkf3Xf7JjyWyI3pHmrQqTlHUWYjQ3T7/dag==}
-    engines: {node: '>=10'}
-    peerDependencies:
-      react: '>=16.8.0'
-
-  '@plasmicapp/data-sources-context@0.1.28':
-    resolution: {integrity: sha512-qDXEilduehJ5ZAsoxMaOMiqVZbBWsM59q6kBaI7bTpJTL2bsxnhaoPrAvn80D0TJkUdCDXiVtKlLDHuMi+OCww==}
+  '@plasmicapp/auth-react@0.0.37':
+    resolution: {integrity: sha512-FGhFR1wmrLrkHWIo7x4J3JIv+9Kew1EAzhE5qMnjNjzuoj3hVvn7O/PKHNAVtK1u0w0pUl1CyzXhcaQe2NU8Kg==}
     engines: {node: '>=10'}
     peerDependencies:
       react: '>=16.8.0'
 
-  '@plasmicapp/data-sources@1.0.34':
-    resolution: {integrity: sha512-0C4ofDe9xth3KMbIbFRSlFuO4nlRyoa2EhLFZwwG0bKXzuVVj4uUD3NDYPv05bDp26Py2uX044LA2CifrO3lLw==}
+  '@plasmicapp/data-sources-context@0.1.29':
+    resolution: {integrity: sha512-eg/FuClxa6xyhGlBqXrCYEIigJ87vJqBrHAtrMkCzmFS9D2RHdWvyetNv3kZYnNeIUNWdecNPCVh756RvO9txQ==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      react: '>=16.8.0'
+
+  '@plasmicapp/data-sources@1.0.35':
+    resolution: {integrity: sha512-82dalCiRPFgMlsHWSPlon3xR2BQ/gh+uMF5VqQ86wLhGSfQfiVipuozAzSw75RBM6aTOc1AJhK81Kf6uCen7sw==}
     engines: {node: '>=18'}
     peerDependencies:
       react: '>=18.0.0'
 
-  '@plasmicapp/host@2.0.23':
-    resolution: {integrity: sha512-Iv0gAX2OcCU32LmeKN2ZidWxxuoI560cxcAuFhaBNnZg4W5b1K4/4/gxODTcbn9Pj1opLSgwE2ot07Fl5y9lLw==}
+  '@plasmicapp/host@2.0.24':
+    resolution: {integrity: sha512-Nb3GMEXOhEauvPwqSGSkT35EOOkc3kVExnlQTdgRKfC/qgCMMMHe7Vy7Mcd8cziJ6rrxli575J3qtwr3+uCBmQ==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -407,19 +407,19 @@ packages:
   '@plasmicapp/isomorphic-unfetch@1.0.3':
     resolution: {integrity: sha512-cJtPOCf2/FWlFB42Q/n0MK/C47NSZr+YQJbCvQwvyjOrOgOQ4gJ/+gkr4avpMa7UPMa8qLovDAuaR+5k+hMlZQ==}
 
-  '@plasmicapp/loader-splits@1.0.87':
-    resolution: {integrity: sha512-uRXs+75mlLFV69j2qBLn8XBmsm7LBARMrK8dfbgaDLVjFdlEeHbAVDJX04NTIg4nHYMzvyYGv6jqitm9Tvl+Tg==}
+  '@plasmicapp/loader-splits@1.0.88':
+    resolution: {integrity: sha512-QaufqopxRMq1y/MLUBSAHbuoBe76g+D6btNV5AHvGTUy3/dFh98pbVTPDxmaJOtQAC3VurVes7C7ihUEDOm3TQ==}
     engines: {node: '>=18'}
 
-  '@plasmicapp/prepass@1.0.32':
-    resolution: {integrity: sha512-Hsr+3aoAMKRyBlVJYtdCjyYsbJLGoPKjgWwkY4kKo9/iC7kl4DcWBXYw/vmLQAJbNQokdvPJIYI+QjntzGAPFA==}
+  '@plasmicapp/prepass@1.0.33':
+    resolution: {integrity: sha512-m+1FmOfTBgZlo+K0syQR58Fxn3gGEgD+9c7cUQbLZ0sJQ2Tc2FBrYxmD0jMzNTfH8Yn3LuUvGMr5TzuSmURz7Q==}
     engines: {node: '>=12'}
     peerDependencies:
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
 
-  '@plasmicapp/query@0.1.90':
-    resolution: {integrity: sha512-GofMIywXGgXFtuweeQTl8lnpDi0ol+klrkN4Yx2jo5fyWK+cINfQinPBOfZtwOe6CWb1JbKPzMkOIFDPGzFORA==}
+  '@plasmicapp/query@0.1.91':
+    resolution: {integrity: sha512-WfPlY4ne1qvzoE/LD5tve5Ti/RDylG4vLn1s515cBvCumPNOU3f1Ybfu0O3OJL6r8xoUD1xoR4P3NmjjXeVRCQ==}
     engines: {node: '>=10'}
     peerDependencies:
       react: '>=16.8.0'
@@ -429,8 +429,8 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0
 
-  '@plasmicapp/react-web@1.0.52':
-    resolution: {integrity: sha512-LIQ41A2R669ptG94QOz/djA2p8KXnCxxyUNpSLT+B2hwfS2N/fZRy7KMklmw8bTcivH0xEWx0tKSmjq0pJQBcA==}
+  '@plasmicapp/react-web@1.0.53':
+    resolution: {integrity: sha512-4vlZOm0F+iKrQvH1QjRJOLZYDwu519l7i+d1gcq9imW/ny+bP66ZgAU2lPImfQOqdiZHrVZRIlRbEeGkzD/GkQ==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1929,34 +1929,34 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@plasmicapp/auth-api@0.0.22':
+  '@plasmicapp/auth-api@0.0.23':
     dependencies:
       '@plasmicapp/isomorphic-unfetch': 1.0.3
 
-  '@plasmicapp/auth-react@0.0.36(react@18.3.1)':
+  '@plasmicapp/auth-react@0.0.37(react@18.3.1)':
     dependencies:
-      '@plasmicapp/auth-api': 0.0.22
+      '@plasmicapp/auth-api': 0.0.23
       '@plasmicapp/isomorphic-unfetch': 1.0.3
-      '@plasmicapp/query': 0.1.90(react@18.3.1)
+      '@plasmicapp/query': 0.1.91(react@18.3.1)
       react: 18.3.1
 
-  '@plasmicapp/data-sources-context@0.1.28(react@18.3.1)':
+  '@plasmicapp/data-sources-context@0.1.29(react@18.3.1)':
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/data-sources@1.0.34(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/data-sources@1.0.35(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@plasmicapp/data-sources-context': 0.1.28(react@18.3.1)
-      '@plasmicapp/host': 2.0.23(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/query': 0.1.90(react@18.3.1)
+      '@plasmicapp/data-sources-context': 0.1.29(react@18.3.1)
+      '@plasmicapp/host': 2.0.24(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+      '@plasmicapp/query': 0.1.91(react@18.3.1)
       fast-stringify: 2.0.0
       react: 18.3.1
     transitivePeerDependencies:
       - react-dom
 
-  '@plasmicapp/host@2.0.23(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/host@2.0.24(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@plasmicapp/query': 0.1.90(react@18.3.1)
+      '@plasmicapp/query': 0.1.91(react@18.3.1)
       csstype: 3.2.4
       react: 18.3.1
       react-dom: 19.2.8(react@18.3.1)
@@ -1966,18 +1966,18 @@ snapshots:
     dependencies:
       unfetch: 4.2.0
 
-  '@plasmicapp/loader-splits@1.0.87':
+  '@plasmicapp/loader-splits@1.0.88':
     dependencies:
       json-logic-js: 2.0.5
 
-  '@plasmicapp/prepass@1.0.32(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/prepass@1.0.33(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@plasmicapp/query': 0.1.90(react@18.3.1)
+      '@plasmicapp/query': 0.1.91(react@18.3.1)
       '@plasmicapp/react-ssr-prepass': 2.0.9(react@18.3.1)
       react: 18.3.1
       react-dom: 19.2.8(react@18.3.1)
 
-  '@plasmicapp/query@0.1.90(react@18.3.1)':
+  '@plasmicapp/query@0.1.91(react@18.3.1)':
     dependencies:
       react: 18.3.1
       swr: 1.3.0(react@18.3.1)
@@ -1986,15 +1986,15 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/react-web@1.0.52(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/react-web@1.0.53(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@plasmicapp/auth-react': 0.0.36(react@18.3.1)
-      '@plasmicapp/data-sources': 1.0.34(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/data-sources-context': 0.1.28(react@18.3.1)
-      '@plasmicapp/host': 2.0.23(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/loader-splits': 1.0.87
-      '@plasmicapp/prepass': 1.0.32(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
-      '@plasmicapp/query': 0.1.90(react@18.3.1)
+      '@plasmicapp/auth-react': 0.0.37(react@18.3.1)
+      '@plasmicapp/data-sources': 1.0.35(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+      '@plasmicapp/data-sources-context': 0.1.29(react@18.3.1)
+      '@plasmicapp/host': 2.0.24(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+      '@plasmicapp/loader-splits': 1.0.88
+      '@plasmicapp/prepass': 1.0.33(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+      '@plasmicapp/query': 0.1.91(react@18.3.1)
       '@react-aria/checkbox': 3.17.1(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
       '@react-aria/focus': 3.22.1(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
       '@react-aria/interactions': 3.28.1(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
