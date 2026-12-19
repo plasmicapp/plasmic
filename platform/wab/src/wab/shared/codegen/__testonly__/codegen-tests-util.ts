@@ -22,6 +22,31 @@ import path from "path";
 import process from "process";
 import { promisify } from "util";
 
+export function makeTestExportOpts(): ExportOpts {
+  return {
+    lang: "ts",
+    platform: "react",
+    relPathFromImplToManagedDir: ".",
+    relPathFromManagedToImplDir: ".",
+    forceAllProps: false,
+    forceRootDisabled: false,
+    imageOpts: { scheme: "inlined" },
+    stylesOpts: { scheme: "css-modules" },
+    codeOpts: { reactRuntime: "classic" },
+    fontOpts: { scheme: "import" },
+    codeComponentStubs: false,
+    skinnyReactWeb: false,
+    skinny: false,
+    importHostFromReactWeb: true,
+    hostLessComponentsConfig: "package",
+    useComponentSubstitutionApi: false,
+    useGlobalVariantsSubstitutionApi: false,
+    useCodeComponentHelpersRegistry: false,
+    useCustomFunctionsStub: false,
+    targetEnv: "codegen",
+  };
+}
+
 export async function codegen(
   dir: string,
   site: Site,
@@ -43,29 +68,12 @@ export async function codegen(
 
   const projectId = opts.projectId ?? ("1234567890" as ProjectId);
 
-  const exportOpts: ExportOpts = {
-    lang: "ts",
+  const exportOpts = {
+    ...makeTestExportOpts(),
     platform: opts.platform,
     platformVersion: opts.platformVersion,
     platformOptions: opts.platformOptions,
-    relPathFromImplToManagedDir: ".",
-    relPathFromManagedToImplDir: ".",
-    forceAllProps: false,
-    forceRootDisabled: false,
-    imageOpts: { scheme: "inlined" },
     stylesOpts: { scheme: opts.stylesScheme },
-    codeOpts: { reactRuntime: "classic" },
-    fontOpts: { scheme: "import" },
-    codeComponentStubs: false,
-    skinnyReactWeb: false,
-    skinny: false,
-    importHostFromReactWeb: true,
-    hostLessComponentsConfig: "package",
-    useComponentSubstitutionApi: false,
-    useGlobalVariantsSubstitutionApi: false,
-    useCodeComponentHelpersRegistry: false,
-    useCustomFunctionsStub: false,
-    targetEnv: "codegen",
   };
 
   initBuiltinActions({

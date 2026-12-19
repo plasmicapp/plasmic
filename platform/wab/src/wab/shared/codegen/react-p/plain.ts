@@ -1,3 +1,18 @@
+import {
+  computeSerializerSiteContext,
+  exportProjectConfig,
+  makeNodeNamer,
+  makeVariantComboChecker,
+  maybeSerializeAsStringProp,
+  renderPage,
+  serializeComponentLocalVars,
+  serializeCssRules,
+  serializeDefaultExternalProps,
+  serializeTplComponentBase,
+  serializeTplSlotBase,
+  serializeTplTagBase,
+  usesNormalWhitespace,
+} from ".";
 import { ProjectId } from "@/wab/shared/ApiSchema";
 import {
   ComponentGenHelper,
@@ -70,7 +85,6 @@ import {
   isTplTextBlock,
   summarizeTpl,
 } from "@/wab/shared/core/tpls";
-import { getProjectFlags } from "@/wab/shared/devflags";
 import {
   Component,
   Site,
@@ -85,20 +99,6 @@ import {
 } from "@/wab/shared/plume/plume-registry";
 import { makeVariantComboSorter } from "@/wab/shared/variant-sort";
 import L from "lodash";
-import {
-  computeSerializerSiteContext,
-  exportProjectConfig,
-  makeNodeNamer,
-  makeVariantComboChecker,
-  maybeSerializeAsStringProp,
-  renderPage,
-  serializeComponentLocalVars,
-  serializeCssRules,
-  serializeDefaultExternalProps,
-  serializeTplComponentBase,
-  serializeTplSlotBase,
-  serializeTplTagBase,
-} from ".";
 
 export const tplMarker = `/*__TPL_MARKER__*/`;
 
@@ -107,36 +107,14 @@ export function exportReactPlain(
   component: Component,
   site: Site,
   projectConfig: ProjectConfig,
-  opts: ExportOpts = {
-    lang: "ts",
-    relPathFromImplToManagedDir: ".",
-    relPathFromManagedToImplDir: ".",
-    forceAllProps: false,
-    forceRootDisabled: false,
-    imageOpts: { scheme: "inlined" },
-    stylesOpts: { scheme: "css" },
-    codeOpts: { reactRuntime: "classic" },
-    platform: "react",
-    fontOpts: { scheme: "import" },
-    codeComponentStubs: false,
-    skinnyReactWeb: false,
-    skinny: false,
-    importHostFromReactWeb: true,
-    hostLessComponentsConfig: "package",
-    useComponentSubstitutionApi: false,
-    useGlobalVariantsSubstitutionApi: false,
-    useCodeComponentHelpersRegistry: false,
-    useCustomFunctionsStub: false,
-    targetEnv: "codegen",
-  },
+  opts: ExportOpts,
   siteCtx: SerializerSiteContext,
-  extraOpts: Partial<SerializerBaseContext> = {},
 ): ComponentExportOutput {
   const { fakeTpls, replacedHostlessComponentImportPath } =
     optimizeGeneratedCodeForHostlessPackages(component, site, false);
   const nodeNamer = makeNodeNamer(component);
   const reactHookSpecs = deriveReactHookSpecs(component, nodeNamer);
-  const projectFlags = getProjectFlags(site);
+  const { projectFlags } = siteCtx;
 
   const compHelper = new ComponentGenHelper(siteHelper, undefined);
   const usedGlobalVariantGroups = getUsedGlobalVariantGroups(
@@ -159,9 +137,15 @@ export function exportReactPlain(
     usedGlobalVariantGroups,
     variantComboChecker,
     variantComboSorter: makeVariantComboSorter(site, component),
-    exportOpts: opts,
     aliases: new Map(),
-    ...extraOpts,
+    exportOpts: {
+      ...opts,
+      whitespaceNormal: usesNormalWhitespace(
+        projectConfig.projectId,
+        projectFlags,
+        opts,
+      ),
+    },
     s3ImageLinks: {},
     projectFlags,
     forceAllCsr: false,
@@ -595,7 +579,6 @@ export function exportReactPlainTypical(
   projectName: string,
   projectId: ProjectId,
   component: Component,
-  extraOpts?: Partial<SerializerBaseContext>,
 ) {
   const exportOpts: ExportOpts = {
     lang: "ts",
@@ -641,7 +624,6 @@ export function exportReactPlainTypical(
     projectConfig,
     exportOpts,
     computeSerializerSiteContext(project),
-    extraOpts,
   );
   return skeletonModule;
 }

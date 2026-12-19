@@ -53,8 +53,7 @@ import { allComponents } from "@/wab/shared/core/sites";
 import { initBuiltinActions } from "@/wab/shared/core/states";
 import { deepTrackComponents } from "@/wab/shared/core/tpls";
 import { asDataUrl } from "@/wab/shared/data-urls";
-import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
-import { DEVFLAGS, getProjectFlags } from "@/wab/shared/devflags";
+import { getProjectFlags } from "@/wab/shared/devflags";
 import { Site } from "@/wab/shared/model/classes";
 import { isValidJsIdentifier } from "@/wab/shared/utils/regex-js-identifier";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
@@ -208,9 +207,6 @@ export async function doGenCode(
       .map((asset) => [asset.uuid, asset.dataUri as string]),
   );
 
-  if (isAdminTeamEmail(project.createdBy?.email, DEVFLAGS)) {
-    exportOpts.isPlasmicTeamUser = true;
-  }
   // List of checksums as [image id, checksum]
   // We compute them beforehand to avoid downloading from S3
   const imageAssetChecksums: Array<[string, string]> = [];

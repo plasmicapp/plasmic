@@ -211,16 +211,13 @@ export interface ExportOpts {
   // in loader.
   useGlobalVariantsSubstitutionApi: boolean;
 
-  // If true, the owner of the project being generated is a @plasmic.app user.
-  isPlasmicTeamUser?: boolean;
-
   // Wether or not we are generating code for the live preview in studio.
   isLivePreview?: boolean;
 
   // If true, we won't generate head tags for the page
   skipHead?: boolean;
 
-  // Output text using white-space: normal instead of white-space: pre-wrap
+  // True enables normal whitespace for CSS and text even if the project flag is off.
   whitespaceNormal?: boolean;
 
   // Import custom functions from a stub file instead of `importPath`

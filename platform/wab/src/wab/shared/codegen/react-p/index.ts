@@ -325,11 +325,7 @@ import {
   tplHasRef,
 } from "@/wab/shared/core/tpls";
 import { tryGetBrowserCssInitial } from "@/wab/shared/css";
-import {
-  DEVFLAGS,
-  applyPlasmicUserDevFlagOverrides,
-  getProjectFlags,
-} from "@/wab/shared/devflags";
+import { DevFlagsType, getProjectFlags } from "@/wab/shared/devflags";
 import { exprUsesCtxOrFreeVars } from "@/wab/shared/eval/expression-parser";
 import { LOCALIZABLE_HTML_ATTRS } from "@/wab/shared/localization";
 import {
@@ -398,6 +394,18 @@ export function exportStyleConfig(
   };
 }
 
+export function usesNormalWhitespace(
+  projectId: ProjectId,
+  projectFlags: DevFlagsType,
+  opts: Pick<ExportOpts, "whitespaceNormal">,
+) {
+  return (
+    opts.whitespaceNormal === true ||
+    projectFlags.useWhitespaceNormal ||
+    projectFlags.whitespaceNormalProjectIds.includes(projectId)
+  );
+}
+
 export function exportProjectConfig(
   site: Site,
   projectName: string,
@@ -452,11 +460,13 @@ export function exportProjectConfig(
     `.${makePlasmicDefaultStylesClassName(exportOpts)}`,
     {
       targetEnv: exportOpts.targetEnv,
-      whitespace:
-        DEVFLAGS.whitespaceNormalProjectIds.includes(projectId) ||
-        getProjectFlags(site).useWhitespaceNormal
-          ? "normal"
-          : "enforce",
+      whitespace: usesNormalWhitespace(
+        projectId,
+        getProjectFlags(site),
+        exportOpts,
+      )
+        ? "normal"
+        : "enforce",
       cssVariableInfix: loaderCssInfix,
     },
   );
@@ -686,38 +696,20 @@ export function exportReactPresentational(
   isPlasmicHosted: boolean,
   forceAllCsr: boolean,
   appAuthProvider: AppAuthProvider | undefined,
-  opts: ExportOpts = {
-    lang: "ts",
-    relPathFromImplToManagedDir: ".",
-    relPathFromManagedToImplDir: ".",
-    forceAllProps: false,
-    forceRootDisabled: false,
-    imageOpts: { scheme: "inlined" },
-    stylesOpts: { scheme: "css" },
-    codeOpts: { reactRuntime: "classic" },
-    platform: "react",
-    fontOpts: { scheme: "import" },
-    codeComponentStubs: false,
-    skinnyReactWeb: false,
-    skinny: false,
-    importHostFromReactWeb: false,
-    hostLessComponentsConfig: "package",
-    useComponentSubstitutionApi: false,
-    useGlobalVariantsSubstitutionApi: false,
-    useCodeComponentHelpersRegistry: false,
-    isLivePreview: false,
-    whitespaceNormal: false,
-    useCustomFunctionsStub: false,
-    targetEnv: "codegen",
-  },
+  exportOpts: ExportOpts,
   siteCtx: SerializerSiteContext,
 ): ComponentExportOutput {
-  if (!opts.relPathFromImplToManagedDir) {
-    opts.relPathFromImplToManagedDir = ".";
-  }
-  if (!opts.relPathFromManagedToImplDir) {
-    opts.relPathFromManagedToImplDir = ".";
-  }
+  const { projectFlags } = siteCtx;
+  const opts = {
+    ...exportOpts,
+    whitespaceNormal: usesNormalWhitespace(
+      projectConfig.projectId,
+      projectFlags,
+      exportOpts,
+    ),
+    relPathFromImplToManagedDir: exportOpts.relPathFromImplToManagedDir || ".",
+    relPathFromManagedToImplDir: exportOpts.relPathFromManagedToImplDir || ".",
+  };
   const { fakeTpls, replacedHostlessComponentImportPath } =
     optimizeGeneratedCodeForHostlessPackages(
       component,
@@ -726,17 +718,6 @@ export function exportReactPresentational(
     );
   const nodeNamer = makeNodeNamer(component);
   const reactHookSpecs = deriveReactHookSpecs(component, nodeNamer);
-
-  const projectFlags = siteCtx.projectFlags;
-  if (opts.isPlasmicTeamUser) {
-    applyPlasmicUserDevFlagOverrides(projectFlags);
-  }
-  if (
-    DEVFLAGS.whitespaceNormalProjectIds.includes(projectConfig.projectId) ||
-    projectFlags.useWhitespaceNormal
-  ) {
-    opts.whitespaceNormal = true;
-  }
 
   const usedGlobalVariantGroups = getUsedGlobalVariantGroups(
     componentGenHelper.siteHelper,
