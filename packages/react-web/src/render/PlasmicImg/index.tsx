@@ -2,10 +2,10 @@
  * Responsive `<img/>` replacement, based on `next/image`
  */
 
-import classNames from "classnames";
-import React, { CSSProperties } from "react";
 import { pick } from "../../common";
 import { mergeRefs } from "../../react-utils";
+import classNames from "classnames";
+import React, { CSSProperties } from "react";
 
 export interface ImageLoader {
   supportsUrl: (url: string) => boolean;
@@ -557,6 +557,7 @@ function getImageTransform(
   const host =
     loader === "plasmic" ? IMG_OPTIMIZER_HOST : loader.replace(/\/+$/, "");
   let key = src;
+  let owner: string | undefined;
   if (/^https?:\/\//i.test(src)) {
     try {
       const url = new URL(src);
@@ -567,18 +568,38 @@ function getImageTransform(
       ) {
         return undefined;
       }
-      key = url.pathname.split("/").pop() ?? "";
+      const owners = url.searchParams.getAll("o");
+      if (owners.length) {
+        if (
+          owners.length !== 1 ||
+          !url.pathname.startsWith("/i/") ||
+          !/^(proj|cmsdb)_[A-Za-z0-9_-]{1,128}$/.test(owners[0])
+        ) {
+          return undefined;
+        }
+        owner = owners[0];
+        key = url.pathname.slice(3);
+      } else {
+        key = url.pathname.split("/").pop() ?? "";
+      }
     } catch {
       return undefined;
     }
   }
-  if (!/^[a-f0-9]{32}\.[a-z0-9]{1,16}$/i.test(key) || /\.svg$/i.test(key)) {
+  // Scoped assets use SHA-256. Legacy public assets use MD5.
+  const keyPattern = owner
+    ? /^[a-f0-9]{64}\.[a-z0-9]{1,16}$/
+    : /^[a-f0-9]{32}\.[a-z0-9]{1,16}$/i;
+  if (!keyPattern.test(key) || /\.svg$/i.test(key)) {
     return undefined;
   }
-  return ({ width, quality, format }) => {
+  return ({ width, quality = 75, format }) => {
+    // The asset checker accepts quality from 1 to 100.
+    const q = owner && quality === 0 ? 1 : quality;
     const params = [
+      owner ? `o=${owner}` : undefined,
       width ? `w=${width}` : undefined,
-      `q=${quality ?? 75}`,
+      `q=${q}`,
       format ? `f=${format}` : undefined,
     ].filter(Boolean);
     return `${host}/i/${key}?${params.join("&")}`;

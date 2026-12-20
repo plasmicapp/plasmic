@@ -1,10 +1,11 @@
+import { PlasmicImg } from "./index";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PlasmicImg } from "./index";
 
 describe("PlasmicImg", () => {
   const key = "07a7153536a89fef14e0075c7632d6b3.jpg";
+  const scopedKey = `${"a".repeat(64)}.png`;
   const host = "https://img.plasmic.app";
 
   function renderImage(
@@ -34,6 +35,32 @@ describe("PlasmicImg", () => {
   });
 
   it.each([
+    ["https://site-assets.plasmic.app", "proj_project", ""],
+    [host, "cmsdb_database", "&w=3840&q=75&f=webp"],
+  ])("keeps %s image ownership in src and srcsets", (origin, owner, query) => {
+    const path = `/i/${scopedKey}?o=${owner}`;
+    const markup = renderImage(origin + path + query);
+    const url = host + path;
+    expect(markup).toContain(`src="${url}&amp;q=75"`);
+    expect(markup).toContain(
+      `srcSet="${url}&amp;w=640&amp;q=75&amp;f=webp 640w`,
+    );
+    expect(markup).toContain(`srcSet="${url}&amp;w=640&amp;q=75 640w`);
+  });
+
+  it("maps zero quality to the minimum supported by the asset checker", () => {
+    const src = `${host}/i/${scopedKey}?o=proj_p`;
+    expect(renderImage(src, { quality: 0 })).toContain(`src="${src}&amp;q=1"`);
+  });
+
+  it.each([
+    `${host}/i/${scopedKey}`,
+    `${host}/i/${scopedKey.replace(".png", ".svg")}?o=proj_p`,
+    `${host}/i/${scopedKey}?o=unknown`,
+    `${host}/i/${scopedKey}?o=proj_p&o=proj_q`,
+    `${host}/${key}?o=proj_p`,
+    `${host}/i/extra/${scopedKey}?o=proj_p`,
+    `${host}/i/${key}?o=proj_p`,
     `https://external.example/${key}`,
     `https://img.plasmic.app.example/i/${key}`,
     `ftp://img.plasmic.app/i/${key}`,
@@ -44,7 +71,7 @@ describe("PlasmicImg", () => {
     "/images/photo.jpg",
   ])("renders %s directly", (src) => {
     const markup = renderImage(src);
-    expect(markup).toContain(`src="${src}"`);
+    expect(markup).toContain(`src="${src.replace(/&/g, "&amp;")}"`);
     expect(markup).not.toContain("srcSet=");
   });
 
