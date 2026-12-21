@@ -7445,7 +7445,9 @@ export class DbMgr implements MigrationDbMgr {
   }
 
   async getDataSourceOperation(id: string) {
-    return this.dataSourceOperations().findOne(id);
+    return this.dataSourceOperations().findOne({
+      where: { id, ...excludeDeleted() },
+    });
   }
 
   async existsDataSourceOperation(
@@ -7462,6 +7464,7 @@ export class DbMgr implements MigrationDbMgr {
       where: {
         dataSourceId: dataSourceId,
         operationInfo: normed,
+        ...excludeDeleted(),
       },
     });
   }
@@ -11172,15 +11175,14 @@ export class DbMgr implements MigrationDbMgr {
     dataSourceId: DataSourceId,
   ) {
     const permission = await this.dataSourceAllowedProjects().findOne({
-      projectId,
-      dataSourceId,
+      where: { projectId, dataSourceId, ...excludeDeleted() },
     });
     return !!permission;
   }
 
   async listAllowedDataSourcesForProject(projectId: ProjectId) {
     return await this.dataSourceAllowedProjects().find({
-      projectId,
+      where: { projectId, ...excludeDeleted() },
     });
   }
 
@@ -11201,7 +11203,7 @@ export class DbMgr implements MigrationDbMgr {
       ),
     );
 
-    const newDataSourceIds = dataSourceIds.filter(
+    const newDataSourceIds = [...new Set(dataSourceIds)].filter(
       (id) => !alreadyAllowedDataSources.has(id),
     );
 
@@ -11215,7 +11217,7 @@ export class DbMgr implements MigrationDbMgr {
       }
     }
 
-    const permissions = dataSourceIds.map((dataSourceId) => {
+    const permissions = newDataSourceIds.map((dataSourceId) => {
       return this.dataSourceAllowedProjects().create({
         ...this.stampNew(),
         dataSourceId,

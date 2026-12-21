@@ -3,6 +3,10 @@ import {
   withDb,
 } from "@/wab/server/__testonly__/backend-util";
 import { withBranch } from "@/wab/server/__testonly__/branching-utils";
+import {
+  getDataSourceOperation,
+  makeDataSourceOperationId,
+} from "@/wab/server/data-sources/data-source-utils";
 import { seedTestDb } from "@/wab/server/db/DbInit";
 import {
   ANON_USER,
@@ -17,6 +21,8 @@ import { seedTestFeatureTiers } from "@/wab/server/db/seed/feature-tier";
 import {
   CmsRow,
   CopilotUsage,
+  DataSourceAllowedProjects,
+  DataSourceOperation,
   FeatureTier,
   Permission,
   Project,
@@ -35,6 +41,7 @@ import {
   CmsTableSchema,
   CommentId,
   CommentThreadId,
+  DataSourceId,
   ProjectAndBranchId,
   StripeSubscriptionId,
   WorkspaceId,
@@ -2688,6 +2695,112 @@ describe("DbMgr organization entitlements", () => {
       const updated = await sudo.getTeamById(team.id);
       expect(updated.seats).toBe(5);
       expect(updated.monthlyAiCredits).toBe(6_250);
+    }));
+});
+
+describe("DbMgr data sources", () => {
+  async function createDataSource(db: DbMgr) {
+    const { workspace } = await getTeamAndWorkspace(db);
+    const source = await db.createDataSource(workspace.id, {
+      name: "Source",
+      credentials: {},
+      source: "http",
+      settings: { baseUrl: "https://example.com" },
+    });
+    return source.id as DataSourceId;
+  }
+
+  it("getDataSourceOperation ignores soft-deleted operations", () =>
+    withDb(async (sudo, _users, [db1], _project, em) => {
+      const dataSourceId = await createDataSource(db1());
+      const op = await db1().createDataSourceOperation(
+        { name: "get", templates: {} },
+        dataSourceId,
+      );
+
+      await expect(sudo.getDataSourceOperation(op.id)).resolves.toMatchObject({
+        id: op.id,
+      });
+
+      await em.update(
+        DataSourceOperation,
+        { id: op.id },
+        { deletedAt: new Date() },
+      );
+
+      await expect(sudo.getDataSourceOperation(op.id)).resolves.toBeUndefined();
+    }));
+
+  it("issues a new operation ID when the matching operation is soft-deleted", () =>
+    withDb(async (_sudo, _users, [db1], _project, em) => {
+      const dataSourceId = await createDataSource(db1());
+      const template = { name: "get", templates: {} };
+      const opId = await makeDataSourceOperationId(
+        db1(),
+        dataSourceId,
+        template,
+      );
+
+      await em.update(
+        DataSourceOperation,
+        { id: opId },
+        { deletedAt: new Date() },
+      );
+
+      const newOpId = await makeDataSourceOperationId(
+        db1(),
+        dataSourceId,
+        template,
+      );
+      expect(newOpId).not.toEqual(opId);
+      await expect(
+        getDataSourceOperation(db1(), dataSourceId, newOpId),
+      ).resolves.toMatchObject({ name: "get" });
+    }));
+
+  it("isProjectAllowedToUseDataSource ignores soft-deleted permissions", () =>
+    withDb(async (sudo, _users, [db1], project, em) => {
+      const dataSourceId = await createDataSource(db1());
+      await db1().allowProjectToDataSources(project.id, [dataSourceId]);
+
+      await expect(
+        sudo.isProjectAllowedToUseDataSource(project.id, dataSourceId),
+      ).resolves.toBe(true);
+
+      await em.update(
+        DataSourceAllowedProjects,
+        { projectId: project.id, dataSourceId },
+        { deletedAt: new Date() },
+      );
+
+      await expect(
+        sudo.isProjectAllowedToUseDataSource(project.id, dataSourceId),
+      ).resolves.toBe(false);
+
+      // Granting again restores access instead of counting the deleted row.
+      await db1().allowProjectToDataSources(project.id, [dataSourceId]);
+      await expect(
+        sudo.isProjectAllowedToUseDataSource(project.id, dataSourceId),
+      ).resolves.toBe(true);
+    }));
+
+  it("allowProjectToDataSources only creates rows for sources not yet allowed", () =>
+    withDb(async (_sudo, _users, [db1], project, em) => {
+      const source1 = await createDataSource(db1());
+      const source2 = await createDataSource(db1());
+      await db1().allowProjectToDataSources(project.id, [source1]);
+      await db1().allowProjectToDataSources(project.id, [
+        source1,
+        source2,
+        source2,
+      ]);
+
+      const rows = await em.find(DataSourceAllowedProjects, {
+        where: { projectId: project.id },
+      });
+      expect(rows.map((r) => r.dataSourceId).sort()).toEqual(
+        [source1, source2].sort(),
+      );
     }));
 });
 
