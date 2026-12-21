@@ -1,7 +1,8 @@
-import axiosBase, { AxiosError } from "axios";
+import axiosBase, { AxiosError, AxiosResponse } from "axios";
 import http from "http";
 import https from "https";
 import socketio from "socket.io-client";
+
 import { logger } from "./deps";
 import {
   AuthConfig,
@@ -283,7 +284,7 @@ export class PlasmicApi {
     return { ...versionResolution };
   }
 
-  async getCurrentUser() {
+  async getCurrentUser(): Promise<AxiosResponse> {
     return await axios.get(`${this.studioHost}/api/v1/auth/self`, {
       headers: this.makeHeaders(),
     });

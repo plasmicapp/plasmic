@@ -93,6 +93,8 @@ overrides:
   # The repo-wide typescript override above otherwise forces a resolution
   # outside that range.
   "typescript-json-schema>typescript": "catalog:typescript-json-schema"
+  # The CLI runs the TypeScript 7 API at runtime, to turn TSX into JSX.
+  "@plasmicapp/cli>typescript": "7.1.2"
   dayjs: "catalog:"
   "picomatch@2": "catalog:"
   "antd@5": "catalog:antd5"

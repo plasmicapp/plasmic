@@ -23,6 +23,9 @@
     "plasmic": "tsx src/index.ts",
     "prepublishOnly": "npm run build"
   },
+  "dependencies": {
+    "typescript": "7.1.2"
+  },
   "devDependencies": {
     "@babel/core": "catalog:",
     "@babel/generator": "catalog:",
@@ -68,7 +71,6 @@
     "socket.io-client": "^4.8.4",
     "tmp": "^0.2.5",
     "tsx": "catalog:",
-    "typescript": "catalog:",
     "typescript-json-schema": "^0.68.0",
     "upath": "^1.2.0",
     "utility-types": "^3.11.0",

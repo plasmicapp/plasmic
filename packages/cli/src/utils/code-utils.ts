@@ -4,10 +4,11 @@ import * as parser from "@babel/parser";
 import traverse, { Node } from "@babel/traverse";
 import { ImportDeclaration } from "@babel/types";
 import L from "lodash";
+import { createRequire } from "module";
 import type { Options } from "prettier";
 import * as Prettier from "prettier";
-import * as ts from "typescript";
 import path from "upath";
+
 import { getDataTokensResourcePath } from "../actions/sync-data-tokens";
 import { getGlobalContextsResourcePath } from "../actions/sync-global-contexts";
 import {
@@ -1328,25 +1329,52 @@ async function fixFileImportStatements(
   }
 }
 
-class CompilerOptions {
-  private static opts: ts.CompilerOptions | undefined = undefined;
+interface TsSyncApi {
+  transpileModule(
+    input: string,
+    options: { compilerOptions: Record<string, unknown> },
+  ): { outputText: string };
+}
 
-  static getOpts() {
-    if (!this.opts) {
-      let curDir = __dirname;
-      let configPath = "";
-      do {
-        curDir = path.join(curDir, "..");
-        configPath = path.join(curDir, "tsconfig-transform.json");
-      } while (!existsBuffered(configPath));
-      const c = ts.readConfigFile(configPath, (path2) => readFileText(path2));
-      this.opts = ts.convertCompilerOptionsFromJson(
-        c.config.compilerOptions,
-        ".",
-      ).options;
+class TsTranspiler {
+  private static api: TsSyncApi | undefined = undefined;
+  private static opts: Record<string, unknown> | undefined = undefined;
+
+  private static load() {
+    if (!this.api || !this.opts) {
+      let ts: any;
+      try {
+        ts = createRequire(__filename)("typescript/sync");
+      } catch (e) {
+        throw new HandledError(
+          `Failed to load the TypeScript compiler, which generates JavaScript code. It requires Node.js 20.19+ or 22.12+, and you are running ${process.version}. ${e}`,
+        );
+      }
+      this.api = new ts.API() as TsSyncApi;
+      this.opts = {
+        target: ts.ScriptTarget.ESNext,
+        module: ts.ModuleKind.ES2015,
+        jsx: ts.JsxEmit.Preserve,
+        removeComments: false,
+      };
     }
-    return this.opts;
+    return { api: this.api, opts: this.opts };
   }
+
+  static transpile(code: string): string {
+    const { api, opts } = this.load();
+    return api.transpileModule(code, { compilerOptions: opts }).outputText;
+  }
+}
+
+const USE_STRICT_PROLOGUE = `"use strict";\n`;
+
+function removeUseStrictAddedByTranspile(input: string, output: string) {
+  const inputHasUseStrict = /^\s*(["'])use strict\1/.test(input);
+  if (!inputHasUseStrict && output.startsWith(USE_STRICT_PROLOGUE)) {
+    return output.slice(USE_STRICT_PROLOGUE.length);
+  }
+  return output;
 }
 
 export const tsxToJsx = (code: string) => {
@@ -1372,10 +1400,12 @@ export const tsxToJsx = (code: string) => {
     return str;
   }
 
-  const result = ts.transpileModule(prepForTranspile(code), {
-    compilerOptions: CompilerOptions.getOpts(),
-  });
-  return fixPostTranspile(result.outputText);
+  const input = prepForTranspile(code);
+  const output = removeUseStrictAddedByTranspile(
+    input,
+    TsTranspiler.transpile(input),
+  );
+  return fixPostTranspile(output);
 };
 
 export async function maybeConvertTsxToJsx(

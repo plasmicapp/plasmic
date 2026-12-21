@@ -10,7 +10,7 @@ import * as semverlib from "semver";
 
 export type Version = semverlib.SemVer | "latest";
 export const latestTag = "latest";
-export const isLatest = (v: string) => v === latestTag;
+export const isLatest = (v: string): boolean => v === latestTag;
 export const valid = (v: string) =>
   isLatest(v) ? latestTag : semverlib.valid(v);
 export const inc = (v: string, release: semverlib.ReleaseType) =>
@@ -38,15 +38,15 @@ export const satisfies = (v: string, range: string) =>
   (isLatest(range) && !!valid(v)) ||
   (!isLatest(v) && !isLatest(range) && semverlib.satisfies(v, range));
 export const toTildeRange = (v: string) =>
-  isLatest(v) ? latestTag : !!semverlib.valid(v) ? "~" + v : null;
+  isLatest(v) ? latestTag : semverlib.valid(v) ? "~" + v : null;
 export const toCaretRange = (v: string) =>
-  isLatest(v) ? latestTag : !!semverlib.valid(v) ? "^" + v : null;
+  isLatest(v) ? latestTag : semverlib.valid(v) ? "^" + v : null;
 export const gte = (v1: string, v2: string) => eq(v1, v2) || gt(v1, v2);
 export const lte = (v1: string, v2: string) => eq(v1, v2) || lt(v1, v2);
 export const neq = (v1: string, v2: string) => !eq(v1, v2);
 export const sortAsc = (versions: string[]) =>
   L.cloneDeep(versions).sort((v1, v2) =>
-    gt(v1, v2) ? +1 : eq(v1, v2) ? 0 : -1
+    gt(v1, v2) ? +1 : eq(v1, v2) ? 0 : -1,
   );
 export const sortDesc = (versions: string[]) => sortAsc(versions).reverse();
 export const minSatisfying = (versions: string[], range: string) =>

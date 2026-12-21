@@ -1,5 +1,3 @@
-import path from "path";
-import { describe, expect, it } from "vitest";
 import {
   ensureNextjsGlobalCssFileImports,
   formatAsLocal,
@@ -10,6 +8,8 @@ import {
   updateRenamedComponentImports,
 } from "./code-utils";
 import { readFileText } from "./file-utils";
+import path from "path";
+import { describe, expect, it } from "vitest";
 
 // Resolved from the spec, not cwd, so the root runner can run this suite too.
 const fixImportsConfigPath = path.join(
@@ -980,6 +980,29 @@ export default function MyApp({ Component, pageProps }) {
       expect(out).not.toContain(
         `import "./components/plasmic/website_starter/plasmic.css";`,
       );
+    });
+  });
+
+  describe("tsxToJsx", () => {
+    it("does not add a strict mode directive to a file with no imports or exports", () => {
+      // A file with no imports or exports is a script, not a module.
+      expect(tsxToJsx(`const x: number = 1;\nexports.x = x;\n`)).toEqual(
+        `const x = 1;\nexports.x = x;\n`,
+      );
+      expect(tsxToJsx(`"use strict";\nconst x: number = 1;\n`)).toEqual(
+        `"use strict";\nconst x = 1;\n`,
+      );
+      expect(
+        tsxToJsx(`// comment\n'use strict';\nconst x: number = 1;\n`),
+      ).toEqual(`// comment\n'use strict';\nconst x = 1;\n`);
+    });
+
+    it("keeps comments after commas in a list", () => {
+      expect(
+        tsxToJsx(
+          `export const xs: number[] = [\n  1, // one\n  2, // two\n];\n`,
+        ),
+      ).toEqual(`export const xs = [\n    1, // one\n    2, // two\n];\n`);
     });
   });
 
