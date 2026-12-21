@@ -2,6 +2,7 @@ import { BottomPanelTestProvider as BottomPanelProvider } from "@/wab/client/__t
 import {
   BottomPanel,
   BottomPanelHeader,
+  BottomPanelSessionContent,
   BottomPanelSlot,
   BottomPanelTabContext,
   useBottomPanel,
@@ -38,6 +39,7 @@ describe("BottomPanelProvider", () => {
     return (
       <>
         <BottomPanelHeader />
+        {stack[1] && <BottomPanelSessionContent config={stack[1]} />}
         {stack[0] && (
           <BottomPanelTabContext.Provider value={stack[0]}>
             <Nested />
@@ -107,6 +109,28 @@ describe("BottomPanelProvider", () => {
     });
     expect(isExpanded).toBe(false);
     expect(write).toHaveBeenCalledOnce();
+    expect(ids()).toEqual(["data"]);
+  });
+  it("shows pending saves only in the header while returning to Data", async () => {
+    mount();
+    await open("data");
+    const gate = Promise.withResolvers<void>();
+    const session = new EditorSession({
+      initial: "old",
+      prepare: async () => {
+        await gate.promise;
+        return { apply: vi.fn() };
+      },
+    });
+    session.setDraft("new");
+    await act(async () => {
+      await actions.open("query", { title: "query", session });
+    });
+    await open("binding", "query");
+    fireEvent.click(screen.getByRole("button", { name: "data" }));
+    expect(screen.getByRole("status", { name: "Saving" })).toBeTruthy();
+    expect(screen.queryByText(/Saving|Unsaved changes/)).toBeNull();
+    await act(async () => gate.resolve());
     expect(ids()).toEqual(["data"]);
   });
   it("reopening a target preserves its live draft", async () => {

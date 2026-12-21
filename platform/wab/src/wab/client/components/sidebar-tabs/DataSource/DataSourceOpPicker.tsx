@@ -1,75 +1,51 @@
-import { EditorSession } from "@/wab/client/components/editor-sessions/editor-session";
-import { modelSnapshot } from "@/wab/client/components/editor-sessions/model-target";
-import { omitDataQueryFromEnv } from "@/wab/client/components/editor-sessions/query-env";
-import { Modal } from "@/wab/client/components/widgets/Modal";
-import { clone } from "@/wab/shared/core/exprs";
-import "@graphiql/plugin-explorer/dist/style.css";
-import type { CrudSorting } from "@pankod/refine-core";
-import {
-  DataSourceSchema,
-  executePlasmicDataOp,
-  makeCacheKey,
-  ManyRowsResult,
-  SingleRowResult,
-  TableFieldSchema,
-  TableSchema,
-  usePlasmicDataOp,
-} from "@plasmicapp/react-web/lib/data-sources";
-import { Input, Menu, notification, Tooltip } from "antd";
-import { GraphiQLProvider } from "graphiql";
-import "graphiql/graphiql.css";
-import { isArray, isNil, mapValues, noop, omit } from "lodash";
-import { observer } from "mobx-react";
-import React, {
-  createContext,
-  Dispatch,
-  SetStateAction,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { reportSilentErrorMessage } from "@/wab/client/ErrorNotifications";
 // eslint-disable-next-line no-restricted-imports
 import { AppCtx } from "@/wab/client/app-ctx";
-import { useAppRoles } from "@/wab/client/components/app-auth/app-auth-contexts";
 import {
   BottomPanelButtons,
   useBottomPanelActions,
 } from "@/wab/client/components/BottomPanel";
 import { currentSelection } from "@/wab/client/components/BottomPanelState";
 import { WithContextMenu } from "@/wab/client/components/ContextMenu";
+import "@graphiql/plugin-explorer/dist/style.css";
 import ContextMenuIndicator from "@/wab/client/components/ContextMenuIndicator/ContextMenuIndicator";
-import type { BindingPreviewContext } from "@/wab/client/components/editor-sessions/binding-session";
-import { MenuBuilder } from "@/wab/client/components/menu-builder";
-import { createPortalTunnel } from "@/wab/client/components/portal-tunnel";
 import {
   DynamicValueWidget,
   mkUndefinedObjectPath,
 } from "@/wab/client/components/QueryBuilder/Components/DataPickerWidgetFactory";
 import { QueryBuilderConfig } from "@/wab/client/components/QueryBuilder/QueryBuilderConfig";
+import { useAppRoles } from "@/wab/client/components/app-auth/app-auth-contexts";
+import "graphiql/graphiql.css";
+import type { BindingPreviewContext } from "@/wab/client/components/editor-sessions/binding-session";
+import { EditorSession } from "@/wab/client/components/editor-sessions/editor-session";
+import { modelSnapshot } from "@/wab/client/components/editor-sessions/model-target";
+import { omitDataQueryFromEnv } from "@/wab/client/components/editor-sessions/query-env";
+import { MenuBuilder } from "@/wab/client/components/menu-builder";
+import { createPortalTunnel } from "@/wab/client/components/portal-tunnel";
 import { DataPickerEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/DataPickerEditor";
 import { EnumPropEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/EnumPropEditor";
 import { InvalidationEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/InvalidationEditor";
 import { StringPropEditor } from "@/wab/client/components/sidebar-tabs/ComponentProps/StringPropEditor";
 import { IndentedRow } from "@/wab/client/components/sidebar-tabs/ComponentPropsSection";
-import { ValuePreview } from "@/wab/client/components/sidebar-tabs/data-tab";
 import { DataPickerTypesSchema } from "@/wab/client/components/sidebar-tabs/DataBinding/DataPicker";
 import styles from "@/wab/client/components/sidebar-tabs/DataSource/DataSourceOpPicker.module.scss";
 import DataSourceQueryBuilder from "@/wab/client/components/sidebar-tabs/DataSource/DataSourceQueryBuilder";
 import {
-  GqlComponents,
-  GqlDoc,
-} from "@/wab/client/components/sidebar-tabs/DataSource/specific-data-source-ui/GqlComponents";
-import {
   TemplatedTextEditorWithMenuIndicator,
   TemplatedTextWidget,
 } from "@/wab/client/components/sidebar-tabs/DataSource/TemplatedTextWidget";
+import {
+  GqlComponents,
+  GqlDoc,
+} from "@/wab/client/components/sidebar-tabs/DataSource/specific-data-source-ui/GqlComponents";
+import { ValuePreview } from "@/wab/client/components/sidebar-tabs/data-tab";
 import { useSourceOp } from "@/wab/client/components/sidebar-tabs/useSourceOp";
+import { useMaybeCollapsibleRows } from "@/wab/client/components/sidebar/SidebarSection";
 import {
   FullRow,
   LabeledItemRow,
   SectionSeparator,
 } from "@/wab/client/components/sidebar/sidebar-helpers";
-import { useMaybeCollapsibleRows } from "@/wab/client/components/sidebar/SidebarSection";
 import StyleSelect from "@/wab/client/components/style-controls/StyleSelect";
 import StyleToggleButton from "@/wab/client/components/style-controls/StyleToggleButton";
 import StyleToggleButtonGroup from "@/wab/client/components/style-controls/StyleToggleButtonGroup";
@@ -84,13 +60,13 @@ import {
 import Button from "@/wab/client/components/widgets/Button";
 import { Icon } from "@/wab/client/components/widgets/Icon";
 import IconButton from "@/wab/client/components/widgets/IconButton";
+import { Modal } from "@/wab/client/components/widgets/Modal";
 import Switch from "@/wab/client/components/widgets/Switch";
 import {
   useApi,
   useDataSource,
   useTopFrameApi,
 } from "@/wab/client/contexts/AppContexts";
-import { reportSilentErrorMessage } from "@/wab/client/ErrorNotifications";
 import { useAsyncStrict } from "@/wab/client/hooks/useAsyncStrict";
 import PlusIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Plus";
 import SearchIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Search";
@@ -112,6 +88,14 @@ import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { MaybeWrap } from "@/wab/commons/components/ReactUtil";
 import { Stated } from "@/wab/commons/components/Stated";
 import { ApiDataSource } from "@/wab/shared/ApiSchema";
+import {
+  A_DATA_SOURCE_LOWER,
+  DATA_QUERY_CAP,
+  DATA_SOURCE_CAP,
+  DATA_SOURCE_LOWER,
+  DATA_SOURCE_OPERATION_LOWER,
+  DATA_SOURCE_PLURAL_LOWER,
+} from "@/wab/shared/Labels";
 import { siteToUsedDataSources } from "@/wab/shared/cached-selectors";
 import {
   arrayEq,
@@ -130,6 +114,7 @@ import {
   swallow,
   unreachable,
 } from "@/wab/shared/common";
+import { clone } from "@/wab/shared/core/exprs";
 import {
   asCode,
   createExprForDataPickerValue,
@@ -162,16 +147,9 @@ import {
   OperationMeta,
 } from "@/wab/shared/data-sources-meta/data-sources";
 import { HttpBodyEncodingType } from "@/wab/shared/data-sources-meta/http-meta";
+import { DEVFLAGS } from "@/wab/shared/devflags";
 import { isDynamicValue } from "@/wab/shared/dynamic-bindings";
 import { tryEvalExpr } from "@/wab/shared/eval";
-import {
-  A_DATA_SOURCE_LOWER,
-  DATA_QUERY_CAP,
-  DATA_SOURCE_CAP,
-  DATA_SOURCE_LOWER,
-  DATA_SOURCE_OPERATION_LOWER,
-  DATA_SOURCE_PLURAL_LOWER,
-} from "@/wab/shared/Labels";
 import {
   Component,
   ComponentDataQuery,
@@ -200,9 +178,32 @@ import {
   useTheme,
 } from "@graphiql/react";
 import { Fetcher } from "@graphiql/toolkit";
+import type { CrudSorting } from "@pankod/refine-core";
 import { PlasmicDataSourceContextProvider } from "@plasmicapp/react-web";
+import {
+  DataSourceSchema,
+  executePlasmicDataOp,
+  makeCacheKey,
+  ManyRowsResult,
+  SingleRowResult,
+  TableFieldSchema,
+  TableSchema,
+  usePlasmicDataOp,
+} from "@plasmicapp/react-web/lib/data-sources";
+import { Input, Menu, notification, Tooltip } from "antd";
 import cx from "classnames";
 import constate from "constate";
+import { GraphiQLProvider } from "graphiql";
+import { isArray, isNil, mapValues, noop, omit } from "lodash";
+import { observer } from "mobx-react";
+import React, {
+  createContext,
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import useSWR from "swr";
 
 interface DataSourceOpPickerInputs {
@@ -1036,7 +1037,7 @@ const DataSourceOpExprFormAndPreview = observer(
                     }
                     onClick={saveOpExpr}
                   >
-                    {isGettingOpId ? "Saving..." : "Save"}
+                    {isGettingOpId && !DEVFLAGS.dockview ? "Saving..." : "Save"}
                   </Button>
                 )}
                 <Button

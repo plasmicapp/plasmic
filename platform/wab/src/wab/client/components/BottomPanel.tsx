@@ -24,8 +24,9 @@ import DotsHorizontalSvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/
 import { useStudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { XDraggable } from "@/wab/commons/components/XDraggable";
 import { ensure } from "@/wab/shared/common";
+import { DEVFLAGS } from "@/wab/shared/devflags";
 import type { MenuProps } from "antd";
-import { Menu } from "antd";
+import { Menu, Spin } from "antd";
 import classNames from "classnames";
 import {
   DockviewApi,
@@ -153,13 +154,15 @@ const BottomPanelTabContent = observer(function BottomPanelTabContent(
 
 export const SessionStatus = observer(function SessionStatus({
   session,
+  showPending = true,
 }: {
   session: EditableSession;
+  showPending?: boolean;
 }) {
   return (
     <>
       {session.error && <div role="alert">{session.error}</div>}
-      {session.pending && <div role="status">Saving…</div>}
+      {showPending && session.pending && <div role="status">Saving…</div>}
     </>
   );
 });
@@ -172,7 +175,12 @@ export const BottomPanelSessionContent = observer(
   }) {
     return (
       <>
-        {config.session && <SessionStatus session={config.session} />}
+        {config.session && (
+          <SessionStatus
+            session={config.session}
+            showPending={!DEVFLAGS.dockview}
+          />
+        )}
         <div
           style={{ height: "100%" }}
           {...{ inert: config.session?.pending ? "" : undefined }}
@@ -189,6 +197,7 @@ export const BottomPanelHeader = observer(function BottomPanelHeader() {
   const panel = useBottomPanelActions();
   const root = state.stack[0];
   const active = state.stack[state.stack.length - 1];
+  const saving = state.stack.some((entry) => entry.session?.pending);
   const navigateTo = (id: string) => {
     if (state.isExpanded) {
       void panel.activate(id);
@@ -267,7 +276,16 @@ export const BottomPanelHeader = observer(function BottomPanelHeader() {
                         {entry.trailingIcon}
                       </span>
                     )}
-                    {entry.session?.dirty && (
+                    {saving && (
+                      <span
+                        className={sty.UnsavedChanges}
+                        role="status"
+                        aria-label="Saving"
+                      >
+                        <Spin size="small" delay={200} />
+                      </span>
+                    )}
+                    {!saving && entry.session?.dirty && (
                       <span className={sty.UnsavedChanges}>
                         <Icon
                           className={sty.UnsavedChangesDot}
