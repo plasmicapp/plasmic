@@ -2094,8 +2094,8 @@ importers:
         version: 3.25.76
     devDependencies:
       '@plasmicapp/cli':
-        specifier: ^0.1.389
-        version: 0.1.389
+        specifier: ^0.1.390
+        version: 0.1.390
       '@rsbuild/core':
         specifier: 1.7.6
         version: 1.7.6
@@ -5160,8 +5160,8 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
-  '@plasmicapp/cli@0.1.389':
-    resolution: {integrity: sha512-MErYs17eZnS8lT2IjP+feggeuFtVcaCovZ5g2kfsHd5v8WrprTecAXe3U++VpvUZ7KOX++OVrkv9UXiC1qoLwA==}
+  '@plasmicapp/cli@0.1.390':
+    resolution: {integrity: sha512-mNZEnz+Lo/lfJ1O7qdLVR9Wc9VEWPfoKeN9BMheNOFMwY0LShyQL2ING0l1qX3oiSTzP9VX7BCbNVDmxYF7uAQ==}
     engines: {node: '>=12'}
     hasBin: true
 
@@ -20368,7 +20368,9 @@ snapshots:
       '@plasmicapp/query': 0.1.91(react@18.3.1)
       react: 18.3.1
 
-  '@plasmicapp/cli@0.1.389': {}
+  '@plasmicapp/cli@0.1.390':
+    dependencies:
+      typescript: 7.1.2
 
   '@plasmicapp/data-sources-context@0.1.29(react@18.3.1)':
     dependencies:
