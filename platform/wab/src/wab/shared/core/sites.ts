@@ -189,8 +189,6 @@ import {
   isKnownTplRef,
   isKnownTplTag,
   isKnownVariant,
-  isKnownVariantedRuleSet,
-  isKnownVariantedValue,
 } from "@/wab/shared/model/classes";
 import { instFieldValues } from "@/wab/shared/model/model-meta";
 import {
@@ -683,22 +681,12 @@ export function cloneSite(fromSite: Site) {
     );
   };
 
-  const fixRefsForVariantedStyle = (
-    variantedStyle: VariantedValue | VariantedRuleSet,
-  ) => {
-    if (isKnownVariantedRuleSet(variantedStyle)) {
-      variantedStyle.rs.mixins = variantedStyle.rs.mixins.map((m) =>
-        getNewMixin(m),
-      );
-    }
-    variantedStyle.variants = variantedStyle.variants.map(
-      (v) => oldToNewGlobalVariant.get(v) ?? v,
-    );
-    if (isKnownVariantedValue(variantedStyle)) {
-      variantedStyle.value = getNewMaybeTokenRefValue(variantedStyle.value);
-    } else {
-      fixRefsForRuleset(variantedStyle.rs);
-    }
+  const getNewGlobalVariants = (variants: readonly Variant[]) =>
+    variants.map((v) => oldToNewGlobalVariant.get(v) ?? v);
+
+  const fixRefsForVariantedValue = (variantedValue: VariantedValue) => {
+    variantedValue.variants = getNewGlobalVariants(variantedValue.variants);
+    variantedValue.value = getNewMaybeTokenRefValue(variantedValue.value);
   };
 
   const allLocalMixins = new Set(fromSite.mixins);
@@ -713,9 +701,14 @@ export function cloneSite(fromSite: Site) {
   const fixRefsForMixin = (mixin: Mixin) => {
     fixRefsForRuleset(mixin.rs);
     mixin.rs.mixins = mixin.rs.mixins.map((m) => getNewMixin(m));
-    mixin.variantedRs.forEach((variantedRs) =>
-      fixRefsForVariantedStyle(variantedRs),
-    );
+    mixin.variantedRs = mixin.variantedRs.map((variantedRs) => {
+      variantedRs.rs.mixins = variantedRs.rs.mixins.map((m) => getNewMixin(m));
+      fixRefsForRuleset(variantedRs.rs);
+      return new VariantedRuleSet({
+        variants: getNewGlobalVariants(variantedRs.variants),
+        rs: variantedRs.rs,
+      });
+    });
   };
 
   const oldToNewComponentQuery = mergeMaps(
@@ -743,7 +736,7 @@ export function cloneSite(fromSite: Site) {
       token.value = getNewMaybeTokenRefValue(token.value);
     }
     token.variantedValues.forEach((variantedValue) =>
-      fixRefsForVariantedStyle(variantedValue),
+      fixRefsForVariantedValue(variantedValue),
     );
   });
 
