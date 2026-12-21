@@ -111,6 +111,26 @@
       }
     },
     {
+      "name": "Card-Padding-X",
+      "type": "spacing",
+      "value": "20px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+        "id": "rt47nqapaSEc"
+      }
+    },
+    {
+      "name": "Card-Padding-Y",
+      "type": "spacing",
+      "value": "20px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+        "id": "W2ZjvNFokOk9"
+      }
+    },
+    {
       "name": "Destructive/Destructive",
       "type": "color",
       "value": "#E5484D",
@@ -198,6 +218,36 @@
       "meta": {
         "projectId": "tXkSR39sgCDWSitZxC5xFV",
         "id": "XviUmtZ5j0iF"
+      }
+    },
+    {
+      "name": "Icon-Size-Large",
+      "type": "spacing",
+      "value": "20px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+        "id": "tWnbfSbR32WC"
+      }
+    },
+    {
+      "name": "Icon-Size-Medium",
+      "type": "spacing",
+      "value": "16px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+        "id": "YpACEkGjzyNO"
+      }
+    },
+    {
+      "name": "Icon-Size-Small",
+      "type": "spacing",
+      "value": "14px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+        "id": "aizTLNOVpQBy"
       }
     },
     {

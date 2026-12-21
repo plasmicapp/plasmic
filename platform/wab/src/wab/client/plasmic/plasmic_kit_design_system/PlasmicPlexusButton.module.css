@@ -310,6 +310,9 @@
 .slotTargetStarttype_clear_color_muted {
   color: var(--token-d_rM8tZD1AWX);
 }
+.slotTargetStartcolor_neutral_type_link {
+  color: var(--token-DlB9CLEHEK7G);
+}
 .slotTargetStartcolor_warning_type_bordered {
   color: var(--token-v_vgSZpIboN-);
 }
@@ -319,13 +322,25 @@
 .slotTargetStarttype_clear_color_success {
   color: var(--token-mN0b9x1xxRPK);
 }
+.slotTargetStartcolor_muted_type_link {
+  color: var(--token-d_rM8tZD1AWX);
+}
 .slotTargetStarttype_bordered_color_errorDestructive {
   color: var(--token-2ziDTor6aAuH);
 }
 .slotTargetStartcolor_warning_type_clear {
   color: var(--token-v_vgSZpIboN-);
 }
+.slotTargetStartcolor_success_type_link {
+  color: var(--token-mN0b9x1xxRPK);
+}
 .slotTargetStarttype_clear_color_errorDestructive {
+  color: var(--token-2ziDTor6aAuH);
+}
+.slotTargetStartcolor_warning_type_link {
+  color: var(--token-v_vgSZpIboN-);
+}
+.slotTargetStartcolor_errorDestructive_type_link {
   color: var(--token-2ziDTor6aAuH);
 }
 .svg__urs43 {
@@ -363,6 +378,60 @@
 .slotTargetLabeltype_link {
   color: var(--token-mwrqWBxg1aja);
 }
+.roottype_link[data-hovered] .slotTargetLabeltype_link > :global(.__wab_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_expr_html_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot-string-wrapper),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_expr_html_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot-string-wrapper),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_expr_html_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_slot-string-wrapper),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_expr_html_text),
+.roottype_link[data-hovered]
+  .slotTargetLabeltype_link
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_slot)
+  > :global(.__wab_slot-string-wrapper) {
+  text-decoration-line: underline;
+}
 .slotTargetLabeltype_soft_color_neutral {
   color: var(--token-DlB9CLEHEK7G);
 }
@@ -390,6 +459,9 @@
 .slotTargetLabeltype_clear_color_muted {
   color: var(--token-d_rM8tZD1AWX);
 }
+.slotTargetLabelcolor_neutral_type_link {
+  color: var(--token-Hw7k5Z8h3fym);
+}
 .slotTargetLabeltype_soft_color_errorDestructive {
   color: var(--token-2ziDTor6aAuH);
 }
@@ -399,13 +471,25 @@
 .slotTargetLabeltype_clear_color_success {
   color: var(--token-mN0b9x1xxRPK);
 }
+.slotTargetLabelcolor_muted_type_link {
+  color: var(--token-d_rM8tZD1AWX);
+}
 .slotTargetLabeltype_bordered_color_errorDestructive {
   color: var(--token-2ziDTor6aAuH);
 }
 .slotTargetLabelcolor_warning_type_clear {
   color: var(--token-v_vgSZpIboN-);
 }
+.slotTargetLabelcolor_success_type_link {
+  color: var(--token-mN0b9x1xxRPK);
+}
 .slotTargetLabeltype_clear_color_errorDestructive {
+  color: var(--token-2ziDTor6aAuH);
+}
+.slotTargetLabelcolor_warning_type_link {
+  color: var(--token-v_vgSZpIboN-);
+}
+.slotTargetLabelcolor_errorDestructive_type_link {
   color: var(--token-2ziDTor6aAuH);
 }
 .text__umbvB {
@@ -488,6 +572,9 @@
 .slotTargetEndtype_clear_color_muted {
   color: var(--token-d_rM8tZD1AWX);
 }
+.slotTargetEndcolor_neutral_type_link {
+  color: var(--token-DlB9CLEHEK7G);
+}
 .slotTargetEndcolor_warning_type_bordered {
   color: var(--token-v_vgSZpIboN-);
 }
@@ -497,13 +584,25 @@
 .slotTargetEndtype_clear_color_success {
   color: var(--token-mN0b9x1xxRPK);
 }
+.slotTargetEndcolor_muted_type_link {
+  color: var(--token-d_rM8tZD1AWX);
+}
 .slotTargetEndtype_bordered_color_errorDestructive {
   color: var(--token-2ziDTor6aAuH);
 }
 .slotTargetEndcolor_warning_type_clear {
   color: var(--token-v_vgSZpIboN-);
 }
+.slotTargetEndcolor_success_type_link {
+  color: var(--token-mN0b9x1xxRPK);
+}
 .slotTargetEndtype_clear_color_errorDestructive {
+  color: var(--token-2ziDTor6aAuH);
+}
+.slotTargetEndcolor_warning_type_link {
+  color: var(--token-v_vgSZpIboN-);
+}
+.slotTargetEndcolor_errorDestructive_type_link {
   color: var(--token-2ziDTor6aAuH);
 }
 .svg__qI2Ih {

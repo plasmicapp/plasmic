@@ -18,7 +18,10 @@ import { ApiFeatureTier, BillingFrequency } from "@/wab/shared/ApiSchema";
 import { calculateBill } from "@/wab/shared/billing/billing-util";
 import { unreachable } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
-import { isEnterprise } from "@/wab/shared/pricing/pricing-utils";
+import {
+  ENTERPRISE_CONTACT_URL,
+  isEnterprise,
+} from "@/wab/shared/pricing/pricing-utils";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import * as React from "react";
 
@@ -71,8 +74,6 @@ const LINEUP_2026: Lineup = {
 
 const LEGACY_DESCRIPTION =
   "This is a legacy plan that is no longer offered to new customers. Upgrade for latest features.";
-
-const ENTERPRISE_CONTACT_URL = "https://www.plasmic.app/enterprise-contact";
 
 const numberFormat = new Intl.NumberFormat("en-US");
 const usdFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });

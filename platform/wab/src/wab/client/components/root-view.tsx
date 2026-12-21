@@ -12,6 +12,7 @@ import {
   isProjectPath,
   Router,
 } from "@/wab/client/cli-routes";
+import PromoBanner from "@/wab/client/components/PromoBanner";
 import DashboardLayout from "@/wab/client/components/dashboard/DashboardLayout";
 import { documentTitle } from "@/wab/client/components/dashboard/page-utils";
 import { shouldUpsellRedirect } from "@/wab/client/components/dashboard/useUpsellQueryParam";
@@ -29,7 +30,6 @@ import {
 import { EmailVerification } from "@/wab/client/components/pages/EmailVerification";
 import { GithubCallback } from "@/wab/client/components/pages/GithubCallback";
 import { SurveyForm } from "@/wab/client/components/pages/SurveyForm";
-import PromoBanner from "@/wab/client/components/PromoBanner";
 import { AppView } from "@/wab/client/components/top-view";
 import * as widgets from "@/wab/client/components/widgets";
 import { providesAppCtx, useAppCtx } from "@/wab/client/contexts/AppContexts";
@@ -40,12 +40,12 @@ import { Redirect, RedirectAsync } from "@/wab/client/route/Redirect";
 import { Switch, switchCase, switchDefault } from "@/wab/client/route/Switch";
 import { useForceUpdate } from "@/wab/client/useForceUpdate";
 import { promisifyMethods } from "@/wab/commons/promisify-methods";
+import { accessLevelRank } from "@/wab/shared/EntUtil";
 import { FastBundler } from "@/wab/shared/bundler";
 import { ensure, hackyCast, spawn } from "@/wab/shared/common";
 import { isAdminTeamEmail } from "@/wab/shared/devflag-utils";
 import { StarterSectionConfig } from "@/wab/shared/devflags";
 import { BASE_URL } from "@/wab/shared/discourse/config";
-import { accessLevelRank } from "@/wab/shared/EntUtil";
 import { noopFn } from "@/wab/shared/functions";
 import { getAccessLevelToResource } from "@/wab/shared/perms";
 import { getMaximumTierFromTeams } from "@/wab/shared/pricing/pricing-utils";
@@ -60,6 +60,7 @@ type LazyPage = React.LazyExoticComponent<React.ComponentType<any>>;
 const LoggedInPages = {
   AdminPage: React.lazy(() => import("./pages/admin/AdminPage")),
   AllProjectsPage: React.lazy(() => import("./dashboard/AllProjectsPage")),
+  BillingPage: React.lazy(() => import("./billing-page")),
   CmsRoot: React.lazy(() => import("./cms/CmsRoot")),
   FromStarterTemplate: React.lazy(() =>
     import("./pages/FromStarterTemplate").then((m) => ({
@@ -347,23 +348,36 @@ function LoggedInContainer(props: LoggedInContainerProps) {
                                 switchCase({
                                   exact: true,
                                   route: APP_ROUTES.orgBilling,
-                                  render: ({ teamId }) => (
-                                    <RedirectAsync
-                                      to={async () => {
-                                        try {
-                                          const { url } =
-                                            await appCtx.api.createTeamCustomerPortalSession(
+                                  render: ({ teamId }) => {
+                                    const portalRedirect = (
+                                      <RedirectAsync
+                                        to={async () => {
+                                          try {
+                                            const { url } =
+                                              await appCtx.api.createTeamCustomerPortalSession(
+                                                teamId,
+                                              );
+                                            return url;
+                                          } catch (e) {
+                                            return APP_ROUTES.orgSettings.fill({
                                               teamId,
-                                            );
-                                          return url;
-                                        } catch (e) {
-                                          return APP_ROUTES.orgSettings.fill({
-                                            teamId,
-                                          });
-                                        }
-                                      }}
-                                    />
-                                  ),
+                                            });
+                                          }
+                                        }}
+                                      />
+                                    );
+                                    if (!appCtx.appConfig.showBillingPage) {
+                                      return portalRedirect;
+                                    }
+                                    return (
+                                      <DashboardLayout activeNav="orgBilling">
+                                        <LoggedInPages.BillingPage
+                                          teamId={teamId}
+                                          fallback={portalRedirect}
+                                        />
+                                      </DashboardLayout>
+                                    );
+                                  },
                                 }),
                                 switchCase({
                                   route: APP_ROUTES.teamSettings,

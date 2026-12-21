@@ -323,6 +323,31 @@
   object-fit: cover;
   height: 1em;
 }
+.billingButton:global(.__wab_instance) {
+  animation: none;
+  max-width: 100%;
+}
+.svg__jKuSx {
+  animation: none;
+  display: flex;
+  position: relative;
+  height: 1em;
+}
+.text__gByWt {
+  animation: none;
+  text-decoration-line: none !important;
+  font-family: "Inter", sans-serif;
+  color: var(--token-0IloF6TmFvF);
+  font-size: 12px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.svg__tS6Vq {
+  display: flex;
+  position: relative;
+  object-fit: cover;
+  height: 1em;
+}
 .navSection__fMQpr:global(.__wab_instance) {
   animation: none;
   max-width: 100%;

@@ -51,13 +51,42 @@
   max-width: 100%;
   width: 100%;
 }
-.svg__goWxs {
+.svg__w4Fth {
   position: relative;
   object-fit: cover;
   min-width: 16px;
   min-height: 16px;
   width: 16px;
   height: 16px;
+}
+.option__tkwIt:global(.__wab_instance) {
+  position: relative;
+}
+.option__ea5Ns:global(.__wab_instance) {
+  position: relative;
+}
+.optionGroup__cLVer:global(.__wab_instance) {
+  max-width: 100%;
+  position: relative;
+}
+.option__htcRo:global(.__wab_instance) {
+  position: relative;
+}
+.option__d9On:global(.__wab_instance) {
+  position: relative;
+}
+.optionGroup__c66Yg:global(.__wab_instance) {
+  max-width: 100%;
+  position: relative;
+}
+.option___7VXqe:global(.__wab_instance) {
+  position: relative;
+}
+.option__mpgRa:global(.__wab_instance) {
+  position: relative;
+}
+.option__bh4Tg:global(.__wab_instance) {
+  position: relative;
 }
 .workspaceNameField {
   display: flex;
@@ -76,14 +105,14 @@
   max-width: 100%;
   width: 100%;
 }
-.svg__glE2S {
+.svg___3Y6Cu {
   display: flex;
   position: relative;
   object-fit: cover;
   width: 1.25rem;
   height: 1.25rem;
 }
-.svg__w6Pqa {
+.svg__wi7Fx {
   display: flex;
   position: relative;
   object-fit: cover;
@@ -99,13 +128,13 @@
 .submitButton:global(.__wab_instance) {
   max-width: 100%;
 }
-.svg__ubd4U {
+.svg__gxHeY {
   display: flex;
   position: relative;
   object-fit: cover;
   height: 1em;
 }
-.svg___6SPCp {
+.svg__rlDb {
   display: flex;
   position: relative;
   object-fit: cover;
@@ -114,13 +143,13 @@
 .cancelButton:global(.__wab_instance) {
   max-width: 100%;
 }
-.svg__iq8Yt {
+.svg___6Nkxd {
   display: flex;
   position: relative;
   object-fit: cover;
   height: 1em;
 }
-.svg__nru6F {
+.svg__zQFaf {
   display: flex;
   position: relative;
   object-fit: cover;

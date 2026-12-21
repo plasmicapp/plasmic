@@ -2,13 +2,30 @@
 @import "./q_4_text_mixins_product/plasmic_q_4_text_mixins_product.css"; /* plasmic-import: sDniSX4oPUZFyk2sXXb3nh/projectcss */
 @import "./plasmic_kit_q_4_color_tokens/plasmic_plasmic_kit_q_4_color_tokens.css"; /* plasmic-import: 95xp9cYcv7HrNWpFWWhbcv/projectcss */
 @import "./plasmic_kit_icons/plasmic_q_4_icons.css"; /* plasmic-import: oT38tGyqov9SPWHpf3Y2Rf/projectcss */
-@import "./plasmic_kit_pricing/plasmic_plasmic_kit_pricing.css"; /* plasmic-import: ehckhYnyDHgCBbV47m9bkf/projectcss */
 @import "./plasmic_embed_css/plasmic_plasmic_embed_css.css"; /* plasmic-import: 8PtdGodUbexNYgkuyBUcWu/projectcss */
 @import "./react_aria/plasmic.css"; /* plasmic-import: gmeH6XgPaBtkt51HunAo4g/projectcss */
+@import "./PP__plasmickit_alert_banner.css"; /* plasmic-import: 29njzcsBEPR4koRddw4knF/projectcss */
 
 .plasmic_tokens_ooL7EhXDmFQWnW9sxtchhE {
   --token-bw12RQUaqRtW: 250px;
   --plasmic-token-side-nav-width: var(--token-bw12RQUaqRtW);
+  --token-aizTLNOVpQBy: 14px;
+  --plasmic-token-icon-size-small: var(--token-aizTLNOVpQBy);
+  --token-YpACEkGjzyNO: 16px;
+  --plasmic-token-icon-size-medium: var(--token-YpACEkGjzyNO);
+  --token-tWnbfSbR32WC: 20px;
+  --plasmic-token-icon-size-large: var(--token-tWnbfSbR32WC);
+  --token-rt47nqapaSEc: 20px;
+  --plasmic-token-card-padding-x: var(--token-rt47nqapaSEc);
+  --token-W2ZjvNFokOk9: 20px;
+  --plasmic-token-card-padding-y: var(--token-W2ZjvNFokOk9);
+}
+
+@media (min-width: 0px) and (max-width: 768px) {
+  .plasmic_tokens_ooL7EhXDmFQWnW9sxtchhE {
+    --token-rt47nqapaSEc: 16px;
+    --token-W2ZjvNFokOk9: 16px;
+  }
 }
 
 .plasmic_default_styles {
@@ -85,6 +102,28 @@
   --plasmic-mixin-nav-route-header_white-space: var(
     --mixin-E49oEM_Te_white-space
   );
+}
+
+.plasmic_default_styles {
+  --anim-w5ZrjyTp5L3Z: breakdownRowExpand-w5ZrjyTp5L3Z;
+  --plasmic-anim-breakdownRowExpand: var(--anim-w5ZrjyTp5L3Z);
+  --anim-mZRfOjQ87Aj7: usageBarGrow-mZRfOjQ87Aj7;
+  --plasmic-anim-usageBarGrow: var(--anim-mZRfOjQ87Aj7);
+}
+@keyframes breakdownRowExpand-w5ZrjyTp5L3Z {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, -4px, 0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0px);
+  }
+}
+@keyframes usageBarGrow-mZRfOjQ87Aj7 {
+  0% {
+    width: 0px;
+  }
 }
 
 :where(.all) {

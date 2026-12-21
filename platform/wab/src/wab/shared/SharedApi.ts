@@ -1,6 +1,5 @@
 import { toTagged } from "@/wab/commons/types";
 import type { ProjectRevision } from "@/wab/server/entities/Entities";
-import { AddTeamCopilotCreditsRequest } from "@/wab/shared/api/admin";
 import { AuthError } from "@/wab/shared/ApiErrors/errors";
 import {
   AddCommentReactionRequest,
@@ -194,6 +193,9 @@ import {
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
 import { showProjectBranchId } from "@/wab/shared/ApiSchemaUtil";
+import { GrantableAccessLevel } from "@/wab/shared/EntUtil";
+import { LowerHttpMethod } from "@/wab/shared/HttpClientUtil";
+import { AddTeamCopilotCreditsRequest } from "@/wab/shared/api/admin";
 import { Bundle } from "@/wab/shared/bundles";
 import { Dict } from "@/wab/shared/collections";
 import {
@@ -203,8 +205,6 @@ import {
   omitNils,
 } from "@/wab/shared/common";
 import { OperationTemplate } from "@/wab/shared/data-sources-meta/data-sources";
-import { GrantableAccessLevel } from "@/wab/shared/EntUtil";
-import { LowerHttpMethod } from "@/wab/shared/HttpClientUtil";
 import { modelSchemaHash } from "@/wab/shared/model/classes-metas";
 import { UiConfig } from "@/wab/shared/ui-config-utils";
 import type { PlasmicHostingSettings } from "@plasmic-shared/hosting";
@@ -952,8 +952,11 @@ export abstract class SharedApi {
 
   async createTeamCustomerPortalSession(
     teamId: TeamId,
+    returnUrl?: string,
   ): Promise<{ url: string }> {
-    return this.post(`/teams/${teamId}/billing/customer-portal-session`);
+    return this.post(`/teams/${teamId}/billing/customer-portal-session`, {
+      returnUrl,
+    });
   }
 
   async purgeUsersFromTeam(data: PurgeUserFromTeamRequest) {

@@ -64,6 +64,8 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_alert_banner.css"; // plasmic-import: 29njzcsBEPR4koRddw4knF/projectcss
 import sty from "./PlasmicAutoOpenBanner.module.css"; // plasmic-import: ETj0D1AzSHQn/css
 
+import EyeExclamationSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__EyeExclamationSvg"; // plasmic-import: 0dLCQ-imlG_u/icon
+
 createPlasmicElementProxy;
 
 export type PlasmicAutoOpenBanner__VariantMembers = {};
@@ -77,6 +79,7 @@ export const PlasmicAutoOpenBanner__ArgProps = new Array<ArgPropType>("onHide");
 
 export type PlasmicAutoOpenBanner__OverridesType = {
   root?: Flex__<typeof Banner>;
+  icon?: Flex__<"svg">;
 };
 
 export interface DefaultAutoOpenBannerProps {
@@ -124,9 +127,18 @@ function PlasmicAutoOpenBanner__RenderFunc(props: {
       data-plasmic-for-node={forNode}
       actionLabel1={"Hide"}
       className={classNames("__wab_instance", sty.root)}
-      iconType={"autoOpen"}
+      customIcon={true}
+      icon={
+        <EyeExclamationSvgIcon
+          data-plasmic-name={"icon"}
+          data-plasmic-override={overrides.icon}
+          className={classNames("all", sty.icon)}
+          role={"img"}
+        />
+      }
       message={"Auto-showing hidden element."}
       onClickAction1={args.onHide}
+      shadow={true}
       size={"small"}
       type={"_default"}
     />
@@ -134,13 +146,15 @@ function PlasmicAutoOpenBanner__RenderFunc(props: {
 }
 
 const PlasmicDescendants = {
-  root: ["root"]
+  root: ["root", "icon"],
+  icon: ["icon"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
   (typeof PlasmicDescendants)[T][number];
 type NodeDefaultElementType = {
   root: typeof Banner;
+  icon: "svg";
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -205,6 +219,7 @@ export const PlasmicAutoOpenBanner = Object.assign(
   makeNodeComponent("root"),
   {
     // Helper components rendering sub-elements
+    icon: makeNodeComponent("icon"),
 
     // Metadata about props expected for PlasmicAutoOpenBanner
     internalVariantProps: PlasmicAutoOpenBanner__VariantProps,

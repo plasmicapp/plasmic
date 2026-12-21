@@ -479,7 +479,6 @@
       "projectId": "ooL7EhXDmFQWnW9sxtchhE",
       "projectName": "[PlasmicKit] Dashboard",
       "version": "latest",
-      "projectBranchName": "pricing2026",
       "cssFilePath": "wab/client/plasmic/PP__plasmickit_dashboard.css",
       "components": [
         {
@@ -1041,6 +1040,306 @@
             "exportName": "ProjectDestinationForm"
           },
           "cssFilePath": "wab/client/plasmic/plasmic_kit_dashboard/PlasmicProjectDestinationForm.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "qZye8SlOM4gi",
+          "name": "CommonBadge",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonBadge.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/CommonBadge.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonBadge.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "QtAHlj_NFB1t",
+          "name": "CommonCard",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/CommonCard.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "rjGowUSwNGUZ",
+          "name": "CommonSplitLayout",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonSplitLayout.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/CommonSplitLayout.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonSplitLayout.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "aZhFx_yP34TC",
+          "name": "BillingPlanStat",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPlanStat.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingPlanStat.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPlanStat.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "6o-LPklqEuRF",
+          "name": "CommonSectionHeader",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonSectionHeader.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/CommonSectionHeader.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonSectionHeader.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "653s7aIL1rsW",
+          "name": "BillingUsageHeadline",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingUsageHeadline.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingUsageHeadline.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingUsageHeadline.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "zz7EGShsgegY",
+          "name": "BillingEmailField",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingEmailField.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingEmailField.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingEmailField.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "47LkY7rWji0z",
+          "name": "BillingPlanCard",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPlanCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingPlanCard.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPlanCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "Wt3fiSlaH1n7",
+          "name": "BillingCdnUsageCard",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingCdnUsageCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingCdnUsageCard.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingCdnUsageCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "K1mTgGBaECKB",
+          "name": "BillingAutoReload",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingAutoReload.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingAutoReload.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingAutoReload.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "uhgQ-ZR9ZsJ1",
+          "name": "BillingPurchases",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPurchases.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingPurchases.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPurchases.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "Pr8VTp0tTFOU",
+          "name": "BillingPage",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPage.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingPage.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPage.module.css",
+          "scheme": "blackbox",
+          "componentType": "page",
+          "path": "/orgs/[teamId]/billing"
+        },
+        {
+          "id": "eQXd5MV2j65i",
+          "name": "BillingPurchaseRow",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPurchaseRow.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingPurchaseRow.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingPurchaseRow.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "GzqrOyEcBklZ",
+          "name": "BillingBaseUsageCard",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBaseUsageCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingBaseUsageCard.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBaseUsageCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "LvO5bZpK1qWi",
+          "name": "BillingAiUsageCard",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingAiUsageCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingAiUsageCard.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingAiUsageCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "vl1IT1EyYTuN",
+          "name": "BillingBanner",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBanner.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingBanner.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBanner.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "3TGcdIqNaQIw",
+          "name": "CommonHelpTooltip",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonHelpTooltip.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/CommonHelpTooltip.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicCommonHelpTooltip.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "_iTyDgeXc0Ty",
+          "name": "BillingBilledThroughCard",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBilledThroughCard.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingBilledThroughCard.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBilledThroughCard.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "X2hT76yhrzgt",
+          "name": "UsageBar",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBar.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/UsageBar.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBar.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "YlBPz10Jkw68",
+          "name": "UsageBarKey",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBarKey.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/UsageBarKey.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBarKey.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "vVgcqUKcENxg",
+          "name": "UsageBarColor",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBarColor.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/UsageBarColor.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBarColor.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "A4Hvs9RCXczQ",
+          "name": "UsageBarSegment",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBarSegment.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/UsageBarSegment.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicUsageBarSegment.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
+        },
+        {
+          "id": "9zhj3Wdg9qkA",
+          "name": "BillingBreakdownRow",
+          "type": "managed",
+          "projectId": "ooL7EhXDmFQWnW9sxtchhE",
+          "renderModuleFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBreakdownRow.tsx",
+          "importSpec": {
+            "modulePath": "wab/client/components/internal/billing/BillingBreakdownRow.tsx"
+          },
+          "cssFilePath": "wab/client/components/internal/billing/plasmic/PlasmicBillingBreakdownRow.module.css",
           "scheme": "blackbox",
           "componentType": "component"
         }
@@ -10989,8 +11288,7 @@
       "customFunctions": [],
       "styleTokensProviderFilePath": "wab/client/plasmic/plasmic_kit_pricing/PlasmicStyleTokensProvider.tsx",
       "projectModuleFilePath": "wab/client/plasmic/plasmic_kit_pricing/plasmic.tsx",
-      "dataTokensFilePath": "",
-      "projectBranchName": "new-plans-2026"
+      "dataTokensFilePath": ""
     },
     {
       "projectId": "28e27syQUKgfkErJT9mxWA",

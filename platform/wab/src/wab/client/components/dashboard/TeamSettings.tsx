@@ -1,8 +1,8 @@
+import { TeamBillingAlertHeader } from "@/wab/client/components/dashboard/TeamBillingAlert";
 import {
   getTeamMenuItems,
   TeamMenu,
 } from "@/wab/client/components/dashboard/dashboard-actions";
-import { TeamBillingAlertHeader } from "@/wab/client/components/dashboard/TeamBillingAlert";
 import { reactConfirm } from "@/wab/client/components/quick-modals";
 import { Spinner } from "@/wab/client/components/widgets";
 import { useAppCtx } from "@/wab/client/contexts/AppContexts";
@@ -12,11 +12,11 @@ import {
   PlasmicTeamSettings,
 } from "@/wab/client/plasmic/plasmic_kit_dashboard/PlasmicTeamSettings";
 import { GrantRevokeRequest, TeamId } from "@/wab/shared/ApiSchema";
+import { accessLevelRank, GrantableAccessLevel } from "@/wab/shared/EntUtil";
+import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
 import { checkIsTeamOnFreeTierOrTrial } from "@/wab/shared/billing/billing-util";
 import { ensure } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
-import { accessLevelRank, GrantableAccessLevel } from "@/wab/shared/EntUtil";
-import { ORGANIZATION_LOWER } from "@/wab/shared/Labels";
 import { getAccessLevelToResource } from "@/wab/shared/perms";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import { notification } from "antd";
@@ -164,7 +164,7 @@ function TeamSettings_(props: TeamSettingsProps, ref: HTMLElementRefOf<"div">) {
         },
       }}
       teamBilling={
-        data.isWhiteLabeled
+        data.isWhiteLabeled || appCtx.appConfig.showBillingPage
           ? {
               render: () => null,
             }

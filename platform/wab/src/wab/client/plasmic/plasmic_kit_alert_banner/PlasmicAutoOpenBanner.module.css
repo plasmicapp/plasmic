@@ -2,3 +2,10 @@
   max-width: 100%;
   position: relative;
 }
+.icon {
+  animation: none;
+  object-fit: cover;
+  width: 24px;
+  height: 24px;
+  position: relative;
+}

@@ -72,6 +72,7 @@ import ListViewIcon from "../plasmic_kit/PlasmicIcon__ListView"; // plasmic-impo
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import GolfSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__GolfSvg"; // plasmic-import: U5dSOeF1P/icon
 import GearIcon from "../plasmic_kit/PlasmicIcon__Gear"; // plasmic-import: ZmVZmXEc9f_SR/icon
+import CreditCardSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__CreditCardSvg"; // plasmic-import: 50dPI-xUS/icon
 import ItemBulletIcon from "./icons/PlasmicIcon__ItemBullet"; // plasmic-import: MHEeMLIhlB/icon
 import PlusSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__PlusSvg"; // plasmic-import: sQKgd2GNr/icon
 import BookSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__BookSvg"; // plasmic-import: hxRmy8Nhq/icon
@@ -117,6 +118,7 @@ export type PlasmicDefaultLayout__OverridesType = {
   orgSwitcher?: Flex__<typeof OrgSwitcher>;
   orgProjectsButton?: Flex__<typeof NavButton>;
   settingsButton?: Flex__<typeof NavButton>;
+  billingButton?: Flex__<typeof NavButton>;
   workspaces?: Flex__<"div">;
   navButton?: Flex__<typeof NavButton>;
   newWorkspaceButton?: Flex__<typeof NavButton>;
@@ -175,8 +177,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
     [$props, $ctx, $refs]
   );
 
-  const globalVariants = _useGlobalVariants();
-
   const $state = useDollarState(stateSpecs, {
     $props,
     $ctx,
@@ -206,19 +206,16 @@ function PlasmicDefaultLayout__RenderFunc(props: {
       <header
         data-plasmic-name={"header"}
         data-plasmic-override={overrides.header}
-
         className={classNames("all", sty.header)}
       >
         <div
           data-plasmic-name={"headerWrapper"}
           data-plasmic-override={overrides.headerWrapper}
-
           className={classNames("all", sty.headerWrapper)}
         >
           <PlasmicLink__
             data-plasmic-name={"headerLogoLink"}
             data-plasmic-override={overrides.headerLogoLink}
-
             className={classNames("all", "a", "a__ooL7E", sty.headerLogoLink)}
             href={"/"}
             platform={"react"}
@@ -226,7 +223,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
             <MarkFullColorIcon
               data-plasmic-name={"headerLogo"}
               data-plasmic-override={overrides.headerLogo}
-
               className={classNames("all", sty.headerLogo)}
               role={"img"}
             />
@@ -234,13 +230,11 @@ function PlasmicDefaultLayout__RenderFunc(props: {
           <div
             data-plasmic-name={"headerActions"}
             data-plasmic-override={overrides.headerActions}
-
             className={classNames("all", sty.headerActions)}
           >
             <NavButton
               data-plasmic-name={"userButton"}
               data-plasmic-override={overrides.userButton}
-
               className={classNames("__wab_instance", sty.userButton)}
               endIcon={
                 <ChevronDownIcon
@@ -252,14 +246,15 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                 <div className={classNames("all", sty.freeBox__onc7T)}>
                   {renderPlasmicSlot({
                     defaultContents: (
-                      <img
+                      <PlasmicImg__
                         alt={""}
-                        className={classNames(
-                          "all",
-                          "img",
-                          "img__ooL7E",
-                          sty.img__lsrDh
-                        )}
+                        className={classNames(sty.img__lsrDh)}
+                        displayHeight={"24px"}
+                        displayMaxHeight={"none"}
+                        displayMaxWidth={"24px"}
+                        displayMinHeight={"0"}
+                        displayMinWidth={"0"}
+                        displayWidth={"24px"}
                         loading={"lazy"}
                       />
                     ),
@@ -289,19 +284,16 @@ function PlasmicDefaultLayout__RenderFunc(props: {
         <div
           data-plasmic-name={"wrapper"}
           data-plasmic-override={overrides.wrapper}
-
           className={classNames("all", sty.wrapper)}
         >
           <aside
             data-plasmic-name={"sidebar"}
             data-plasmic-override={overrides.sidebar}
-
             className={classNames("all", sty.sidebar)}
           >
             <nav
               data-plasmic-name={"nav"}
               data-plasmic-override={overrides.nav}
-
               className={classNames("all", sty.nav)}
             >
               <NavSection
@@ -311,11 +303,16 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                 <NavButton
                   data-plasmic-name={"allProjectsButton"}
                   data-plasmic-override={overrides.allProjectsButton}
-
                   className={classNames(
                     "__wab_instance",
                     sty.allProjectsButton
                   )}
+                  endIcon={
+                    <ChevronDownSvgIcon
+                      className={classNames("all", sty.svg__wRflr)}
+                      role={"img"}
+                    />
+                  }
                   href={"/projects"}
                   startIcon={
                     <ListViewIcon
@@ -327,7 +324,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                   <span
                     data-plasmic-name={"span"}
                     data-plasmic-override={overrides.span}
-
                     className={classNames(
                       "all",
                       "span",
@@ -342,7 +338,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                 <NavButton
                   data-plasmic-name={"myProjectsButton"}
                   data-plasmic-override={overrides.myProjectsButton}
-
                   className={classNames("__wab_instance", sty.myProjectsButton)}
                   endIcon={
                     <svg
@@ -371,7 +366,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                 <OrgSwitcher
                   data-plasmic-name={"orgSwitcher"}
                   data-plasmic-override={overrides.orgSwitcher}
-
                   className={classNames("__wab_instance", sty.orgSwitcher, {
                     [sty.orgSwitcherhasNoOrg]: hasVariant(
                       $state,
@@ -415,11 +409,16 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                       <NavButton
                         data-plasmic-name={"orgProjectsButton"}
                         data-plasmic-override={overrides.orgProjectsButton}
-
                         className={classNames(
                           "__wab_instance",
                           sty.orgProjectsButton
                         )}
+                        endIcon={
+                          <ChevronDownSvgIcon
+                            className={classNames("all", sty.svg__dXsuE)}
+                            role={"img"}
+                          />
+                        }
                         startIcon={
                           <ListViewIcon
                             className={classNames("all", sty.svg__hu6Kb)}
@@ -441,7 +440,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                     <NavButton
                       data-plasmic-name={"settingsButton"}
                       data-plasmic-override={overrides.settingsButton}
-
                       className={classNames(
                         "__wab_instance",
                         sty.settingsButton,
@@ -453,6 +451,12 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                           )
                         }
                       )}
+                      endIcon={
+                        <ChevronDownSvgIcon
+                          className={classNames("all", sty.svg__uuJTd)}
+                          role={"img"}
+                        />
+                      }
                       startIcon={
                         <GearIcon
                           className={classNames("all", sty.svg__bzQjw)}
@@ -468,6 +472,43 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                         )}
                       >
                         {"Settings"}
+                      </div>
+                    </NavButton>
+                    <NavButton
+                      data-plasmic-name={"billingButton"}
+                      data-plasmic-override={overrides.billingButton}
+                      className={classNames(
+                        "__wab_instance",
+                        sty.billingButton,
+                        {
+                          [sty.billingButtonhasNoOrg]: hasVariant(
+                            $state,
+                            "hasNoOrg",
+                            "hasNoOrg"
+                          )
+                        }
+                      )}
+                      endIcon={
+                        <ChevronDownSvgIcon
+                          className={classNames("all", sty.svg__tS6Vq)}
+                          role={"img"}
+                        />
+                      }
+                      startIcon={
+                        <CreditCardSvgIcon
+                          className={classNames("all", sty.svg__jKuSx)}
+                          role={"img"}
+                        />
+                      }
+                    >
+                      <div
+                        className={classNames(
+                          "all",
+                          "__wab_text",
+                          sty.text__gByWt
+                        )}
+                      >
+                        {"Billing & usage"}
                       </div>
                     </NavButton>
                   </div>
@@ -491,14 +532,18 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                   <div
                     data-plasmic-name={"workspaces"}
                     data-plasmic-override={overrides.workspaces}
-
                     className={classNames("all", sty.workspaces)}
                   >
                     <NavButton
                       data-plasmic-name={"navButton"}
                       data-plasmic-override={overrides.navButton}
-
                       className={classNames("__wab_instance", sty.navButton)}
+                      endIcon={
+                        <ChevronDownSvgIcon
+                          className={classNames("all", sty.svg__w53Ay)}
+                          role={"img"}
+                        />
+                      }
                       startIcon={
                         <ItemBulletIcon
                           className={classNames("all", sty.svg__zac8C)}
@@ -520,11 +565,16 @@ function PlasmicDefaultLayout__RenderFunc(props: {
                   <NavButton
                     data-plasmic-name={"newWorkspaceButton"}
                     data-plasmic-override={overrides.newWorkspaceButton}
-
                     className={classNames(
                       "__wab_instance",
                       sty.newWorkspaceButton
                     )}
+                    endIcon={
+                      <ChevronDownSvgIcon
+                        className={classNames("all", sty.svg__bLMps)}
+                        role={"img"}
+                      />
+                    }
                     startIcon={
                       <PlusSvgIcon
                         className={classNames("all", sty.svg__m5WS)}
@@ -548,13 +598,11 @@ function PlasmicDefaultLayout__RenderFunc(props: {
             <NavSection
               data-plasmic-name={"navFooter"}
               data-plasmic-override={overrides.navFooter}
-
               className={classNames("__wab_instance", sty.navFooter)}
             >
               <NavButton
                 data-plasmic-name={"documentationButton"}
                 data-plasmic-override={overrides.documentationButton}
-
                 className={classNames(
                   "__wab_instance",
                   sty.documentationButton
@@ -583,7 +631,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
               <NavButton
                 data-plasmic-name={"helpButton"}
                 data-plasmic-override={overrides.helpButton}
-
                 className={classNames("__wab_instance", sty.helpButton)}
                 endIcon={
                   <svg
@@ -611,7 +658,6 @@ function PlasmicDefaultLayout__RenderFunc(props: {
           <main
             data-plasmic-name={"main"}
             data-plasmic-override={overrides.main}
-
             className={classNames("all", sty.main, {
               [sty.mainhasNoOrg]: hasVariant($state, "hasNoOrg", "hasNoOrg")
             })}
@@ -645,6 +691,7 @@ const PlasmicDescendants = {
     "orgSwitcher",
     "orgProjectsButton",
     "settingsButton",
+    "billingButton",
     "workspaces",
     "navButton",
     "newWorkspaceButton",
@@ -682,6 +729,7 @@ const PlasmicDescendants = {
     "orgSwitcher",
     "orgProjectsButton",
     "settingsButton",
+    "billingButton",
     "workspaces",
     "navButton",
     "newWorkspaceButton",
@@ -699,6 +747,7 @@ const PlasmicDescendants = {
     "orgSwitcher",
     "orgProjectsButton",
     "settingsButton",
+    "billingButton",
     "workspaces",
     "navButton",
     "newWorkspaceButton",
@@ -714,6 +763,7 @@ const PlasmicDescendants = {
     "orgSwitcher",
     "orgProjectsButton",
     "settingsButton",
+    "billingButton",
     "workspaces",
     "navButton",
     "newWorkspaceButton"
@@ -724,6 +774,7 @@ const PlasmicDescendants = {
   orgSwitcher: ["orgSwitcher"],
   orgProjectsButton: ["orgProjectsButton"],
   settingsButton: ["settingsButton"],
+  billingButton: ["billingButton"],
   workspaces: ["workspaces", "navButton"],
   navButton: ["navButton"],
   newWorkspaceButton: ["newWorkspaceButton"],
@@ -752,6 +803,7 @@ type NodeDefaultElementType = {
   orgSwitcher: typeof OrgSwitcher;
   orgProjectsButton: typeof NavButton;
   settingsButton: typeof NavButton;
+  billingButton: typeof NavButton;
   workspaces: "div";
   navButton: typeof NavButton;
   newWorkspaceButton: typeof NavButton;
@@ -838,6 +890,7 @@ export const PlasmicDefaultLayout = Object.assign(
     orgSwitcher: makeNodeComponent("orgSwitcher"),
     orgProjectsButton: makeNodeComponent("orgProjectsButton"),
     settingsButton: makeNodeComponent("settingsButton"),
+    billingButton: makeNodeComponent("billingButton"),
     workspaces: makeNodeComponent("workspaces"),
     navButton: makeNodeComponent("navButton"),
     newWorkspaceButton: makeNodeComponent("newWorkspaceButton"),

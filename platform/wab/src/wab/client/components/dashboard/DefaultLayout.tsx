@@ -29,7 +29,8 @@ export type DashboardNav =
   | "allProjects"
   | "myProjects"
   | "orgProjects"
-  | "orgSettings";
+  | "orgSettings"
+  | "orgBilling";
 
 export type DefaultLayoutProps = DefaultDefaultLayoutProps &
   PlasmicDefaultLayout__OverridesType & {
@@ -168,6 +169,19 @@ function DefaultLayout_(
           selected: activeNav === "orgSettings",
         },
       }}
+      billingButton={
+        selectedOrg &&
+        appCtx.appConfig.showBillingPage &&
+        appCtx.appConfig.pricing2026 &&
+        !selectedOrg.whiteLabelInfo
+          ? {
+              props: {
+                href: APP_ROUTES.orgBilling.fill({ teamId: selectedOrg.id }),
+                selected: activeNav === "orgBilling",
+              },
+            }
+          : { render: () => null }
+      }
       helpButton={
         selectedOrg
           ? {

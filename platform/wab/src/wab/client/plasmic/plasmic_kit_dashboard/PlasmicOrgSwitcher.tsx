@@ -180,8 +180,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
     [$props, $ctx, $refs]
   );
 
-  const globalVariants = _useGlobalVariants();
-
   const $state = useDollarState(stateSpecs, {
     $props,
     $ctx,
@@ -272,14 +270,15 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
           {(hasVariant($state, "hasNoOrg", "hasNoOrg") ? false : true)
             ? renderPlasmicSlot({
                 defaultContents: (
-                  <img
+                  <PlasmicImg__
                     alt={""}
-                    className={classNames(
-                      "all",
-                      "img",
-                      "img__ooL7E",
-                      sty.img__kMXyV
-                    )}
+                    className={classNames(sty.img__kMXyV)}
+                    displayHeight={"20px"}
+                    displayMaxHeight={"none"}
+                    displayMaxWidth={"100%"}
+                    displayMinHeight={"0"}
+                    displayMinWidth={"0"}
+                    displayWidth={"auto"}
                     loading={"lazy"}
                   />
                 ),
@@ -408,7 +407,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
                 <div
                   data-plasmic-name={"freeText"}
                   data-plasmic-override={overrides.freeText}
-
                   className={classNames("all", "__wab_text", sty.freeText, {
                     [sty.freeTextcanUpgrade]: hasVariant(
                       $state,
@@ -452,7 +450,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
                 <div
                   data-plasmic-name={"trialText"}
                   data-plasmic-override={overrides.trialText}
-
                   className={classNames("all", "__wab_text", sty.trialText, {
                     [sty.trialTextcanUpgrade]: hasVariant(
                       $state,
@@ -487,7 +484,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
                       <span
                         data-plasmic-name={"span"}
                         data-plasmic-override={overrides.span}
-
                         className={classNames(
                           "all",
                           "span",
@@ -508,7 +504,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
                 <div
                   data-plasmic-name={"trialEndedText"}
                   data-plasmic-override={overrides.trialEndedText}
-
                   className={classNames(
                     "all",
                     "__wab_text",
@@ -545,7 +540,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
                 <div
                   data-plasmic-name={"planText"}
                   data-plasmic-override={overrides.planText}
-
                   className={classNames("all", "__wab_text", sty.planText, {
                     [sty.planTextcanUpgrade]: hasVariant(
                       $state,
@@ -596,7 +590,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
               <PlexusButton
                 data-plasmic-name={"upgradeBtn"}
                 data-plasmic-override={overrides.upgradeBtn}
-
                 className={classNames("__wab_instance", sty.upgradeBtn, {
                   [sty.upgradeBtncanUpgrade]: hasVariant(
                     $state,
@@ -633,7 +626,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
           <PlexusButton
             data-plasmic-name={"switchButton"}
             data-plasmic-override={overrides.switchButton}
-
             ariaLabel={"Switch organization"}
             className={classNames("__wab_instance", sty.switchButton, {
               [sty.switchButtoncanUpgrade]: hasVariant(
@@ -669,7 +661,6 @@ function PlasmicOrgSwitcher__RenderFunc(props: {
         <PlexusButton
           data-plasmic-name={"createOrgButton"}
           data-plasmic-override={overrides.createOrgButton}
-
           className={classNames("__wab_instance", sty.createOrgButton, {
             [sty.createOrgButtoncanUpgrade]: hasVariant(
               $state,

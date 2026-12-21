@@ -2,6 +2,7 @@ import { ApiFeatureTier, ApiTeam } from "@/wab/shared/ApiSchema";
 import { ensure, isTruthy } from "@/wab/shared/common";
 import { capitalizeFirst } from "@/wab/shared/strs";
 import { maxBy } from "lodash";
+import { Temporal } from "temporal-polyfill";
 
 const MILLIS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -20,6 +21,9 @@ export const allFeatureTierNames: readonly string[] = [
     ...retiredFeatureTiers,
   ]),
 ];
+
+export const ENTERPRISE_CONTACT_URL =
+  "https://www.plasmic.app/enterprise-contact";
 
 /** The plans on sale, as set by the pricing2026 devflag. */
 export function getFeatureTierNamesForSale(
@@ -145,6 +149,13 @@ export function isTrialActive(
   defaultTrialDays: number,
 ): boolean {
   return trialElapsedMs(team) <= trialLengthMs(team, defaultTrialDays);
+}
+
+export function getTrialEndsAt(team: ApiTeam, defaultTrialDays: number) {
+  const start = ensure(team.trialStartDate, "trial has a start date");
+  return Temporal.Instant.fromEpochMilliseconds(new Date(start).getTime()).add({
+    hours: (team.trialDays ?? defaultTrialDays) * 24,
+  });
 }
 
 function recentlyEndedTrial(team: ApiTeam, defaultTrialDays: number): boolean {

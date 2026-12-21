@@ -367,6 +367,7 @@ const DEFAULT_DEVFLAGS = {
   freeTrialTierName: "Team",
   freeTrialDays: 15,
   freeTrialPromoDays: 60,
+  showBillingPage: false,
   insertPanelContent: ensureType<InsertPanelConfig>({
     componentsLabel: "Custom components",
     aliases: {},

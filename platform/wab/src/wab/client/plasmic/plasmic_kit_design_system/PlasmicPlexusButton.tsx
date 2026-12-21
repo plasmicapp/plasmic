@@ -578,7 +578,8 @@ function PlasmicPlexusButton__RenderFunc(props: {
             $state,
             "type",
             "clear"
-          )
+          ),
+          [sty.freeBoxtype_link__sFawTyBsxz]: hasVariant($state, "type", "link")
         })}
       >
         <div
@@ -636,21 +637,33 @@ function PlasmicPlexusButton__RenderFunc(props: {
                 "color",
                 "errorDestructive"
               ),
+              [sty.slotTargetStartcolor_errorDestructive_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "errorDestructive"),
               [sty.slotTargetStartcolor_muted]: hasVariant(
                 $state,
                 "color",
                 "muted"
               ),
+              [sty.slotTargetStartcolor_muted_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "muted"),
               [sty.slotTargetStartcolor_neutral]: hasVariant(
                 $state,
                 "color",
                 "neutral"
               ),
+              [sty.slotTargetStartcolor_neutral_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "neutral"),
               [sty.slotTargetStartcolor_success]: hasVariant(
                 $state,
                 "color",
                 "success"
               ),
+              [sty.slotTargetStartcolor_success_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "success"),
               [sty.slotTargetStartcolor_warning]: hasVariant(
                 $state,
                 "color",
@@ -662,6 +675,9 @@ function PlasmicPlexusButton__RenderFunc(props: {
               [sty.slotTargetStartcolor_warning_type_clear]:
                 hasVariant($state, "color", "warning") &&
                 hasVariant($state, "type", "clear"),
+              [sty.slotTargetStartcolor_warning_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "warning"),
               [sty.slotTargetStarticonStart]: hasVariant(
                 $state,
                 "iconStart",
@@ -762,21 +778,33 @@ function PlasmicPlexusButton__RenderFunc(props: {
               "color",
               "errorDestructive"
             ),
+            [sty.slotTargetLabelcolor_errorDestructive_type_link]:
+              hasVariant($state, "type", "link") &&
+              hasVariant($state, "color", "errorDestructive"),
             [sty.slotTargetLabelcolor_muted]: hasVariant(
               $state,
               "color",
               "muted"
             ),
+            [sty.slotTargetLabelcolor_muted_type_link]:
+              hasVariant($state, "type", "link") &&
+              hasVariant($state, "color", "muted"),
             [sty.slotTargetLabelcolor_neutral]: hasVariant(
               $state,
               "color",
               "neutral"
             ),
+            [sty.slotTargetLabelcolor_neutral_type_link]:
+              hasVariant($state, "type", "link") &&
+              hasVariant($state, "color", "neutral"),
             [sty.slotTargetLabelcolor_success]: hasVariant(
               $state,
               "color",
               "success"
             ),
+            [sty.slotTargetLabelcolor_success_type_link]:
+              hasVariant($state, "type", "link") &&
+              hasVariant($state, "color", "success"),
             [sty.slotTargetLabelcolor_warning]: hasVariant(
               $state,
               "color",
@@ -788,6 +816,9 @@ function PlasmicPlexusButton__RenderFunc(props: {
             [sty.slotTargetLabelcolor_warning_type_clear]:
               hasVariant($state, "color", "warning") &&
               hasVariant($state, "type", "clear"),
+            [sty.slotTargetLabelcolor_warning_type_link]:
+              hasVariant($state, "type", "link") &&
+              hasVariant($state, "color", "warning"),
             [sty.slotTargetLabeliconEnd]: hasVariant(
               $state,
               "iconEnd",
@@ -918,21 +949,33 @@ function PlasmicPlexusButton__RenderFunc(props: {
                 "color",
                 "errorDestructive"
               ),
+              [sty.slotTargetEndcolor_errorDestructive_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "errorDestructive"),
               [sty.slotTargetEndcolor_muted]: hasVariant(
                 $state,
                 "color",
                 "muted"
               ),
+              [sty.slotTargetEndcolor_muted_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "muted"),
               [sty.slotTargetEndcolor_neutral]: hasVariant(
                 $state,
                 "color",
                 "neutral"
               ),
+              [sty.slotTargetEndcolor_neutral_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "neutral"),
               [sty.slotTargetEndcolor_success]: hasVariant(
                 $state,
                 "color",
                 "success"
               ),
+              [sty.slotTargetEndcolor_success_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "success"),
               [sty.slotTargetEndcolor_warning]: hasVariant(
                 $state,
                 "color",
@@ -944,6 +987,9 @@ function PlasmicPlexusButton__RenderFunc(props: {
               [sty.slotTargetEndcolor_warning_type_clear]:
                 hasVariant($state, "color", "warning") &&
                 hasVariant($state, "type", "clear"),
+              [sty.slotTargetEndcolor_warning_type_link]:
+                hasVariant($state, "type", "link") &&
+                hasVariant($state, "color", "warning"),
               [sty.slotTargetEndiconEnd]: hasVariant(
                 $state,
                 "iconEnd",

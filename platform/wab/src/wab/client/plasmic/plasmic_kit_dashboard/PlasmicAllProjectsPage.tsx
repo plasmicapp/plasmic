@@ -175,8 +175,6 @@ function PlasmicAllProjectsPage__RenderFunc(props: {
     [$props, $ctx, $refs]
   );
 
-  const globalVariants = _useGlobalVariants();
-
   const $state = useDollarState(stateSpecs, {
     $props,
     $ctx,
@@ -207,7 +205,6 @@ function PlasmicAllProjectsPage__RenderFunc(props: {
           <TutorialsSection
             data-plasmic-name={"tutorialsSection"}
             data-plasmic-override={overrides.tutorialsSection}
-
             className={classNames("__wab_instance", sty.tutorialsSection)}
             onIsCollapsedChange={async (...eventArgs: any) => {
               generateStateOnChangeProp($state, [
@@ -228,20 +225,17 @@ function PlasmicAllProjectsPage__RenderFunc(props: {
           <div
             data-plasmic-name={"freeBox"}
             data-plasmic-override={overrides.freeBox}
-
             className={classNames("all", sty.freeBox)}
           >
             <Button
               data-plasmic-name={"newProjectButton"}
               data-plasmic-override={overrides.newProjectButton}
-
               className={classNames("__wab_instance", sty.newProjectButton)}
               size={"wide"}
               startIcon={
                 <PlusIcon
                   data-plasmic-name={"svg"}
                   data-plasmic-override={overrides.svg}
-
                   className={classNames("all", sty.svg)}
                   role={"img"}
                 />
@@ -264,14 +258,12 @@ function PlasmicAllProjectsPage__RenderFunc(props: {
             <ProjectsFilter
               data-plasmic-name={"filter"}
               data-plasmic-override={overrides.filter}
-
               className={classNames("__wab_instance", sty.filter)}
             />
           </div>
           <div
             data-plasmic-name={"mainList"}
             data-plasmic-override={overrides.mainList}
-
             className={classNames("all", sty.mainList)}
           >
             <ProjectListItem
@@ -319,7 +311,6 @@ function PlasmicAllProjectsPage__RenderFunc(props: {
           <div
             data-plasmic-name={"noProjectsText"}
             data-plasmic-override={overrides.noProjectsText}
-
             className={classNames("all", sty.noProjectsText)}
           >
             <span

@@ -55,7 +55,7 @@ import {
   useGlobalActions
 } from "@plasmicapp/react-web/lib/host";
 
-import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import { PlexusButton } from "../../components/plexus/PlexusButton"; // plasmic-import: sbyrU_8SkoWY/component
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 29njzcsBEPR4koRddw4knF/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 29njzcsBEPR4koRddw4knF/styleTokensProvider
 
@@ -65,31 +65,34 @@ import "../PP__plasmickit_alert_banner.css"; // plasmic-import: 29njzcsBEPR4koRd
 import sty from "./PlasmicBanner.module.css"; // plasmic-import: LlDTs6h34ISG/css
 
 import WarningTriangleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__WarningTriangleSvg"; // plasmic-import: S0L-xosWD/icon
-import EyeExclamationSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__EyeExclamationSvg"; // plasmic-import: 0dLCQ-imlG_u/icon
-import ArrowRightSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ArrowRightSvg"; // plasmic-import: 9Jv8jb253/icon
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
+import InfoIcon from "../plasmic_kit/PlasmicIcon__Info"; // plasmic-import: BjAly3N4fWuWe/icon
+import Circle2Icon from "../plasmic_kit_design_system/icons/PlasmicIcon__Circle2"; // plasmic-import: y6Ei15gXp_-T/icon
+import ChevronDownIcon from "../plasmic_kit_design_system/icons/PlasmicIcon__ChevronDown"; // plasmic-import: C21gcG8B3Wlx/icon
 import CloseIcon from "../plasmic_kit/PlasmicIcon__Close"; // plasmic-import: hy7vKrgdAZwW4/icon
 
 createPlasmicElementProxy;
 
 export type PlasmicBanner__VariantMembers = {
-  type: "_default" | "error" | "info";
+  type: "_default" | "error" | "info" | "warning";
   size: "_default" | "small";
   block: "block";
-  iconType: "defaultWarning" | "autoOpen";
+  shadow: "shadow";
+  customIcon: "customIcon";
 };
 export type PlasmicBanner__VariantsArgs = {
-  type?: SingleChoiceArg<"_default" | "error" | "info">;
+  type?: SingleChoiceArg<"_default" | "error" | "info" | "warning">;
   size?: SingleChoiceArg<"_default" | "small">;
   block?: SingleBooleanChoiceArg<"block">;
-  iconType?: SingleChoiceArg<"defaultWarning" | "autoOpen">;
+  shadow?: SingleBooleanChoiceArg<"shadow">;
+  customIcon?: SingleBooleanChoiceArg<"customIcon">;
 };
 type VariantPropType = keyof PlasmicBanner__VariantsArgs;
 export const PlasmicBanner__VariantProps = new Array<VariantPropType>(
   "type",
   "size",
   "block",
-  "iconType"
+  "shadow",
+  "customIcon"
 );
 
 export type PlasmicBanner__ArgsType = {
@@ -100,6 +103,7 @@ export type PlasmicBanner__ArgsType = {
   dismissible?: boolean;
   onClickAction1?: (event: any) => void;
   onClickAction2?: (event: any) => void;
+  icon?: React.ReactNode;
 };
 type ArgPropType = keyof PlasmicBanner__ArgsType;
 export const PlasmicBanner__ArgProps = new Array<ArgPropType>(
@@ -109,16 +113,15 @@ export const PlasmicBanner__ArgProps = new Array<ArgPropType>(
   "actionLabel2",
   "dismissible",
   "onClickAction1",
-  "onClickAction2"
+  "onClickAction2",
+  "icon"
 );
 
 export type PlasmicBanner__OverridesType = {
   root?: Flex__<"div">;
-  icon?: Flex__<"svg">;
-  action1Btn?: Flex__<typeof Button>;
-  visit2?: Flex__<"div">;
-  action2Btn?: Flex__<typeof Button>;
-  visit?: Flex__<"div">;
+  defaultIcon?: Flex__<"svg">;
+  action1Btn?: Flex__<typeof PlexusButton>;
+  action2Btn?: Flex__<typeof PlexusButton>;
   dismissBtn?: Flex__<"div">;
   svg?: Flex__<"svg">;
 };
@@ -131,10 +134,12 @@ export interface DefaultBannerProps {
   dismissible?: boolean;
   onClickAction1?: (event: any) => void;
   onClickAction2?: (event: any) => void;
-  type?: SingleChoiceArg<"_default" | "error" | "info">;
+  icon?: React.ReactNode;
+  type?: SingleChoiceArg<"_default" | "error" | "info" | "warning">;
   size?: SingleChoiceArg<"_default" | "small">;
   block?: SingleBooleanChoiceArg<"block">;
-  iconType?: SingleChoiceArg<"defaultWarning" | "autoOpen">;
+  shadow?: SingleBooleanChoiceArg<"shadow">;
+  customIcon?: SingleBooleanChoiceArg<"customIcon">;
   className?: string;
 }
 
@@ -192,10 +197,16 @@ function PlasmicBanner__RenderFunc(props: {
         initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.block
       },
       {
-        path: "iconType",
+        path: "shadow",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.iconType
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.shadow
+      },
+      {
+        path: "customIcon",
+        type: "private",
+        variableType: "variant",
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.customIcon
       }
     ],
     [$props, $ctx, $refs]
@@ -226,35 +237,86 @@ function PlasmicBanner__RenderFunc(props: {
         sty.root,
         {
           [sty.rootblock]: hasVariant($state, "block", "block"),
+          [sty.rootshadow]: hasVariant($state, "shadow", "shadow"),
+          [sty.rootsize__default]: hasVariant($state, "size", "_default"),
           [sty.rootsize_small]: hasVariant($state, "size", "small"),
           [sty.roottype__default]: hasVariant($state, "type", "_default"),
           [sty.roottype_error]: hasVariant($state, "type", "error"),
-          [sty.roottype_info]: hasVariant($state, "type", "info")
+          [sty.roottype_info]: hasVariant($state, "type", "info"),
+          [sty.roottype_warning]: hasVariant($state, "type", "warning")
         }
       )}
     >
-      <div className={classNames("all", sty.freeBox__xDsa)}>
-        <div className={classNames("all", sty.freeBox__qiaUx)}>
-          <PlasmicIcon__
-            data-plasmic-name={"icon"}
-            data-plasmic-override={overrides.icon}
-            PlasmicIconType={
-              hasVariant($state, "iconType", "autoOpen")
-                ? EyeExclamationSvgIcon
-                : WarningTriangleSvgIcon
-            }
-            className={classNames("all", sty.icon, {
-              [sty.iconiconType_autoOpen]: hasVariant(
-                $state,
-                "iconType",
-                "autoOpen"
-              ),
-              [sty.iconsize_small]: hasVariant($state, "size", "small"),
-              [sty.icontype_error]: hasVariant($state, "type", "error"),
-              [sty.icontype_info]: hasVariant($state, "type", "info")
-            })}
-            role={"img"}
-          />
+      <div
+        className={classNames("all", sty.freeBox__xDsa, {
+          [sty.freeBoxsize_small__xDsa3Mvt8]: hasVariant(
+            $state,
+            "size",
+            "small"
+          )
+        })}
+      >
+        <div
+          className={classNames("all", sty.freeBox__qiaUx, {
+            [sty.freeBoxtype_error__qiaUxAyvH7]: hasVariant(
+              $state,
+              "type",
+              "error"
+            ),
+            [sty.freeBoxtype_info__qiaUxCq87W]: hasVariant(
+              $state,
+              "type",
+              "info"
+            ),
+            [sty.freeBoxtype_warning__qiaUx01GyK]: hasVariant(
+              $state,
+              "type",
+              "warning"
+            )
+          })}
+        >
+          {(hasVariant($state, "customIcon", "customIcon") ? false : true) ? (
+            <PlasmicIcon__
+              data-plasmic-name={"defaultIcon"}
+              data-plasmic-override={overrides.defaultIcon}
+              PlasmicIconType={
+                hasVariant($state, "type", "info")
+                  ? InfoIcon
+                  : WarningTriangleSvgIcon
+              }
+              className={classNames("all", sty.defaultIcon, {
+                [sty.defaultIconcustomIcon]: hasVariant(
+                  $state,
+                  "customIcon",
+                  "customIcon"
+                ),
+                [sty.defaultIcontype_error]: hasVariant(
+                  $state,
+                  "type",
+                  "error"
+                ),
+                [sty.defaultIcontype_info]: hasVariant($state, "type", "info"),
+                [sty.defaultIcontype_warning]: hasVariant(
+                  $state,
+                  "type",
+                  "warning"
+                )
+              })}
+              role={"img"}
+            />
+          ) : null}
+          {(hasVariant($state, "customIcon", "customIcon") ? true : false)
+            ? renderPlasmicSlot({
+                defaultContents: (
+                  <WarningTriangleSvgIcon
+                    className={classNames("all", sty.svg__lvzu1)}
+                    role={"img"}
+                  />
+                ),
+
+                value: args.icon
+              })
+            : null}
         </div>
         <div
           className={classNames("all", sty.freeBox__gl9VT, {
@@ -267,6 +329,7 @@ function PlasmicBanner__RenderFunc(props: {
         >
           <div
             className={classNames("all", "__wab_text", sty.text__wYq26, {
+              [sty.textblock__wYq26YwyT]: hasVariant($state, "block", "block"),
               [sty.texttype_error__wYq26AyvH7]: hasVariant(
                 $state,
                 "type",
@@ -276,6 +339,11 @@ function PlasmicBanner__RenderFunc(props: {
                 $state,
                 "type",
                 "info"
+              ),
+              [sty.texttype_warning__wYq2601GyK]: hasVariant(
+                $state,
+                "type",
+                "warning"
               )
             })}
           >
@@ -306,6 +374,11 @@ function PlasmicBanner__RenderFunc(props: {
                 $state,
                 "type",
                 "info"
+              ),
+              [sty.texttype_warning___0Krq301GyK]: hasVariant(
+                $state,
+                "type",
+                "warning"
               )
             })}
           >
@@ -336,114 +409,105 @@ function PlasmicBanner__RenderFunc(props: {
           )
         })}
       >
-        {(() => {
-          try {
-            return $props.actionLabel1;
-          } catch (e) {
-            if (
-              e instanceof TypeError ||
-              e?.plasmicType === "PlasmicUndefinedDataError"
-            ) {
-              return true;
-            }
-            throw e;
-          }
-        })() ? (
-          <Button
+        {$props.actionLabel1 ? (
+          <PlexusButton
             data-plasmic-name={"action1Btn"}
             data-plasmic-override={overrides.action1Btn}
             className={classNames("__wab_instance", sty.action1Btn, {
+              [sty.action1Btnsize__default]: hasVariant(
+                $state,
+                "size",
+                "_default"
+              ),
+              [sty.action1Btnsize_small]: hasVariant($state, "size", "small"),
               [sty.action1Btntype__default]: hasVariant(
                 $state,
                 "type",
                 "_default"
               ),
               [sty.action1Btntype_error]: hasVariant($state, "type", "error"),
-              [sty.action1Btntype_info]: hasVariant($state, "type", "info")
+              [sty.action1Btntype_info]: hasVariant($state, "type", "info"),
+              [sty.action1Btntype_warning]: hasVariant(
+                $state,
+                "type",
+                "warning"
+              )
             })}
-            onClick={args.onClickAction1}
-            type={
-              hasVariant($state, "type", "info")
-                ? ["backlitInfo"]
-                : hasVariant($state, "type", "error")
-                  ? ["backlitError"]
-                  : ["link"]
+            color={
+              hasVariant($state, "type", "warning")
+                ? "warning"
+                : hasVariant($state, "type", "info")
+                  ? undefined
+                  : hasVariant($state, "type", "error")
+                    ? "errorDestructive"
+                    : undefined
             }
-          >
-            <div
-              data-plasmic-name={"visit2"}
-              data-plasmic-override={overrides.visit2}
-              className={classNames("all", "__wab_text", sty.visit2)}
-            >
-              <React.Fragment>
-                {(() => {
-                  try {
-                    return $props.actionLabel1;
-                  } catch (e) {
-                    if (
-                      e instanceof TypeError ||
-                      e?.plasmicType === "PlasmicUndefinedDataError"
-                    ) {
-                      return "Button";
-                    }
-                    throw e;
-                  }
-                })()}
-              </React.Fragment>
-            </div>
-          </Button>
+            label={
+              <span
+                className={classNames(
+                  "all",
+                  "span",
+                  "span__29njz",
+                  "__wab_text",
+                  sty.span__h66VB
+                )}
+              >
+                <React.Fragment>{$props.actionLabel1}</React.Fragment>
+              </span>
+            }
+            onClick={$props.onClickAction1}
+            type={"link"}
+          />
         ) : null}
-        {(() => {
-          try {
-            return $props.actionLabel2;
-          } catch (e) {
-            if (
-              e instanceof TypeError ||
-              e?.plasmicType === "PlasmicUndefinedDataError"
-            ) {
-              return true;
-            }
-            throw e;
-          }
-        })() ? (
-          <Button
+        {$props.actionLabel2 ? (
+          <PlexusButton
             data-plasmic-name={"action2Btn"}
             data-plasmic-override={overrides.action2Btn}
             className={classNames("__wab_instance", sty.action2Btn, {
+              [sty.action2Btnsize__default]: hasVariant(
+                $state,
+                "size",
+                "_default"
+              ),
+              [sty.action2Btnsize_small]: hasVariant($state, "size", "small"),
+              [sty.action2Btntype__default]: hasVariant(
+                $state,
+                "type",
+                "_default"
+              ),
               [sty.action2Btntype_error]: hasVariant($state, "type", "error"),
-              [sty.action2Btntype_info]: hasVariant($state, "type", "info")
+              [sty.action2Btntype_info]: hasVariant($state, "type", "info"),
+              [sty.action2Btntype_warning]: hasVariant(
+                $state,
+                "type",
+                "warning"
+              )
             })}
-            onClick={args.onClickAction2}
-            type={
-              hasVariant($state, "type", "info")
-                ? ["backlitInfo"]
-                : hasVariant($state, "type", "error")
-                  ? ["backlitError"]
-                  : ["link"]
+            color={
+              hasVariant($state, "type", "warning")
+                ? "warning"
+                : hasVariant($state, "type", "info")
+                  ? undefined
+                  : hasVariant($state, "type", "error")
+                    ? "errorDestructive"
+                    : undefined
             }
-          >
-            <div
-              data-plasmic-name={"visit"}
-              data-plasmic-override={overrides.visit}
-              className={classNames("all", "__wab_text", sty.visit)}
-            >
-              <React.Fragment>
-                {(() => {
-                  try {
-                    return $props.actionLabel2;
-                  } catch (e) {
-                    if (
-                      e instanceof TypeError ||
-                      e?.plasmicType === "PlasmicUndefinedDataError"
-                    ) {
-                      return "Button";
-                    }
-                    throw e;
-                  }
-                })()}
-              </React.Fragment>
-            </div>
-          </Button>
+            label={
+              <span
+                className={classNames(
+                  "all",
+                  "span",
+                  "span__29njz",
+                  "__wab_text",
+                  sty.span__tHkEo
+                )}
+              >
+                <React.Fragment>{$props.actionLabel2}</React.Fragment>
+              </span>
+            }
+            onClick={$props.onClickAction2}
+            type={"link"}
+          />
         ) : null}
         {(() => {
           try {
@@ -469,7 +533,8 @@ function PlasmicBanner__RenderFunc(props: {
               className={classNames("all", sty.svg, {
                 [sty.svgsize_small]: hasVariant($state, "size", "small"),
                 [sty.svgtype_error]: hasVariant($state, "type", "error"),
-                [sty.svgtype_info]: hasVariant($state, "type", "info")
+                [sty.svgtype_info]: hasVariant($state, "type", "info"),
+                [sty.svgtype_warning]: hasVariant($state, "type", "warning")
               })}
               role={"img"}
             />
@@ -483,19 +548,15 @@ function PlasmicBanner__RenderFunc(props: {
 const PlasmicDescendants = {
   root: [
     "root",
-    "icon",
+    "defaultIcon",
     "action1Btn",
-    "visit2",
     "action2Btn",
-    "visit",
     "dismissBtn",
     "svg"
   ],
-  icon: ["icon"],
-  action1Btn: ["action1Btn", "visit2"],
-  visit2: ["visit2"],
-  action2Btn: ["action2Btn", "visit"],
-  visit: ["visit"],
+  defaultIcon: ["defaultIcon"],
+  action1Btn: ["action1Btn"],
+  action2Btn: ["action2Btn"],
   dismissBtn: ["dismissBtn", "svg"],
   svg: ["svg"]
 } as const;
@@ -504,11 +565,9 @@ type DescendantsType<T extends NodeNameType> =
   (typeof PlasmicDescendants)[T][number];
 type NodeDefaultElementType = {
   root: "div";
-  icon: "svg";
-  action1Btn: typeof Button;
-  visit2: "div";
-  action2Btn: typeof Button;
-  visit: "div";
+  defaultIcon: "svg";
+  action1Btn: typeof PlexusButton;
+  action2Btn: typeof PlexusButton;
   dismissBtn: "div";
   svg: "svg";
 };
@@ -575,11 +634,9 @@ export const PlasmicBanner = Object.assign(
   makeNodeComponent("root"),
   {
     // Helper components rendering sub-elements
-    icon: makeNodeComponent("icon"),
+    defaultIcon: makeNodeComponent("defaultIcon"),
     action1Btn: makeNodeComponent("action1Btn"),
-    visit2: makeNodeComponent("visit2"),
     action2Btn: makeNodeComponent("action2Btn"),
-    visit: makeNodeComponent("visit"),
     dismissBtn: makeNodeComponent("dismissBtn"),
     svg: makeNodeComponent("svg"),
 

@@ -130,8 +130,6 @@ function PlasmicNavSection__RenderFunc(props: {
   const refsRef = React.useRef({});
   const $refs = refsRef.current;
 
-  const globalVariants = _useGlobalVariants();
-
   const styleTokensClassNames = _useStyleTokens();
 
   return (
@@ -166,13 +164,11 @@ function PlasmicNavSection__RenderFunc(props: {
           <ListSectionHeader
             data-plasmic-name={"listSectionHeader"}
             data-plasmic-override={overrides.listSectionHeader}
-
             className={classNames("__wab_instance", sty.listSectionHeader)}
           >
             <div
               data-plasmic-name={"text"}
               data-plasmic-override={overrides.text}
-
               className={classNames("all", "__wab_text", sty.text)}
             >
               <React.Fragment>{$props.name}</React.Fragment>
@@ -185,14 +181,50 @@ function PlasmicNavSection__RenderFunc(props: {
               <React.Fragment>
                 <NavButton
                   className={classNames("__wab_instance", sty.navButton__hvjq)}
+                  endIcon={
+                    <ChevronDownSvgIcon
+                      className={classNames("all", sty.svg___1OzA1)}
+                      role={"img"}
+                    />
+                  }
+                  startIcon={
+                    <ArrowRightSvgIcon
+                      className={classNames("all", sty.svg__fwB4H)}
+                      role={"img"}
+                    />
+                  }
                 />
 
                 <NavButton
                   className={classNames("__wab_instance", sty.navButton__cfHjl)}
+                  endIcon={
+                    <ChevronDownSvgIcon
+                      className={classNames("all", sty.svg__teGa)}
+                      role={"img"}
+                    />
+                  }
+                  startIcon={
+                    <ArrowRightSvgIcon
+                      className={classNames("all", sty.svg___56Rn)}
+                      role={"img"}
+                    />
+                  }
                 />
 
                 <NavButton
                   className={classNames("__wab_instance", sty.navButton__lSr1C)}
+                  endIcon={
+                    <ChevronDownSvgIcon
+                      className={classNames("all", sty.svg__uXluI)}
+                      role={"img"}
+                    />
+                  }
+                  startIcon={
+                    <ArrowRightSvgIcon
+                      className={classNames("all", sty.svg__teUkE)}
+                      role={"img"}
+                    />
+                  }
                 >
                   {"Button"}
                 </NavButton>
