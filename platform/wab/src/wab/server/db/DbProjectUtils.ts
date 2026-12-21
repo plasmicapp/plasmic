@@ -4,6 +4,7 @@ import {
   getDefaultConnection,
 } from "@/wab/server/db/DbCon";
 import { DbMgr, SUPER_USER, normalActor } from "@/wab/server/db/DbMgr";
+import { getDevFlagsMergedWithOverrides } from "@/wab/server/db/appconfig";
 import { createDbConnection } from "@/wab/server/db/dbcli-utils";
 import { upgradeReferencedHostlessDeps } from "@/wab/server/db/upgrade-hostless-utils";
 import { logger } from "@/wab/server/observability";
@@ -163,6 +164,7 @@ async function prefillProjects(
   const con = await createDbConnection(opts.dburi);
   await con.transaction(async (em) => {
     const mgr = new DbMgr(em, SUPER_USER);
+    const { codegenOriginHost } = await getDevFlagsMergedWithOverrides(mgr);
     for (const project of opts.project) {
       const pkg = await mgr.getPkgByProjectId(project);
       if (!pkg) {
@@ -174,7 +176,7 @@ async function prefillProjects(
       }
 
       const res = await fetch(
-        `http://codegen-origin.plasmic.app/api/v1/loader/code/prefill/${pkgVersion.id}`,
+        `${codegenOriginHost}/api/v1/loader/code/prefill/${pkgVersion.id}`,
         {
           method: "POST",
         },
