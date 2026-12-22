@@ -1,58 +1,10 @@
 {
-  "version": "0.1.29",
-  "description": "React context that supplies the current user and auth token to Plasmic data source queries.",
-  "homepage": "https://www.plasmic.app",
+  "name": "@plasmicapp/data-sources-context",
+  "private": true,
+  "description": "(DEPRECATED) React context that supplies the current user and auth token to Plasmic data source queries.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/plasmicapp/plasmic.git",
     "directory": "packages/data-sources-context"
-  },
-  "license": "MIT",
-  "types": "./dist/index.d.ts",
-  "main": "./dist/index.js",
-  "module": "./dist/index.esm.js",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.esm.js",
-      "require": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=10"
-  },
-  "scripts": {
-    "build": "pnpm build:types && pnpm build:index",
-    "build:types": "node ../../scripts/build-types",
-    "build:index": "node ../../build.mjs ./src/index.tsx --use-client",
-    "test": "TEST_CWD=`pwd` pnpm -w test --passWithNoTests",
-    "lint": "oxlint",
-    "prepublishOnly": "npm run build",
-    "postpublish": "bash ../../scripts/publish-api-doc-model.sh",
-    "size": "size-limit",
-    "analyze": "size-limit --why"
-  },
-  "peerDependencies": {
-    "react": ">=16.8.0"
-  },
-  "name": "@plasmicapp/data-sources-context",
-  "author": "Chung Wu",
-  "size-limit": [
-    {
-      "path": "dist/index.js",
-      "limit": "10 KB"
-    }
-  ],
-  "devDependencies": {
-    "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

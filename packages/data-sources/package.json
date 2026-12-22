@@ -50,7 +50,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@plasmicapp/data-sources-context": "workspace:*",
+    "@plasmicapp/data-sources-context": "0.1.29",
     "@plasmicapp/host": "workspace:*",
     "@plasmicapp/query": "workspace:*",
     "fast-stringify": "^2.0.0"

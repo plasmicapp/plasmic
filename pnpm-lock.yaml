@@ -442,27 +442,6 @@ importers:
         specifier: 'catalog:'
         version: 4.1.10(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@28.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@5.2.2))(vite@8.1.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/auth-api:
-    dependencies:
-      '@plasmicapp/isomorphic-unfetch':
-        specifier: 1.0.3
-        version: 1.0.3
-
-  packages/auth-react:
-    dependencies:
-      '@plasmicapp/auth-api':
-        specifier: workspace:*
-        version: link:../auth-api
-      '@plasmicapp/isomorphic-unfetch':
-        specifier: 1.0.3
-        version: 1.0.3
-      '@plasmicapp/query':
-        specifier: workspace:*
-        version: link:../query
-      react:
-        specifier: 18.3.1
-        version: 18.3.1
-
   packages/cli:
     dependencies:
       typescript:
@@ -696,8 +675,8 @@ importers:
   packages/data-sources:
     dependencies:
       '@plasmicapp/data-sources-context':
-        specifier: workspace:*
-        version: link:../data-sources-context
+        specifier: 0.1.29
+        version: 0.1.29(react@18.3.1)
       '@plasmicapp/host':
         specifier: workspace:*
         version: link:../host
@@ -723,21 +702,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.10(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@28.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@5.2.2))(vite@8.1.5(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/data-sources-context:
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 18.3.27
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 18.3.7(@types/react@18.3.27)
-      react:
-        specifier: 18.3.1
-        version: 18.3.1
-      react-dom:
-        specifier: 18.3.1
-        version: 18.3.1(react@18.3.1)
 
   packages/host:
     dependencies:
@@ -930,8 +894,8 @@ importers:
   packages/loader-react:
     dependencies:
       '@plasmicapp/data-sources-context':
-        specifier: workspace:*
-        version: link:../data-sources-context
+        specifier: 0.1.29
+        version: 0.1.29(react@18.3.1)
       '@plasmicapp/host':
         specifier: workspace:*
         version: link:../host
@@ -1097,14 +1061,14 @@ importers:
   packages/react-web:
     dependencies:
       '@plasmicapp/auth-react':
-        specifier: workspace:*
-        version: link:../auth-react
+        specifier: 0.0.37
+        version: 0.0.37(react@18.3.1)
       '@plasmicapp/data-sources':
         specifier: workspace:*
         version: link:../data-sources
       '@plasmicapp/data-sources-context':
-        specifier: workspace:*
-        version: link:../data-sources-context
+        specifier: 0.1.29
+        version: 0.1.29(react@18.3.1)
       '@plasmicapp/host':
         specifier: workspace:*
         version: link:../host
@@ -7362,6 +7326,22 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
+
+  '@plasmicapp/auth-api@0.0.23':
+    resolution: {integrity: sha512-se64CoyWW2JXNcGznAH0Ynz4PgQlFqY4jP04/eEWgQYq/vg2QBWSo9Fn4EepQ94M74Gaat9V2FHprnhpKMm7bw==}
+    engines: {node: '>=10'}
+
+  '@plasmicapp/auth-react@0.0.37':
+    resolution: {integrity: sha512-FGhFR1wmrLrkHWIo7x4J3JIv+9Kew1EAzhE5qMnjNjzuoj3hVvn7O/PKHNAVtK1u0w0pUl1CyzXhcaQe2NU8Kg==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      react: 18.3.1
+
+  '@plasmicapp/data-sources-context@0.1.29':
+    resolution: {integrity: sha512-eg/FuClxa6xyhGlBqXrCYEIigJ87vJqBrHAtrMkCzmFS9D2RHdWvyetNv3kZYnNeIUNWdecNPCVh756RvO9txQ==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      react: 18.3.1
 
   '@plasmicapp/isomorphic-unfetch@1.0.3':
     resolution: {integrity: sha512-cJtPOCf2/FWlFB42Q/n0MK/C47NSZr+YQJbCvQwvyjOrOgOQ4gJ/+gkr4avpMa7UPMa8qLovDAuaR+5k+hMlZQ==}
@@ -23540,6 +23520,21 @@ snapshots:
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
+
+  '@plasmicapp/auth-api@0.0.23':
+    dependencies:
+      '@plasmicapp/isomorphic-unfetch': 1.0.3
+
+  '@plasmicapp/auth-react@0.0.37(react@18.3.1)':
+    dependencies:
+      '@plasmicapp/auth-api': 0.0.23
+      '@plasmicapp/isomorphic-unfetch': 1.0.3
+      '@plasmicapp/query': link:packages/query
+      react: 18.3.1
+
+  '@plasmicapp/data-sources-context@0.1.29(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
 
   '@plasmicapp/isomorphic-unfetch@1.0.3':
     dependencies:

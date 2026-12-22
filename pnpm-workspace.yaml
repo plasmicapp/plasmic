@@ -4,6 +4,9 @@ packages:
   - scripts/build-types
   - packages/*
   # Deprecated stub packages with no version
+  - "!packages/auth-api"
+  - "!packages/auth-react"
+  - "!packages/data-sources-context"
   - "!packages/loader-angular"
   - "!packages/loader-svelte"
   - "!packages/loader-vue"
