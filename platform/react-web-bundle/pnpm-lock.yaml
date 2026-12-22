@@ -189,8 +189,8 @@ importers:
         specifier: ^0.1.29
         version: 0.1.29(react@18.3.1)
       '@plasmicapp/react-web':
-        specifier: ^1.0.54
-        version: 1.0.54(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.55
+        version: 1.0.55(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.0
@@ -392,8 +392,8 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
-  '@plasmicapp/data-sources@1.0.35':
-    resolution: {integrity: sha512-82dalCiRPFgMlsHWSPlon3xR2BQ/gh+uMF5VqQ86wLhGSfQfiVipuozAzSw75RBM6aTOc1AJhK81Kf6uCen7sw==}
+  '@plasmicapp/data-sources@1.0.36':
+    resolution: {integrity: sha512-Y8n4eMxnaRliEstwlHJVruU3OluX2pbnNjDK+4CneJ70yuR1j387Lv7fYq5rxYwj8HkTSHE3Fs12v7GAYFLkXQ==}
     engines: {node: '>=18'}
     peerDependencies:
       react: '>=18.0.0'
@@ -429,8 +429,8 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0
 
-  '@plasmicapp/react-web@1.0.54':
-    resolution: {integrity: sha512-8OUhrWm/wxCgUtSv2OmpuLPn1k8tfLsQdYbO3kC7zDcnBOZfDOFRs3+sXg30i2YA0uVFB8cEW34p22QnSLTrhg==}
+  '@plasmicapp/react-web@1.0.55':
+    resolution: {integrity: sha512-XebLmsOieKe2FFnc7MNRlxtAVqxxL4PZoUfhhCk5ZaIShpwUBs1LuZ8S2askutGctXh0q+VwReM5ENQQ7FFlyA==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1944,7 +1944,7 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/data-sources@1.0.35(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/data-sources@1.0.36(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/data-sources-context': 0.1.29(react@18.3.1)
       '@plasmicapp/host': 2.0.24(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
@@ -1986,10 +1986,10 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/react-web@1.0.54(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/react-web@1.0.55(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/auth-react': 0.0.37(react@18.3.1)
-      '@plasmicapp/data-sources': 1.0.35(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+      '@plasmicapp/data-sources': 1.0.36(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
       '@plasmicapp/data-sources-context': 0.1.29(react@18.3.1)
       '@plasmicapp/host': 2.0.24(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
       '@plasmicapp/loader-splits': 1.0.88
