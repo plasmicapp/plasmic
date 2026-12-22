@@ -52,7 +52,6 @@ import {
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
 import {
-  ensure,
   ensureType,
   isTruthy,
   uncheckedCast,
@@ -158,9 +157,7 @@ export async function createTeam(req: Request, res: Response) {
   const userMgr = userDbMgr(req);
   const superMgr = superDbMgr(req);
   const { name: rawName } = uncheckedCast<CreateTeamRequest>(req.body);
-  const teamName = rawName
-    ? rawName
-    : `${ensure(req.user, "User must be authenticated").firstName}'s Team`;
+  const teamName = rawName ? rawName : `${getUser(req).firstName}'s Team`;
   const promotionCode = getPromotionCodeCookie(req);
   const extendedFreeTrial = promotionCode
     ? (await superMgr.getPromotionCodeById(promotionCode.id))?.trialDays

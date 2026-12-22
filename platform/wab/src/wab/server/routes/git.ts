@@ -51,6 +51,7 @@ function tryGetGithubTokenHeader(req: Request) {
 }
 
 export async function connectGithubInstallations(req: Request, res: Response) {
+  getUser(req);
   const state = req.body.state as string;
   const code = req.body.code as string;
 
@@ -74,6 +75,7 @@ export async function connectGithubInstallations(req: Request, res: Response) {
 }
 
 export async function githubData(req: Request, res: Response) {
+  getUser(req);
   const { token: maybeToken } = parseQueryParams(req);
   const token = ensureString(maybeToken ?? tryGetGithubTokenHeader(req));
 
@@ -119,6 +121,7 @@ export async function githubData(req: Request, res: Response) {
 }
 
 export async function setupExistingGithubRepo(req: Request, res: Response) {
+  getUser(req);
   const { token: maybeToken, repository }: ExistingGithubRepoRequest = req.body;
   const token = ensureString(maybeToken ?? tryGetGithubTokenHeader(req));
   const { installationId, name } = repository;
@@ -373,6 +376,7 @@ export async function getProjectRepositories(req: Request, res: Response) {
 }
 
 export async function githubBranches(req: Request, res: Response) {
+  getUser(req);
   const { token: maybeToken, installationId, name } = parseQueryParams(req);
   const token = ensureString(maybeToken ?? tryGetGithubTokenHeader(req));
 
@@ -453,6 +457,7 @@ export async function getGitWorkflowJob(req: Request, res: Response) {
 }
 
 export async function detectOptionsFromDirectory(req: Request, res: Response) {
+  getUser(req);
   const { owner, repo } = req.params;
   const {
     branch,

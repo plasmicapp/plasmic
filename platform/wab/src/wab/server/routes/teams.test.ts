@@ -1,5 +1,8 @@
 import { Team } from "@/wab/server/entities/Entities";
-import { _testonly } from "@/wab/server/routes/teams";
+import { _testonly, createTeam } from "@/wab/server/routes/teams";
+import { UnauthorizedError } from "@/wab/shared/ApiErrors/errors";
+import { Request, Response } from "express-serve-static-core";
+import { mock, mockDeep } from "vitest-mock-extended";
 
 const { mkApiTeam } = _testonly;
 
@@ -112,5 +115,14 @@ describe("mkApiTeam", () => {
     expect(apiTeam.uiConfig.canInsertBasics).toEqual(true);
     expect(apiTeam.uiConfig.canInsertBuiltinComponent).toEqual(false);
     expect(apiTeam.uiConfig.canInsertHostless).toEqual(false);
+  });
+});
+
+describe("createTeam", () => {
+  it("rejects a logged-out request", async () => {
+    const req = mockDeep<Request>({ user: undefined, body: { name: "" } });
+    await expect(createTeam(req, mock<Response>())).rejects.toThrow(
+      UnauthorizedError,
+    );
   });
 });
