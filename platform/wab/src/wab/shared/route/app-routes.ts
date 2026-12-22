@@ -119,8 +119,6 @@ export const APP_ROUTES = {
   forgotPassword: route("/forgot-password"),
   resetPassword: route("/reset-password"),
   googleAuth: route(`/api/v1/auth/google`),
-  airtableAuth: route(`/api/v1/auth/airtable`),
-  googleSheetsAuth: route(`/api/v1/auth/google-sheets`),
   register: route("/register"),
   plasmicInit: route("/auth/plasmic-init/:initToken"),
   currentUser: route("/api/v1/auth/self"),

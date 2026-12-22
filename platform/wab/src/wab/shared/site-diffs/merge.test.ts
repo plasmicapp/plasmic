@@ -2378,7 +2378,7 @@ describe("merging", () => {
           uuid: mkShortId(),
           name: "test-name",
           op: mkDataSourceOpExpr({
-            sourceId: "airtable",
+            sourceId: "source-id",
             opId: "test",
             opName: "operation",
             queryInvalidation: new QueryInvalidationExpr({

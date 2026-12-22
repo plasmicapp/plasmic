@@ -1,4 +1,3 @@
-import { makeAirtableFetcher } from "@/wab/server/data-sources/airtable-fetcher";
 import { getMigratedUserPropsOpBundle } from "@/wab/server/data-sources/end-user-utils";
 import { makeGraphqlFetcher } from "@/wab/server/data-sources/graphql-fetcher";
 import { makeHttpFetcher } from "@/wab/server/data-sources/http-fetcher";
@@ -115,8 +114,6 @@ export async function makeFetcher(
   // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
 ): Promise<Object> {
   switch (source.source) {
-    case "airtable":
-      return makeAirtableFetcher(dbCon, source);
     case "http":
       return makeHttpFetcher(source);
     case "graphql":

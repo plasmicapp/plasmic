@@ -1504,9 +1504,6 @@ importers:
       '@popperjs/core':
         specifier: 2.11.8
         version: 2.11.8
-      '@qualifyze/airtable-formulator':
-        specifier: ^1.3.1
-        version: 1.3.1
       '@react-awesome-query-builder/antd':
         specifier: ^6.6.15
         version: 6.6.15(@ant-design/icons@5.6.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.5(@types/react@18.3.18))(@types/react@18.3.18)(antd@5.12.8(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(date-fns@2.30.0)(dayjs@1.11.23)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react-native@0.86.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/react@18.3.18)(react@18.3.1)(supports-color@8.1.1))(react@18.3.1)
@@ -1573,9 +1570,6 @@ importers:
       ai:
         specifier: 7.0.163
         version: 7.0.163(zod@3.25.76)
-      airtable:
-        specifier: 0.12.2
-        version: 0.12.2
       antd:
         specifier: 5.12.8
         version: 5.12.8(date-fns@2.30.0)(moment@2.30.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1837,9 +1831,6 @@ importers:
       passport-oauth2:
         specifier: 1.8.0
         version: 1.8.0(patch_hash=7a6de4606c35740d97d4f12a17f854a16bc58f21d634a1aabf3f9089be7e501d)
-      passport-oauth2-refresh:
-        specifier: ^2.2.0
-        version: 2.2.0
       passport-okta-oauth20:
         specifier: ^1.1.0
         version: 1.1.0
@@ -2122,7 +2113,7 @@ importers:
         version: 10.4.1
       '@testing-library/jest-dom':
         specifier: 7.0.1
-        version: 7.0.1(@testing-library/dom@10.4.1)(@vitest/coverage-v8@4.1.10)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
+        version: 7.0.1(@testing-library/dom@10.4.1)(@vitest/coverage-v8@4.1.10)(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@18.3.5(@types/react@18.3.18))(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -2275,7 +2266,7 @@ importers:
         version: 4.7.0(supports-color@8.1.1)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
       '@vitest/coverage-v8':
         specifier: 4.1.10
-        version: 4.1.10(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
+        version: 4.1.10(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
       concurrently:
         specifier: ^5.3.0
         version: 5.3.0
@@ -2326,7 +2317,7 @@ importers:
         version: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@22.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
       vitest-mock-extended:
         specifier: ^5.1.1
-        version: 5.1.1(@vitest/coverage-v8@4.1.10)(typescript@7.1.2)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
+        version: 5.1.1(@vitest/coverage-v8@4.1.10)(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(typescript@7.1.2)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
       wait-on:
         specifier: 9.0.1
         version: 9.0.1(debug@2.6.9(supports-color@8.1.1))(supports-color@8.1.1)
@@ -5591,9 +5582,6 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@qualifyze/airtable-formulator@1.3.1':
-    resolution: {integrity: sha512-o9B5gVzphC1xb1+XNWeWKcCsnWm9kIRxztBCx70uEFRWTknnBkhG29gS2koVtph9rSX5pz02WNkgd9uBw7wJmw==}
-
   '@radix-ui/primitive@1.1.5':
     resolution: {integrity: sha512-d86WIWFYNtGA0H/d8exstrTRTp7eWJYlYJbtNofxr/3ljupZYn6EFDG/Qgu/0Kc8v7yMUxySagqJsL1+PdYjWg==}
 
@@ -8336,9 +8324,6 @@ packages:
   '@types/node@10.12.18':
     resolution: {integrity: sha512-fh+pAqt4xRzPfqA6eh3Z2y6fyZavRIumvjhaCL753+TVkGKGhpPeyrJG2JftD0T9q4GF00KjefsQ+PQNDdWQaQ==}
 
-  '@types/node@14.18.63':
-    resolution: {integrity: sha512-fAtCfv4jJg+ExtXhvCkCqUKZ+4ok/JQk01qDKhL5BDDoS3AxKXhV5/MAVUZyQnSEd2GT92fkgZl0pz0Q0AzcIQ==}
-
   '@types/node@24.13.3':
     resolution: {integrity: sha512-Dh8vAsV36ig5wa9OX4pXvMc9D3Veibfw2wix0CUwYODLD8nkj9UsLjASr49nPg+2eKzxhBV+v7L8pXvT4e639Q==}
 
@@ -9021,9 +9006,6 @@ packages:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
 
-  abortcontroller-polyfill@1.7.8:
-    resolution: {integrity: sha512-9f1iZ2uWh92VcrU9Y8x+LdM4DLj75VE0MJB8zuF1iUnroEptStw+DQ8EQPMUdfe5k+PkB1uUfDQfWbhstH8LrQ==}
-
   accepts@1.3.8:
     resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
     engines: {node: '>= 0.6'}
@@ -9073,10 +9055,6 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
-
-  airtable@0.12.2:
-    resolution: {integrity: sha512-HS3VytUBTKj8A0vPl7DDr5p/w3IOGv6RXL0fv7eczOWAtj9Xe8ri4TAiZRXoOyo+Z/COADCj+oARFenbxhmkIg==}
-    engines: {node: '>=8.0.0'}
 
   ajv-formats@2.1.1:
     resolution: {integrity: sha512-Wx0Kx52hxE7C18hkMEggYlEifqWZtYaRgouJor+WMdPnQyEK13vgEWyVNup7SoeeoLMsr4kf5h6dOW11I15MUA==}
@@ -13340,10 +13318,6 @@ packages:
   passport-local@1.0.0:
     resolution: {integrity: sha512-9wCE6qKznvf9mQYYbgJ3sVOHmCWoUNMVFoZzNoznmISbhnNNPhN9xfY3sLmScHMetEJeoY7CXwfhCe7argfQow==}
     engines: {node: '>= 0.4.0'}
-
-  passport-oauth2-refresh@2.2.0:
-    resolution: {integrity: sha512-yXwXHL7ZZH0s2oknnjugfvwzCB5mpJ5ZNpzkb+b/sTsHeZFbx2BXfzvwsoD4aq6gq/aWuCxBV89ef+L/cjjrjg==}
-    engines: {node: '>=10'}
 
   passport-oauth2@1.8.0:
     resolution: {integrity: sha512-cjsQbOrXIDE4P8nNb3FQRCCmJJ/utnFKEz2NX209f7KOHPoX18gF7gBzBbLLsj2/je4KrgiwLLGjf0lm9rtTBA==}
@@ -21030,10 +21004,6 @@ snapshots:
       - react-native-b4a
       - supports-color
 
-  '@qualifyze/airtable-formulator@1.3.1':
-    dependencies:
-      ajv: 8.20.0
-
   '@radix-ui/primitive@1.1.5': {}
 
   '@radix-ui/react-arrow@1.1.11(@types/react-dom@18.3.5(@types/react@18.3.18))(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
@@ -23875,7 +23845,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
 
-  '@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.1)(@vitest/coverage-v8@4.1.10)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)':
+  '@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.1)(@vitest/coverage-v8@4.1.10)(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)':
     dependencies:
       '@adobe/css-tools': 4.5.0
       '@testing-library/dom': 10.4.1
@@ -23888,6 +23858,7 @@ snapshots:
       vitest: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@22.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
     transitivePeerDependencies:
       - '@vitest/coverage-v8'
+      - msw
       - vite
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@18.3.5(@types/react@18.3.18))(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
@@ -24321,8 +24292,6 @@ snapshots:
       form-data: 4.0.7
 
   '@types/node@10.12.18': {}
-
-  '@types/node@14.18.63': {}
 
   '@types/node@24.13.3':
     dependencies:
@@ -24759,7 +24728,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@4.1.10(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)':
+  '@vitest/coverage-v8@4.1.10(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.10
@@ -24773,10 +24742,11 @@ snapshots:
       tinyrainbow: 3.1.1
       vitest: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@22.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
     transitivePeerDependencies:
+      - msw
       - vite
     optional: true
 
-  '@vitest/coverage-v8@4.1.10(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)':
+  '@vitest/coverage-v8@4.1.10(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.10
@@ -24790,6 +24760,7 @@ snapshots:
       tinyrainbow: 3.1.1
       vitest: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@22.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
     transitivePeerDependencies:
+      - msw
       - vite
 
   '@vitest/expect@3.2.4':
@@ -25023,8 +24994,6 @@ snapshots:
     dependencies:
       event-target-shim: 5.0.1
 
-  abortcontroller-polyfill@1.7.8: {}
-
   accepts@1.3.8:
     dependencies:
       mime-types: 2.1.35
@@ -25072,16 +25041,6 @@ snapshots:
       '@ai-sdk/provider': 4.0.36
       '@ai-sdk/provider-utils': 5.0.75(zod@3.25.76)
       zod: 3.25.76
-
-  airtable@0.12.2:
-    dependencies:
-      '@types/node': 14.18.63
-      abort-controller: 3.0.0
-      abortcontroller-polyfill: 1.7.8
-      lodash: 4.18.1
-      node-fetch: 2.7.0
-    transitivePeerDependencies:
-      - encoding
 
   ajv-formats@2.1.1:
     dependencies:
@@ -30172,8 +30131,6 @@ snapshots:
     dependencies:
       passport-strategy: 1.0.0
 
-  passport-oauth2-refresh@2.2.0: {}
-
   passport-oauth2@1.8.0(patch_hash=7a6de4606c35740d97d4f12a17f854a16bc58f21d634a1aabf3f9089be7e501d):
     dependencies:
       base64url: 3.0.1
@@ -33928,13 +33885,14 @@ snapshots:
       tsx: 4.21.0
       yaml: 2.9.0
 
-  vitest-mock-extended@5.1.1(@vitest/coverage-v8@4.1.10)(typescript@7.1.2)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10):
+  vitest-mock-extended@5.1.1(@vitest/coverage-v8@4.1.10)(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(typescript@7.1.2)(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10):
     dependencies:
       ts-essentials: 10.2.1(typescript@7.1.2)
       typescript: 7.1.2
       vitest: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@22.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
     transitivePeerDependencies:
       - '@vitest/coverage-v8'
+      - msw
       - vite
 
   vitest@4.1.10(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(jsdom@22.1.0(supports-color@8.1.1))(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0)):
@@ -33962,7 +33920,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
       '@types/node': 24.13.3
-      '@vitest/coverage-v8': 4.1.10(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
+      '@vitest/coverage-v8': 4.1.10(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
       jsdom: 22.1.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - msw
@@ -33992,7 +33950,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
       '@types/node': 24.13.3
-      '@vitest/coverage-v8': 4.1.10(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
+      '@vitest/coverage-v8': 4.1.10(msw@2.7.3(@types/node@24.13.3)(typescript@7.1.2))(vite@6.4.2(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.99.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))(vitest@4.1.10)
       jsdom: 22.1.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - msw

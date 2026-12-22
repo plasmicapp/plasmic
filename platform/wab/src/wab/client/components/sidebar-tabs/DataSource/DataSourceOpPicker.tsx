@@ -1755,10 +1755,6 @@ export function DataSourceOpDraftForm(props: {
                           data-plasmic-prop={`data-source-modal-${key}`}
                         />
                       );
-                    // These never appear in the main UI, only in the auth setup.
-                    case "base":
-                    case "oauth2":
-                      throw new Error();
                   }
                 };
 

@@ -19,16 +19,6 @@ interface Secrets {
     /** AKA consumer secret */
     clientSecret: string;
   };
-  airtableSso?: {
-    clientId: string;
-    clientSecret: string;
-  };
-  "google-sheets"?: {
-    /** AKA consumer key */
-    clientId: string;
-    /** AKA consumer secret */
-    clientSecret: string;
-  };
   encryptionKey?: string;
   encryptionKeyV2?: string;
   resendApiKey?: string;
@@ -123,18 +113,6 @@ export function getGithubSecrets() {
 
 export function getStripeSecrets() {
   return loadSecrets().stripe;
-}
-
-export function getAirtableSsoSecrets() {
-  return loadSecrets().airtableSso;
-}
-
-export function getGoogleSheetsClientId() {
-  return loadSecrets()["google-sheets"]?.clientId;
-}
-
-export function getGoogleSheetsClientSecret() {
-  return loadSecrets()["google-sheets"]?.clientSecret;
 }
 
 export function getOpenaiApiKey() {

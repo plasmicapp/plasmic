@@ -1,4 +1,3 @@
-import { fetchBases } from "@/wab/server/data-sources/airtable-fetcher";
 import {
   executeDataSourceOperation,
   makeDataSourceOperationId,
@@ -6,30 +5,26 @@ import {
 } from "@/wab/server/data-sources/data-source-utils";
 import { DataSource } from "@/wab/server/entities/Entities";
 import { checkLegacyDataSourceOpRateLimit } from "@/wab/server/routes/server-data";
-import { superDbMgr, userDbMgr } from "@/wab/server/routes/util";
+import { userDbMgr } from "@/wab/server/routes/util";
 import { mkApiWorkspaces } from "@/wab/server/routes/workspaces";
-import {
-  BadRequestError,
-  ForbiddenError,
-  NotFoundError,
-} from "@/wab/shared/ApiErrors/errors";
+import { BadRequestError, ForbiddenError } from "@/wab/shared/ApiErrors/errors";
 import {
   ApiCreateDataSourceRequest,
   ApiDataSource,
   ApiExecuteDataSourceStudioOpRequest,
   ApiUpdateDataSourceRequest,
   DataSourceId,
-  ListDataSourceBasesResponse,
   ListDataSourcesResponse,
   ProjectId,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
 import { DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
-import { assert, ensureType, hackyCast } from "@/wab/shared/common";
+import { ensureType, hackyCast } from "@/wab/shared/common";
 import {
   GenericDataSource,
   getAllDataSourceTypes,
   getDataSourceMeta,
+  isSupportedDataSourceType,
 } from "@/wab/shared/data-sources-meta/data-source-registry";
 import {
   coerceArgStringToType,
@@ -118,16 +113,18 @@ export async function listDataSources(req: Request, res: Response) {
       );
       return {
         workspace: apiWorkspaces[i],
-        dataSources: dataSources.map((dataSource) =>
-          mkApiDataSource(
-            dataSource,
-            !canEditDataSource(
-              dataSource.createdById,
-              req.user?.id,
-              accessLevel,
+        dataSources: dataSources
+          .filter((dataSource) => isSupportedDataSourceType(dataSource.source))
+          .map((dataSource) =>
+            mkApiDataSource(
+              dataSource,
+              !canEditDataSource(
+                dataSource.createdById,
+                req.user?.id,
+                accessLevel,
+              ),
             ),
           ),
-        ),
       };
     }),
   );
@@ -371,20 +368,6 @@ export async function getDataSourceById(req: Request, res: Response) {
     explicitExcludeSettings ||
     !canEditDataSource(dataSource.createdById, req.user?.id, accessLevel);
   res.json(mkApiDataSource(dataSource, excludeSettings));
-}
-
-// Data Source endpoint to fetch bases metadata
-
-export async function listAirtableBases(req: Request, res: Response) {
-  const mgr = superDbMgr(req);
-  assert(req.user, "Unexpected undefined user");
-  const tokenData = await mgr.tryGetOauthToken(req.user.id, "airtable");
-  if (!tokenData) {
-    throw new NotFoundError("Oauth token not found");
-  }
-  res.json({
-    bases: await fetchBases(tokenData),
-  } as ListDataSourceBasesResponse);
 }
 
 export async function allowProjectToDataSource(req: Request, res: Response) {

@@ -34,7 +34,6 @@ import {
   ForgotPasswordResponse,
   GetEmailVerificationTokenRequest,
   GetEmailVerificationTokenResponse,
-  ListAuthIntegrationsResponse,
   LoginResponse,
   ResetPasswordRequest,
   ResetPasswordResponse,
@@ -912,102 +911,4 @@ export async function getApiTokenUser(
   }
 
   return { apiToken, user };
-}
-
-export async function airtableLogin(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  await new Promise<void>((resolve) =>
-    passport.authenticate("airtable", {}, () => resolve())(req, res, next),
-  );
-}
-
-export async function airtableCallback(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  await new Promise<void>((resolve) =>
-    passport.authenticate(
-      "airtable",
-      async (err: Error, row: { id: string }, info: IVerifyOptions) =>
-        (async () => {
-          logger.error(`AUTH CALLBACK`, { err, row, info });
-          if (err) {
-            const errName = `${err}`;
-            logger.error(`could not airtable auth due to error: ${errName}`);
-            Sentry.captureException(err);
-            res.send(callbackHtml(errName));
-            return;
-          }
-          res.send(callbackHtml(`Success`));
-        })().then(() => resolve()),
-    )(req, res, next),
-  );
-}
-
-export async function googleSheetsLogin(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  const prompt = req.query.force ? { prompt: "consent" } : {};
-  await new Promise<void>((resolve) =>
-    passport.authenticate(
-      "google-sheets",
-      {
-        ...prompt,
-        accessType: "offline",
-        scope: [
-          "email",
-          "profile",
-          "openid",
-          "https://www.googleapis.com/auth/spreadsheets",
-        ],
-      } as AuthenticateOptionsGoogle,
-      () => resolve(),
-    )(req, res, next),
-  );
-}
-
-export async function googleSheetsCallback(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  await new Promise<void>((resolve) =>
-    passport.authenticate(
-      "google-sheets",
-      async (err: Error, row: { id: string }, info: IVerifyOptions) =>
-        (async () => {
-          logger.error(`AUTH CALLBACK`, { err, row, info });
-          if (err) {
-            const errName = `${err}`;
-            logger.error(`could not google-sheets due to error: ${errName}`);
-            Sentry.captureException(err);
-            res.send(callbackHtml(errName));
-            return;
-          }
-
-          res.send(callbackHtml(`Success`));
-        })().then(() => resolve()),
-    )(req, res, next),
-  );
-}
-
-export async function getUserAuthIntegrations(req: Request, res: Response) {
-  const dbMgr = userDbMgr(req);
-  const user = req.user;
-  if (!user) {
-    res.json({ providers: [] });
-    return;
-  }
-  const providers = await dbMgr.getUserTokenProviders();
-  res.json({
-    providers: providers.map((p) => {
-      return { name: p.provider, id: p.id };
-    }),
-  } as ListAuthIntegrationsResponse);
 }

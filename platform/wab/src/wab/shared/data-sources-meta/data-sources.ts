@@ -114,8 +114,6 @@ export type RawType =
   | "dict[]"
   | "table"
   | "enum"
-  | "oauth2"
-  | "base"
   | "plasmic-cms-id"
   | "plasmic-cms-token"
   | "json-schema"
@@ -155,11 +153,6 @@ export interface SettingFieldMeta {
   default?: any;
   hidden?: boolean;
   public?: boolean;
-}
-
-export interface BasesArgMeta extends SettingFieldMeta {
-  type: "base";
-  options: (data: LabeledValue[]) => LabeledValue[];
 }
 
 export interface EnumArgMeta extends SettingFieldMeta {

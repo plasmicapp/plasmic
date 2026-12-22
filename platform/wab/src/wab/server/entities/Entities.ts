@@ -738,12 +738,7 @@ export class LoaderPublishment extends Base<"LoaderPublishmentId"> {
   appDir: boolean | null;
 }
 
-export type OauthTokenProvider =
-  | "google"
-  | "okta"
-  | "ping"
-  | "airtable"
-  | "google-sheets";
+export type OauthTokenProvider = "google" | "okta" | "ping";
 
 export interface TokenData {
   accessToken: string;

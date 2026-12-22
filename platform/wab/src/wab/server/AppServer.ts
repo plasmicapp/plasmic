@@ -77,7 +77,6 @@ import {
   executeDataSourceStudioOperationHandler,
   getDataSourceById,
   getDataSourceOperationId,
-  listAirtableBases,
   listDataSources,
   testDataSourceConnection,
   updateDataSource,
@@ -785,10 +784,6 @@ export function addDataSourceRoutes(app: express.Application) {
   );
   // app.post("/api/v1/data-source/token", withNext(generateTemporaryToken));
   // app.delete("/api/v1/data-source/token", withNext(revokeTemporaryToken));
-
-  // Bases endpoints
-
-  app.get("/api/v1/data-source/airtable/bases", withNext(listAirtableBases));
 }
 
 export function addAnalyticsRoutes(app: express.Application) {
@@ -1213,14 +1208,6 @@ export function addMainAppServerRoutes(
     "/api/v1/auth/sso/:tenantId/consume",
     withNext(authRoutes.ssoCallback),
   );
-  app.get("/api/v1/auth/airtable", authRoutes.airtableLogin);
-  app.get("/api/v1/auth/google-sheets", authRoutes.googleSheetsLogin);
-  app.get(
-    "/api/v1/oauth2/google-sheets/callback",
-    authRoutes.googleSheetsCallback,
-  );
-  app.get("/api/v1/oauth2/airtable/callback", authRoutes.airtableCallback);
-  app.get("/api/v1/auth/integrations", authRoutes.getUserAuthIntegrations);
 
   /**
    * Admin Routes

@@ -112,10 +112,8 @@ import {
   ImageUploadResponse,
   JoinTeamRequest,
   JoinTeamResponse,
-  ListAuthIntegrationsResponse,
   ListBranchesResponse,
   ListCmsDatabasesMetaResponse,
-  ListDataSourceBasesResponse,
   ListDataSourcesResponse,
   ListFeatureTiersResponse,
   ListProjectsResponse,
@@ -1570,10 +1568,6 @@ export abstract class SharedApi {
     return this.get(`/data-source/sources`, { workspaceId });
   }
 
-  async listDataSourceBases(id: string): Promise<ListDataSourceBasesResponse> {
-    return this.get(`/data-source/${id}/bases`);
-  }
-
   async executeDataSourceStudioOp(
     projectId: string,
     sourceId: string,
@@ -2082,10 +2076,6 @@ export abstract class SharedApi {
       `/analytics/team/${teamId}/project/${projectId}/meta`,
     );
     return meta;
-  }
-
-  async listAuthIntegrations(): Promise<ListAuthIntegrationsResponse> {
-    return this.get(`/auth/integrations`);
   }
 
   async listTeamDirectories(teamId: string): Promise<ApiEndUserDirectory[]> {

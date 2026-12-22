@@ -12,9 +12,7 @@ it.each([
     ignored: true,
   },
   {
-    error: stampIgnoreError(
-      new Error("An API key is required to connect to Airtable"),
-    ),
+    error: stampIgnoreError(new Error("An API key is required to connect")),
     status: 500,
     ignored: true,
   },

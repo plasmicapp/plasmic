@@ -1,10 +1,6 @@
+import { BadRequestError } from "@/wab/shared/ApiErrors/errors";
 import { DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
 import { ensure } from "@/wab/shared/common";
-import {
-  AIRTABLE_META,
-  AirtableDataSource,
-  QueryBuilderAirtableConfig,
-} from "@/wab/shared/data-sources-meta/airtable-meta";
 import { DataSourceMeta } from "@/wab/shared/data-sources-meta/data-sources";
 import {
   GRAPHQL_META,
@@ -31,7 +27,6 @@ import { DEVFLAGS } from "@/wab/shared/devflags";
 import { Config } from "@react-awesome-query-builder/antd";
 
 export type GenericDataSource =
-  | AirtableDataSource
   | HttpDataSource
   | GraphqlDataSource
   | SupabaseDataSource
@@ -39,7 +34,6 @@ export type GenericDataSource =
   | ZapierDataSource;
 
 const DATA_SOURCE_METAS = {
-  airtable: AIRTABLE_META,
   http: HTTP_META,
   graphql: GRAPHQL_META,
   supabase: SUPABASE_META,
@@ -50,10 +44,17 @@ const DATA_SOURCE_METAS = {
 export type DataSourceType = keyof typeof DATA_SOURCE_METAS;
 
 export function getDataSourceMeta(type: string): DataSourceMeta {
-  return ensure(
-    tryGetDataSourceMeta(type),
-    () => `Unexpected ${DATA_SOURCE_LOWER} type ${type}`,
-  );
+  const meta = tryGetDataSourceMeta(type);
+  if (!meta) {
+    throw new BadRequestError(`Unsupported ${DATA_SOURCE_LOWER} type ${type}`);
+  }
+  return meta;
+}
+
+export function isSupportedDataSourceType(
+  type: string,
+): type is DataSourceType {
+  return tryGetDataSourceMeta(type) !== undefined;
 }
 
 /** For callers that can carry on without knowing the type, e.g. a stale tab. */
@@ -77,7 +78,6 @@ export function getAllDataSourceTypes() {
 
 export const DATA_SOURCE_QUERY_BUILDER_CONFIG = {
   postgres: QueryBuilderPostgresConfig,
-  airtable: QueryBuilderAirtableConfig,
 };
 
 export function getDataSourceQueryBuilderConfig(type: string): Config {

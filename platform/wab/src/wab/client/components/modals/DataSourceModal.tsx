@@ -1,6 +1,4 @@
 import { AppCtx } from "@/wab/client/app-ctx";
-import { ConnectOAuthButton } from "@/wab/client/components/auth/ConnectOAuth";
-import styles from "@/wab/client/components/auth/ConnectOAuth.module.scss";
 import { reactPrompt } from "@/wab/client/components/quick-modals";
 import { ListBox, ListBoxItem } from "@/wab/client/components/widgets";
 import Button from "@/wab/client/components/widgets/Button";
@@ -8,19 +6,19 @@ import { Modal } from "@/wab/client/components/widgets/Modal";
 import Select from "@/wab/client/components/widgets/Select";
 import { Textbox } from "@/wab/client/components/widgets/Textbox";
 import { useApi } from "@/wab/client/contexts/AppContexts";
-import GLogo from "@/wab/commons/images/g-logo.png";
 import {
   ApiDataSource,
   ApiUpdateDataSourceRequest,
   CmsDatabaseId,
-  ListAuthIntegrationsResponse,
   WorkspaceId,
 } from "@/wab/shared/ApiSchema";
-import { ensure, isNonNil } from "@/wab/shared/common";
+import { DATA_SOURCE_CAP, DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
+import { ensure } from "@/wab/shared/common";
 import {
   DataSourceType,
   getAllPublicDataSourceMetas,
   getDataSourceMeta,
+  isSupportedDataSourceType,
 } from "@/wab/shared/data-sources-meta/data-source-registry";
 import {
   coerceArgValueToString,
@@ -29,12 +27,10 @@ import {
   SettingFieldMeta,
 } from "@/wab/shared/data-sources-meta/data-sources";
 import { POSTGRES_META } from "@/wab/shared/data-sources-meta/postgres-meta";
-import { DATA_SOURCE_CAP, DATA_SOURCE_LOWER } from "@/wab/shared/Labels";
-import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { Alert, Form, FormInstance, Input, notification } from "antd";
-import { isEqual, noop } from "lodash";
+import { isEqual } from "lodash";
 import React from "react";
-import useSWR, { useSWRConfig } from "swr";
+import useSWR from "swr";
 import type { SetRequired } from "type-fest";
 
 export interface DataSourceModalProps {
@@ -48,8 +44,6 @@ export interface DataSourceModalProps {
   canEdit?: boolean;
 }
 
-const INTEGRATION_KEY = "/api/v1/auth/integrations";
-const BASES_KEY = "/api/v1/data-source/bases/";
 const CMS_DATABASES_KEY = "api/v1/cmse/databases?workspaceId=";
 
 interface DataSourceAlias {
@@ -146,11 +140,15 @@ export function DataSourceModal({
   editingDataSource,
   onDone,
   onUpdate,
-  dataSourceType,
+  dataSourceType: requestedDataSourceType,
   readOpsOnly,
   canEdit,
 }: DataSourceModalProps) {
-  const api = useApi();
+  const dataSourceType =
+    requestedDataSourceType &&
+    isSupportedDataSourceType(requestedDataSourceType)
+      ? requestedDataSourceType
+      : undefined;
   const [form] = Form.useForm<DataSourceFormData>();
   const dataSourceMetasOrAliases = React.useMemo(() => {
     const list: (DataSourceMeta | DataSourceAlias)[] =
@@ -177,17 +175,6 @@ export function DataSourceModal({
     ? getDataSourceMeta(selectedDataSourceType)
     : undefined;
   const isDisabled = editingDataSource !== "new" && !canEdit;
-
-  const hasOauthIntegration =
-    sourceMeta !== undefined &&
-    Object.values(sourceMeta.credentials).some((x) => x.type === "oauth2");
-
-  const { data: integrationList } = useSWR(
-    () => (hasOauthIntegration ? INTEGRATION_KEY : undefined),
-    async () => {
-      return await api.listAuthIntegrations();
-    },
-  );
 
   const isValidValuesData = React.useCallback(
     (values: DataSourceFormData) => {
@@ -472,21 +459,6 @@ export function DataSourceModal({
             />
           </Form.Item>
         )}
-        {selectedDataSourceType === "airtable" && (
-          <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
-            <Alert
-              message={
-                <>
-                  Airtable is <strong>not recommended</strong> due to its low
-                  rate limits and slow performance. It is sufficient for
-                  prototypes, but not for production. Consider migrating the
-                  data to a database like Postgres.
-                </>
-              }
-              type="warning"
-            />
-          </Form.Item>
-        )}
         {sourceMeta && <div className="SectionSeparator mb-xlg" />}
         {sourceMeta && sourceMeta.id === "postgres" && (
           <PostgresConnectionStringImportButton
@@ -495,13 +467,12 @@ export function DataSourceModal({
             isDisabled={isDisabled}
           />
         )}
-        {sourceMeta && (!hasOauthIntegration || isNonNil(integrationList)) && (
+        {sourceMeta && (
           <>
             <CredentialsAndSettingsSection
               form={form}
               sourceMeta={sourceMeta}
               workspaceId={workspaceId}
-              integrationList={integrationList}
               editingDataSource={editingDataSource}
               isDisabled={isDisabled}
             />
@@ -561,18 +532,10 @@ function CredentialsAndSettingsSection(props: {
   sourceMeta: DataSourceMeta;
   workspaceId: WorkspaceId;
   editingDataSource: "new" | ApiDataSource;
-  integrationList?: ListAuthIntegrationsResponse;
   isDisabled?: boolean;
 }) {
-  const {
-    form,
-    sourceMeta,
-    workspaceId,
-    integrationList,
-    editingDataSource,
-    isDisabled,
-  } = props;
-  const { mutate } = useSWRConfig();
+  const { form, sourceMeta, workspaceId, editingDataSource, isDisabled } =
+    props;
   const api = useApi();
 
   const renderFormItem = (
@@ -588,48 +551,13 @@ function CredentialsAndSettingsSection(props: {
         required={settingMeta.required && editingDataSource === "new"}
         extra={settingMeta.description}
         initialValue={
-          settingMeta.type === "oauth2"
-            ? integrationList?.providers.find((p) => p.name === sourceMeta.id)
-                ?.id
-            : settingMeta.default
-              ? coerceArgValueToString(settingMeta.default, settingMeta)
-              : undefined
+          settingMeta.default
+            ? coerceArgValueToString(settingMeta.default, settingMeta)
+            : undefined
         }
         hidden={settingMeta.hidden}
       >
-        {settingMeta.type === "oauth2" ? (
-          <DataSourcesSignInFormButton
-            provider={sourceMeta.id}
-            onSuccess={async () => {
-              const data = (await mutate(
-                INTEGRATION_KEY,
-              )) as ListAuthIntegrationsResponse;
-              const integration = data.providers.find(
-                (p) => p.name === sourceMeta.id,
-              );
-              const { credentials } = form.getFieldsValue();
-              credentials[key] = integration?.id;
-              form.setFieldsValue({ credentials });
-            }}
-            onFailure={(reason) => {
-              console.log("OAuth failed", reason);
-            }}
-            onStart={noop}
-            disabled={isDisabled}
-          >
-            {integrationList?.providers.find(
-              (provider) => provider.name === sourceMeta.id,
-            )
-              ? "Edit integration"
-              : undefined}
-          </DataSourcesSignInFormButton>
-        ) : settingMeta.type === "base" ? (
-          <DataSourceBaseFormSelect
-            sourceMeta={sourceMeta}
-            settingMeta={settingMeta}
-            disabled={isDisabled}
-          />
-        ) : settingMeta.type === "plasmic-cms-id" ? (
+        {settingMeta.type === "plasmic-cms-id" ? (
           <PlasmicCmsSelect
             workspaceId={workspaceId}
             defaultValue={
@@ -706,106 +634,6 @@ function CredentialsAndSettingsSection(props: {
       ];
 
   return <>{renderOrder.map((render) => render())}</>;
-}
-
-function DataSourcesSignInFormButton(props: {
-  provider: string;
-  children?: React.ReactNode;
-  value?: string;
-  onStart: () => void;
-  onSuccess: () => void;
-  onFailure: (reason: string) => void;
-  disabled?: boolean;
-}) {
-  const { provider, ...providerProps } = props;
-  switch (provider) {
-    case "airtable":
-      return <AirtableSignInButton {...providerProps} />;
-    case "google-sheets":
-      return <GoogleSheetsSignInButton {...providerProps} />;
-    default:
-      return null;
-  }
-}
-
-function AirtableSignInButton(props: {
-  children?: React.ReactNode;
-  onStart: () => void;
-  onSuccess: () => void;
-  onFailure: (reason: string) => void;
-  disabled?: boolean;
-}) {
-  const { onStart, onSuccess, onFailure, children, disabled } = props;
-  return (
-    <ConnectOAuthButton
-      onStart={onStart}
-      onSuccess={onSuccess}
-      onFailure={onFailure}
-      url={APP_ROUTES.airtableAuth.fill({})}
-      waitingChildren={"Signing into airtable..."}
-      disabled={disabled}
-    >
-      {children ? children : "Connect to Airtable"}
-    </ConnectOAuthButton>
-  );
-}
-
-function GoogleSheetsSignInButton(props: {
-  children?: React.ReactNode;
-  onStart: () => void;
-  onSuccess: () => void;
-  onFailure: (reason: string) => void;
-  disabled?: boolean;
-}) {
-  // Must adhere to Google branding guidelines
-  const { onStart, onSuccess, onFailure, disabled } = props;
-  return (
-    <ConnectOAuthButton
-      onStart={onStart}
-      onSuccess={onSuccess}
-      onFailure={onFailure}
-      url={APP_ROUTES.googleSheetsAuth.fill({})}
-      waitingChildren={"Connect to Google"}
-      disabled={disabled}
-      style={{
-        background: "white",
-        border: "1px solid #eee",
-        borderBottom: "1px solid #ccc",
-      }}
-      icon={<img alt={"Google"} className={styles.Icon} src={GLogo} />}
-    >
-      Connect to Google
-    </ConnectOAuthButton>
-  );
-}
-
-function DataSourceBaseFormSelect(props: {
-  sourceMeta: DataSourceMeta;
-  settingMeta: SettingFieldMeta;
-  onChange?: () => void;
-  value?: string;
-  disabled?: boolean;
-}) {
-  const { sourceMeta, settingMeta, disabled, ...selectProps } = props;
-  const api = useApi();
-  const { data: basesList } = useSWR(BASES_KEY + sourceMeta.id, async () => {
-    return await api.listDataSourceBases(sourceMeta!.id);
-  });
-  return (
-    <Select
-      isDisabled={!basesList || disabled}
-      type="bordered"
-      aria-label={settingMeta.label}
-      placeholder="Base"
-      {...selectProps}
-    >
-      {basesList?.bases.map((s) => (
-        <Select.Option key={s.value} value={s.value}>
-          {s.label}
-        </Select.Option>
-      ))}
-    </Select>
-  );
 }
 
 function PlasmicCmsSelect(props: {

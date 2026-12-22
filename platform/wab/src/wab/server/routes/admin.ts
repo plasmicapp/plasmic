@@ -58,6 +58,7 @@ import {
   isNonNil,
   uncheckedCast,
 } from "@/wab/shared/common";
+import { isSupportedDataSourceType } from "@/wab/shared/data-sources-meta/data-source-registry";
 import { isGoogleAuthRequiredEmailDomain } from "@/wab/shared/devflag-utils";
 import { isEnterprise } from "@/wab/shared/pricing/pricing-utils";
 import { PG_INTEGER_MAX } from "@/wab/shared/utils/pg-utils";
@@ -534,7 +535,9 @@ export async function getProjectAppMeta(req: Request, res: Response) {
       : undefined,
     roles: roles.map(mkApiAppRole),
     accesses: accesses.map(mkApiAppEndUserAccess),
-    dataSources: dataSources.map((ds) => mkApiDataSource(ds)),
+    dataSources: dataSources
+      .filter((ds) => isSupportedDataSourceType(ds.source))
+      .map((ds) => mkApiDataSource(ds)),
   };
 
   res.json(meta);

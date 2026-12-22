@@ -5648,27 +5648,6 @@ export class DbMgr implements MigrationDbMgr {
     });
   }
 
-  async getOauthTokenById(id: string) {
-    this.checkSuperUser();
-    return this.oauthTokens().findOne(id);
-  }
-
-  async refreshOauthTokenById(id: string, token: TokenData) {
-    this.checkSuperUser();
-    return this.oauthTokens().update(id, {
-      token: token,
-      updatedAt: new Date(),
-    });
-  }
-
-  async getUserTokenProviders() {
-    const userId = this.checkNormalUser();
-    return this.oauthTokens().find({
-      select: ["id", "provider"],
-      where: { user: { id: userId } },
-    });
-  }
-
   async upsertOauthToken(
     userId: string,
     provider: OauthTokenProvider,

@@ -145,23 +145,3 @@ To test billing locally, add Stripe test secret key (https://dashboard.stripe.co
 
 The test tier seed includes `pro2026` at $30 per seat monthly or $288 per seat annually.
 To test checkout for this plan, turn on the `pricing2026` devflag locally.
-
-## Setting up Google Sheets
-
-Have a GCloud account, Sheets API enabled, OAuth consent screen.
-
-Create an OAuth client.
-
-- Type: web application
-- Redirects: http://localhost:3003/api/v1/oauth2/google-sheets/callback
-
-Save into secrets.json:
-
-```json
-{
-  "google-sheets": {
-    "clientId": "<CLIENT_ID>",
-    "clientSecret": "<CLIENT_SECRET>"
-  }
-}
-```

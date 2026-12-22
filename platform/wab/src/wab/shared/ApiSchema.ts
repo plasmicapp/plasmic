@@ -3,6 +3,13 @@
 // responses conform.
 
 import { StyleTokenType } from "@/wab/commons/StyleToken";
+import { AccessLevel, GrantableAccessLevel } from "@/wab/shared/EntUtil";
+import {
+  PkgVersionInfo,
+  PkgVersionInfoMeta,
+  RevInfo,
+  SiteInfo,
+} from "@/wab/shared/SharedApi";
 import { Bundle } from "@/wab/shared/bundles";
 import { Dict } from "@/wab/shared/collections";
 import {
@@ -11,23 +18,13 @@ import {
 } from "@/wab/shared/copilot/prompt-utils";
 import { ModelProviderOpts } from "@/wab/shared/copilot/provider";
 import { DataSourceType } from "@/wab/shared/data-sources-meta/data-source-registry";
-import {
-  LabeledValue,
-  RawPagination,
-} from "@/wab/shared/data-sources-meta/data-sources";
+import { RawPagination } from "@/wab/shared/data-sources-meta/data-sources";
 import { WebhookHeader } from "@/wab/shared/db-json-blobs";
 import {
   DevFlagsType,
   InsertableTemplateComponentResolution,
   InsertableTemplateTokenResolution,
 } from "@/wab/shared/devflags";
-import { AccessLevel, GrantableAccessLevel } from "@/wab/shared/EntUtil";
-import {
-  PkgVersionInfo,
-  PkgVersionInfoMeta,
-  RevInfo,
-  SiteInfo,
-} from "@/wab/shared/SharedApi";
 import { ChangeLogEntry, SemVerReleaseType } from "@/wab/shared/site-diffs";
 import {
   DirectConflictPickMap,
@@ -156,7 +153,11 @@ export interface ApiTeamDiscourseInfo {
 export type BillingFrequency = "month" | "year";
 
 export type TeamSubscriptionStatus =
-  "paid" | "past_due" | "trial" | "manual" | "free";
+  | "paid"
+  | "past_due"
+  | "trial"
+  | "manual"
+  | "free";
 
 export interface ApiTeamSubscription {
   subscriptionStatus: TeamSubscriptionStatus;
@@ -260,7 +261,10 @@ export type MayTriggerPaywall<T> = MakeADT<
 >;
 
 export type PaywallDescription =
-  "moreSeats" | "moreWorkspaces" | "splitContentAccess" | "monthlyViewLimit";
+  | "moreSeats"
+  | "moreWorkspaces"
+  | "splitContentAccess"
+  | "monthlyViewLimit";
 
 /**
  * This is a superset of sections exposed in registerComponent(), as it also supports
@@ -361,7 +365,8 @@ export interface JoinTeamRequest {
 }
 
 export type JoinTeamResponse =
-  { status: true } | { status: false; reason: string };
+  | { status: true }
+  | { status: false; reason: string };
 
 export interface LoginRequest {
   email: string;
@@ -409,7 +414,8 @@ export interface ConfirmEmailRequest {
 }
 
 export type ConfirmEmailResponse =
-  { status: true } | { status: false; reason: string };
+  | { status: true }
+  | { status: false; reason: string };
 
 export interface ResetPasswordRequest {
   email: string;
@@ -418,7 +424,8 @@ export interface ResetPasswordRequest {
 }
 
 export type ResetPasswordResponse =
-  { status: true } | { status: false; reason: string };
+  | { status: true }
+  | { status: false; reason: string };
 
 export interface SelfResponse {
   user: ApiUser;
@@ -1216,10 +1223,6 @@ export type ApiExecuteDataSourceStudioOpRequest = {
   paginate?: RawPagination;
 };
 
-export type ListDataSourceBasesResponse = {
-  bases: LabeledValue[];
-};
-
 export type ApiCreateDataSourceRequest = Pick<
   ApiDataSourceWithSecrets,
   "name" | "credentials" | "source" | "settings" | "workspaceId"
@@ -1720,7 +1723,9 @@ export type ApiAnalyticsConversionRateResult = {
 };
 
 export type ApiAnalyticsQueryType =
-  "impressions" | "conversions" | "conversion_rate";
+  | "impressions"
+  | "conversions"
+  | "conversion_rate";
 
 export type ApiAnalyticsImpressionResponse = {
   type: "impressions";
@@ -1993,13 +1998,6 @@ export interface ApiAppAuthPublicConfig {
   isAuthEnabled: boolean;
 }
 
-export interface ListAuthIntegrationsResponse {
-  providers: {
-    name: string;
-    id: string;
-  }[];
-}
-
 interface QueryCopilotResquestBase {
   type: string;
   projectId: ProjectId;
@@ -2067,7 +2065,8 @@ export interface CopilotChatQuotaResponse {
 }
 
 export type QueryCopilotRequest =
-  QueryCopilotCodeRequest | QueryCopilotSqlCodeRequest;
+  | QueryCopilotCodeRequest
+  | QueryCopilotSqlCodeRequest;
 
 export interface QueryCopilotResponse {
   response: string;
