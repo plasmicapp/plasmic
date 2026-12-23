@@ -17,7 +17,7 @@ import {
   isKnownPageHref,
 } from "@/wab/shared/model/classes";
 import { extractPathParamMetas } from "@/wab/shared/utils/url-utils";
-import TextArea from "antd/lib/input/TextArea";
+import { Input } from "antd";
 import { defer } from "lodash";
 import React from "react";
 import { useUnmount } from "react-use";
@@ -187,7 +187,7 @@ export function HrefEditor(props: {
             render,
           }}
         >
-          <TextArea
+          <Input.TextArea
             className={`text-left ${
               !isPageHref(props.value) || curValue ? "code" : "fg-placeholder"
             }`}

@@ -1,13 +1,12 @@
 import { Icon } from "@/wab/client/components/widgets/Icon";
 import InfoIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Info";
-import { Popover } from "antd";
-import { TooltipPlacement } from "antd/lib/tooltip";
+import { Popover, type TooltipProps } from "antd";
 import L from "lodash";
 import React from "react";
 
 export function DocsTooltip(props: {
   children: React.ReactNode | (() => React.ReactNode);
-  placement?: TooltipPlacement;
+  placement?: TooltipProps["placement"];
   maxWidth?: number;
 }) {
   const { children, placement, maxWidth } = props;

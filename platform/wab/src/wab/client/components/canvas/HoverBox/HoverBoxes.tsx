@@ -1,4 +1,21 @@
+import { offsetPxAsUnits } from "@/wab/client/DimManip";
+import { DragMoveManager } from "@/wab/client/Dnd";
+import {
+  DragMoveFrameManager,
+  FreestyleManipulator,
+  ManipState,
+  ManipulatorAbortedError,
+  mkFreestyleManipForFocusedDomElt,
+  mkFreestyleManipForFocusedFrame,
+} from "@/wab/client/FreestyleManipulator";
+import { maybeShowContextMenu } from "@/wab/client/components/ContextMenu";
+import { toast } from "@/wab/client/components/Messages";
 import { EditableNodeLabel } from "@/wab/client/components/canvas/EditableNodeLabel";
+import styles from "@/wab/client/components/canvas/HoverBox/HoverBox.module.scss";
+import { InlineAddButton } from "@/wab/client/components/canvas/HoverBox/InlineAddButton";
+import { ResponsiveColumnsCanvasControls } from "@/wab/client/components/canvas/HoverBox/ResponsiveColumnsCanvasControls";
+import { SpacingVisualizer } from "@/wab/client/components/canvas/HoverBox/SpacingVisualizer";
+import { StackOfParents } from "@/wab/client/components/canvas/HoverBox/StackOfParents";
 import {
   computeHoverBoxTargets,
   computeHoverBoxViewState,
@@ -12,15 +29,8 @@ import {
   SpaceEdgeControls,
   SpaceEdgeType,
 } from "@/wab/client/components/canvas/HoverBox/draggable-edge";
-import styles from "@/wab/client/components/canvas/HoverBox/HoverBox.module.scss";
-import { InlineAddButton } from "@/wab/client/components/canvas/HoverBox/InlineAddButton";
-import { ResponsiveColumnsCanvasControls } from "@/wab/client/components/canvas/HoverBox/ResponsiveColumnsCanvasControls";
-import { SpacingVisualizer } from "@/wab/client/components/canvas/HoverBox/SpacingVisualizer";
-import { StackOfParents } from "@/wab/client/components/canvas/HoverBox/StackOfParents";
 import { useTagLeftOffset } from "@/wab/client/components/canvas/HoverBox/useTagLeftOffset";
 import { VirtualScrollBar } from "@/wab/client/components/canvas/HoverBox/virtual-scrollbar";
-import { maybeShowContextMenu } from "@/wab/client/components/ContextMenu";
-import { toast } from "@/wab/client/components/Messages";
 import {
   canEditSection,
   Section,
@@ -28,16 +38,6 @@ import {
 import { OneShortcutCombo } from "@/wab/client/components/studio/Shortcuts";
 import { getContextMenuForFocusedTpl } from "@/wab/client/components/tpl-menu";
 import { LinkButton } from "@/wab/client/components/widgets";
-import { offsetPxAsUnits } from "@/wab/client/DimManip";
-import { DragMoveManager } from "@/wab/client/Dnd";
-import {
-  DragMoveFrameManager,
-  FreestyleManipulator,
-  ManipState,
-  ManipulatorAbortedError,
-  mkFreestyleManipForFocusedDomElt,
-  mkFreestyleManipForFocusedFrame,
-} from "@/wab/client/FreestyleManipulator";
 import { PLATFORM } from "@/wab/client/platform";
 import {
   cssPropsForInvertTransform,
@@ -46,11 +46,11 @@ import {
 } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import { useForceUpdate } from "@/wab/client/useForceUpdate";
+import { sidesAndCorners, styleCase } from "@/wab/commons/ViewUtil";
 import {
   XDraggable,
   XDraggableEvent,
 } from "@/wab/commons/components/XDraggable";
-import { sidesAndCorners, styleCase } from "@/wab/commons/ViewUtil";
 import { isHeightAutoDerived } from "@/wab/shared/Arenas";
 import {
   ensure,
@@ -94,7 +94,7 @@ import {
 } from "@/wab/shared/model/classes";
 import { isTplAutoSizable, resetTplSize } from "@/wab/shared/sizingutils";
 import { notification } from "antd";
-import { ArgsProps } from "antd/lib/notification";
+import type { NotificationArgsProps as ArgsProps } from "antd";
 import cn from "classnames";
 import { throttle } from "lodash";
 import { Observer, observer } from "mobx-react";

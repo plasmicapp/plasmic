@@ -47,7 +47,6 @@ import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { substituteUrlParams } from "@/wab/shared/utils/url-utils";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import { Drawer, Form, Menu, Tooltip, message, notification } from "antd";
-import { useForm } from "antd/lib/form/Form";
 import { isEqual, isNil, mapValues, pickBy } from "lodash";
 import * as React from "react";
 import { useInterval } from "react-use";
@@ -287,7 +286,7 @@ function CmsEntryDetailsForm_(
 
   const history = useHistory();
 
-  const [form] = useForm();
+  const [form] = Form.useForm();
 
   const hasFormError = React.useCallback(() => {
     return form.getFieldsError().some((f) => f.errors.length > 0);

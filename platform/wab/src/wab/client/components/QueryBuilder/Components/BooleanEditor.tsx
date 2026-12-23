@@ -1,5 +1,5 @@
 import { BooleanWidget } from "@react-awesome-query-builder/antd";
-import Segmented from "antd/lib/segmented";
+import { Segmented } from "antd";
 import React from "react";
 
 type Props = Exclude<Parameters<BooleanWidget["factory"]>[0], undefined>;

@@ -4,23 +4,18 @@ import {
 } from "@/wab/client/components/ContextMenu";
 import { MenuBuilder } from "@/wab/client/components/menu-builder";
 import { reactPrompt } from "@/wab/client/components/quick-modals";
-import { getValueSetState } from "@/wab/client/components/sidebar/sidebar-helpers";
 import {
   MaybeCollapsibleRowsRenderer,
   SidebarSection,
   SidebarSectionHandle,
 } from "@/wab/client/components/sidebar/SidebarSection";
+import { getValueSetState } from "@/wab/client/components/sidebar/sidebar-helpers";
 import { ColorSwatch } from "@/wab/client/components/style-controls/ColorSwatch";
 import { DefinedIndicator } from "@/wab/client/components/style-controls/DefinedIndicator";
 import { UnloggedDragCatcher } from "@/wab/client/components/style-controls/UnloggedDragCatcher";
 import { Tab, Tabs } from "@/wab/client/components/widgets";
 import { StudioChangeOpts, StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
-import {
-  withConsumer,
-  withProvider,
-} from "@/wab/commons/components/ContextUtil";
-import { XDraggable } from "@/wab/commons/components/XDraggable";
 import {
   derefTokenRefs,
   isTokenRef,
@@ -30,6 +25,34 @@ import {
   tokenTypeLabel,
 } from "@/wab/commons/StyleToken";
 import { isEmptyReactNode } from "@/wab/commons/ViewUtil";
+import {
+  withConsumer,
+  withProvider,
+} from "@/wab/commons/components/ContextUtil";
+import { XDraggable } from "@/wab/commons/components/XDraggable";
+import {
+  MIXIN_CAP,
+  MIXIN_LOWER,
+  MIXINS_CAP,
+  RESET_CAP,
+  TOKEN_CAP,
+  TOKENS_CAP,
+  VARIANTS_CAP,
+} from "@/wab/shared/Labels";
+import {
+  IRuleSetHelpers,
+  IRuleSetHelpersX,
+  ReadonlyIRuleSetHelpersX,
+  RSH,
+} from "@/wab/shared/RuleSetHelpers";
+import { $$$ } from "@/wab/shared/TplQuery";
+import { VariantTplMgr } from "@/wab/shared/VariantTplMgr";
+import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
+import {
+  getBaseVariant,
+  tryGetVariantSetting,
+  VariantCombo,
+} from "@/wab/shared/Variants";
 import {
   arrayEq,
   assert,
@@ -65,15 +88,6 @@ import {
 import { makeExpProxy, makeMergedExpProxy } from "@/wab/shared/exprs";
 import { ThemableTag } from "@/wab/shared/html";
 import {
-  MIXIN_CAP,
-  MIXIN_LOWER,
-  MIXINS_CAP,
-  RESET_CAP,
-  TOKEN_CAP,
-  TOKENS_CAP,
-  VARIANTS_CAP,
-} from "@/wab/shared/Labels";
-import {
   ContainerType,
   convertSelfContainerType,
   getRshContainerType,
@@ -91,23 +105,8 @@ import {
   TplTag,
   Variant,
 } from "@/wab/shared/model/classes";
-import {
-  IRuleSetHelpers,
-  IRuleSetHelpersX,
-  ReadonlyIRuleSetHelpersX,
-  RSH,
-} from "@/wab/shared/RuleSetHelpers";
 import { isExplicitSize } from "@/wab/shared/sizingutils";
-import { $$$ } from "@/wab/shared/TplQuery";
-import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
-import {
-  getBaseVariant,
-  tryGetVariantSetting,
-  VariantCombo,
-} from "@/wab/shared/Variants";
-import { VariantTplMgr } from "@/wab/shared/VariantTplMgr";
 import { Menu, Tooltip } from "antd";
-import SubMenu from "antd/lib/menu/SubMenu";
 import classNames from "classnames";
 import L from "lodash";
 import { observer } from "mobx-react";
@@ -383,7 +382,7 @@ export function createStyleContextMenu(
     if (validVariantGroups.length > 0) {
       extractToVariantsMenuItems = [
         ...shownStyleNames.map((styleName) => (
-          <SubMenu
+          <Menu.SubMenu
             key={`extract-variant-${styleName}`}
             title={
               <>
@@ -393,14 +392,14 @@ export function createStyleContextMenu(
             }
           >
             {mkVariantMenuItems((v) => extractToVariant(styleName, v))}
-          </SubMenu>
+          </Menu.SubMenu>
         )),
-        <SubMenu
+        <Menu.SubMenu
           key={`extract-variant-all`}
           title={<>Extract all styles to variant</>}
         >
           {mkVariantMenuItems((v) => extractAllToVariant(v))}
-        </SubMenu>,
+        </Menu.SubMenu>,
       ];
     }
   }

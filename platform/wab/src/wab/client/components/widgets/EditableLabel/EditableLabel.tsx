@@ -1,7 +1,7 @@
 import styles from "@/wab/client/components/widgets/EditableLabel/EditableLabel.module.scss";
 import { OnClickAway } from "@/wab/commons/components/OnClickAway";
 import { MaybeWrap } from "@/wab/commons/components/ReactUtil";
-import Tooltip from "antd/lib/tooltip";
+import { Tooltip } from "antd";
 import cn from "classnames";
 import L from "lodash";
 import * as React from "react";

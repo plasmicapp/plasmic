@@ -3,7 +3,7 @@ import {
   formatDateShortTimeShort,
   toInstant,
 } from "@/wab/shared/utils/date-utils";
-import Descriptions from "antd/lib/descriptions";
+import { Descriptions } from "antd";
 import React from "react";
 
 export function smartRender(value: any) {

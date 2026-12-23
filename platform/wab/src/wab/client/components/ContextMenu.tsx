@@ -7,7 +7,7 @@ import {
 import { hasAncestorElement } from "@/wab/client/dom-utils";
 import { ensure } from "@/wab/shared/common";
 import { Dropdown } from "antd";
-import { MenuProps } from "antd/lib/menu";
+import type { MenuProps } from "antd";
 import L from "lodash";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
@@ -192,7 +192,8 @@ export default class ContextMenu extends React.Component<ContextMenuProps, {}> {
 
 interface WithContextMenuProps {
   overlay?:
-    React.ReactElement<MenuProps> | (() => React.ReactElement<MenuProps>);
+    | React.ReactElement<MenuProps>
+    | (() => React.ReactElement<MenuProps>);
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;

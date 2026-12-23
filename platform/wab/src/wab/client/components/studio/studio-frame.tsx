@@ -11,6 +11,7 @@ import {
   useTopFrameState,
 } from "@/wab/client/components/TopFrame/TopFrameChrome";
 import { TopFrameCopilotToolsBridge } from "@/wab/client/components/studio/TopFrameCopilotToolsBridge";
+import { Modal } from "@/wab/client/components/widgets/Modal";
 import { useAppCtx } from "@/wab/client/contexts/AppContexts";
 import { buildPlasmicStudioArgsHash } from "@/wab/client/frame-ctx/plasmic-studio-args";
 import {
@@ -36,7 +37,6 @@ import { getAccessLevelToResource } from "@/wab/shared/perms";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
 import { isStudioMcpEnabled } from "@/wab/shared/ui-config-utils";
 import { notification } from "antd";
-import Modal from "antd/lib/modal/Modal";
 import { Location } from "history";
 import moize from "moize";
 import * as React from "react";

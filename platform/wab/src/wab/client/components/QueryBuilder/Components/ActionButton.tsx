@@ -3,7 +3,7 @@ import PlussvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIco
 import TrashsvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__TrashSvg";
 import UnorderedListsvgIcon from "@/wab/client/plasmic/plasmic_kit_icons/icons/PlasmicIcon__UnorderedListSvg";
 import { ButtonProps } from "@react-awesome-query-builder/antd";
-import Button, { ButtonType } from "antd/lib/button";
+import { Button } from "antd";
 import React from "react";
 
 // This component is used as a custom action button in our RAQB implementation
@@ -36,19 +36,12 @@ export function ActionButton(props: React.Attributes & ButtonProps) {
     delRuleGroup: "action action--DELETE",
   };
 
-  const typeToType = {
-    // delRule: "danger",
-    // delGroup: "danger",
-    // delRuleGroup: "danger",
-  };
-
   const btnLabel = hideLabelsFor[type] ? "" : label;
-  const buttonType = typeToType[type as keyof typeof typeToType] as ButtonType;
 
   return (
     <Button
       key={type}
-      type={buttonType || "default"}
+      type="default"
       icon={typeToIcon[type]}
       className={`qb-button ${typeToClass[type as keyof typeof typeToClass]}`}
       onClick={onClick}

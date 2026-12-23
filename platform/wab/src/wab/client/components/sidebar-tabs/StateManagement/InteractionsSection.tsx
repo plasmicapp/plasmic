@@ -12,8 +12,7 @@ import {
   isKnownEventHandler,
   isKnownVarRef,
 } from "@/wab/shared/model/classes";
-import { Popover } from "antd";
-import Select, { RefSelectProps } from "antd/lib/select";
+import { Popover, RefSelectProps, Select } from "antd";
 import { omit, uniqBy } from "lodash";
 import { observer } from "mobx-react";
 import { ok } from "neverthrow";

@@ -6,7 +6,6 @@ import {
 } from "@/wab/client/app-ctx";
 import type FullCodeEditor from "@/wab/client/components/coding/FullCodeEditor";
 import LazyFullCodeEditor from "@/wab/client/components/coding/LazyFullCodeEditor";
-import { smartRender } from "@/wab/client/components/pages/admin/admin-util";
 import { AdminBranchingInspector } from "@/wab/client/components/pages/admin/AdminBranchingInspector";
 import {
   AdminCtxProvider,
@@ -15,6 +14,7 @@ import {
 import { AdminImportProjectsFromProd } from "@/wab/client/components/pages/admin/AdminImportProjectsFromProd";
 import { AdminTeamsView } from "@/wab/client/components/pages/admin/AdminTeamsView";
 import { AdminUsersView } from "@/wab/client/components/pages/admin/AdminUsersView";
+import { smartRender } from "@/wab/client/components/pages/admin/admin-util";
 import { FormattedTime } from "@/wab/client/components/time/FormattedTime";
 import {
   LinkButton,
@@ -27,10 +27,10 @@ import { useAsyncStrict } from "@/wab/client/hooks/useAsyncStrict";
 import CheckIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Check";
 import CircleCloseIcon from "@/wab/client/plasmic/plasmic_kit_design_system/icons/PlasmicIcon__CircleClose";
 import { ApiFeatureTier, ApiProjectRevision } from "@/wab/shared/ApiSchema";
+import { PkgVersionInfo } from "@/wab/shared/SharedApi";
 import { assert, tryRemove } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { APP_ROUTES } from "@/wab/shared/route/app-routes";
-import { PkgVersionInfo } from "@/wab/shared/SharedApi";
 import {
   formatDateShortTimeShort,
   toInstant,
@@ -47,7 +47,6 @@ import {
   TablePaginationConfig,
   Tabs,
 } from "antd";
-import TextArea from "antd/lib/input/TextArea";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import L from "lodash";
@@ -665,7 +664,7 @@ export function FeatureTierControls() {
           definition)
         </h3>
         {error && <p style={{ color: "red" }}>{error}</p>}
-        <TextArea
+        <Input.TextArea
           value={newTierData}
           onChange={(e) => setNewTierData(e.target.value)}
         />

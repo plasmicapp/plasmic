@@ -419,7 +419,7 @@ import {
 } from "@plasmicapp/data-sources";
 import * as Sentry from "@sentry/browser";
 import { message, notification } from "antd";
-import { ArgsProps } from "antd/lib/notification";
+import type { NotificationArgsProps as ArgsProps } from "antd";
 import asynclib from "async";
 import stringify from "fast-stringify";
 import { Location } from "history";
@@ -494,7 +494,12 @@ export class FreestyleState {
 }
 
 export type PointerState =
-  "move" | "rect" | "hstack" | "vstack" | "text" | "stack";
+  | "move"
+  | "rect"
+  | "hstack"
+  | "vstack"
+  | "text"
+  | "stack";
 
 export class DragInsertState {
   constructor(
@@ -1996,7 +2001,8 @@ export class StudioCtx extends WithDbCtx {
       componentArenas.push(compArena);
       for (const subComp of compArena.component.subComps) {
         const subArena = this.getDedicatedArena(subComp) as
-          ComponentArena | undefined;
+          | ComponentArena
+          | undefined;
         if (subArena) {
           addComponentArena(subArena);
         }
@@ -3167,7 +3173,8 @@ export class StudioCtx extends WithDbCtx {
   }
   private _xRightTabKey = observable.box<RightTabKey | undefined>(undefined);
   private lastElementRightTabKey:
-    Extract<RightTabKey, RightTabKey.style | RightTabKey.settings> | undefined;
+    | Extract<RightTabKey, RightTabKey.style | RightTabKey.settings>
+    | undefined;
   get rightTabKey() {
     return this._xRightTabKey.get();
   }
@@ -5325,7 +5332,9 @@ export class StudioCtx extends WithDbCtx {
 
     // If inserting a template, then insert at innermost main-content-slot, or else root.
     const tryGetInsertableTemplateTarget = ():
-      TplNode | SlotSelection | undefined => {
+      | TplNode
+      | SlotSelection
+      | undefined => {
       const tpls = flattenTpls(vc.currentComponent().tplTree).reverse();
       for (const tpl of tpls) {
         if (isTplComponent(tpl)) {

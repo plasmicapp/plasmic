@@ -59,13 +59,13 @@ import {
   Collapse,
   Dropdown,
   Form,
+  FormInstance,
   Input,
   InputNumber,
   Menu,
   message,
   notification,
 } from "antd";
-import { FormInstance, useForm } from "antd/lib/form/Form";
 import L, { isEqual, sortBy } from "lodash";
 import * as React from "react";
 
@@ -399,7 +399,7 @@ export function CmsModelDetails_(
 
   const database = useCmsDatabase(databaseId);
 
-  const [form] = useForm();
+  const [form] = Form.useForm();
   const table = useCmsTable(databaseId, tableId);
   const mutateTable = useMutateTable();
 

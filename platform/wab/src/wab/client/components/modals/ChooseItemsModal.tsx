@@ -2,7 +2,7 @@ import { showTemporaryPrompt } from "@/wab/client/components/quick-modals";
 import Button from "@/wab/client/components/widgets/Button";
 import { Modal } from "@/wab/client/components/widgets/Modal";
 import { Checkbox, Form, Row } from "antd";
-import { CheckboxValueType } from "antd/lib/checkbox/Group";
+import type { CheckboxValueType } from "antd/es/checkbox/Group";
 import * as React from "react";
 
 export interface ItemData<T> {

@@ -107,7 +107,7 @@ import {
 } from "@/wab/shared/model/classes";
 import { TplVisibility } from "@/wab/shared/visibility-utils";
 import { Alert, notification } from "antd";
-import { ArgsProps } from "antd/lib/notification";
+import type { NotificationArgsProps as ArgsProps } from "antd";
 import { default as cn } from "classnames";
 import $ from "jquery";
 import { throttle } from "lodash";

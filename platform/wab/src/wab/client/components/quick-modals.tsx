@@ -8,7 +8,7 @@ import { joinReactNodes } from "@/wab/commons/components/ReactUtil";
 import { FRAMES_CAP, FRAME_LOWER, MIXINS_CAP } from "@/wab/shared/Labels";
 import { getComponentDisplayName } from "@/wab/shared/core/components";
 import { Form } from "antd";
-import { Rule } from "antd/lib/form";
+import type { FormRule as Rule } from "antd";
 import React from "react";
 import { createRoot } from "react-dom/client";
 

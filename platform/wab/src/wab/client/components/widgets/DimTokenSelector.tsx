@@ -1,7 +1,7 @@
-import { FieldAriaProps } from "@/wab/client/components/aria-utils";
 import ListItem from "@/wab/client/components/ListItem";
 import ListSectionHeader from "@/wab/client/components/ListSectionHeader";
 import ListSectionSeparator from "@/wab/client/components/ListSectionSeparator";
+import { FieldAriaProps } from "@/wab/client/components/aria-utils";
 import { GeneralTokenEditModal } from "@/wab/client/components/sidebar/GeneralTokenEditModal";
 import { ValueSetState } from "@/wab/client/components/sidebar/sidebar-helpers";
 import { Matcher } from "@/wab/client/components/view-common";
@@ -17,7 +17,6 @@ import PlasmicDimTokenSelector, {
 } from "@/wab/client/plasmic/plasmic_kit_style_controls/PlasmicDimTokenSelector";
 import { useUndo } from "@/wab/client/shortcuts/studio/useUndo";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
-import { MaybeWrap } from "@/wab/commons/components/ReactUtil";
 import {
   derefToken,
   isStyleTokenEditable,
@@ -27,6 +26,8 @@ import {
   tokenTypeLabel,
   tryParseTokenRef,
 } from "@/wab/commons/StyleToken";
+import { MaybeWrap } from "@/wab/commons/components/ReactUtil";
+import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
 import {
   assert,
   ensure,
@@ -60,9 +61,7 @@ import { isDimCssFunction, LengthUnit } from "@/wab/shared/css/types";
 import { StyleToken } from "@/wab/shared/model/classes";
 import { naturalSort } from "@/wab/shared/sort";
 import { canCreateAlias } from "@/wab/shared/ui-config-utils";
-import { VariantedStylesHelper } from "@/wab/shared/VariantedStylesHelper";
-import { notification, Tooltip } from "antd";
-import type { TooltipPlacement } from "antd/es/tooltip";
+import { notification, Tooltip, type TooltipProps } from "antd";
 import cn from "classnames";
 import { useCombobox, UseComboboxGetItemPropsOptions } from "downshift";
 import L from "lodash";
@@ -144,7 +143,7 @@ export const DimTokenSpinner = observer(
       placeholder?: string;
       disabledTooltip?: React.ReactNode | (() => React.ReactNode);
       tooltip?: React.ReactNode | (() => React.ReactNode);
-      tooltipPlacement?: TooltipPlacement;
+      tooltipPlacement?: TooltipProps["placement"];
       "data-plasmic-prop"?: string;
       onFocus?: () => void;
       onBlur?: () => void;
@@ -299,7 +298,9 @@ export const DimTokenSpinner = observer(
     const resolver = useClientTokenResolver();
 
     const makeTokenOptions = (): (
-      AddTokenItem | EditTokenItem | SelectTokenItem
+      | AddTokenItem
+      | EditTokenItem
+      | SelectTokenItem
     )[] => {
       if (!tokenType || !tokens) {
         return [];

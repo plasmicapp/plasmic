@@ -18,6 +18,8 @@ import { LabelWithDetailedTooltip } from "@/wab/client/components/widgets/LabelW
 import PlusIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Plus";
 import TriangleBottomIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__TriangleBottom";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
+import { unsetTplVariantableAttr } from "@/wab/shared/TplMgr";
+import { tryGetBaseVariantSetting } from "@/wab/shared/Variants";
 import { isAllowedDefaultExprForPropType } from "@/wab/shared/code-components/code-components";
 import { arrayRemove } from "@/wab/shared/collections";
 import { ensure, isNonNil, spawn } from "@/wab/shared/common";
@@ -62,10 +64,8 @@ import {
   TplComponent,
   TplTag,
 } from "@/wab/shared/model/classes";
-import { unsetTplVariantableAttr } from "@/wab/shared/TplMgr";
-import { tryGetBaseVariantSetting } from "@/wab/shared/Variants";
 import { notification, Popover, Select } from "antd";
-import { RefSelectProps } from "antd/lib/select";
+import type { RefSelectProps } from "antd";
 import { keyBy, omit, orderBy, pickBy, uniq, without } from "lodash";
 import { observer } from "mobx-react";
 import { ok } from "neverthrow";

@@ -6,8 +6,7 @@ import {
   PlasmicIconButton,
   PlasmicIconButton__VariantsArgs,
 } from "@/wab/client/plasmic/PlasmicIconButton";
-import { Tooltip } from "antd";
-import { TooltipPlacement } from "antd/lib/tooltip";
+import { Tooltip, type TooltipProps } from "antd";
 import React, { ReactNode } from "react";
 
 type IconButtonProps = Omit<React.ComponentProps<"button">, "type"> & {
@@ -21,7 +20,7 @@ type IconButtonProps = Omit<React.ComponentProps<"button">, "type"> & {
   shadow?: PlasmicIconButton__VariantsArgs["shadow"];
   className?: string;
   tooltip?: React.ReactNode;
-  tooltipPlacement?: TooltipPlacement;
+  tooltipPlacement?: TooltipProps["placement"];
   showAlert?: boolean;
   href?: string;
   target?: string;

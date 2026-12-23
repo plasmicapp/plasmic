@@ -6,13 +6,13 @@ import {
 } from "@/wab/client/components/style-controls/StyleComponent";
 import { DimTokenSpinnerRef } from "@/wab/client/components/widgets/DimTokenSelector";
 import { makeVariantedStylesHelperFromCurrentCtx } from "@/wab/client/utils/style-utils";
+import { lazyDerefTokenRefsWithDeps } from "@/wab/commons/StyleToken";
 import {
   INTERACT_OUTSIDE_EXCEPTION_SELECTORS,
   OnClickAwayExcept,
 } from "@/wab/commons/components/OnClickAway";
 import { Stated } from "@/wab/commons/components/Stated";
 import { XDraggable } from "@/wab/commons/components/XDraggable";
-import { lazyDerefTokenRefsWithDeps } from "@/wab/commons/StyleToken";
 import {
   ensure,
   hackyCast,
@@ -35,8 +35,7 @@ import {
 } from "@/wab/shared/css-size";
 import { LENGTH_PERCENTAGE_UNITS } from "@/wab/shared/css/types";
 import { oppSide, Side, standardSides } from "@/wab/shared/geom";
-import { Popover, Tooltip } from "antd";
-import { TooltipPlacement } from "antd/lib/tooltip";
+import { Popover, Tooltip, type TooltipProps } from "antd";
 import cn from "classnames";
 import * as Immutable from "immutable";
 import { observer } from "mobx-react";
@@ -61,7 +60,7 @@ interface SpacingControlProps extends StyleComponentProps {
   spacingStyleProp: string;
   label?: ReactNode;
   subtitle?: ReactNode;
-  popoverPlacement?: TooltipPlacement;
+  popoverPlacement?: TooltipProps["placement"];
   // whether allow the size to be "auto". This is allowed for margin, which
   // can be used to center the element.
   allowAuto?: boolean;

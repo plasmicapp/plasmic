@@ -5,16 +5,15 @@ import {
   DefaultIndicatorProps,
   PlasmicIndicator,
 } from "@/wab/client/plasmic/plasmic_kit_design_system/PlasmicIndicator";
-import { Popover, Tooltip } from "antd";
-import { RenderFunction } from "antd/lib/_util/getRenderPropValue";
-import { TooltipPlacement } from "antd/lib/tooltip";
+import { Popover, Tooltip, type TooltipProps } from "antd";
+import type { RenderFunction } from "antd/es/_util/getRenderPropValue";
 import * as React from "react";
 
 interface IndicatorProps extends Omit<DefaultIndicatorProps, "color"> {
   tooltip?: React.ReactNode | RenderFunction;
   popover?: React.ReactNode | RenderFunction;
   popoverTitle?: React.ReactNode | RenderFunction;
-  placement?: TooltipPlacement;
+  placement?: TooltipProps["placement"];
   color: string;
 }
 

@@ -48,8 +48,7 @@ import { PlasmicImg } from "@plasmicapp/react-web";
 import Pickr from "@simonwep/pickr";
 import "@simonwep/pickr/dist/themes/nano.min.css";
 import { Collapse, Form, Input, InputNumber, notification } from "antd";
-import { FormItemProps } from "antd/lib/form";
-import TextArea from "antd/lib/input/TextArea";
+import type { FormItemProps } from "antd";
 import { upperFirst } from "lodash";
 import * as React from "react";
 import { ReactElement, ReactNode, createContext, useContext } from "react";
@@ -504,7 +503,7 @@ export function CmsLongTextInput(props: any) {
   const { disabled } = useContentEntryFormContext();
   const ariaLabelledBy = useInputLabelledBy();
   return (
-    <TextArea
+    <Input.TextArea
       autoSize={{ minRows: 3 }}
       disabled={disabled}
       aria-labelledby={ariaLabelledBy}

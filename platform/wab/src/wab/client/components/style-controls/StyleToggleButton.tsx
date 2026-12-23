@@ -6,12 +6,12 @@ import {
   PlasmicStyleToggleButton,
 } from "@/wab/client/plasmic/plasmic_kit_style_controls/PlasmicStyleToggleButton";
 import { capitalizeFirst } from "@/wab/shared/strs";
-import Tooltip, { TooltipPlacement } from "antd/lib/tooltip";
+import { Tooltip, TooltipProps } from "antd";
 import * as React from "react";
 
 interface StyleToggleButtonProps extends DefaultStyleToggleButtonProps {
   tooltip?: React.ReactNode;
-  tooltipPlacement?: TooltipPlacement;
+  tooltipPlacement?: TooltipProps["placement"];
   value: string;
   onClick?: (e: React.MouseEvent) => void;
   "data-plasmic-prop"?: string;

@@ -192,6 +192,12 @@ const noTestImportPattern = {
     "Only test files can import files in `__testonly__/`. Please move this file inside `__testonly__/`",
 };
 
+const noAntdLibPattern = {
+  group: ["antd/lib", "antd/lib/**"],
+  message:
+    'Import from "antd" instead. Components from "antd/lib" don\'t get Studio\'s antd theme.',
+};
+
 const noClientImports = {
   group: ["**/client/**"],
   allowTypeImports: true,
@@ -453,6 +459,7 @@ export default defineConfig({
             patterns: [
               noClientImports,
               noTestImportPattern,
+              noAntdLibPattern,
               {
                 group: ["mobx"],
                 message:
@@ -471,7 +478,7 @@ export default defineConfig({
           "error",
           {
             paths: restrictedImportPaths,
-            patterns: [noServerImports, noTestImportPattern],
+            patterns: [noServerImports, noTestImportPattern, noAntdLibPattern],
           },
         ],
       },
@@ -488,6 +495,7 @@ export default defineConfig({
               noClientImports,
               noServerImports,
               noTestImportPattern,
+              noAntdLibPattern,
               {
                 group: ["mobx"],
                 message:
