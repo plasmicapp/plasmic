@@ -84,7 +84,7 @@ export async function runAppServer(config: Config) {
     });
   });
 
-  return runExpressApp(app, (server) => {
+  return runExpressApp(app, config, (server) => {
     // Upon upgrading to websocket, also proxy to socket server
     if (socketProxy) {
       server.on("upgrade", (req, socket, head) => {

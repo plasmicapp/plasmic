@@ -10,7 +10,7 @@ async function runAppServer(config: Config) {
   await ensureDbConnections(config.databaseUri);
 
   const { app } = await createApp("codegen", config, addCodegenRoutes);
-  return runExpressApp(app);
+  return runExpressApp(app, config);
 }
 
 export async function codegenBackendMain() {

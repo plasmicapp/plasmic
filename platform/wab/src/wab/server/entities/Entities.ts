@@ -152,6 +152,16 @@ export class Org extends Base<"OrgId"> {
 
 @Entity()
 export class Team extends Base<"TeamId"> {
+  @Column("text", { name: "admin_note", nullable: true, select: false })
+  adminNote: string | null;
+
+  @Column("timestamptz", {
+    name: "assets_blocked_at",
+    nullable: true,
+    select: false,
+  })
+  assetsBlockedAt: Date | null;
+
   @Column("text")
   name: string;
 
@@ -1734,4 +1744,32 @@ export class TeamDiscourseInfo extends Base<"TeamDiscourseInfo"> {
 
   @Column({ nullable: false, type: "integer" })
   groupId: number;
+}
+
+@Entity("asset_membership")
+@Check(`num_nonnulls("projectId", "cmsDatabaseId") = 1`)
+@Index("asset_membership_project", ["projectId", "objectId"], {
+  unique: true,
+  where: '"projectId" IS NOT NULL',
+})
+@Index("asset_membership_cms", ["cmsDatabaseId", "objectId"], {
+  unique: true,
+  where: '"cmsDatabaseId" IS NOT NULL',
+})
+@Check(`"objectId" <> ''`)
+export class AssetMembership extends Base<"AssetMembership"> {
+  @Column("text", { nullable: true })
+  projectId: ProjectId | null;
+
+  @ManyToOne(() => Project, { onDelete: "CASCADE" })
+  project: Project | null;
+
+  @Column("text", { nullable: true })
+  cmsDatabaseId: CmsDatabaseId | null;
+
+  @ManyToOne(() => CmsDatabase, { onDelete: "CASCADE" })
+  cmsDatabase: CmsDatabase | null;
+
+  @Column("text")
+  objectId: string;
 }

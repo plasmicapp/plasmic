@@ -8,6 +8,10 @@ const config: KnipConfig = {
     "scripts/build-types",
   ],
   workspaces: {
+    "platform/shared/assets": {
+      entry: ["src/urls.ts", "src/storage.ts"],
+      project: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],
+    },
     "platform/analytics-rproxy": {
       entry: ["src/entry-app.ts", "src/entry-prepare-salt.ts"],
       project: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],

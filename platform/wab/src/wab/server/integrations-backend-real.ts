@@ -33,7 +33,7 @@ async function runAppServer(config: Config) {
     undefined,
     { skipSession: true },
   );
-  return runExpressApp(app);
+  return runExpressApp(app, config);
 }
 
 export async function serverDataBackendMain() {

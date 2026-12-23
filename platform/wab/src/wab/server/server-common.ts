@@ -1,4 +1,4 @@
-import { loadConfig } from "@/wab/server/config";
+import { Config, loadConfig } from "@/wab/server/config";
 import { closeDbConnections } from "@/wab/server/db/DbCon";
 import { logger } from "@/wab/server/observability";
 import { validateEncryptionKeys } from "@/wab/server/secrets";
@@ -8,10 +8,10 @@ import http from "http";
 
 export function runExpressApp(
   app: Application,
+  config: Pick<Config, "keepAliveTimeoutMs" | "terminationGracePeriodMs">,
   setupServer?: (server: http.Server) => void,
 ) {
   const server = http.createServer(app);
-  const config = loadConfig();
 
   server.keepAliveTimeout = config.keepAliveTimeoutMs;
 

@@ -55,7 +55,7 @@ async function run() {
   trackPostgresPool(app.get("name"));
   const { attach } = addSocketRoutes(app, config);
 
-  runExpressApp(app, (server) => {
+  runExpressApp(app, config, (server) => {
     attach(server);
   });
 }

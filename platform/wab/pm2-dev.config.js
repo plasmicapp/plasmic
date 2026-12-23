@@ -1,6 +1,7 @@
 const BACKEND_ONLY = process.env["PM2_BACKEND_ONLY"];
 const WITH_HOSTING = process.env["PM2_WITH_HOSTING"];
 const WITH_DEDICATED_CODEGEN = process.env["PM2_WITH_DEDICATED_CODEGEN"];
+const WITH_ASSETS = process.env["PM2_WITH_ASSETS"];
 
 function getCodegenHost() {
   if (process.env["CODEGEN_HOST"]) {
@@ -29,6 +30,22 @@ function getPlasmicHostingApps() {
         BYPASS_S3_CACHE: "1",
       },
       node_args: ["--max-old-space-size=2000"],
+      interpreter: "none",
+    },
+  ];
+}
+
+function getAssetApps() {
+  if (!WITH_ASSETS) {
+    return [];
+  }
+  return [
+    {
+      name: "assets",
+      script: "pnpm",
+      args: ["run-ts", "src/wab/server/assets-backend.ts"],
+      time: true,
+      env: { BACKEND_PORT: 3011 },
       interpreter: "none",
     },
   ];
@@ -111,6 +128,7 @@ module.exports = {
       instances: 1,
       merge_logs: true,
     },
+    ...getAssetApps(),
     ...(BACKEND_ONLY
       ? []
       : [

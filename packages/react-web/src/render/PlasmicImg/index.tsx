@@ -594,7 +594,6 @@ function getImageTransform(
     return undefined;
   }
   return ({ width, quality = 75, format }) => {
-    // The asset checker accepts quality from 1 to 100.
     const q = owner && quality === 0 ? 1 : quality;
     const params = [
       owner ? `o=${owner}` : undefined,

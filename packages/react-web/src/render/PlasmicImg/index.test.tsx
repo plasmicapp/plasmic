@@ -48,7 +48,7 @@ describe("PlasmicImg", () => {
     expect(markup).toContain(`srcSet="${url}&amp;w=640&amp;q=75 640w`);
   });
 
-  it("maps zero quality to the minimum supported by the asset checker", () => {
+  it("maps zero quality to one for scoped assets", () => {
     const src = `${host}/i/${scopedKey}?o=proj_p`;
     expect(renderImage(src, { quality: 0 })).toContain(`src="${src}&amp;q=1"`);
   });

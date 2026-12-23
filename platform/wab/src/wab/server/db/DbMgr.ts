@@ -27,6 +27,7 @@ import {
   AppEndUserAccess,
   AppEndUserGroup,
   AppRole,
+  AssetMembership,
   Base,
   Branch,
   BundleBackup,
@@ -371,6 +372,8 @@ export const sudoUpdatableTeamFields: readonly (keyof Team)[] = [
   "seats",
   "monthlyAiCredits",
   "monthlyCdnGb",
+  "adminNote",
+  "assetsBlockedAt",
   "featureTierId",
   "stripeCustomerId",
   "stripeSubscriptionId",
@@ -1055,6 +1058,10 @@ export class DbMgr implements MigrationDbMgr {
 
   private copilotUsages() {
     return this.entMgr.getRepository(CopilotUsage);
+  }
+
+  private assetMemberships() {
+    return this.entMgr.getRepository(AssetMembership);
   }
 
   private copilotInteractions() {
@@ -10885,6 +10892,7 @@ export class DbMgr implements MigrationDbMgr {
     await this.permissions().delete({ projectId: id });
     await this.projectSyncMetadata().delete({ projectId: id });
     await this.copilotInteractions().delete({ projectId: id });
+    await this.assetMemberships().delete({ projectId: id });
 
     // comments, comment reactions, history deleted by cascade
     await this.commentThreads().delete({ projectId: id });

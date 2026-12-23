@@ -184,6 +184,7 @@
     "@octokit/plugin-paginate-rest": "13.2.0",
     "@opentelemetry/api": "catalog:",
     "@pankod/refine-core": "3.58.1",
+    "@plasmic-shared/assets": "workspace:*",
     "@plasmic-shared/hosting": "workspace:*",
     "@plasmic-shared/observability": "workspace:*",
     "@plasmicapp/data-sources": "^1.0.36",
