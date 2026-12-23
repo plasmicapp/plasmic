@@ -1,5 +1,6 @@
 import { AntdConfigProvider } from "@/wab/client/antd-theme";
 import styles from "@/wab/client/components/ContextMenu.module.scss";
+import { KEEP_MENU_OPEN_ATTR } from "@/wab/client/components/widgets";
 import {
   plasmicIFrameMouseDownEvent,
   plasmicIFrameWheelEvent,
@@ -31,6 +32,8 @@ export function maybeShowContextMenu(
   opts?: {
     pageX?: number;
     pageY?: number;
+    placement?: "bottomLeft" | "bottomRight";
+    onHide?: () => void;
   },
 ) {
   opts = opts || {};
@@ -56,6 +59,7 @@ export function maybeShowContextMenu(
     }
     destroyed = true;
     contextMenuHandled = false;
+    opts?.onHide?.();
     root.unmount();
     div.remove();
   }
@@ -66,6 +70,7 @@ export function maybeShowContextMenu(
         overlay={menu}
         pageX={opts.pageX || event.pageX}
         pageY={opts.pageY || event.pageY}
+        placement={opts.placement}
         onHide={destroy}
       />
     </AntdConfigProvider>,
@@ -97,6 +102,7 @@ interface ContextMenuProps {
   overlay: MenuType;
   pageX: number;
   pageY: number;
+  placement?: "bottomLeft" | "bottomRight";
   onHide: () => void;
 }
 
@@ -150,7 +156,13 @@ export default class ContextMenu extends React.Component<ContextMenuProps, {}> {
 
   // rc-dropdown stops canvas menu clicks from bubbling, so this runs in the capture phase.
   // Defer onHide so the item's own onClick still fires.
-  onClick = () => {
+  onClick = (e: MouseEvent) => {
+    if (
+      e.target instanceof Element &&
+      e.target.closest(`[${KEEP_MENU_OPEN_ATTR}]`)
+    ) {
+      return;
+    }
     setTimeout(() => this.props.onHide?.(), 0);
   };
 
@@ -174,6 +186,7 @@ export default class ContextMenu extends React.Component<ContextMenuProps, {}> {
         onVisibleChange={this.onDropdownVisible}
         overlay={this.props.overlay}
         trigger={["click"]}
+        placement={this.props.placement}
         autoFocus
         align={{ overflow: { adjustX: true, adjustY: true, shiftY: true } }}
       >

@@ -14,18 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -87,7 +117,7 @@ function PlasmicAddButton__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -100,8 +130,8 @@ function PlasmicAddButton__RenderFunc(props: {
         path: "isActive",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isActive,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isActive
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -111,17 +141,17 @@ function PlasmicAddButton__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const [isRootFocusVisible, triggerRootFocusVisibleProps] = useTrigger(
     "useFocusVisible",
     {
-      isTextInput: false,
+      isTextInput: false
     }
   );
   const triggers = {
-    focusVisible_root: isRootFocusVisible,
+    focusVisible_root: isRootFocusVisible
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -143,18 +173,19 @@ function PlasmicAddButton__RenderFunc(props: {
         sty.root,
         {
           [sty.root___focusVisible]: triggers.focusVisible_root,
-          [sty.rootisActive]: hasVariant($state, "isActive", "isActive"),
+          [sty.rootisActive]: hasVariant($state, "isActive", "isActive")
         }
       )}
       data-test-id={"add-button"}
       onClick={args.onClick}
+      type={"button"}
       data-plasmic-trigger-props={[triggerRootFocusVisibleProps]}
     >
       <PlusSvgIcon
         data-plasmic-name={"svg"}
         data-plasmic-override={overrides.svg}
         className={classNames("all", sty.svg, {
-          [sty.svg___focusVisible]: triggers.focusVisible_root,
+          [sty.svg___focusVisible]: triggers.focusVisible_root
         })}
         role={"img"}
       />
@@ -164,7 +195,7 @@ function PlasmicAddButton__RenderFunc(props: {
           data-plasmic-name={"focusRing"}
           data-plasmic-override={overrides.focusRing}
           className={classNames("all", sty.focusRing, {
-            [sty.focusRing___focusVisible]: triggers.focusVisible_root,
+            [sty.focusRing___focusVisible]: triggers.focusVisible_root
           })}
         />
       ) : null}
@@ -175,7 +206,7 @@ function PlasmicAddButton__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "svg", "focusRing"],
   svg: ["svg"],
-  focusRing: ["focusRing"],
+  focusRing: ["focusRing"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -197,8 +228,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicAddButton__VariantsArgs;
     args?: PlasmicAddButton__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicAddButton__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicAddButton__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicAddButton__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -223,7 +255,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicAddButton__ArgProps,
-          internalVariantPropNames: PlasmicAddButton__VariantProps,
+          internalVariantPropNames: PlasmicAddButton__VariantProps
         }),
       [props, nodeName]
     );
@@ -231,7 +263,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -252,7 +284,7 @@ export const PlasmicAddButton = Object.assign(
 
     // Metadata about props expected for PlasmicAddButton
     internalVariantProps: PlasmicAddButton__VariantProps,
-    internalArgProps: PlasmicAddButton__ArgProps,
+    internalArgProps: PlasmicAddButton__ArgProps
   }
 );
 

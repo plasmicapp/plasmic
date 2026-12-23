@@ -5,10 +5,8 @@
   position: relative;
   flex-direction: row;
   align-items: center;
-  background: linear-gradient(
-      var(--token-D666zt2IZPL),
-      var(--token-D666zt2IZPL)
-    ),
+  background:
+    linear-gradient(var(--token-D666zt2IZPL), var(--token-D666zt2IZPL)),
     var(--token-iR8SeEwQZ);
   box-shadow: none;
   border-radius: 20px;

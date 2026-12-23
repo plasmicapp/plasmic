@@ -38,6 +38,7 @@ export const GhostFrame = React.forwardRef(function GhostFrame_(
     menu?: () => React.ReactElement;
     popover?: () => React.ReactElement;
     "aria-label"?: string;
+    fixedScale?: boolean;
   },
   ref: React.Ref<GhostFrameRef>,
 ) {
@@ -49,6 +50,7 @@ export const GhostFrame = React.forwardRef(function GhostFrame_(
     style,
     menu,
     popover,
+    fixedScale,
     width: widthProp = GHOST_FRAME_DEFAULT_DIM,
     height: heightProp = GHOST_FRAME_DEFAULT_DIM,
     ...rest
@@ -68,11 +70,12 @@ export const GhostFrame = React.forwardRef(function GhostFrame_(
   const plusButtonRef = useRef<HTMLButtonElement>(null);
   const plusIconRef = useScaledElementRef({
     minZoom: (plusIconSize + plusIconPadding) / Math.min(height, width),
+    disableScaling: fixedScale,
   });
 
   useZoomStyledRef((zoom) => {
     return {
-      borderWidth: `${2 / zoom}px`,
+      borderWidth: `${fixedScale ? 2 : 2 / zoom}px`,
     };
   }, plusButtonRef);
 

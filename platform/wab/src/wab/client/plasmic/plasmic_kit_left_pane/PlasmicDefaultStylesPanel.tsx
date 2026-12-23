@@ -14,21 +14,51 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
   generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
   generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import Select from "../../components/widgets/Select"; // plasmic-import: j_4IQyOWK2b/component
 import Select__Option from "../../components/widgets/Select__Option"; // plasmic-import: rr-LWdMni2G/component
+import Select__OptionGroup from "../../components/widgets/Select__OptionGroup"; // plasmic-import: _qMm1mtrqOi/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -98,7 +128,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -112,33 +142,32 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.showPseudoClass,
+          $props.showPseudoClass
       },
       {
         path: "isTargeting",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.isTargeting,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isTargeting
       },
       {
         path: "globalVariantSelect.value",
         type: "private",
         variableType: "text",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => "",
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => ""
       },
       {
         path: "tagSelect.value",
         type: "private",
         variableType: "text",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined
       },
       {
         path: "pseudoClassSelect.value",
         type: "private",
         variableType: "text",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -148,7 +177,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -171,7 +200,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         }
       )}
     >
@@ -188,7 +217,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         })}
       >
         <div
@@ -199,7 +228,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
               $state,
               "showPseudoClass",
               "showPseudoClass"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text__amsGc)}>
@@ -216,7 +245,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
                   $state,
                   "isTargeting",
                   "isTargeting"
-                ),
+                )
               })}
             >
               {"Target:"}
@@ -236,7 +265,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
                 ((...eventArgs) => {
                   generateStateOnChangeProp($state, [
                     "globalVariantSelect",
-                    "value",
+                    "value"
                   ])(eventArgs[0]);
                 }).apply(null, eventArgs);
 
@@ -258,7 +287,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
               size={"tiny"}
               value={generateStateValueProp($state, [
                 "globalVariantSelect",
-                "value",
+                "value"
               ])}
             >
               <Select__Option
@@ -284,7 +313,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
               $state,
               "isTargeting",
               "isTargeting"
-            ),
+            )
           })}
           icon={
             <PlusSvgIcon
@@ -309,7 +338,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
           }}
           options={[
             { value: "option1", label: "Option 1" },
-            { value: "option2", label: "Option 2" },
+            { value: "option2", label: "Option 2" }
           ]}
           placeholder={
             hasVariant($state, "showPseudoClass", "showPseudoClass")
@@ -333,7 +362,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
                 $state,
                 "showPseudoClass",
                 "showPseudoClass"
-              ),
+              )
             })}
             icon={
               <PlusSvgIcon
@@ -345,7 +374,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
               ((...eventArgs) => {
                 generateStateOnChangeProp($state, [
                   "pseudoClassSelect",
-                  "value",
+                  "value"
                 ])(eventArgs[0]);
               }).apply(null, eventArgs);
 
@@ -359,13 +388,13 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
             }}
             options={[
               { value: "option1", label: "Option 1" },
-              { value: "option2", label: "Option 2" },
+              { value: "option2", label: "Option 2" }
             ]}
             placeholder={"Select\u2026"}
             type={"bordered"}
             value={generateStateValueProp($state, [
               "pseudoClassSelect",
-              "value",
+              "value"
             ])}
           />
         ) : null}
@@ -378,7 +407,7 @@ function PlasmicDefaultStylesPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         })}
       />
     </div>
@@ -395,7 +424,7 @@ const PlasmicDescendants = {
     "option",
     "tagSelect",
     "pseudoClassSelect",
-    "content",
+    "content"
   ],
   selector: [
     "selector",
@@ -404,24 +433,24 @@ const PlasmicDescendants = {
     "globalVariantSelect",
     "option",
     "tagSelect",
-    "pseudoClassSelect",
+    "pseudoClassSelect"
   ],
   freeBox: [
     "freeBox",
     "globalVariantSelectorContainer",
     "globalVariantSelect",
-    "option",
+    "option"
   ],
   globalVariantSelectorContainer: [
     "globalVariantSelectorContainer",
     "globalVariantSelect",
-    "option",
+    "option"
   ],
   globalVariantSelect: ["globalVariantSelect", "option"],
   option: ["option"],
   tagSelect: ["tagSelect"],
   pseudoClassSelect: ["pseudoClassSelect"],
-  content: ["content"],
+  content: ["content"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -449,8 +478,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicDefaultStylesPanel__VariantsArgs;
     args?: PlasmicDefaultStylesPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicDefaultStylesPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicDefaultStylesPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicDefaultStylesPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -475,7 +505,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicDefaultStylesPanel__ArgProps,
-          internalVariantPropNames: PlasmicDefaultStylesPanel__VariantProps,
+          internalVariantPropNames: PlasmicDefaultStylesPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -483,7 +513,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -512,7 +542,7 @@ export const PlasmicDefaultStylesPanel = Object.assign(
 
     // Metadata about props expected for PlasmicDefaultStylesPanel
     internalVariantProps: PlasmicDefaultStylesPanel__VariantProps,
-    internalArgProps: PlasmicDefaultStylesPanel__ArgProps,
+    internalArgProps: PlasmicDefaultStylesPanel__ArgProps
   }
 );
 

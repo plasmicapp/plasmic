@@ -14,22 +14,50 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicImg as PlasmicImg__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import ListItem from "../../components/ListItem"; // plasmic-import: v31d9_ANqk/component
 import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -37,10 +65,10 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicAddDrawerItem.module.css"; // plasmic-import: isQPD0RPCw/css
 
-import AfterSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__AfterSvg"; // plasmic-import: RYZCFr_yc/icon
+import ComponentSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ComponentSvg"; // plasmic-import: vJVrKlrDD/icon
 import BeforeSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__BeforeSvg"; // plasmic-import: AobbKyfJE/icon
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
-import ComponentSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ComponentSvg"; // plasmic-import: vJVrKlrDD/icon
+import AfterSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__AfterSvg"; // plasmic-import: RYZCFr_yc/icon
 import imageYqfhPdeAw from "../plasmic_kit_style_controls/images/image.png"; // plasmic-import: YQFHPdeAw/picture
 
 createPlasmicElementProxy;
@@ -112,7 +140,7 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -126,15 +154,15 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.isHighlighted,
+          $props.isHighlighted
       },
       {
         path: "showPreviewImage",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.showPreviewImage,
-      },
+          $props.showPreviewImage
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -144,12 +172,12 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const [isRootHover, triggerRootHoverProps] = useTrigger("useHover", {});
   const triggers = {
-    hover_root: isRootHover,
+    hover_root: isRootHover
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -178,7 +206,7 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
             $state,
             "showPreviewImage",
             "showPreviewImage"
-          ),
+          )
         })}
       >
         {renderPlasmicSlot({
@@ -196,12 +224,12 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
                 src: imageYqfhPdeAw,
                 fullWidth: 1500,
                 fullHeight: 1001,
-                aspectRatio: undefined,
+                aspectRatio: undefined
               }}
             />
           ),
 
-          value: args.previewImage,
+          value: args.previewImage
         })}
       </div>
       <ListItem
@@ -239,7 +267,7 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
               </IconButton>
             </React.Fragment>
           ),
-          value: args.actions,
+          value: args.actions
         })}
         icon={renderPlasmicSlot({
           defaultContents: (
@@ -249,7 +277,7 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
             />
           ),
 
-          value: args.icon,
+          value: args.icon
         })}
         isHighlighted={
           hasVariant($state, "isHighlighted", "isHighlighted")
@@ -260,13 +288,13 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
           triggers.hover_root
             ? true
             : hasVariant($state, "isHighlighted", "isHighlighted")
-            ? true
-            : undefined
+              ? true
+              : undefined
         }
       >
         {renderPlasmicSlot({
           defaultContents: "Item Name",
-          value: args.children,
+          value: args.children
         })}
       </ListItem>
     </div>
@@ -276,7 +304,7 @@ function PlasmicAddDrawerItem__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "freeBox", "listItem"],
   freeBox: ["freeBox"],
-  listItem: ["listItem"],
+  listItem: ["listItem"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -298,7 +326,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicAddDrawerItem__VariantsArgs;
     args?: PlasmicAddDrawerItem__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & Omit<PlasmicAddDrawerItem__VariantsArgs, ReservedPropsType> & // Specify variants directly as props
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicAddDrawerItem__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicAddDrawerItem__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -323,7 +353,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicAddDrawerItem__ArgProps,
-          internalVariantPropNames: PlasmicAddDrawerItem__VariantProps,
+          internalVariantPropNames: PlasmicAddDrawerItem__VariantProps
         }),
       [props, nodeName]
     );
@@ -331,7 +361,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -352,7 +382,7 @@ export const PlasmicAddDrawerItem = Object.assign(
 
     // Metadata about props expected for PlasmicAddDrawerItem
     internalVariantProps: PlasmicAddDrawerItem__VariantProps,
-    internalArgProps: PlasmicAddDrawerItem__ArgProps,
+    internalArgProps: PlasmicAddDrawerItem__ArgProps
   }
 );
 

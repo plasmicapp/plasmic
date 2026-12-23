@@ -32,6 +32,7 @@ import { DevContainer } from "@/wab/client/components/dev";
 import { ComponentPresetsModal } from "@/wab/client/components/insert-panel/ComponentPresetsModal";
 import InsertPanelWrapper from "@/wab/client/components/insert-panel/InsertPanelWrapper";
 import { PreviewCtx } from "@/wab/client/components/live/PreviewCtx";
+import { AddArtboardMenu } from "@/wab/client/components/menus/AddArtboardMenu";
 import { makeFrameSizeMenu } from "@/wab/client/components/menus/FrameSizeMenu";
 import { dataBrowserTab } from "@/wab/client/components/sidebar-tabs/DataBinding/DataPickerPanel";
 import { FocusedModeToolbar } from "@/wab/client/components/studio/FocusedModeToolbar/FocusedModeToolbar";
@@ -40,6 +41,7 @@ import LeftPane from "@/wab/client/components/studio/LeftPane";
 import { RightPane } from "@/wab/client/components/studio/RightPane";
 import { TopFrameObserver } from "@/wab/client/components/studio/TopFrameObserver";
 import { TopModal } from "@/wab/client/components/studio/TopModal";
+import { GhostFrame } from "@/wab/client/components/studio/arenas/GhostFrame";
 import { CodePreviewPanel } from "@/wab/client/components/studio/code-preview/CodePreviewPanel";
 import { TopBar } from "@/wab/client/components/top-bar";
 import { getContextMenuForFocusedTpl } from "@/wab/client/components/tpl-menu";
@@ -63,6 +65,7 @@ import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewportCtx } from "@/wab/client/studio-ctx/ViewportCtx";
 import { ViewCtx } from "@/wab/client/studio-ctx/view-ctx";
 import {
+  FrameSize,
   getArenaFrames,
   getFrameHeight,
   isComponentArena,
@@ -111,7 +114,7 @@ import type { NotificationArgsProps as ArgsProps } from "antd";
 import { default as cn } from "classnames";
 import $ from "jquery";
 import { throttle } from "lodash";
-import { runInAction } from "mobx";
+import { observable, runInAction } from "mobx";
 import { observer } from "mobx-react";
 import { ok } from "neverthrow";
 import React, { createRef } from "react";
@@ -152,6 +155,7 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
   };
   private resizeObserver?: ResizeObserver;
   private canvasContainer = createRef<HTMLDivElement>();
+  private artboardPlacementPreview = observable.box<Box | null>(null);
 
   private unbindShortcutHandlers: () => void;
 
@@ -1505,6 +1509,47 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
     });
   };
 
+  private handleCanvasBackgroundContextMenu = (e: React.MouseEvent) => {
+    const { studioCtx } = this.props;
+    const arena = studioCtx.currentArena;
+    if (
+      !isMixedArena(arena) ||
+      studioCtx.contentEditorMode ||
+      e.nativeEvent.defaultPrevented
+    ) {
+      return;
+    }
+
+    const viewportCtx = ensure(studioCtx.viewportCtx, "Expected viewportCtx");
+    const topLeft = viewportCtx.clientToScaler(new Pt(e.clientX, e.clientY));
+    const previewFrame = (size: FrameSize | null) =>
+      runInAction(() =>
+        this.artboardPlacementPreview.set(
+          size &&
+            Box.fromRect(
+              studioCtx.tplMgr().computeMixedArenaFrameBox(arena, {
+                ...size,
+                insertPt: topLeft,
+                anchor: "exactTopLeft",
+              }),
+            ),
+        ),
+      );
+    const clearPreview = () => previewFrame(null);
+    const shown = maybeShowContextMenu(
+      e.nativeEvent,
+      <AddArtboardMenu
+        studioCtx={studioCtx}
+        frameOpts={{ topLeft }}
+        previewFrame={previewFrame}
+      />,
+      { placement: "bottomRight", onHide: clearPreview },
+    );
+    if (!shown) {
+      clearPreview();
+    }
+  };
+
   private isZoomOverlay = ($target: JQuery) => {
     return (
       $target.is(".CanvasFrame__OverlayTop") ||
@@ -1605,6 +1650,9 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
         </div>
       );
     }
+    if (isMixedArena(studioCtx.currentArena) && studioCtx.currentArenaEmpty) {
+      return null;
+    }
     if (!studioCtx.currentArena || studioCtx.currentArenaEmpty) {
       assert(
         !isComponentArena(studioCtx.currentArena),
@@ -1614,19 +1662,13 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
         <div className="canvas-editor__floating-msg">
           <Alert
             message={
-              isMixedArena(studioCtx.currentArena)
-                ? `This ${ARENA_LOWER} is empty.`
-                : isPageArena(studioCtx.currentArena)
-                  ? `This page is empty.`
-                  : "This project is empty."
+              isPageArena(studioCtx.currentArena)
+                ? `This page is empty.`
+                : "This project is empty."
             }
             description={
-              !studioCtx.currentArena ||
-              isMixedArena(studioCtx.currentArena) ? (
+              !studioCtx.currentArena ? (
                 <>
-                  {isMixedArena(studioCtx.currentArena) && (
-                    <p>{ARENAS_DESCRIPTION}</p>
-                  )}
                   <p>
                     You can create a{" "}
                     <widgets.LinkButton
@@ -1683,6 +1725,48 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
     }
     return null;
   };
+
+  private renderEmptyArenaGhost() {
+    const { studioCtx } = this.props;
+    const arena = studioCtx.currentArena;
+    if (
+      !isMixedArena(arena) ||
+      !studioCtx.currentArenaEmpty ||
+      studioCtx.freestyleState() ||
+      studioCtx.dragInsertState()
+    ) {
+      return null;
+    }
+    return (
+      <div className="canvas-editor__empty-arena-ghost">
+        <div className="canvas-editor__empty-arena-ghost-content">
+          <div className="canvas-editor__empty-arena-intro">
+            <div className="canvas-editor__empty-arena-title">
+              This {ARENA_LOWER} is empty.
+            </div>
+            <div className="canvas-editor__empty-arena-description">
+              {ARENAS_DESCRIPTION}
+            </div>
+            <div className="canvas-editor__empty-arena-cta">
+              Add an artboard to get started
+            </div>
+          </div>
+          <GhostFrame
+            style={{ pointerEvents: "auto" }}
+            fixedScale
+            width={200}
+            height={200}
+            aria-label="Add artboard"
+            data-event="mixed-arena-add-artboard"
+            menu={() => <AddArtboardMenu studioCtx={studioCtx} />}
+          />
+          <div className="canvas-editor__empty-arena-hint">
+            Or right-click anywhere on the canvas.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   private handleDelete(
     e: KeyboardEvent,
@@ -1871,9 +1955,11 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
                     </div>
                   </div>
                 )}
+                {studioCtx.showDevControls && this.renderEmptyArenaGhost()}
                 <div
                   ref={this.canvasClipper}
                   className="canvas-editor__canvas-clipper"
+                  onContextMenu={this.handleCanvasBackgroundContextMenu}
                 >
                   {studioCtx.isDevMode && (
                     <div className="canvas-editor__canvas-clipper-grid" />
@@ -1955,6 +2041,26 @@ class ViewEditor_ extends React.Component<ViewEditorProps, ViewEditorState> {
                   <CodePreviewPanel studioCtx={studioCtx} />
                 )}
                 <PlayerCursors />
+                {maybe(this.artboardPlacementPreview.get(), (scalerBox) => {
+                  const box = ensure(
+                    studioCtx.viewportCtx,
+                    "Expected viewportCtx",
+                  ).scalerToClient(scalerBox);
+                  return (
+                    <div
+                      className="canvas-editor__artboard-placement-preview"
+                      style={{
+                        position: "fixed",
+                        zIndex: 2,
+                        pointerEvents: "none",
+                        top: box.top(),
+                        left: box.left(),
+                        width: box.width(),
+                        height: box.height(),
+                      }}
+                    />
+                  );
+                })}
                 <FocusedModeToolbar studioCtx={studioCtx} />
               </div>
               {DEVFLAGS.dockview && <BottomPanelSlot slot="center" />}

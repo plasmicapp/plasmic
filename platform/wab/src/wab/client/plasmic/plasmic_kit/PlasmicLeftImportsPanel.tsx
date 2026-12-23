@@ -15,20 +15,51 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
+import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
+import { _useGlobalVariants } from "../plasmic_kit_left_pane/plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "../plasmic_kit_left_pane/PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -36,10 +67,10 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftImportsPanel.module.css"; // plasmic-import: MeRxD_0BtJ/css
 
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
-import FetchIcon from "./PlasmicIcon__Fetch"; // plasmic-import: TBhqPtLhSazsc/icon
 import PlusIcon from "./PlasmicIcon__Plus"; // plasmic-import: -k064DlQ8k8-L/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import ResetIcon from "./PlasmicIcon__Reset"; // plasmic-import: Dj3u-HuPv94sN/icon
+import FetchIcon from "./PlasmicIcon__Fetch"; // plasmic-import: TBhqPtLhSazsc/icon
 
 createPlasmicElementProxy;
 
@@ -101,7 +132,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -114,15 +145,15 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
         path: "state",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.state,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.state
       },
       {
         path: "withUpdateAll",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withUpdateAll,
-      },
+          $props.withUpdateAll
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -132,7 +163,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -151,7 +182,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
         styleTokensClassNames,
         sty.root,
         {
-          [sty.rootstate_refreshing]: hasVariant($state, "state", "refreshing"),
+          [sty.rootstate_refreshing]: hasVariant($state, "state", "refreshing")
         }
       )}
     >
@@ -163,7 +194,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
             $state,
             "state",
             "refreshing"
-          ),
+          )
         })}
       />
 
@@ -179,7 +210,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
                 $state,
                 "withUpdateAll",
                 "withUpdateAll"
-              ),
+              )
             })}
           >
             <Button
@@ -223,7 +254,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
                       $state,
                       "state",
                       "refreshing"
-                    ),
+                    )
                   })}
                   role={"img"}
                 />
@@ -248,7 +279,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
                     $state,
                     "withUpdateAll",
                     "withUpdateAll"
-                  ),
+                  )
                 })}
                 disabled={
                   hasVariant($state, "state", "refreshing") ? true : undefined
@@ -267,7 +298,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
                         $state,
                         "state",
                         "refreshing"
-                      ),
+                      )
                     })}
                     role={"img"}
                   />
@@ -292,7 +323,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
             $state,
             "withUpdateAll",
             "withUpdateAll"
-          ),
+          )
         })}
         description={
           "You can import other published projects to use assets\u2014components, images/icons, style tokens, and style presets\u2014from those projects."
@@ -308,7 +339,7 @@ function PlasmicLeftImportsPanel__RenderFunc(props: {
             $state,
             "state",
             "refreshing"
-          ),
+          )
         })}
       />
     </div>
@@ -324,7 +355,7 @@ const PlasmicDescendants = {
     "importButton",
     "refreshButton",
     "updateButton",
-    "content",
+    "content"
   ],
   leftSearchPanel: ["leftSearchPanel"],
   importsHeader: [
@@ -332,13 +363,13 @@ const PlasmicDescendants = {
     "freeBox",
     "importButton",
     "refreshButton",
-    "updateButton",
+    "updateButton"
   ],
   freeBox: ["freeBox", "importButton", "refreshButton", "updateButton"],
   importButton: ["importButton"],
   refreshButton: ["refreshButton"],
   updateButton: ["updateButton"],
-  content: ["content"],
+  content: ["content"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -365,8 +396,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftImportsPanel__VariantsArgs;
     args?: PlasmicLeftImportsPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftImportsPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftImportsPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftImportsPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -391,7 +423,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftImportsPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftImportsPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftImportsPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -399,7 +431,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -425,7 +457,7 @@ export const PlasmicLeftImportsPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftImportsPanel
     internalVariantProps: PlasmicLeftImportsPanel__VariantProps,
-    internalArgProps: PlasmicLeftImportsPanel__ArgProps,
+    internalArgProps: PlasmicLeftImportsPanel__ArgProps
   }
 );
 

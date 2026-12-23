@@ -186,7 +186,10 @@ test.describe("copilot mentions", () => {
   }) => {
     await models.studio.switchArena("Custom arena 1");
     // Move focus out of the arena picker before using a Studio shortcut.
-    await models.studio.frame.getByText("This custom arena is empty.").click();
+    await models.studio.frame
+      .getByRole("button", { name: "Add artboard" })
+      .click();
+    await page.keyboard.press("Escape");
 
     await page.keyboard.press("ControlOrMeta+k");
     const prompt = page.locator('[data-test-id="copilot-chat-prompt-editor"]');

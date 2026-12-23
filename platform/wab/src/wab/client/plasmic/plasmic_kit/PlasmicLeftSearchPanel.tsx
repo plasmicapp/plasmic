@@ -15,19 +15,50 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import Searchbox from "../../components/widgets/Searchbox"; // plasmic-import: po7gr0PX4_gWo/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
 import FilterButton from "../../components/widgets/FilterButton"; // plasmic-import: 93uVZfRMCA/component
-import Searchbox from "../../components/widgets/Searchbox"; // plasmic-import: po7gr0PX4_gWo/component
+import { _useGlobalVariants } from "../plasmic_kit_left_pane/plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "../plasmic_kit_left_pane/PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -35,10 +66,10 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftSearchPanel.module.css"; // plasmic-import: TqAPn0srTq/css
 
-import CollapseAllIcon from "../plasmic_kit_design_system/PlasmicIcon__CollapseAll"; // plasmic-import: Bg-ZlWgLuQ/icon
-import ExpandAllIcon from "../plasmic_kit_design_system/PlasmicIcon__ExpandAll"; // plasmic-import: zCExKvD0Do/icon
 import ArrowRightSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ArrowRightSvg"; // plasmic-import: 9Jv8jb253/icon
+import ExpandAllIcon from "../plasmic_kit_design_system/PlasmicIcon__ExpandAll"; // plasmic-import: zCExKvD0Do/icon
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
+import CollapseAllIcon from "../plasmic_kit_design_system/PlasmicIcon__CollapseAll"; // plasmic-import: Bg-ZlWgLuQ/icon
 
 createPlasmicElementProxy;
 
@@ -94,7 +125,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -108,8 +139,8 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.rightOptions,
-      },
+          $props.rightOptions
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -119,7 +150,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -147,7 +178,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
             $state,
             "rightOptions",
             "groupingControls"
-          ),
+          )
         }
       )}
     >
@@ -164,7 +195,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
             $state,
             "rightOptions",
             "groupingControls"
-          ),
+          )
         })}
       />
 
@@ -181,7 +212,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
               $state,
               "rightOptions",
               "groupingControls"
-            ),
+            )
           })}
           endIcon={
             <ChevronDownSvgIcon
@@ -205,7 +236,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
                 $state,
                 "rightOptions",
                 "groupingControls"
-              ),
+              )
             })}
             role={"img"}
           />
@@ -221,7 +252,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
                 $state,
                 "rightOptions",
                 "groupingControls"
-              ),
+              )
             })}
             endIcon={
               <ChevronDownSvgIcon
@@ -245,7 +276,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
                   $state,
                   "rightOptions",
                   "groupingControls"
-                ),
+                )
               })}
               role={"img"}
             />
@@ -262,7 +293,7 @@ function PlasmicLeftSearchPanel__RenderFunc(props: {
                 $state,
                 "rightOptions",
                 "filterControls"
-              ),
+              )
             })}
           />
         ) : null}
@@ -278,13 +309,13 @@ const PlasmicDescendants = {
     "freeBox",
     "expandButton",
     "collapseButton",
-    "filterButton",
+    "filterButton"
   ],
   searchbox: ["searchbox"],
   freeBox: ["freeBox", "expandButton", "collapseButton", "filterButton"],
   expandButton: ["expandButton"],
   collapseButton: ["collapseButton"],
-  filterButton: ["filterButton"],
+  filterButton: ["filterButton"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -309,8 +340,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftSearchPanel__VariantsArgs;
     args?: PlasmicLeftSearchPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftSearchPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftSearchPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftSearchPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -335,7 +367,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftSearchPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftSearchPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftSearchPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -343,7 +375,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "searchPanel") {
@@ -367,7 +399,7 @@ export const PlasmicLeftSearchPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftSearchPanel
     internalVariantProps: PlasmicLeftSearchPanel__VariantProps,
-    internalArgProps: PlasmicLeftSearchPanel__ArgProps,
+    internalArgProps: PlasmicLeftSearchPanel__ArgProps
   }
 );
 

@@ -15,20 +15,51 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
-import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
+import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
+import { _useGlobalVariants } from "../plasmic_kit_left_pane/plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "../plasmic_kit_left_pane/PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -36,8 +67,8 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftImagesPanel.module.css"; // plasmic-import: ECu8FUyP0f3/css
 
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import PlusIcon from "./PlasmicIcon__Plus"; // plasmic-import: -k064DlQ8k8-L/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
 
@@ -97,7 +128,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -110,8 +141,8 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
         path: "compact",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.compact,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.compact
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -121,7 +152,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -146,11 +177,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
         data-plasmic-name={"leftSearchPanel"}
         data-plasmic-override={overrides.leftSearchPanel}
         className={classNames("__wab_instance", sty.leftSearchPanel, {
-          [sty.leftSearchPanelcompact]: hasVariant(
-            $state,
-            "compact",
-            "compact"
-          ),
+          [sty.leftSearchPanelcompact]: hasVariant($state, "compact", "compact")
         })}
         rightOptions={"filterControls"}
       />
@@ -182,7 +209,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
           </Button>
         }
         className={classNames("__wab_instance", sty.iconsHeader, {
-          [sty.iconsHeadercompact]: hasVariant($state, "compact", "compact"),
+          [sty.iconsHeadercompact]: hasVariant($state, "compact", "compact")
         })}
         compact={hasVariant($state, "compact", "compact") ? true : undefined}
         compactTitle={
@@ -190,7 +217,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
             data-plasmic-name={"iconInfo"}
             data-plasmic-override={overrides.iconInfo}
             className={classNames("__wab_instance", sty.iconInfo, {
-              [sty.iconInfocompact]: hasVariant($state, "compact", "compact"),
+              [sty.iconInfocompact]: hasVariant($state, "compact", "compact")
             })}
           >
             <div
@@ -199,7 +226,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
                   $state,
                   "compact",
                   "compact"
-                ),
+                )
               })}
             >
               {hasVariant($state, "compact", "compact")
@@ -219,7 +246,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
         data-plasmic-name={"iconsContent"}
         data-plasmic-override={overrides.iconsContent}
         className={classNames("all", sty.iconsContent, {
-          [sty.iconsContentcompact]: hasVariant($state, "compact", "compact"),
+          [sty.iconsContentcompact]: hasVariant($state, "compact", "compact")
         })}
       />
 
@@ -250,7 +277,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
           </Button>
         }
         className={classNames("__wab_instance", sty.imagesHeader, {
-          [sty.imagesHeadercompact]: hasVariant($state, "compact", "compact"),
+          [sty.imagesHeadercompact]: hasVariant($state, "compact", "compact")
         })}
         compact={hasVariant($state, "compact", "compact") ? true : undefined}
         compactTitle={
@@ -258,7 +285,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
             data-plasmic-name={"imageInfo"}
             data-plasmic-override={overrides.imageInfo}
             className={classNames("__wab_instance", sty.imageInfo, {
-              [sty.imageInfocompact]: hasVariant($state, "compact", "compact"),
+              [sty.imageInfocompact]: hasVariant($state, "compact", "compact")
             })}
           >
             <div
@@ -267,7 +294,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
                   $state,
                   "compact",
                   "compact"
-                ),
+                )
               })}
             >
               {hasVariant($state, "compact", "compact")
@@ -289,7 +316,7 @@ function PlasmicLeftImagesPanel__RenderFunc(props: {
         data-plasmic-name={"imagesContent"}
         data-plasmic-override={overrides.imagesContent}
         className={classNames("all", sty.imagesContent, {
-          [sty.imagesContentcompact]: hasVariant($state, "compact", "compact"),
+          [sty.imagesContentcompact]: hasVariant($state, "compact", "compact")
         })}
       />
     </div>
@@ -307,7 +334,7 @@ const PlasmicDescendants = {
     "imagesHeader",
     "newImageButton",
     "imageInfo",
-    "imagesContent",
+    "imagesContent"
   ],
   leftSearchPanel: ["leftSearchPanel"],
   iconsHeader: ["iconsHeader", "newIconButton", "iconInfo"],
@@ -317,7 +344,7 @@ const PlasmicDescendants = {
   imagesHeader: ["imagesHeader", "newImageButton", "imageInfo"],
   newImageButton: ["newImageButton"],
   imageInfo: ["imageInfo"],
-  imagesContent: ["imagesContent"],
+  imagesContent: ["imagesContent"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -346,8 +373,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftImagesPanel__VariantsArgs;
     args?: PlasmicLeftImagesPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftImagesPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftImagesPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftImagesPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -372,7 +400,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftImagesPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftImagesPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftImagesPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -380,7 +408,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -408,7 +436,7 @@ export const PlasmicLeftImagesPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftImagesPanel
     internalVariantProps: PlasmicLeftImagesPanel__VariantProps,
-    internalArgProps: PlasmicLeftImagesPanel__ArgProps,
+    internalArgProps: PlasmicLeftImagesPanel__ArgProps
   }
 );
 

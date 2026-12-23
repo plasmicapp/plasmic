@@ -14,22 +14,50 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
   generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
   generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import Checkbox from "../../components/widgets/Checkbox"; // plasmic-import: W-rO7NZqPjZ/component
 import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -37,9 +65,9 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicMultiAssetsActions.module.css"; // plasmic-import: d693eBfNDs7j/css
 
-import CloseIcon from "../plasmic_kit/PlasmicIcon__Close"; // plasmic-import: hy7vKrgdAZwW4/icon
 import TrashIcon from "../plasmic_kit/PlasmicIcon__Trash"; // plasmic-import: 7bxap5bzcUODa/icon
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
+import CloseIcon from "../plasmic_kit/PlasmicIcon__Close"; // plasmic-import: hy7vKrgdAZwW4/icon
 
 createPlasmicElementProxy;
 
@@ -99,7 +127,7 @@ function PlasmicMultiAssetsActions__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -113,14 +141,14 @@ function PlasmicMultiAssetsActions__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.withoutControlBar,
+          $props.withoutControlBar
       },
       {
         path: "selectAll.isChecked",
         type: "private",
         variableType: "boolean",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -130,7 +158,7 @@ function PlasmicMultiAssetsActions__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -158,7 +186,7 @@ function PlasmicMultiAssetsActions__RenderFunc(props: {
             $state,
             "withoutControlBar",
             "withoutControlBar"
-          ),
+          )
         })}
       >
         <div
@@ -232,7 +260,7 @@ function PlasmicMultiAssetsActions__RenderFunc(props: {
       </div>
       {renderPlasmicSlot({
         defaultContents: null,
-        value: args.children,
+        value: args.children
       })}
     </div>
   ) as React.ReactElement | null;
@@ -245,19 +273,19 @@ const PlasmicDescendants = {
     "numSelected",
     "selectAll",
     "deleteSelected",
-    "cancel",
+    "cancel"
   ],
   controlBar: [
     "controlBar",
     "numSelected",
     "selectAll",
     "deleteSelected",
-    "cancel",
+    "cancel"
   ],
   numSelected: ["numSelected"],
   selectAll: ["selectAll"],
   deleteSelected: ["deleteSelected"],
-  cancel: ["cancel"],
+  cancel: ["cancel"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -282,8 +310,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicMultiAssetsActions__VariantsArgs;
     args?: PlasmicMultiAssetsActions__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicMultiAssetsActions__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicMultiAssetsActions__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicMultiAssetsActions__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -308,7 +337,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicMultiAssetsActions__ArgProps,
-          internalVariantPropNames: PlasmicMultiAssetsActions__VariantProps,
+          internalVariantPropNames: PlasmicMultiAssetsActions__VariantProps
         }),
       [props, nodeName]
     );
@@ -316,7 +345,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -340,7 +369,7 @@ export const PlasmicMultiAssetsActions = Object.assign(
 
     // Metadata about props expected for PlasmicMultiAssetsActions
     internalVariantProps: PlasmicMultiAssetsActions__VariantProps,
-    internalArgProps: PlasmicMultiAssetsActions__ArgProps,
+    internalArgProps: PlasmicMultiAssetsActions__ArgProps
   }
 );
 

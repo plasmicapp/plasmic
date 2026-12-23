@@ -5,7 +5,7 @@ import {
   getScreenVariant,
   makeTplColumn,
 } from "@/wab/client/components/sidebar-tabs/ResponsiveColumns/tpl-columns-utils";
-import { Icon } from "@/wab/client/components/widgets/Icon";
+import { Icon, SvgIcon } from "@/wab/client/components/widgets/Icon";
 import {
   COMPONENT_ICON,
   FRAME_ICON,
@@ -17,12 +17,15 @@ import {
   TEXTAREA_ICON,
 } from "@/wab/client/icons";
 import ButtonInputIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__ButtonInput";
+import ComponentIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Component";
+import FrameIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Frame";
 import HStackBlockIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__HStackBlock";
 import ImageBlockIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__ImageBlock";
 import LinkIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Link";
 import TextBlockIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__TextBlock";
 import VStackBlockIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__VStackBlock";
 import BlockIcon from "@/wab/client/plasmic/plasmic_kit_design_system/PlasmicIcon__Block";
+import PageIcon from "@/wab/client/plasmic/plasmic_kit_design_system/icons/PlasmicIcon__Page";
 import { StudioCtx } from "@/wab/client/studio-ctx/StudioCtx";
 import { ViewCtx, ensureBaseRs } from "@/wab/client/studio-ctx/view-ctx";
 import {
@@ -94,6 +97,7 @@ interface AddItemCommon {
   isCompact?: boolean;
   previewImageUrl?: string;
   previewVideoUrl?: string;
+  previewIcon?: SvgIcon;
   description?: string;
   /** Uses a monospace font for the label, usually for code libraries. */
   monospaced?: boolean;
@@ -649,6 +653,7 @@ const INSERTABLES: readonly AddItem[] = [
     key: AddItemKey.pageFrame as const,
     label: "New page",
     icon: PAGE_ICON,
+    previewIcon: PageIcon,
     onInsert: (studioCtx: StudioCtx) =>
       spawn(studioCtx.siteOps().createFrameForNewPage()),
   },
@@ -657,6 +662,7 @@ const INSERTABLES: readonly AddItem[] = [
     key: AddItemKey.componentFrame as const,
     label: "New component",
     icon: COMPONENT_ICON,
+    previewIcon: ComponentIcon,
     onInsert: (studioCtx: StudioCtx) =>
       spawn(studioCtx.siteOps().createFrameForNewComponent()),
   },
@@ -665,6 +671,7 @@ const INSERTABLES: readonly AddItem[] = [
     key: AddItemKey.screenFrame as const,
     label: `New scratch artboard`,
     icon: FRAME_ICON,
+    previewIcon: FrameIcon,
     onInsert: (studioCtx: StudioCtx) => {
       const component = studioCtx
         .tplMgr()

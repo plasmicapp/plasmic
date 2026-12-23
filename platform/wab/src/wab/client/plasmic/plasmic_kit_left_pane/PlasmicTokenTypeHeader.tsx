@@ -14,21 +14,49 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  MultiChoiceArg,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -36,9 +64,9 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicTokenTypeHeader.module.css"; // plasmic-import: eMjSZ8G7mG/css
 
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import ChevronRightSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronRightSvg"; // plasmic-import: HBGx-zeiX/icon
 import PlusSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__PlusSvg"; // plasmic-import: sQKgd2GNr/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
 
@@ -103,7 +131,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -116,14 +144,14 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
         path: "isExpanded",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isExpanded,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isExpanded
       },
       {
         path: "border",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.border,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.border
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -133,12 +161,12 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const [isRootHover, triggerRootHoverProps] = useTrigger("useHover", {});
   const triggers = {
-    hover_root: isRootHover,
+    hover_root: isRootHover
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -159,7 +187,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
         {
           [sty.rootborder_bottom]: hasVariant($state, "border", "bottom"),
           [sty.rootborder_top]: hasVariant($state, "border", "top"),
-          [sty.rootisExpanded]: hasVariant($state, "isExpanded", "isExpanded"),
+          [sty.rootisExpanded]: hasVariant($state, "isExpanded", "isExpanded")
         }
       )}
       data-plasmic-trigger-props={[triggerRootHoverProps]}
@@ -175,7 +203,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
             $state,
             "isExpanded",
             "isExpanded"
-          ),
+          )
         })}
       >
         <div
@@ -189,7 +217,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
                 $state,
                 "isExpanded",
                 "isExpanded"
-              ),
+              )
             })}
             role={"img"}
           />
@@ -198,13 +226,13 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
           {renderPlasmicSlot({
             defaultContents: "Colors",
             value: args.tokenType,
-            className: classNames(sty.slotTargetTokenType),
+            className: classNames(sty.slotTargetTokenType)
           })}
           <div className={classNames("all", sty.freeBox__etXdI)}>
             {renderPlasmicSlot({
               defaultContents: "0",
               value: args.groupSize,
-              className: classNames(sty.slotTargetGroupSize),
+              className: classNames(sty.slotTargetGroupSize)
             })}
           </div>
         </div>
@@ -215,7 +243,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
             $state,
             "isExpanded",
             "isExpanded"
-          ),
+          )
         })}
       >
         <IconButton
@@ -232,7 +260,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
               $state,
               "isExpanded",
               "isExpanded"
-            ),
+            )
           })}
           size={"small"}
         >
@@ -249,7 +277,7 @@ function PlasmicTokenTypeHeader__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "iconContainer", "addButton"],
   iconContainer: ["iconContainer"],
-  addButton: ["addButton"],
+  addButton: ["addButton"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -271,8 +299,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicTokenTypeHeader__VariantsArgs;
     args?: PlasmicTokenTypeHeader__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicTokenTypeHeader__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicTokenTypeHeader__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicTokenTypeHeader__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -297,7 +326,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicTokenTypeHeader__ArgProps,
-          internalVariantPropNames: PlasmicTokenTypeHeader__VariantProps,
+          internalVariantPropNames: PlasmicTokenTypeHeader__VariantProps
         }),
       [props, nodeName]
     );
@@ -305,7 +334,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -326,7 +355,7 @@ export const PlasmicTokenTypeHeader = Object.assign(
 
     // Metadata about props expected for PlasmicTokenTypeHeader
     internalVariantProps: PlasmicTokenTypeHeader__VariantProps,
-    internalArgProps: PlasmicTokenTypeHeader__ArgProps,
+    internalArgProps: PlasmicTokenTypeHeader__ArgProps
   }
 );
 

@@ -14,18 +14,51 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
   generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
   generateStateValueProp,
-  StrictProps,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import Select from "../../components/widgets/Select"; // plasmic-import: j_4IQyOWK2b/component
+import Select__Option from "../../components/widgets/Select__Option"; // plasmic-import: rr-LWdMni2G/component
+import Select__OptionGroup from "../../components/widgets/Select__OptionGroup"; // plasmic-import: _qMm1mtrqOi/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -82,7 +115,7 @@ function PlasmicThemeInitialStylesPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -95,8 +128,8 @@ function PlasmicThemeInitialStylesPanel__RenderFunc(props: {
         path: "elementSelect.value",
         type: "private",
         variableType: "text",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -106,7 +139,7 @@ function PlasmicThemeInitialStylesPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -166,7 +199,7 @@ function PlasmicThemeInitialStylesPanel__RenderFunc(props: {
           }}
           options={[
             { value: "option1", label: "Option 1" },
-            { value: "option2", label: "Option 2" },
+            { value: "option2", label: "Option 2" }
           ]}
           type={"bordered"}
           value={generateStateValueProp($state, ["elementSelect", "value"])}
@@ -185,7 +218,7 @@ const PlasmicDescendants = {
   root: ["root", "elementSelect", "svg", "form"],
   elementSelect: ["elementSelect", "svg"],
   svg: ["svg"],
-  form: ["form"],
+  form: ["form"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -208,8 +241,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicThemeInitialStylesPanel__VariantsArgs;
     args?: PlasmicThemeInitialStylesPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicThemeInitialStylesPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicThemeInitialStylesPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicThemeInitialStylesPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -234,8 +268,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicThemeInitialStylesPanel__ArgProps,
-          internalVariantPropNames:
-            PlasmicThemeInitialStylesPanel__VariantProps,
+          internalVariantPropNames: PlasmicThemeInitialStylesPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -243,7 +276,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -265,7 +298,7 @@ export const PlasmicThemeInitialStylesPanel = Object.assign(
 
     // Metadata about props expected for PlasmicThemeInitialStylesPanel
     internalVariantProps: PlasmicThemeInitialStylesPanel__VariantProps,
-    internalArgProps: PlasmicThemeInitialStylesPanel__ArgProps,
+    internalArgProps: PlasmicThemeInitialStylesPanel__ArgProps
   }
 );
 

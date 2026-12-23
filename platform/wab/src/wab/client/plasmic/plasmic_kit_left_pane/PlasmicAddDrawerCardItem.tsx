@@ -15,21 +15,48 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
   PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import { Video } from "@plasmicpkgs/plasmic-basic-components";
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -37,17 +64,19 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicAddDrawerCardItem.module.css"; // plasmic-import: P3v3AgRgKU4U/css
 
+import ComponentBaseIcon from "../plasmic_kit/PlasmicIcon__ComponentBase"; // plasmic-import: FMSGLwXiQt0qP/icon
+
 createPlasmicElementProxy;
 
 export type PlasmicAddDrawerCardItem__VariantMembers = {
   focused: "focused";
-  preview: "image" | "video";
+  preview: "image" | "video" | "icon";
   installOnly: "installOnly";
   _new: "_new";
 };
 export type PlasmicAddDrawerCardItem__VariantsArgs = {
   focused?: SingleBooleanChoiceArg<"focused">;
-  preview?: SingleChoiceArg<"image" | "video">;
+  preview?: SingleChoiceArg<"image" | "video" | "icon">;
   installOnly?: SingleBooleanChoiceArg<"installOnly">;
   _new?: SingleBooleanChoiceArg<"_new">;
 };
@@ -59,7 +88,7 @@ export type PlasmicAddDrawerCardItem__ArgsType = {
   hoverText?: string;
   previewImageUrl?: string;
   previewVideoUrl?: string;
-  previewNode?: React.ReactNode;
+  icon?: React.ReactNode;
   title?: React.ReactNode;
 };
 type ArgPropType = keyof PlasmicAddDrawerCardItem__ArgsType;
@@ -67,7 +96,7 @@ export const PlasmicAddDrawerCardItem__ArgProps = new Array<ArgPropType>(
   "hoverText",
   "previewImageUrl",
   "previewVideoUrl",
-  "previewNode",
+  "icon",
   "title"
 );
 
@@ -82,10 +111,10 @@ export interface DefaultAddDrawerCardItemProps {
   hoverText?: string;
   previewImageUrl?: string;
   previewVideoUrl?: string;
-  previewNode?: React.ReactNode;
+  icon?: React.ReactNode;
   title?: React.ReactNode;
   focused?: SingleBooleanChoiceArg<"focused">;
-  preview?: SingleChoiceArg<"image" | "video">;
+  preview?: SingleChoiceArg<"image" | "video" | "icon">;
   installOnly?: SingleBooleanChoiceArg<"installOnly">;
   _new?: SingleBooleanChoiceArg<"_new">;
   className?: string;
@@ -105,7 +134,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
     () =>
       Object.assign(
         {
-          hoverText: "Install package",
+          hoverText: "Install package"
         },
         Object.fromEntries(
           Object.entries(props.args).filter(([_, v]) => v !== undefined)
@@ -116,7 +145,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -129,27 +158,26 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
         path: "focused",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.focused,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.focused
       },
       {
         path: "preview",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.preview,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.preview
       },
       {
         path: "installOnly",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.installOnly,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.installOnly
       },
       {
         path: "_new",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props._new,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props._new
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -159,12 +187,12 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const [isRootHover, triggerRootHoverProps] = useTrigger("useHover", {});
   const triggers = {
-    hover_root: isRootHover,
+    hover_root: isRootHover
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -193,8 +221,9 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
           [sty.rootinstallOnly_preview_image]:
             hasVariant($state, "installOnly", "installOnly") &&
             hasVariant($state, "preview", "image"),
+          [sty.rootpreview_icon]: hasVariant($state, "preview", "icon"),
           [sty.rootpreview_image]: hasVariant($state, "preview", "image"),
-          [sty.rootpreview_video]: hasVariant($state, "preview", "video"),
+          [sty.rootpreview_video]: hasVariant($state, "preview", "video")
         }
       )}
       data-plasmic-trigger-props={[triggerRootHoverProps]}
@@ -206,7 +235,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
             $state,
             "focused",
             "focused"
-          ),
+          )
         })}
       >
         <div
@@ -215,7 +244,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
               $state,
               "focused",
               "focused"
-            ),
+            )
           })}
         >
           {"NEW"}
@@ -229,6 +258,11 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
             "focused",
             "focused"
           ),
+          [sty.freeBoxpreview_icon__e9VridzXq7]: hasVariant(
+            $state,
+            "preview",
+            "icon"
+          ),
           [sty.freeBoxpreview_image__e9VriPmz0C]: hasVariant(
             $state,
             "preview",
@@ -238,7 +272,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
             $state,
             "preview",
             "video"
-          ),
+          )
         })}
       >
         <div
@@ -247,6 +281,11 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
               $state,
               "focused",
               "focused"
+            ),
+            [sty.freeBoxpreview_icon__dwpafdzXq7]: hasVariant(
+              $state,
+              "preview",
+              "icon"
             ),
             [sty.freeBoxpreview_image__dwpafPmz0C]: hasVariant(
               $state,
@@ -257,25 +296,36 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
               $state,
               "preview",
               "video"
-            ),
+            )
           })}
         >
-          {false
+          {(hasVariant($state, "preview", "icon") ? true : false)
             ? renderPlasmicSlot({
                 defaultContents: (
-                  <PlasmicImg__
-                    alt={""}
-                    className={classNames(sty.img__o95F)}
-                    displayHeight={"auto"}
-                    displayMaxHeight={"100%"}
-                    displayMaxWidth={"100%"}
-                    displayMinHeight={"0"}
-                    displayMinWidth={"0"}
-                    displayWidth={"auto"}
+                  <ComponentBaseIcon
+                    className={classNames("all", sty.svg__tqF9N)}
+                    role={"img"}
                   />
                 ),
 
-                value: args.previewNode,
+                value: args.icon,
+                className: classNames(sty.slotTargetIcon, {
+                  [sty.slotTargetIconpreview_icon]: hasVariant(
+                    $state,
+                    "preview",
+                    "icon"
+                  ),
+                  [sty.slotTargetIconpreview_image]: hasVariant(
+                    $state,
+                    "preview",
+                    "image"
+                  ),
+                  [sty.slotTargetIconpreview_video]: hasVariant(
+                    $state,
+                    "preview",
+                    "video"
+                  )
+                })
               })
             : null}
           <PlasmicImg__
@@ -283,7 +333,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
             data-plasmic-override={overrides.img}
             alt={""}
             className={classNames(sty.img, {
-              [sty.imgpreview_image]: hasVariant($state, "preview", "image"),
+              [sty.imgpreview_image]: hasVariant($state, "preview", "image")
             })}
             displayHeight={"auto"}
             displayMaxHeight={"100%"}
@@ -318,13 +368,13 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
                 $state,
                 "preview",
                 "video"
-              ),
+              )
             })}
             controls={true}
             loop={true}
             muted={true}
             playsInline={true}
-            ref={(ref) => {
+            ref={ref => {
               $refs["htmlVideo"] = ref;
             }}
             src={$props.previewVideoUrl}
@@ -336,7 +386,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
           className={classNames("all", sty.titleBox, {
             [sty.titleBox_new]: hasVariant($state, "_new", "_new"),
             [sty.titleBoxfocused]: hasVariant($state, "focused", "focused"),
-            [sty.titleBoxpreview_image]: hasVariant($state, "preview", "image"),
+            [sty.titleBoxpreview_image]: hasVariant($state, "preview", "image")
           })}
         >
           {renderPlasmicSlot({
@@ -354,6 +404,11 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
                 "installOnly",
                 "installOnly"
               ),
+              [sty.slotTargetTitlepreview_icon]: hasVariant(
+                $state,
+                "preview",
+                "icon"
+              ),
               [sty.slotTargetTitlepreview_image]: hasVariant(
                 $state,
                 "preview",
@@ -363,8 +418,8 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
                 $state,
                 "preview",
                 "video"
-              ),
-            }),
+              )
+            })
           })}
         </div>
       </div>
@@ -385,7 +440,7 @@ function PlasmicAddDrawerCardItem__RenderFunc(props: {
             hasVariant($state, "focused", "focused"),
           [sty.freeBoxinstallOnly_preview_image__csvlT6KfQvPmz0C]:
             hasVariant($state, "installOnly", "installOnly") &&
-            hasVariant($state, "preview", "image"),
+            hasVariant($state, "preview", "image")
         })}
       >
         <div className={classNames("all", "__wab_text", sty.text__swHcI)}>
@@ -414,7 +469,7 @@ const PlasmicDescendants = {
   root: ["root", "img", "htmlVideo", "titleBox"],
   img: ["img"],
   htmlVideo: ["htmlVideo"],
-  titleBox: ["titleBox"],
+  titleBox: ["titleBox"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -437,8 +492,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicAddDrawerCardItem__VariantsArgs;
     args?: PlasmicAddDrawerCardItem__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicAddDrawerCardItem__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicAddDrawerCardItem__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicAddDrawerCardItem__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -463,7 +519,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicAddDrawerCardItem__ArgProps,
-          internalVariantPropNames: PlasmicAddDrawerCardItem__VariantProps,
+          internalVariantPropNames: PlasmicAddDrawerCardItem__VariantProps
         }),
       [props, nodeName]
     );
@@ -471,7 +527,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -493,7 +549,7 @@ export const PlasmicAddDrawerCardItem = Object.assign(
 
     // Metadata about props expected for PlasmicAddDrawerCardItem
     internalVariantProps: PlasmicAddDrawerCardItem__VariantProps,
-    internalArgProps: PlasmicAddDrawerCardItem__ArgProps,
+    internalArgProps: PlasmicAddDrawerCardItem__ArgProps
   }
 );
 

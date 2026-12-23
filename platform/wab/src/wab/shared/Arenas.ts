@@ -1,4 +1,14 @@
 import { ArenaRef, ArenaType } from "@/wab/shared/ApiSchema";
+import { FramePinManager } from "@/wab/shared/PinManager";
+import {
+  ensureValidCombo,
+  getBaseVariant,
+  getClosestSatisfyingWidth,
+  getDisplayVariants,
+  getPartitionedScreenVariants,
+  isScreenVariant,
+  VariantCombo,
+} from "@/wab/shared/Variants";
 import { arrayReversed } from "@/wab/shared/collections";
 import {
   assert,
@@ -69,19 +79,9 @@ import {
   removeManagedFramesFromPageArenaForVariants,
   syncPageArenaFrameSize,
 } from "@/wab/shared/page-arenas";
-import { FramePinManager } from "@/wab/shared/PinManager";
 import { ResponsiveStrategy } from "@/wab/shared/responsiveness";
 import { isStretchyComponent } from "@/wab/shared/sizingutils";
 import { capitalizeFirst } from "@/wab/shared/strs";
-import {
-  ensureValidCombo,
-  getBaseVariant,
-  getClosestSatisfyingWidth,
-  getDisplayVariants,
-  getPartitionedScreenVariants,
-  isScreenVariant,
-  VariantCombo,
-} from "@/wab/shared/Variants";
 import { isEmpty, keyBy, omit, orderBy, uniq } from "lodash";
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { IObservableValue, observable } from "mobx";
@@ -371,12 +371,22 @@ export function updateAutoDerivedFrameHeight(
   arenaFrame._height.set(height);
 }
 
+export interface FrameSize {
+  width?: number;
+  height?: number;
+}
+
+export const CENTERED_FRAME_SIZE: FrameSize = { width: 800, height: 500 };
+
 export function deriveInitFrameSettings(
-  site: Site,
   arena: Arena,
-  component: Component,
-): { viewMode?: FrameViewMode; width?: number; height?: number } {
-  if (isPageComponent(component) || isStretchyComponent(component)) {
+  component?: Component,
+): FrameSize & { viewMode?: FrameViewMode } {
+  if (
+    !component ||
+    isPageComponent(component) ||
+    isStretchyComponent(component)
+  ) {
     // We guess that this is a full-screen component
     const lastStretchFrame = arrayReversed(
       arena.children.filter((x): x is ArenaFrame => isKnownArenaFrame(x)),
@@ -387,11 +397,9 @@ export function deriveInitFrameSettings(
       height: lastStretchFrame ? getFrameHeight(lastStretchFrame) : undefined,
     };
   } else {
-    // For non-screen components, we just "guess" a size of 300x300 for now
     return {
       viewMode: FrameViewMode.Centered,
-      width: 800,
-      height: 500,
+      ...CENTERED_FRAME_SIZE,
     };
   }
 }

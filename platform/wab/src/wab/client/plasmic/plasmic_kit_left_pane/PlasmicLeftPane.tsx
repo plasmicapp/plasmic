@@ -15,31 +15,62 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import { VersionsTab as LeftVersionsPanel } from "../../components/sidebar-tabs/versions-tab/index"; // plasmic-import: YldGgVsq6N/component
-import { AnimationSequencesPanel as LeftAnimationSequencesPanel } from "../../components/sidebar/AnimationSequenceControls"; // plasmic-import: ORzNrJx0uEH6/component
-import LeftComponentsPanel from "../../components/sidebar/LeftComponentsPanel"; // plasmic-import: 7Wsvgu6cRd/component
-import LeftGeneralDataTokensPanel from "../../components/sidebar/LeftGeneralDataTokensPanel"; // plasmic-import: WwK9TyWdjIfT/component
+import LeftTabStrip from "../../components/studio/LeftTabStrip"; // plasmic-import: l7y_rhJyMt2/component
+import LeftTabButton from "../../components/studio/LeftTabButton"; // plasmic-import: 1q_JapBg7U/component
 import LeftGeneralTokensPanel from "../../components/sidebar/LeftGeneralTokensPanel"; // plasmic-import: bDbzY5jXLz/component
-import LeftLintIssuesPanel from "../../components/sidebar/LeftLintIssuesPanel"; // plasmic-import: xymZo1AIeU/component
-import LeftSettingsPanel from "../../components/sidebar/LeftSettingsPanel"; // plasmic-import: EeT-6P6YTW/component
-import LeftSplitsPanel from "../../components/sidebar/LeftSplitsPanel"; // plasmic-import: OzaoSbFLbl/component
 import { MixinsPanel as LeftMixinsPanel } from "../../components/sidebar/MixinControls"; // plasmic-import: ZsFxxgE4E8/component
-import { ProjectDependenciesPanel as LeftImportsPanel } from "../../components/sidebar/ProjectDependencies"; // plasmic-import: MeRxD_0BtJ/component
+import { ImageAssetsPanel as LeftImagesPanel } from "../../components/sidebar/image-asset-controls"; // plasmic-import: ECu8FUyP0f3/component
 import LeftThemesPanel from "../../components/sidebar/ThemesControls"; // plasmic-import: 9I47RGPv62/component
 import { UserManagedFontsPanel as LeftFontsPanel } from "../../components/sidebar/UserManagedFonts"; // plasmic-import: 5oz1qmvGBe/component
-import { ImageAssetsPanel as LeftImagesPanel } from "../../components/sidebar/image-asset-controls"; // plasmic-import: ECu8FUyP0f3/component
-import LeftTabButton from "../../components/studio/LeftTabButton"; // plasmic-import: 1q_JapBg7U/component
-import LeftTabStrip from "../../components/studio/LeftTabStrip"; // plasmic-import: l7y_rhJyMt2/component
+import { ProjectDependenciesPanel as LeftImportsPanel } from "../../components/sidebar/ProjectDependencies"; // plasmic-import: MeRxD_0BtJ/component
+import { VersionsTab as LeftVersionsPanel } from "../../components/sidebar-tabs/versions-tab/index"; // plasmic-import: YldGgVsq6N/component
+import LeftComponentsPanel from "../../components/sidebar/LeftComponentsPanel"; // plasmic-import: 7Wsvgu6cRd/component
+import LeftSettingsPanel from "../../components/sidebar/LeftSettingsPanel"; // plasmic-import: EeT-6P6YTW/component
+import LeftSplitsPanel from "../../components/sidebar/LeftSplitsPanel"; // plasmic-import: OzaoSbFLbl/component
+import LeftLintIssuesPanel from "../../components/sidebar/LeftLintIssuesPanel"; // plasmic-import: xymZo1AIeU/component
+import LeftGeneralDataTokensPanel from "../../components/sidebar/LeftGeneralDataTokensPanel"; // plasmic-import: WwK9TyWdjIfT/component
+import { AnimationSequencesPanel as LeftAnimationSequencesPanel } from "../../components/sidebar/AnimationSequenceControls"; // plasmic-import: ORzNrJx0uEH6/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -47,12 +78,12 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftPane.module.css"; // plasmic-import: avrERxAp81S/css
 
-import GearIcon from "../plasmic_kit/PlasmicIcon__Gear"; // plasmic-import: ZmVZmXEc9f_SR/icon
+import WarningTriangleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__WarningTriangleSvg"; // plasmic-import: S0L-xosWD/icon
 import TreeIcon from "../plasmic_kit/PlasmicIcon__Tree"; // plasmic-import: 4KZjuPY_m0VTb/icon
 import ComponentsSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ComponentsSvg"; // plasmic-import: coPzxnFyi/icon
+import GearIcon from "../plasmic_kit/PlasmicIcon__Gear"; // plasmic-import: ZmVZmXEc9f_SR/icon
 import DotsHorizontalCircleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__DotsHorizontalCircleSvg"; // plasmic-import: xdn8wiJBv/icon
 import HelpCircleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__HelpCircleSvg"; // plasmic-import: zY-2PPrFT/icon
-import WarningTriangleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__WarningTriangleSvg"; // plasmic-import: S0L-xosWD/icon
 
 createPlasmicElementProxy;
 
@@ -182,7 +213,7 @@ function PlasmicLeftPane__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -195,8 +226,8 @@ function PlasmicLeftPane__RenderFunc(props: {
         path: "type",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.type,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.type
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -206,7 +237,7 @@ function PlasmicLeftPane__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -231,7 +262,7 @@ function PlasmicLeftPane__RenderFunc(props: {
           [sty.roottype_pages]: hasVariant($state, "type", "pages"),
           [sty.roottype_settings]: hasVariant($state, "type", "settings"),
           [sty.roottype_tokens]: hasVariant($state, "type", "tokens"),
-          [sty.roottype_versions]: hasVariant($state, "type", "versions"),
+          [sty.roottype_versions]: hasVariant($state, "type", "versions")
         }
       )}
     >
@@ -343,7 +374,7 @@ function PlasmicLeftPane__RenderFunc(props: {
             $state,
             "type",
             "versions"
-          ),
+          )
         })}
       />
 
@@ -381,7 +412,7 @@ function PlasmicLeftPane__RenderFunc(props: {
             $state,
             "type",
             "versions"
-          ),
+          )
         })}
       >
         <div
@@ -444,7 +475,7 @@ function PlasmicLeftPane__RenderFunc(props: {
               $state,
               "type",
               "versions"
-            ),
+            )
           })}
         >
           {(hasVariant($state, "type", "tokens") ? true : false) ? (
@@ -466,7 +497,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                     $state,
                     "type",
                     "tokens"
-                  ),
+                  )
                 }
               )}
             />
@@ -485,7 +516,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "mixins"
-                ),
+                )
               })}
             />
           ) : null}
@@ -503,7 +534,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "mixins"
-                ),
+                )
               })}
             />
           ) : null}
@@ -516,7 +547,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "themes"
-                ),
+                )
               })}
             />
           ) : null}
@@ -529,7 +560,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "fonts"
-                ),
+                )
               })}
             />
           ) : null}
@@ -572,7 +603,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "tokens"
-                ),
+                )
               })}
             />
           ) : null}
@@ -590,7 +621,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "versions"
-                ),
+                )
               })}
             />
           ) : null}
@@ -608,7 +639,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "pages"
-                ),
+                )
               })}
             />
           ) : null}
@@ -620,7 +651,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                 $state,
                 "type",
                 "settings"
-              ),
+              )
             })}
           />
 
@@ -632,7 +663,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                 $state,
                 "type",
                 "splits"
-              ),
+              )
             })}
           />
 
@@ -645,7 +676,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "lint"
-                ),
+                )
               })}
             />
           ) : null}
@@ -660,7 +691,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "dataTokens"
-                ),
+                )
               }
             )}
           />
@@ -678,7 +709,7 @@ function PlasmicLeftPane__RenderFunc(props: {
                   $state,
                   "type",
                   "mixins"
-                ),
+                )
               }
             )}
           />
@@ -712,7 +743,7 @@ const PlasmicDescendants = {
     "leftSplitsPanel",
     "leftLintIssuesPanel",
     "leftGeneralDataTokensPanel",
-    "leftAnimationSequencesPanel",
+    "leftAnimationSequencesPanel"
   ],
   leftTabStrip: [
     "leftTabStrip",
@@ -721,7 +752,7 @@ const PlasmicDescendants = {
     "assets",
     "settingsGroup",
     "more",
-    "helpGroup",
+    "helpGroup"
   ],
   lint: ["lint"],
   outline: ["outline"],
@@ -744,7 +775,7 @@ const PlasmicDescendants = {
     "leftSplitsPanel",
     "leftLintIssuesPanel",
     "leftGeneralDataTokensPanel",
-    "leftAnimationSequencesPanel",
+    "leftAnimationSequencesPanel"
   ],
   paneContent: [
     "paneContent",
@@ -760,7 +791,7 @@ const PlasmicDescendants = {
     "leftSplitsPanel",
     "leftLintIssuesPanel",
     "leftGeneralDataTokensPanel",
-    "leftAnimationSequencesPanel",
+    "leftAnimationSequencesPanel"
   ],
   leftGeneralTokensPanel: ["leftGeneralTokensPanel"],
   leftMixinsPanel: ["leftMixinsPanel"],
@@ -774,7 +805,7 @@ const PlasmicDescendants = {
   leftSplitsPanel: ["leftSplitsPanel"],
   leftLintIssuesPanel: ["leftLintIssuesPanel"],
   leftGeneralDataTokensPanel: ["leftGeneralDataTokensPanel"],
-  leftAnimationSequencesPanel: ["leftAnimationSequencesPanel"],
+  leftAnimationSequencesPanel: ["leftAnimationSequencesPanel"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -816,8 +847,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftPane__VariantsArgs;
     args?: PlasmicLeftPane__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftPane__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftPane__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftPane__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -842,7 +874,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftPane__ArgProps,
-          internalVariantPropNames: PlasmicLeftPane__VariantProps,
+          internalVariantPropNames: PlasmicLeftPane__VariantProps
         }),
       [props, nodeName]
     );
@@ -850,7 +882,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -893,7 +925,7 @@ export const PlasmicLeftPane = Object.assign(
 
     // Metadata about props expected for PlasmicLeftPane
     internalVariantProps: PlasmicLeftPane__VariantProps,
-    internalArgProps: PlasmicLeftPane__ArgProps,
+    internalArgProps: PlasmicLeftPane__ArgProps
   }
 );
 

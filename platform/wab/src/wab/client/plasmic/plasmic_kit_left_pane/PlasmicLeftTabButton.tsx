@@ -14,20 +14,48 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicIcon as PlasmicIcon__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  SingleChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -105,7 +133,7 @@ function PlasmicLeftTabButton__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -118,20 +146,20 @@ function PlasmicLeftTabButton__RenderFunc(props: {
         path: "isSelected",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isSelected,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isSelected
       },
       {
         path: "showAlert",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAlert,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAlert
       },
       {
         path: "hasLabel",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.hasLabel,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.hasLabel
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -141,7 +169,7 @@ function PlasmicLeftTabButton__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -173,9 +201,10 @@ function PlasmicLeftTabButton__RenderFunc(props: {
             $state,
             "showAlert",
             "showYellowCircle"
-          ),
+          )
         }
       )}
+      type={"button"}
     >
       <div className={classNames("all", sty.freeBox__b5WN)}>
         {renderPlasmicSlot({
@@ -197,16 +226,16 @@ function PlasmicLeftTabButton__RenderFunc(props: {
               $state,
               "showAlert",
               "showAlert"
-            ),
-          }),
+            )
+          })
         })}
       </div>
       {(
         hasVariant($state, "showAlert", "showYellowCircle")
           ? true
           : hasVariant($state, "showAlert", "showAlert")
-          ? true
-          : false
+            ? true
+            : false
       ) ? (
         <PlasmicIcon__
           data-plasmic-name={"svg"}
@@ -227,7 +256,7 @@ function PlasmicLeftTabButton__RenderFunc(props: {
               $state,
               "showAlert",
               "showYellowCircle"
-            ),
+            )
           })}
           role={"img"}
         />
@@ -238,7 +267,7 @@ function PlasmicLeftTabButton__RenderFunc(props: {
             $state,
             "hasLabel",
             "hasLabel"
-          ),
+          )
         })}
       >
         {renderPlasmicSlot({
@@ -249,8 +278,8 @@ function PlasmicLeftTabButton__RenderFunc(props: {
               $state,
               "hasLabel",
               "hasLabel"
-            ),
-          }),
+            )
+          })
         })}
       </div>
     </button>
@@ -259,7 +288,7 @@ function PlasmicLeftTabButton__RenderFunc(props: {
 
 const PlasmicDescendants = {
   root: ["root", "svg"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -280,8 +309,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftTabButton__VariantsArgs;
     args?: PlasmicLeftTabButton__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftTabButton__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftTabButton__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftTabButton__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -306,7 +336,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftTabButton__ArgProps,
-          internalVariantPropNames: PlasmicLeftTabButton__VariantProps,
+          internalVariantPropNames: PlasmicLeftTabButton__VariantProps
         }),
       [props, nodeName]
     );
@@ -314,7 +344,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -334,7 +364,7 @@ export const PlasmicLeftTabButton = Object.assign(
 
     // Metadata about props expected for PlasmicLeftTabButton
     internalVariantProps: PlasmicLeftTabButton__VariantProps,
-    internalArgProps: PlasmicLeftTabButton__ArgProps,
+    internalArgProps: PlasmicLeftTabButton__ArgProps
   }
 );
 

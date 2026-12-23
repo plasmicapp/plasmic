@@ -15,22 +15,53 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
+import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
+import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
 import ListSeperator from "../../components/sidebar/ListSeperator"; // plasmic-import: 3J9TqoTau-2m/component
 import VersionsListItem from "../../components/sidebar/VersionsListItem"; // plasmic-import: Of6596-KMlOa/component
-import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
-import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
-import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import { _useGlobalVariants } from "../plasmic_kit_left_pane/plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "../plasmic_kit_left_pane/PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -38,9 +69,9 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftVersionsPanel.module.css"; // plasmic-import: YldGgVsq6N/css
 
+import StampSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__StampSvg"; // plasmic-import: F2ZajSMKM/icon
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import FilterSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__FilterSvg"; // plasmic-import: Tur0nARlL/icon
-import StampSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__StampSvg"; // plasmic-import: F2ZajSMKM/icon
 
 createPlasmicElementProxy;
 
@@ -100,7 +131,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -113,14 +144,14 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
         path: "showAlert",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAlert,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAlert
       },
       {
         path: "list",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.list,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.list
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -130,7 +161,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -159,7 +190,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
             $state,
             "showAlert",
             "showAlert"
-          ),
+          )
         })}
       />
 
@@ -218,7 +249,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
             $state,
             "showAlert",
             "showAlert"
-          ),
+          )
         })}
         description={
           <div className={classNames("all", sty.freeBox__vx2S3)}>
@@ -275,7 +306,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
               $state,
               "list",
               "versions"
-            ),
+            )
           })}
         >
           <div
@@ -284,7 +315,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
                 $state,
                 "list",
                 "versions"
-              ),
+              )
             })}
           >
             <React.Fragment>
@@ -307,7 +338,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
               $state,
               "list",
               "versions"
-            ),
+            )
           })}
         >
           <VersionsListItem
@@ -319,7 +350,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
                   $state,
                   "showAlert",
                   "showAlert"
-                ),
+                )
               }
             )}
           />
@@ -337,7 +368,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
               $state,
               "list",
               "revisions"
-            ),
+            )
           })}
         >
           <div
@@ -346,7 +377,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
                 $state,
                 "list",
                 "revisions"
-              ),
+              )
             })}
           >
             <React.Fragment>
@@ -369,7 +400,7 @@ function PlasmicLeftVersionsPanel__RenderFunc(props: {
               $state,
               "list",
               "revisions"
-            ),
+            )
           })}
         >
           <VersionsListItem
@@ -402,7 +433,7 @@ const PlasmicDescendants = {
     "filterButton",
     "content",
     "revisionsContainer",
-    "versionsContainer",
+    "versionsContainer"
   ],
   leftSearchPanel: ["leftSearchPanel"],
   versionsHeader: ["versionsHeader", "publishButton", "filterButton"],
@@ -410,7 +441,7 @@ const PlasmicDescendants = {
   filterButton: ["filterButton"],
   content: ["content", "revisionsContainer", "versionsContainer"],
   revisionsContainer: ["revisionsContainer"],
-  versionsContainer: ["versionsContainer"],
+  versionsContainer: ["versionsContainer"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -437,8 +468,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftVersionsPanel__VariantsArgs;
     args?: PlasmicLeftVersionsPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftVersionsPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftVersionsPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftVersionsPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -463,7 +495,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftVersionsPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftVersionsPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftVersionsPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -471,7 +503,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -497,7 +529,7 @@ export const PlasmicLeftVersionsPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftVersionsPanel
     internalVariantProps: PlasmicLeftVersionsPanel__VariantProps,
-    internalArgProps: PlasmicLeftVersionsPanel__ArgProps,
+    internalArgProps: PlasmicLeftVersionsPanel__ArgProps
   }
 );
 

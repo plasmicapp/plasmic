@@ -410,6 +410,9 @@ test.describe("Plexus Installation", () => {
       async function addNewCopy() {
         await models.studio.leftPanel.addButton.click();
         await page.waitForTimeout(500);
+        await models.studio.leftPanel.addSearchInput.fill(
+          startCase(testItem.name),
+        );
         const addItem = models.studio.leftPanel.frame
           .locator(
             `li[data-plasmic-add-item-name="${startCase(testItem.name)}"]`,

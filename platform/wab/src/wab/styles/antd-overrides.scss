@@ -12,12 +12,20 @@
     0 0 0 1px rgba(0, 0, 0, 0.03),
     2px 2px 10px rgba(0, 0, 0, 0.15);
 
+  .ant-dropdown-menu-item-group-title:empty {
+    display: none;
+  }
+
   .ant-dropdown-menu-item-group-list {
     margin: 0;
 
     & [role="menuitem"]:not(.ant-dropdown-menu-submenu),
     & .ant-dropdown-menu-submenu .ant-dropdown-menu-submenu-title {
-      padding-left: 24px;
+      &:not(
+        :has(> .ant-dropdown-menu-title-content > .custom-svg-icon:first-child)
+      ) {
+        padding-left: 24px;
+      }
     }
   }
 

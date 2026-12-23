@@ -159,6 +159,7 @@ import {
   FrameViewMode,
   IArenaFrame,
   cloneArenaFrame,
+  deriveInitFrameSettings,
   doesFrameVariantMatch,
   ensureActivatedScreenVariantsForArena,
   ensureActivatedScreenVariantsForFrameByWidth,
@@ -4376,6 +4377,17 @@ export class StudioCtx extends WithDbCtx {
     }
   }
 
+  getEmptyArenaFrameBox(arena: Arena) {
+    const { width, height } = deriveInitFrameSettings(arena);
+    return Box.fromRect(
+      this.tplMgr().computeMixedArenaFrameBox(arena, {
+        width,
+        height,
+        insertPt: Pt.zero(),
+      }),
+    );
+  }
+
   tryZoomToFitArena() {
     const arena = this.currentArena;
     if (!arena) {
@@ -4386,6 +4398,15 @@ export class StudioCtx extends WithDbCtx {
     if (!viewportCtx) {
       // Window hasn't fully initialized yet, try again after 10ms
       setTimeout(() => this.tryZoomToFitArena(), 10);
+      return;
+    }
+
+    if (isMixedArena(arena) && this.currentArenaEmpty) {
+      // Caps the zoom at 50% so the first artboard isn't shown oversized.
+      viewportCtx.zoomToScalerBox(this.getEmptyArenaFrameBox(arena), {
+        maxScale: 0.5,
+        minPadding: DEFAULT_ZOOM_PADDING,
+      });
       return;
     }
 
@@ -5317,7 +5338,13 @@ export class StudioCtx extends WithDbCtx {
   ): Promise<TplNode | null> {
     const vc = this.focusedViewCtx();
     if (!vc) {
-      if (item.type === "tpl") {
+      if (
+        item.type === "tpl" &&
+        isMixedArena(this.currentArena) &&
+        this.currentArenaEmpty
+      ) {
+        return this.insertIntoNewScratchArtboard(item, opts);
+      } else if (item.type === "tpl") {
         const dragMgr = await DragInsertManager.build(this, item, opts);
         await this.changeUnsafe(() => {
           this.setDragInsertState(new DragInsertState(dragMgr, item));
@@ -5405,6 +5432,41 @@ export class StudioCtx extends WithDbCtx {
     return await this.changeUnsafe(() =>
       vc.getViewOps().tryInsertInsertableSpec(item, locs[0], extraInfo, target),
     );
+  }
+
+  private async insertIntoNewScratchArtboard(
+    item: AddTplItem,
+    opts?: ExtraInfoOpts,
+  ): Promise<TplNode | null> {
+    const extraInfo = item.asyncExtraInfo
+      ? await item.asyncExtraInfo(this, opts)
+      : undefined;
+    if (extraInfo === false) {
+      return null;
+    }
+    const frame = await this.changeUnsafe(() =>
+      this.siteOps().createNewFrameForMixedArena(
+        this.tplMgr().addComponent({ type: ComponentType.Frame }),
+      ),
+    );
+    const vc = await this.awaitViewCtxForFrame(frame);
+    const tpl = await this.changeUnsafe(
+      () =>
+        vc
+          .getViewOps()
+          .tryInsertInsertableSpec(
+            item,
+            InsertRelLoc.append,
+            extraInfo,
+            frame.container.component.tplTree,
+          ),
+      { noUndoRecord: true },
+    );
+    notification.info({
+      message: "Added a scratch artboard",
+      description: `This arena was empty, so ${item.label} went into a new scratch artboard.`,
+    });
+    return tpl ?? null;
   }
 
   async runFakeItem(item: AddFakeItem): Promise<any> {

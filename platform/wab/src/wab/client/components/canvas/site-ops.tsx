@@ -192,6 +192,12 @@ import L from "lodash";
 import { err, ok } from "neverthrow";
 import React from "react";
 
+export interface NewFrameOpts {
+  topLeft?: Pt;
+  width?: number;
+  height?: number;
+}
+
 /**
  * Place for site-wide logic that both performs data model manipulation
  * (usually just by deferring to TplMgr), and updates client state.
@@ -710,7 +716,10 @@ export class SiteOps {
     return this.tplMgr.getOrCreateImageAsset(image, opts);
   }
 
-  async createFrameForNewComponent(folderPath?: string) {
+  async createFrameForNewComponent(
+    folderPath?: string,
+    opts: NewFrameOpts = {},
+  ) {
     const componentInfo = await promptComponentTemplate(
       this.studioCtx,
       folderPath,
@@ -719,11 +728,14 @@ export class SiteOps {
       return;
     }
     await this.studioCtx.changeUnsafe(() =>
-      this.createFrameForNewComponentWithName(componentInfo),
+      this.createFrameForNewComponentWithName(componentInfo, opts),
     );
   }
 
-  createFrameForNewComponentWithName(info: NewComponentInfo) {
+  createFrameForNewComponentWithName(
+    info: NewComponentInfo,
+    opts: NewFrameOpts = {},
+  ) {
     const component = this.studioCtx.addComponent(info.name, {
       type: ComponentType.Plain,
       ...info,
@@ -732,22 +744,22 @@ export class SiteOps {
     const currentArena = this.studioCtx.currentArena;
     const componentArena = getComponentArena(this.site, component);
     if ((currentArena && isMixedArena(currentArena)) || !componentArena) {
-      this.createNewFrameForMixedArena(component, {});
+      this.createNewFrameForMixedArena(component, opts);
     } else {
       this.studioCtx.switchToArena(componentArena);
     }
   }
 
-  async createFrameForNewPage() {
+  async createFrameForNewPage(opts: NewFrameOpts = {}) {
     const name = await promptPageName();
     if (name) {
       await this.studioCtx.changeUnsafe(() =>
-        this.createFrameForNewPageWithName(name),
+        this.createFrameForNewPageWithName(name, opts),
       );
     }
   }
 
-  createFrameForNewPageWithName(name: string) {
+  createFrameForNewPageWithName(name: string, opts: NewFrameOpts = {}) {
     // Segment track
     trackEvent("Create component", {
       projectName: this.studioCtx.siteInfo.name,
@@ -761,33 +773,48 @@ export class SiteOps {
     const currentArena = this.studioCtx.currentArena;
     const pageArena = getPageArena(this.site, page);
     if ((currentArena && isMixedArena(currentArena)) || !pageArena) {
-      this.createNewFrameForMixedArena(page, {});
+      this.createNewFrameForMixedArena(page, opts);
     } else {
       this.studioCtx.switchToArena(pageArena);
     }
   }
 
-  createNewFrameForMixedArena(
-    component: Component,
-    opts: {
-      width?: number;
-      height?: number;
-    } = {},
-  ) {
+  createNewFrameForMixedArena(component: Component, opts: NewFrameOpts = {}) {
     const arena = this.studioCtx.currentArena;
     assert(isMixedArena(arena), "Current arena should be a mixed arena");
 
-    const derivedViewOpts = deriveInitFrameSettings(
-      this.site,
+    const { topLeft, ...sizeOpts } = opts;
+    const { viewMode, ...derivedSize } = deriveInitFrameSettings(
       arena,
       component,
     );
+    const placement = {
+      ...derivedSize,
+      ...sizeOpts,
+      ...(topLeft
+        ? { insertPt: topLeft, anchor: "exactTopLeft" as const }
+        : { insertPt: this.studioCtx.currentViewportMidpt() }),
+    };
+    const viewportCtx = this.studioCtx.viewportCtx;
+    const fixedClientPt = topLeft && viewportCtx?.scalerToClient(topLeft);
     const frame = this.tplMgr.addNewMixedArenaFrame(arena, "", component, {
-      ...derivedViewOpts,
-      ...opts,
-      insertPt: this.studioCtx.currentViewportMidpt(),
+      viewMode,
+      ...placement,
     });
-    this.studioCtx.setStudioFocusOnFrame({ frame: frame, autoZoom: true });
+    if (fixedClientPt && viewportCtx) {
+      viewportCtx.scaleAtFixedPt(
+        viewportCtx.scale(),
+        new Pt(
+          ensure(frame.left, "Expected left"),
+          ensure(frame.top, "Expected top"),
+        ),
+        fixedClientPt,
+      );
+    }
+    this.studioCtx.setStudioFocusOnFrame({
+      frame: frame,
+      autoZoom: !fixedClientPt,
+    });
     return frame;
   }
 

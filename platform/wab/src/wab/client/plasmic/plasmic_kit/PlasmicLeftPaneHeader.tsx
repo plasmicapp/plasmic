@@ -15,21 +15,50 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
+import ExpandButton from "../../components/widgets/ExpandButton"; // plasmic-import: JJhv0MV9DH/component
 import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
-import ExpandButton from "../../components/widgets/ExpandButton"; // plasmic-import: JJhv0MV9DH/component
+import { _useGlobalVariants } from "../plasmic_kit_left_pane/plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "../plasmic_kit_left_pane/PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -37,8 +66,8 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftPaneHeader.module.css"; // plasmic-import: XLa52PvduIy/css
 
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import PlusIcon from "./PlasmicIcon__Plus"; // plasmic-import: -k064DlQ8k8-L/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
 
@@ -140,7 +169,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -153,47 +182,46 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
         path: "noActions",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.noActions,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.noActions
       },
       {
         path: "showAlert",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAlert,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAlert
       },
       {
         path: "compact",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.compact,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.compact
       },
       {
         path: "expandState",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.expandState,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.expandState
       },
       {
         path: "hasTitleActions",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.hasTitleActions,
+          $props.hasTitleActions
       },
       {
         path: "noDescription",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.noDescription,
+          $props.noDescription
       },
       {
         path: "borderless",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.borderless,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.borderless
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -203,7 +231,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -237,7 +265,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
             "collapsed"
           ),
           [sty.headernoActions]: hasVariant($state, "noActions", "noActions"),
-          [sty.headershowAlert]: hasVariant($state, "showAlert", "showAlert"),
+          [sty.headershowAlert]: hasVariant($state, "showAlert", "showAlert")
         }
       )}
     >
@@ -253,7 +281,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
               $state,
               "showAlert",
               "showAlert"
-            ),
+            )
           })}
         >
           <div
@@ -272,7 +300,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                 $state,
                 "showAlert",
                 "showAlert"
-              ),
+              )
             })}
           >
             <div
@@ -298,7 +326,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                   $state,
                   "showAlert",
                   "showAlert"
-                ),
+                )
               })}
             >
               {renderPlasmicSlot({
@@ -314,8 +342,8 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                     $state,
                     "showAlert",
                     "showAlert"
-                  ),
-                }),
+                  )
+                })
               })}
               <div
                 data-plasmic-name={"titleActionsContainer"}
@@ -330,20 +358,20 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                     $state,
                     "hasTitleActions",
                     "hasTitleActions"
-                  ),
+                  )
                 })}
               >
                 {renderPlasmicSlot({
                   defaultContents: null,
-                  value: args.titleActions,
+                  value: args.titleActions
                 })}
               </div>
               {(
                 hasVariant($state, "expandState", "collapsed")
                   ? true
                   : hasVariant($state, "expandState", "expanded")
-                  ? true
-                  : false
+                    ? true
+                    : false
               ) ? (
                 <ExpandButton
                   data-plasmic-name={"expandButton"}
@@ -358,7 +386,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                       $state,
                       "expandState",
                       "expanded"
-                    ),
+                    )
                   })}
                   isExpanded={
                     hasVariant($state, "expandState", "expanded")
@@ -372,10 +400,10 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
               hasVariant($state, "noDescription", "noDescription")
                 ? false
                 : hasVariant($state, "expandState", "collapsed")
-                ? true
-                : hasVariant($state, "compact", "compact")
-                ? true
-                : true
+                  ? true
+                  : hasVariant($state, "compact", "compact")
+                    ? true
+                    : true
             ) ? (
               <div
                 data-plasmic-name={"descriptionContainer"}
@@ -400,13 +428,13 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                     $state,
                     "showAlert",
                     "showAlert"
-                  ),
+                  )
                 })}
               >
                 {renderPlasmicSlot({
                   defaultContents:
                     "Color tokens are reusable color values that you can name and apply anywhere there you have a color picker (fill color, text color, etc.).  You can even define color tokens in terms of other color tokens.",
-                  value: args.description,
+                  value: args.description
                 })}
               </div>
             ) : null}
@@ -415,8 +443,8 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
             hasVariant($state, "compact", "compact")
               ? true
               : hasVariant($state, "showAlert", "showAlert")
-              ? true
-              : false
+                ? true
+                : false
           ) ? (
             <div
               data-plasmic-name={"alertContainer"}
@@ -431,7 +459,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                   $state,
                   "showAlert",
                   "showAlert"
-                ),
+                )
               })}
             >
               {renderPlasmicSlot({
@@ -442,8 +470,8 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                     $state,
                     "showAlert",
                     "showAlert"
-                  ),
-                }),
+                  )
+                })
               })}
             </div>
           ) : null}
@@ -454,10 +482,10 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
         hasVariant($state, "expandState", "collapsed")
           ? true
           : hasVariant($state, "expandState", "collapsed")
-          ? true
-          : hasVariant($state, "noActions", "noActions")
-          ? false
-          : true
+            ? true
+            : hasVariant($state, "noActions", "noActions")
+              ? false
+              : true
       ) ? (
         <div
           data-plasmic-name={"actionsContainer"}
@@ -490,7 +518,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
               $state,
               "showAlert",
               "showAlert"
-            ),
+            )
           })}
         >
           {(hasVariant($state, "compact", "compact") ? true : false)
@@ -513,7 +541,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                     </div>
                   </TextWithInfo>
                 ),
-                value: args.compactTitle,
+                value: args.compactTitle
               })
             : null}
           <div
@@ -522,7 +550,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                 $state,
                 "borderless",
                 "borderless"
-              ),
+              )
             })}
           >
             {renderPlasmicSlot({
@@ -547,7 +575,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                   {"New token"}
                 </Button>
               ),
-              value: args.actions,
+              value: args.actions
             })}
             <ExpandButton
               data-plasmic-name={"expandButton2"}
@@ -563,7 +591,7 @@ function PlasmicLeftPaneHeader__RenderFunc(props: {
                   hasVariant($state, "expandState", "collapsed"),
                 [sty.expandButton2compact_expandState_expanded]:
                   hasVariant($state, "compact", "compact") &&
-                  hasVariant($state, "expandState", "expanded"),
+                  hasVariant($state, "expandState", "expanded")
               })}
               isExpanded={
                 hasVariant($state, "compact", "compact") &&
@@ -589,7 +617,7 @@ const PlasmicDescendants = {
     "descriptionContainer",
     "alertContainer",
     "actionsContainer",
-    "expandButton2",
+    "expandButton2"
   ],
   titleContainer: ["titleContainer", "titleActionsContainer", "expandButton"],
   titleActionsContainer: ["titleActionsContainer"],
@@ -597,7 +625,7 @@ const PlasmicDescendants = {
   descriptionContainer: ["descriptionContainer"],
   alertContainer: ["alertContainer"],
   actionsContainer: ["actionsContainer", "expandButton2"],
-  expandButton2: ["expandButton2"],
+  expandButton2: ["expandButton2"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -624,8 +652,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftPaneHeader__VariantsArgs;
     args?: PlasmicLeftPaneHeader__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftPaneHeader__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftPaneHeader__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftPaneHeader__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -650,7 +679,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftPaneHeader__ArgProps,
-          internalVariantPropNames: PlasmicLeftPaneHeader__VariantProps,
+          internalVariantPropNames: PlasmicLeftPaneHeader__VariantProps
         }),
       [props, nodeName]
     );
@@ -658,7 +687,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "header") {
@@ -684,7 +713,7 @@ export const PlasmicLeftPaneHeader = Object.assign(
 
     // Metadata about props expected for PlasmicLeftPaneHeader
     internalVariantProps: PlasmicLeftPaneHeader__VariantProps,
-    internalArgProps: PlasmicLeftPaneHeader__ArgProps,
+    internalArgProps: PlasmicLeftPaneHeader__ArgProps
   }
 );
 

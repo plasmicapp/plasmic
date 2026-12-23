@@ -14,22 +14,51 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  PlasmicImg as PlasmicImg__,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import AddButton from "../../components/AddButton"; // plasmic-import: ss1yYyG4Pi/component
 import LeftTabButton from "../../components/studio/LeftTabButton"; // plasmic-import: 1q_JapBg7U/component
 import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -37,17 +66,17 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftTabStrip.module.css"; // plasmic-import: l7y_rhJyMt2/css
 
-import GearIcon from "../plasmic_kit/PlasmicIcon__Gear"; // plasmic-import: ZmVZmXEc9f_SR/icon
+import WarningTriangleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__WarningTriangleSvg"; // plasmic-import: S0L-xosWD/icon
 import TreeIcon from "../plasmic_kit/PlasmicIcon__Tree"; // plasmic-import: 4KZjuPY_m0VTb/icon
-import KeyboardIcon from "../plasmic_kit_design_system/PlasmicIcon__Keyboard"; // plasmic-import: tSLSUCy1RH/icon
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import ComponentsSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ComponentsSvg"; // plasmic-import: coPzxnFyi/icon
+import GearIcon from "../plasmic_kit/PlasmicIcon__Gear"; // plasmic-import: ZmVZmXEc9f_SR/icon
 import DotsHorizontalCircleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__DotsHorizontalCircleSvg"; // plasmic-import: xdn8wiJBv/icon
-import FigmaSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__FigmaSvg"; // plasmic-import: cReVjwCaJ/icon
 import HelpCircleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__HelpCircleSvg"; // plasmic-import: zY-2PPrFT/icon
+import FigmaSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__FigmaSvg"; // plasmic-import: cReVjwCaJ/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
+import KeyboardIcon from "../plasmic_kit_design_system/PlasmicIcon__Keyboard"; // plasmic-import: tSLSUCy1RH/icon
 import SpeechBubbleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__SpeechBubbleSvg"; // plasmic-import: nkJ1joJAv/icon
 import UserSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__UserSvg"; // plasmic-import: ejczgMIkT/icon
-import WarningTriangleSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__WarningTriangleSvg"; // plasmic-import: S0L-xosWD/icon
 import image9D5NIfkhj from "./images/image.svg"; // plasmic-import: 9D5nIFKHJ/picture
 
 createPlasmicElementProxy;
@@ -115,7 +144,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -128,8 +157,8 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
         path: "showAvatar",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAvatar,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showAvatar
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -139,7 +168,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -164,11 +193,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
         data-plasmic-name={"insert"}
         data-plasmic-override={overrides.insert}
         className={classNames("__wab_instance", sty.insert, {
-          [sty.insertshowAvatar]: hasVariant(
-            $state,
-            "showAvatar",
-            "showAvatar"
-          ),
+          [sty.insertshowAvatar]: hasVariant($state, "showAvatar", "showAvatar")
         })}
       />
 
@@ -178,7 +203,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
             $state,
             "showAvatar",
             "showAvatar"
-          ),
+          )
         })}
       >
         <div className={classNames("all", sty.freeBox___5Ah7Y)}>
@@ -251,7 +276,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                 />
               </React.Fragment>
             ),
-            value: args.buttons,
+            value: args.buttons
           })}
         </div>
         <div className={classNames("all", sty.freeBox__qcGiE)}>
@@ -271,7 +296,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
               />
             ),
 
-            value: args.bottomButtons,
+            value: args.bottomButtons
           })}
         </div>
       </div>
@@ -287,7 +312,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
             $state,
             "showAvatar",
             "showAvatar"
-          ),
+          )
         })}
       >
         <IconButton
@@ -304,7 +329,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
               $state,
               "showAvatar",
               "showAvatar"
-            ),
+            )
           })}
           size={"large"}
         >
@@ -314,7 +339,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                 $state,
                 "showAvatar",
                 "showAvatar"
-              ),
+              )
             })}
             role={"img"}
           />
@@ -333,7 +358,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
               $state,
               "showAvatar",
               "showAvatar"
-            ),
+            )
           })}
           size={"large"}
         >
@@ -356,7 +381,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
               $state,
               "showAvatar",
               "showAvatar"
-            ),
+            )
           })}
           size={"large"}
         >
@@ -377,11 +402,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
             />
           }
           className={classNames("__wab_instance", sty.help, {
-            [sty.helpshowAvatar]: hasVariant(
-              $state,
-              "showAvatar",
-              "showAvatar"
-            ),
+            [sty.helpshowAvatar]: hasVariant($state, "showAvatar", "showAvatar")
           })}
           size={"large"}
         >
@@ -391,7 +412,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                 $state,
                 "showAvatar",
                 "showAvatar"
-              ),
+              )
             })}
             role={"img"}
           />
@@ -403,7 +424,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
             $state,
             "showAvatar",
             "showAvatar"
-          ),
+          )
         })}
       >
         <div
@@ -414,7 +435,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
               $state,
               "showAvatar",
               "showAvatar"
-            ),
+            )
           })}
         >
           {(hasVariant($state, "showAvatar", "showAvatar") ? true : false) ? (
@@ -425,7 +446,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                   $state,
                   "showAvatar",
                   "showAvatar"
-                ),
+                )
               })}
               displayHeight={
                 hasVariant($state, "showAvatar", "showAvatar") ? "24px" : "auto"
@@ -447,7 +468,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                   $state,
                   "showAvatar",
                   "showAvatar"
-                ),
+                )
               })}
               role={"img"}
             />
@@ -460,7 +481,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                   $state,
                   "showAvatar",
                   "showAvatar"
-                ),
+                )
               })}
               displayHeight={
                 hasVariant($state, "showAvatar", "showAvatar") ? "24px" : "auto"
@@ -483,7 +504,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
                   $state,
                   "showAvatar",
                   "showAvatar"
-                ),
+                )
               })}
               displayHeight={
                 hasVariant($state, "showAvatar", "showAvatar") ? "24px" : "auto"
@@ -508,7 +529,7 @@ function PlasmicLeftTabStrip__RenderFunc(props: {
               $state,
               "showAvatar",
               "showAvatar"
-            ),
+            )
           })}
           displayHeight={
             hasVariant($state, "showAvatar", "showAvatar") ? "32px" : "auto"
@@ -537,7 +558,7 @@ const PlasmicDescendants = {
     "slack",
     "help",
     "players",
-    "avatar",
+    "avatar"
   ],
   insert: ["insert"],
   divider: ["divider"],
@@ -546,7 +567,7 @@ const PlasmicDescendants = {
   slack: ["slack"],
   help: ["help"],
   players: ["players"],
-  avatar: ["avatar"],
+  avatar: ["avatar"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -574,8 +595,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftTabStrip__VariantsArgs;
     args?: PlasmicLeftTabStrip__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftTabStrip__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftTabStrip__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftTabStrip__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -600,7 +622,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftTabStrip__ArgProps,
-          internalVariantPropNames: PlasmicLeftTabStrip__VariantProps,
+          internalVariantPropNames: PlasmicLeftTabStrip__VariantProps
         }),
       [props, nodeName]
     );
@@ -608,7 +630,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -635,7 +657,7 @@ export const PlasmicLeftTabStrip = Object.assign(
 
     // Metadata about props expected for PlasmicLeftTabStrip
     internalVariantProps: PlasmicLeftTabStrip__VariantProps,
-    internalArgProps: PlasmicLeftTabStrip__ArgProps,
+    internalArgProps: PlasmicLeftTabStrip__ArgProps
   }
 );
 

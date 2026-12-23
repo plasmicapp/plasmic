@@ -104,7 +104,7 @@ export const INTERACTION_VARIANTS_LOWER = "interaction variants";
 
 export const PRIVATE_STYLE_VARIANTS_CAP = "Element variants";
 
-export const ARENAS_DESCRIPTION = `${ARENAS_CAP} are where you can lay out artboards however you want, similar to vector design tools.`;
+export const ARENAS_DESCRIPTION = `${ARENAS_CAP} are free-form canvases where you can lay out pages, components and scratch artboards however you want.`;
 
 export const COMBINATIONS_CAP = `Combinations`;
 

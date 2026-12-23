@@ -14,17 +14,50 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
   useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import RowItem from "../../components/RowItem"; // plasmic-import: gkx-PRZnjFPo/component
+import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -33,6 +66,8 @@ import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6Kizvhd
 import sty from "./PlasmicColorTokenControl.module.css"; // plasmic-import: JyqCOl0Ccj/css
 
 import ComponentsSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ComponentsSvg"; // plasmic-import: coPzxnFyi/icon
+import PlusSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__PlusSvg"; // plasmic-import: sQKgd2GNr/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
 
@@ -89,7 +124,7 @@ function PlasmicColorTokenControl__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -98,7 +133,7 @@ function PlasmicColorTokenControl__RenderFunc(props: {
 
   const [isRootHover, triggerRootHoverProps] = useTrigger("useHover", {});
   const triggers = {
-    hover_root: isRootHover,
+    hover_root: isRootHover
   };
 
   const styleTokensClassNames = _useStyleTokens();
@@ -124,7 +159,7 @@ function PlasmicColorTokenControl__RenderFunc(props: {
         data-plasmic-override={overrides.rowItem}
         addendum={renderPlasmicSlot({
           defaultContents: "Big  Addendum",
-          value: args.value,
+          value: args.value
         })}
         className={classNames("__wab_instance", sty.rowItem)}
         icon={renderPlasmicSlot({
@@ -135,14 +170,14 @@ function PlasmicColorTokenControl__RenderFunc(props: {
             />
           ),
 
-          value: args.icon,
+          value: args.icon
         })}
         menuSize={"small"}
         showAddendum={triggers.hover_root ? true : undefined}
       >
         {renderPlasmicSlot({
           defaultContents: "Some very long item label",
-          value: args.children,
+          value: args.children
         })}
       </RowItem>
     </div>
@@ -151,7 +186,7 @@ function PlasmicColorTokenControl__RenderFunc(props: {
 
 const PlasmicDescendants = {
   root: ["root", "rowItem"],
-  rowItem: ["rowItem"],
+  rowItem: ["rowItem"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -172,8 +207,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicColorTokenControl__VariantsArgs;
     args?: PlasmicColorTokenControl__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicColorTokenControl__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicColorTokenControl__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicColorTokenControl__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -198,7 +234,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicColorTokenControl__ArgProps,
-          internalVariantPropNames: PlasmicColorTokenControl__VariantProps,
+          internalVariantPropNames: PlasmicColorTokenControl__VariantProps
         }),
       [props, nodeName]
     );
@@ -206,7 +242,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -226,7 +262,7 @@ export const PlasmicColorTokenControl = Object.assign(
 
     // Metadata about props expected for PlasmicColorTokenControl
     internalVariantProps: PlasmicColorTokenControl__VariantProps,
-    internalArgProps: PlasmicColorTokenControl__ArgProps,
+    internalArgProps: PlasmicColorTokenControl__ArgProps
   }
 );
 

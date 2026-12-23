@@ -15,23 +15,53 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
   generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
   generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
+import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
 import Select from "../../components/widgets/Select"; // plasmic-import: j_4IQyOWK2b/component
 import Select__Option from "../../components/widgets/Select__Option"; // plasmic-import: rr-LWdMni2G/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -39,8 +69,8 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicLeftGeneralTokensPanel.module.css"; // plasmic-import: bDbzY5jXLz/css
 
-import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import DownloadSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__DownloadSvg"; // plasmic-import: Bu7POPssl/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import PlusSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__PlusSvg"; // plasmic-import: sQKgd2GNr/icon
 
 createPlasmicElementProxy;
@@ -98,7 +128,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -111,15 +141,14 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
         path: "isTargeting",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.isTargeting,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isTargeting
       },
       {
         path: "globalVariantSelect.value",
         type: "private",
         variableType: "text",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => "",
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => ""
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -129,7 +158,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -152,7 +181,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         }
       )}
     >
@@ -164,7 +193,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         })}
         rightOptions={"groupingControls"}
       />
@@ -200,7 +229,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         })}
         description={
           "Create tokens for colors, spacing, and more. Tokens can reference other tokens."
@@ -219,7 +248,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
                   $state,
                   "isTargeting",
                   "isTargeting"
-                ),
+                )
               })}
             >
               {"Target:"}
@@ -239,7 +268,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
                 ((...eventArgs) => {
                   generateStateOnChangeProp($state, [
                     "globalVariantSelect",
-                    "value",
+                    "value"
                   ])(eventArgs[0]);
                 }).apply(null, eventArgs);
 
@@ -261,7 +290,7 @@ function PlasmicLeftGeneralTokensPanel__RenderFunc(props: {
               size={"tiny"}
               value={generateStateValueProp($state, [
                 "globalVariantSelect",
-                "value",
+                "value"
               ])}
             >
               <Select__Option
@@ -299,7 +328,7 @@ const PlasmicDescendants = {
     "globalVariantsSelectContainer",
     "globalVariantSelect",
     "option",
-    "content",
+    "content"
   ],
   leftSearchPanel: ["leftSearchPanel"],
   leftPaneHeader: [
@@ -307,17 +336,17 @@ const PlasmicDescendants = {
     "importTokensButton",
     "globalVariantsSelectContainer",
     "globalVariantSelect",
-    "option",
+    "option"
   ],
   importTokensButton: ["importTokensButton"],
   globalVariantsSelectContainer: [
     "globalVariantsSelectContainer",
     "globalVariantSelect",
-    "option",
+    "option"
   ],
   globalVariantSelect: ["globalVariantSelect", "option"],
   option: ["option"],
-  content: ["content"],
+  content: ["content"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -344,8 +373,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftGeneralTokensPanel__VariantsArgs;
     args?: PlasmicLeftGeneralTokensPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftGeneralTokensPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftGeneralTokensPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftGeneralTokensPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -370,7 +400,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftGeneralTokensPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftGeneralTokensPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftGeneralTokensPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -378,7 +408,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -406,7 +436,7 @@ export const PlasmicLeftGeneralTokensPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftGeneralTokensPanel
     internalVariantProps: PlasmicLeftGeneralTokensPanel__VariantProps,
-    internalArgProps: PlasmicLeftGeneralTokensPanel__ArgProps,
+    internalArgProps: PlasmicLeftGeneralTokensPanel__ArgProps
   }
 );
 

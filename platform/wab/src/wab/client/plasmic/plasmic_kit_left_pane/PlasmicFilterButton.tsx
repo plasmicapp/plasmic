@@ -14,18 +14,49 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -33,8 +64,8 @@ import "@plasmicapp/react-web/lib/plasmic.css";
 import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectcss
 import sty from "./PlasmicFilterButton.module.css"; // plasmic-import: 93uVZfRMCA/css
 
-import FilterIcon from "../plasmic_kit_design_system/icons/PlasmicIcon__Filter"; // plasmic-import: F0M2GWyw-k/icon
 import ArrowRightSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ArrowRightSvg"; // plasmic-import: 9Jv8jb253/icon
+import FilterIcon from "../plasmic_kit_design_system/icons/PlasmicIcon__Filter"; // plasmic-import: F0M2GWyw-k/icon
 import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
@@ -86,7 +117,7 @@ function PlasmicFilterButton__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -99,8 +130,8 @@ function PlasmicFilterButton__RenderFunc(props: {
         path: "isActive",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isActive,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isActive
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -110,7 +141,7 @@ function PlasmicFilterButton__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -122,7 +153,7 @@ function PlasmicFilterButton__RenderFunc(props: {
       data-plasmic-root={true}
       data-plasmic-for-node={forNode}
       className={classNames("__wab_instance", sty.root, {
-        [sty.rootisActive]: hasVariant($state, "isActive", "isActive"),
+        [sty.rootisActive]: hasVariant($state, "isActive", "isActive")
       })}
       color={hasVariant($state, "isActive", "isActive") ? "green" : undefined}
       endIcon={
@@ -132,7 +163,7 @@ function PlasmicFilterButton__RenderFunc(props: {
               $state,
               "isActive",
               "isActive"
-            ),
+            )
           })}
           role={"img"}
         />
@@ -154,7 +185,7 @@ function PlasmicFilterButton__RenderFunc(props: {
             $state,
             "isActive",
             "isActive"
-          ),
+          )
         })}
         role={"img"}
       />
@@ -163,7 +194,7 @@ function PlasmicFilterButton__RenderFunc(props: {
 }
 
 const PlasmicDescendants = {
-  root: ["root"],
+  root: ["root"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -183,8 +214,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicFilterButton__VariantsArgs;
     args?: PlasmicFilterButton__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicFilterButton__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicFilterButton__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicFilterButton__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -209,7 +241,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicFilterButton__ArgProps,
-          internalVariantPropNames: PlasmicFilterButton__VariantProps,
+          internalVariantPropNames: PlasmicFilterButton__VariantProps
         }),
       [props, nodeName]
     );
@@ -217,7 +249,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -236,7 +268,7 @@ export const PlasmicFilterButton = Object.assign(
 
     // Metadata about props expected for PlasmicFilterButton
     internalVariantProps: PlasmicFilterButton__VariantProps,
-    internalArgProps: PlasmicFilterButton__ArgProps,
+    internalArgProps: PlasmicFilterButton__ArgProps
   }
 );
 

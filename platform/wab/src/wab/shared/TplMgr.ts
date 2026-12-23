@@ -417,6 +417,13 @@ export function uniquePagePath(path: string, existingPaths: string[]): string {
   }
 }
 
+interface MixedArenaFramePlacement {
+  width?: number;
+  height?: number;
+  insertPt: Pt;
+  anchor?: "center" | "exactTopLeft";
+}
+
 /**
  * This is a collection of core data model operations.  Originally was just
  * focused on managing TplNodes, but now covers anything related to a Site.
@@ -1089,21 +1096,14 @@ export class TplMgr {
     component: Component,
     {
       viewMode,
-      width = 800,
-      height = 800,
-      insertPt,
+      ...placement
     }: {
       viewMode?: FrameViewMode;
-      width?: number;
-      height?: number;
-      insertPt: Pt;
-    },
+    } & MixedArenaFramePlacement,
   ) {
-    const { top, left } = this.computeFrameInsertLoc(
+    const { top, left, width, height } = this.computeMixedArenaFrameBox(
       arena,
-      width,
-      height,
-      insertPt,
+      placement,
     );
 
     const arenaFrame = mkArenaFrame({
@@ -1129,6 +1129,32 @@ export class TplMgr {
     arena.children = [...arena.children, arenaFrame];
     normalizeMixedArenaFrames(arena);
     return arenaFrame;
+  }
+
+  computeMixedArenaFrameBox(
+    arena: Arena,
+    {
+      width = 800,
+      height = 800,
+      insertPt,
+      anchor = "center",
+    }: MixedArenaFramePlacement,
+  ) {
+    if (anchor === "exactTopLeft") {
+      return {
+        top: Math.floor(insertPt.y),
+        left: Math.floor(insertPt.x),
+        width,
+        height,
+      };
+    }
+    const { top, left } = this.computeFrameInsertLoc(
+      arena,
+      width,
+      height,
+      insertPt,
+    );
+    return { top, left, width, height };
   }
 
   private computeFrameInsertLoc(

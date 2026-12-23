@@ -14,17 +14,50 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
+  hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
+  useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
 import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -88,7 +121,7 @@ function PlasmicLeftExprsSearchPanel__RenderFunc(props: {
     () =>
       Object.assign(
         {
-          exprsText: "Found 6 Expressions",
+          exprsText: "Found 6 Expressions"
         },
         Object.fromEntries(
           Object.entries(props.args).filter(([_, v]) => v !== undefined)
@@ -99,7 +132,7 @@ function PlasmicLeftExprsSearchPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -142,7 +175,7 @@ function PlasmicLeftExprsSearchPanel__RenderFunc(props: {
             <div className={classNames("all", sty.freeBox__dPZaC)}>
               {renderPlasmicSlot({
                 defaultContents: null,
-                value: args.typeFilter,
+                value: args.typeFilter
               })}
             </div>
           </div>
@@ -153,7 +186,7 @@ function PlasmicLeftExprsSearchPanel__RenderFunc(props: {
             <div className={classNames("all", sty.freeBox__z3H89)}>
               {renderPlasmicSlot({
                 defaultContents: null,
-                value: args.groupBy,
+                value: args.groupBy
               })}
             </div>
           </div>
@@ -177,7 +210,7 @@ function PlasmicLeftExprsSearchPanel__RenderFunc(props: {
                 </React.Fragment>
               ),
               value: args.exprsLabel,
-              className: classNames(sty.slotTargetExprsLabel),
+              className: classNames(sty.slotTargetExprsLabel)
             })}
             {renderPlasmicSlot({
               defaultContents: (
@@ -196,14 +229,14 @@ function PlasmicLeftExprsSearchPanel__RenderFunc(props: {
                 >
                   <RefreshSvgIcon
                     className={classNames("all", sty.svg__qgd5)}
-                    onClick={async (event) => {
+                    onClick={async event => {
                       const $steps = {};
                     }}
                     role={"img"}
                   />
                 </IconButton>
               ),
-              value: args.refreshIcon,
+              value: args.refreshIcon
             })}
           </div>
         </div>
@@ -221,7 +254,7 @@ const PlasmicDescendants = {
   root: ["root", "leftSearchPanel", "exprsFilter", "content"],
   leftSearchPanel: ["leftSearchPanel"],
   exprsFilter: ["exprsFilter"],
-  content: ["content"],
+  content: ["content"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -244,8 +277,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftExprsSearchPanel__VariantsArgs;
     args?: PlasmicLeftExprsSearchPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftExprsSearchPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftExprsSearchPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftExprsSearchPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -270,7 +304,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftExprsSearchPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftExprsSearchPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftExprsSearchPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -278,7 +312,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -300,7 +334,7 @@ export const PlasmicLeftExprsSearchPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftExprsSearchPanel
     internalVariantProps: PlasmicLeftExprsSearchPanel__VariantProps,
-    internalArgProps: PlasmicLeftExprsSearchPanel__ArgProps,
+    internalArgProps: PlasmicLeftExprsSearchPanel__ArgProps
   }
 );
 

@@ -75,6 +75,7 @@ import { TutorialEventsType } from "@/wab/client/tours/tutorials/tutorials-event
 import { isFlexContainer } from "@/wab/client/utils/tpl-client-utils";
 import { HighlightBlinker } from "@/wab/commons/components/HighlightBlinker";
 import { MaybeWrap } from "@/wab/commons/components/ReactUtil";
+import { isMixedArena } from "@/wab/shared/Arenas";
 import { isBuiltinCodeComponent } from "@/wab/shared/code-components/builtin-code-components";
 import { ServerQueryOp } from "@/wab/shared/codegen/react-p/server-queries/utils";
 import { createMapFromObject } from "@/wab/shared/collections";
@@ -279,11 +280,13 @@ const shouldShowPreview = (group: AddItemGroup): boolean => {
     return false;
   }
 
+  const hasPreview = (i: AddItem) =>
+    !!i.previewImageUrl || !!i.previewVideoUrl || !!i.previewIcon;
   // All items in the section are like this
-  if (group.items.every((i) => !!i.previewImageUrl || !!i.previewVideoUrl)) {
+  if (group.items.every(hasPreview)) {
     return true;
   }
-  if (group.items.every((i) => !i.previewImageUrl && !i.previewVideoUrl)) {
+  if (!group.items.some(hasPreview)) {
     return false;
   }
 
@@ -346,7 +349,7 @@ const AddDrawerContent = observer(function AddDrawerContent(props: {
     const allItemGroups = buildAddItemGroups({
       studioCtx,
       matcher: new Matcher(""),
-      includeFrames: isKnownArena(studioCtx.currentArena),
+      includeFrames: isMixedArena(studioCtx.currentArena),
       recentItems: [],
       filterToTarget,
       insertLoc,
@@ -368,7 +371,7 @@ const AddDrawerContent = observer(function AddDrawerContent(props: {
       const groupedItems = buildAddItemGroups({
         studioCtx: studioCtx,
         matcher: matcher,
-        includeFrames: isKnownArena(studioCtx.currentArena),
+        includeFrames: isMixedArena(studioCtx.currentArena),
         recentItems,
         filterToTarget,
         insertLoc,
@@ -1296,7 +1299,21 @@ export function buildAddItemGroups({
     (dep) => !metaForDep(dep)?.bundleName,
   );
 
+  const defaultSection = Object.keys(builtinSections)[0];
   let groupedItems: AddItemGroup[] = [
+    includeFrames &&
+      defaultSection !== undefined &&
+      canInsertAlias(uiConfig, "frame", canInsertContext) && {
+        sectionKey: defaultSection,
+        sectionLabel: defaultSection,
+        key: "frames",
+        label: FRAMES_CAP,
+        items: [
+          INSERTABLES_MAP.screenFrame,
+          INSERTABLES_MAP.pageFrame,
+          INSERTABLES_MAP.componentFrame,
+        ].map((item) => ({ ...item, isCompact: true })),
+      },
     // This is the main section/groups.
     // It's meant to list all the basic, "built-in" components.
     //
@@ -1538,17 +1555,6 @@ export function buildAddItemGroups({
         )
         .map((asset) => createAddTplImage(asset)),
     },
-
-    includeFrames &&
-      canInsertAlias(uiConfig, "frame", canInsertContext) && {
-        key: "frames",
-        label: FRAMES_CAP,
-        items: [
-          INSERTABLES_MAP.pageFrame,
-          INSERTABLES_MAP.componentFrame,
-          INSERTABLES_MAP.screenFrame,
-        ],
-      },
 
     // Plume components.
     // List both un-materialized and all materialized Plume components.
@@ -1825,8 +1831,9 @@ export function buildAddItemGroups({
         // By just cloning this, we can keep the items distinct
         items: recentItems.map((item) => ({
           ...L.clone(item),
-          // Since not all items have images, remove previewImageUrl to force recents to always show as rows.
+          // Since not all items have previews, remove them to force recents to always show as rows.
           previewImageUrl: undefined,
+          previewIcon: undefined,
         })),
       });
     }

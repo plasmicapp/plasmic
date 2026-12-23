@@ -435,13 +435,7 @@ function NavigationDropdown_(
                         )}
                         {!contentEditorMode && (
                           <Menu.Item onClick={() => onAddArena("custom")}>
-                            <LabelWithDetailedTooltip
-                              tooltip={ARENAS_DESCRIPTION}
-                            >
-                              <span>
-                                New <strong>{ARENA_LOWER}</strong>
-                              </span>
-                            </LabelWithDetailedTooltip>
+                            New <strong>{ARENA_LOWER}</strong>
                           </Menu.Item>
                         )}
                       </Menu>

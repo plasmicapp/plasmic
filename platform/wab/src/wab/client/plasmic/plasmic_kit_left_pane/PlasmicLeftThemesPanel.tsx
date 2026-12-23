@@ -14,28 +14,55 @@
 import * as React from "react";
 
 import {
-  set as $stateSet,
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
   SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
   generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
   generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
-import DefaultStylesPanel from "../../components/sidebar/DefaultStylesPanel"; // plasmic-import: nmt_YiclQJk/component
-import ThemeInitialStylesPanel from "../../components/sidebar/ThemeInitialStylesPanel"; // plasmic-import: T_OF2Q8rJc1U/component
-import ThemeLayoutPanel from "../../components/sidebar/ThemeLayoutPanel"; // plasmic-import: hudLjkQJbU/component
 import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
+import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
 import StyleSelect from "../../components/style-controls/StyleSelect"; // plasmic-import: E0bKgamUEin/component
 import HiliteTabs from "../../components/widgets/HiliteTabs"; // plasmic-import: a0-WHzk-U8/component
+import DefaultStylesPanel from "../../components/sidebar/DefaultStylesPanel"; // plasmic-import: nmt_YiclQJk/component
+import ThemeLayoutPanel from "../../components/sidebar/ThemeLayoutPanel"; // plasmic-import: hudLjkQJbU/component
+import ThemeInitialStylesPanel from "../../components/sidebar/ThemeInitialStylesPanel"; // plasmic-import: T_OF2Q8rJc1U/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -112,7 +139,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -126,41 +153,41 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.notOwnedBySite,
+          $props.notOwnedBySite
       },
       {
         path: "hiliteTabs.selectedTabKey",
         type: "private",
         variableType: "text",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          hasVariant($state, "noLayout", "noLayout") ? "styles" : $state.tab,
+          hasVariant($state, "noLayout", "noLayout") ? "styles" : $state.tab
       },
       {
         path: "themeSelector.value",
         type: "private",
         variableType: "text",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => undefined
       },
       {
         path: "tab",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          "styles" ?? $props.tab,
+          "styles" ?? $props.tab
       },
       {
         path: "noThemePicker",
         type: "private",
         variableType: "variant",
         initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.noThemePicker,
+          $props.noThemePicker
       },
       {
         path: "noLayout",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.noLayout,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.noLayout
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -170,7 +197,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -196,7 +223,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
             "notOwnedBySite"
           ),
           [sty.roottab_layout]: hasVariant($state, "tab", "layout"),
-          [sty.roottab_styles]: hasVariant($state, "tab", "styles"),
+          [sty.roottab_styles]: hasVariant($state, "tab", "styles")
         }
       )}
     >
@@ -225,7 +252,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
                   $state,
                   "tab",
                   "styles"
-                ),
+                )
               })}
               onChange={async (...eventArgs: any) => {
                 ((...eventArgs) => {
@@ -244,7 +271,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
               }}
               options={[
                 { value: "option1", label: "Option 1" },
-                { value: "option2", label: "Option 2" },
+                { value: "option2", label: "Option 2" }
               ]}
               value={generateStateValueProp($state, ["themeSelector", "value"])}
               valueSetState={"isSet"}
@@ -257,7 +284,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
             "noThemePicker",
             "noThemePicker"
           ),
-          [sty.themeHeadertab_initials]: hasVariant($state, "tab", "initials"),
+          [sty.themeHeadertab_initials]: hasVariant($state, "tab", "initials")
         })}
         compactTitle={
           <TextWithInfo
@@ -286,8 +313,8 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
         hasVariant($state, "notOwnedBySite", "notOwnedBySite")
           ? false
           : hasVariant($state, "noLayout", "noLayout")
-          ? true
-          : true
+            ? true
+            : true
       ) ? (
         <HiliteTabs
           data-plasmic-name={"hiliteTabs"}
@@ -305,12 +332,12 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
             ),
             [sty.hiliteTabstab_initials]: hasVariant($state, "tab", "initials"),
             [sty.hiliteTabstab_layout]: hasVariant($state, "tab", "layout"),
-            [sty.hiliteTabstab_styles]: hasVariant($state, "tab", "styles"),
+            [sty.hiliteTabstab_styles]: hasVariant($state, "tab", "styles")
           })}
           onSelectedTabKeyChange={async (...eventArgs: any) => {
             generateStateOnChangeProp($state, [
               "hiliteTabs",
-              "selectedTabKey",
+              "selectedTabKey"
             ]).apply(null, eventArgs);
 
             if (
@@ -321,7 +348,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
               return;
             }
 
-            (async (val) => {
+            (async val => {
               const $steps = {};
 
               $steps["setTab"] = true
@@ -329,10 +356,10 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
                     const actionArgs = {
                       variable: {
                         objRoot: $state,
-                        variablePath: ["tab"],
+                        variablePath: ["tab"]
                       },
                       operation: 0,
-                      value: $state.hiliteTabs.selectedTabKey,
+                      value: $state.hiliteTabs.selectedTabKey
                     };
                     return (({ variable, value, startIndex, deleteCount }) => {
                       if (!variable) {
@@ -356,12 +383,12 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
           }}
           selectedTabKey={generateStateValueProp($state, [
             "hiliteTabs",
-            "selectedTabKey",
+            "selectedTabKey"
           ])}
           tabs={[
             { tabKey: "styles", content: "Typography" },
             { tabKey: "layout", content: "Layout" },
-            { tabKey: "initials", content: "Initial styles" },
+            { tabKey: "initials", content: "Initial styles" }
           ]}
         />
       ) : null}
@@ -369,10 +396,10 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
         hasVariant($state, "notOwnedBySite", "notOwnedBySite")
           ? false
           : hasVariant($state, "tab", "styles")
-          ? true
-          : hasVariant($state, "noLayout", "noLayout")
-          ? true
-          : true
+            ? true
+            : hasVariant($state, "noLayout", "noLayout")
+              ? true
+              : true
       ) ? (
         <DefaultStylesPanel
           data-plasmic-name={"defaultStylesPanel"}
@@ -397,7 +424,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
               $state,
               "tab",
               "styles"
-            ),
+            )
           })}
         />
       ) : null}
@@ -405,8 +432,8 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
         hasVariant($state, "notOwnedBySite", "notOwnedBySite")
           ? false
           : hasVariant($state, "tab", "layout")
-          ? true
-          : true
+            ? true
+            : true
       ) ? (
         <ThemeLayoutPanel
           data-plasmic-name={"themeLayoutPanel"}
@@ -421,7 +448,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
               $state,
               "tab",
               "layout"
-            ),
+            )
           })}
         />
       ) : null}
@@ -429,8 +456,8 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
         hasVariant($state, "notOwnedBySite", "notOwnedBySite")
           ? false
           : hasVariant($state, "tab", "initials")
-          ? true
-          : true
+            ? true
+            : true
       ) ? (
         <ThemeInitialStylesPanel
           data-plasmic-name={"themeInitialStylesPanel"}
@@ -445,7 +472,7 @@ function PlasmicLeftThemesPanel__RenderFunc(props: {
               $state,
               "tab",
               "initials"
-            ),
+            )
           })}
         />
       ) : null}
@@ -463,7 +490,7 @@ const PlasmicDescendants = {
     "hiliteTabs",
     "defaultStylesPanel",
     "themeLayoutPanel",
-    "themeInitialStylesPanel",
+    "themeInitialStylesPanel"
   ],
   themeHeader: ["themeHeader", "textWithInfo", "freeBox", "themeSelector"],
   textWithInfo: ["textWithInfo"],
@@ -472,7 +499,7 @@ const PlasmicDescendants = {
   hiliteTabs: ["hiliteTabs"],
   defaultStylesPanel: ["defaultStylesPanel"],
   themeLayoutPanel: ["themeLayoutPanel"],
-  themeInitialStylesPanel: ["themeInitialStylesPanel"],
+  themeInitialStylesPanel: ["themeInitialStylesPanel"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -500,8 +527,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftThemesPanel__VariantsArgs;
     args?: PlasmicLeftThemesPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftThemesPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftThemesPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftThemesPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -526,7 +554,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftThemesPanel__ArgProps,
-          internalVariantPropNames: PlasmicLeftThemesPanel__VariantProps,
+          internalVariantPropNames: PlasmicLeftThemesPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -534,7 +562,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -561,7 +589,7 @@ export const PlasmicLeftThemesPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftThemesPanel
     internalVariantProps: PlasmicLeftThemesPanel__VariantProps,
-    internalArgProps: PlasmicLeftThemesPanel__ArgProps,
+    internalArgProps: PlasmicLeftThemesPanel__ArgProps
   }
 );
 

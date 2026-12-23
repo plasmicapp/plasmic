@@ -1,4 +1,8 @@
 import { comboToKeyLabels } from "@/wab/client/components/studio/shortcut-keys";
+import {
+  KEEP_MENU_OPEN_ATTR,
+  SearchBox,
+} from "@/wab/client/components/widgets";
 import { Icon } from "@/wab/client/components/widgets/Icon";
 import { analytics } from "@/wab/client/observability";
 import PlusIcon from "@/wab/client/plasmic/plasmic_kit/PlasmicIcon__Plus";
@@ -14,6 +18,8 @@ type onMenuClick = MenuProps["onClick"];
 interface MenuBuilderFrame {
   type: "root" | "group" | "sub";
   name?: React.ReactNode;
+  popupClassName?: string;
+  key?: string;
   items: React.ReactNode[];
 }
 
@@ -28,8 +34,12 @@ export class MenuBuilder {
   private pushItem = (...item: React.ReactNode[]) =>
     this.curFrame().items.push(...item.filter(isTruthy));
 
-  private newStack(type: "group" | "sub", name?: React.ReactNode) {
-    this.stack.push({ type, name, items: [] });
+  private newStack(
+    type: "group" | "sub",
+    name?: React.ReactNode,
+    opts: { popupClassName?: string; key?: string } = {},
+  ) {
+    this.stack.push({ type, name, ...opts, items: [] });
   }
 
   private makeKey() {
@@ -68,7 +78,8 @@ export class MenuBuilder {
       this.pushItem(
         <Menu.SubMenu
           title={<span className="mr-sm">{frame.name}</span>}
-          key={this.makeKey()}
+          key={frame.key ?? this.makeKey()}
+          popupClassName={frame.popupClassName}
         >
           {frame.items}
         </Menu.SubMenu>,
@@ -89,8 +100,9 @@ export class MenuBuilder {
   genSub(
     name: React.ReactNode,
     func: (push: (...item: React.ReactNode[]) => void) => void,
+    opts: { popupClassName?: string; key?: string } = {},
   ) {
-    this.newStack("sub", name);
+    this.newStack("sub", name, opts);
     func(this.pushItem);
     this.popStack();
   }
@@ -130,6 +142,32 @@ export class MenuBuilder {
       </Menu>
     );
   }
+}
+
+export function MenuSearchItem(props: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <li
+      className="p-xsm"
+      {...{ [KEEP_MENU_OPEN_ATTR]: true }}
+      role="none"
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowDown" && e.key !== "Escape") {
+          e.stopPropagation();
+        }
+      }}
+    >
+      <SearchBox
+        autoFocus
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        placeholder={props.placeholder ?? "Search..."}
+      />
+    </li>
+  );
 }
 
 export function MenuItemContent(props: {

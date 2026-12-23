@@ -15,19 +15,51 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import LeftSearchPanel from "../../components/studio/LeftSearchPanel"; // plasmic-import: TqAPn0srTq/component
+import LeftPaneHeader from "../../components/studio/LeftPaneHeader"; // plasmic-import: XLa52PvduIy/component
 import Button from "../../components/widgets/Button"; // plasmic-import: SEF-sRmSoqV5c/component
+import TextWithInfo from "../../components/TextWithInfo"; // plasmic-import: -EsDm7v023/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -91,7 +123,7 @@ function PlasmicLeftGeneralDataTokensPanel__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -104,9 +136,8 @@ function PlasmicLeftGeneralDataTokensPanel__RenderFunc(props: {
         path: "isTargeting",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) =>
-          $props.isTargeting,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isTargeting
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -116,7 +147,7 @@ function PlasmicLeftGeneralDataTokensPanel__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -139,7 +170,7 @@ function PlasmicLeftGeneralDataTokensPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         }
       )}
     >
@@ -151,7 +182,7 @@ function PlasmicLeftGeneralDataTokensPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         })}
         rightOptions={"groupingControls"}
       />
@@ -187,7 +218,7 @@ function PlasmicLeftGeneralDataTokensPanel__RenderFunc(props: {
             $state,
             "isTargeting",
             "isTargeting"
-          ),
+          )
         })}
         description={"Create tokens for code expressions."}
         hasTitleActions={true}
@@ -210,12 +241,12 @@ const PlasmicDescendants = {
     "leftSearchPanel",
     "leftPaneHeader",
     "newTokenButton",
-    "content",
+    "content"
   ],
   leftSearchPanel: ["leftSearchPanel"],
   leftPaneHeader: ["leftPaneHeader", "newTokenButton"],
   newTokenButton: ["newTokenButton"],
-  content: ["content"],
+  content: ["content"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -239,8 +270,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicLeftGeneralDataTokensPanel__VariantsArgs;
     args?: PlasmicLeftGeneralDataTokensPanel__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicLeftGeneralDataTokensPanel__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicLeftGeneralDataTokensPanel__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicLeftGeneralDataTokensPanel__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -266,7 +298,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicLeftGeneralDataTokensPanel__ArgProps,
           internalVariantPropNames:
-            PlasmicLeftGeneralDataTokensPanel__VariantProps,
+            PlasmicLeftGeneralDataTokensPanel__VariantProps
         }),
       [props, nodeName]
     );
@@ -274,7 +306,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -297,7 +329,7 @@ export const PlasmicLeftGeneralDataTokensPanel = Object.assign(
 
     // Metadata about props expected for PlasmicLeftGeneralDataTokensPanel
     internalVariantProps: PlasmicLeftGeneralDataTokensPanel__VariantProps,
-    internalArgProps: PlasmicLeftGeneralDataTokensPanel__ArgProps,
+    internalArgProps: PlasmicLeftGeneralDataTokensPanel__ArgProps
   }
 );
 

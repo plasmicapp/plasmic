@@ -18,7 +18,7 @@
     {
       "projectId": "aukbrhkegRkQ6KizvhdUPT",
       "projectName": "[PlasmicKit] Left Pane",
-      "version": ">=0.0.0",
+      "version": "latest",
       "cssFilePath": "wab/client/plasmic/PP__plasmickit_left_pane.css",
       "components": [
         {

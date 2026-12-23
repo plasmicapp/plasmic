@@ -14,19 +14,50 @@
 import * as React from "react";
 
 import {
+  Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
+  PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
+  SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
+  StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
-  Flex as Flex__,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
   renderPlasmicSlot,
-  SingleBooleanChoiceArg,
-  StrictProps,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
 import RowItem from "../../components/RowItem"; // plasmic-import: gkx-PRZnjFPo/component
+import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -35,6 +66,8 @@ import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6Kizvhd
 import sty from "./PlasmicGeneralTokenControl.module.css"; // plasmic-import: 0LQGzuFK6d/css
 
 import ComponentsSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ComponentsSvg"; // plasmic-import: coPzxnFyi/icon
+import PlusSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__PlusSvg"; // plasmic-import: sQKgd2GNr/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 
 createPlasmicElementProxy;
 
@@ -94,7 +127,7 @@ function PlasmicGeneralTokenControl__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -107,8 +140,8 @@ function PlasmicGeneralTokenControl__RenderFunc(props: {
         path: "showIcon",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showIcon,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.showIcon
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -118,7 +151,7 @@ function PlasmicGeneralTokenControl__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -143,10 +176,10 @@ function PlasmicGeneralTokenControl__RenderFunc(props: {
         data-plasmic-override={overrides.rowItem}
         addendum={renderPlasmicSlot({
           defaultContents: "Big  Addendum",
-          value: args.value,
+          value: args.value
         })}
         className={classNames("__wab_instance", sty.rowItem, {
-          [sty.rowItemshowIcon]: hasVariant($state, "showIcon", "showIcon"),
+          [sty.rowItemshowIcon]: hasVariant($state, "showIcon", "showIcon")
         })}
         hideIcon={hasVariant($state, "showIcon", "showIcon") ? undefined : true}
         icon={
@@ -162,7 +195,7 @@ function PlasmicGeneralTokenControl__RenderFunc(props: {
       >
         {renderPlasmicSlot({
           defaultContents: "Some very long item label",
-          value: args.children,
+          value: args.children
         })}
       </RowItem>
     </div>
@@ -172,7 +205,7 @@ function PlasmicGeneralTokenControl__RenderFunc(props: {
 const PlasmicDescendants = {
   root: ["root", "rowItem", "svg"],
   rowItem: ["rowItem", "svg"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -194,8 +227,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicGeneralTokenControl__VariantsArgs;
     args?: PlasmicGeneralTokenControl__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicGeneralTokenControl__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicGeneralTokenControl__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicGeneralTokenControl__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -220,7 +254,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicGeneralTokenControl__ArgProps,
-          internalVariantPropNames: PlasmicGeneralTokenControl__VariantProps,
+          internalVariantPropNames: PlasmicGeneralTokenControl__VariantProps
         }),
       [props, nodeName]
     );
@@ -228,7 +262,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "root") {
@@ -249,7 +283,7 @@ export const PlasmicGeneralTokenControl = Object.assign(
 
     // Metadata about props expected for PlasmicGeneralTokenControl
     internalVariantProps: PlasmicGeneralTokenControl__VariantProps,
-    internalArgProps: PlasmicGeneralTokenControl__ArgProps,
+    internalArgProps: PlasmicGeneralTokenControl__ArgProps
   }
 );
 

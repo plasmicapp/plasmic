@@ -15,19 +15,49 @@ import * as React from "react";
 
 import {
   Flex as Flex__,
+  MultiChoiceArg,
+  PlasmicDataSourceContextProvider as PlasmicDataSourceContextProvider__,
+  PlasmicIcon as PlasmicIcon__,
   PlasmicImg as PlasmicImg__,
+  PlasmicLink as PlasmicLink__,
+  PlasmicPageGuard as PlasmicPageGuard__,
   SingleBooleanChoiceArg,
+  SingleChoiceArg,
+  Stack as Stack__,
   StrictProps,
+  Trans as Trans__,
   classNames,
   createPlasmicElementProxy,
   deriveRenderOpts,
+  ensureGlobalVariants,
+  generateOnMutateForSpec,
+  generateStateOnChangeProp,
+  generateStateOnChangePropForCodeComponents,
+  generateStateValueProp,
+  get as $stateGet,
   hasVariant,
+  initializeCodeComponentStates,
+  initializePlasmicStates,
+  makeFragment,
+  omit,
+  pick,
+  renderPlasmicSlot,
+  set as $stateSet,
+  useCurrentUser,
   useDollarState,
+  usePlasmicTranslator,
+  useTrigger,
+  wrapWithClassName
 } from "@plasmicapp/react-web";
-import { useDataEnv } from "@plasmicapp/react-web/lib/host";
+import {
+  DataCtxReader as DataCtxReader__,
+  useDataEnv,
+  useGlobalActions
+} from "@plasmicapp/react-web/lib/host";
 
-import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
 import MenuButton from "../../components/widgets/MenuButton"; // plasmic-import: h69wHrrKtL/component
+import IconButton from "../../components/widgets/IconButton"; // plasmic-import: LPry-TF4j22a/component
+import { _useGlobalVariants } from "./plasmic"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: aukbrhkegRkQ6KizvhdUPT/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
@@ -36,6 +66,7 @@ import "../PP__plasmickit_left_pane.css"; // plasmic-import: aukbrhkegRkQ6Kizvhd
 import sty from "./PlasmicVersionsListItem.module.css"; // plasmic-import: Of6596-KMlOa/css
 
 import UndoSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__UndoSvg"; // plasmic-import: c6W2e2EwV/icon
+import ChevronDownSvgIcon from "../plasmic_kit_icons/icons/PlasmicIcon__ChevronDownSvg"; // plasmic-import: xZrB9_0ir/icon
 import image9D5NIfkhj from "./images/image.svg"; // plasmic-import: 9D5nIFKHJ/picture
 
 createPlasmicElementProxy;
@@ -106,7 +137,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
 
   const $props = {
     ...args,
-    ...variants,
+    ...variants
   };
 
   const $ctx = useDataEnv?.() || {};
@@ -119,14 +150,14 @@ function PlasmicVersionsListItem__RenderFunc(props: {
         path: "publish",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.publish,
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.publish
       },
       {
         path: "isSelected",
         type: "private",
         variableType: "variant",
-        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isSelected,
-      },
+        initFunc: ({ $props, $state, $queries, $q, $ctx }) => $props.isSelected
+      }
     ],
     [$props, $ctx, $refs]
   );
@@ -136,7 +167,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
     $ctx,
     $queries: {},
     $q: {},
-    $refs,
+    $refs
   });
 
   const styleTokensClassNames = _useStyleTokens();
@@ -164,7 +195,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
             $state,
             "publish",
             "publish"
-          ),
+          )
         }
       )}
     >
@@ -176,7 +207,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
             $state,
             "publish",
             "publish"
-          ),
+          )
         })}
       >
         <div
@@ -190,7 +221,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
                 $state,
                 "publish",
                 "publish"
-              ),
+              )
             })}
           >
             <React.Fragment>
@@ -211,7 +242,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
                         $state,
                         "publish",
                         "publish"
-                      ),
+                      )
                     }
                   )}
                 >
@@ -235,7 +266,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
                         $state,
                         "publish",
                         "publish"
-                      ),
+                      )
                     }
                   )}
                 >
@@ -250,7 +281,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
           data-plasmic-name={"btnMore"}
           data-plasmic-override={overrides.btnMore}
           className={classNames("__wab_instance", sty.btnMore, {
-            [sty.btnMorepublish]: hasVariant($state, "publish", "publish"),
+            [sty.btnMorepublish]: hasVariant($state, "publish", "publish")
           })}
           size={"small"}
           withBackgroundHover={true}
@@ -264,7 +295,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
             $state,
             "publish",
             "publish"
-          ),
+          )
         })}
       >
         <div
@@ -273,7 +304,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div
@@ -282,7 +313,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
                 $state,
                 "publish",
                 "publish"
-              ),
+              )
             })}
           >
             <React.Fragment>
@@ -303,7 +334,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text__gspEw)}>
@@ -325,7 +356,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text__kDwae)}>
@@ -347,7 +378,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text___3W7Fj)}>
@@ -369,7 +400,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text__uvci7)}>
@@ -391,7 +422,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text___1E67)}>
@@ -413,7 +444,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text___0Jm9T)}>
@@ -435,7 +466,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text__ekCof)}>
@@ -457,7 +488,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
               $state,
               "publish",
               "publish"
-            ),
+            )
           })}
         >
           <div className={classNames("all", "__wab_text", sty.text__v1Fm3)}>
@@ -482,7 +513,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
             $state,
             "publish",
             "publish"
-          ),
+          )
         })}
       >
         <div
@@ -576,7 +607,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
           data-plasmic-name={"revertBtn"}
           data-plasmic-override={overrides.revertBtn}
           className={classNames("__wab_instance", sty.revertBtn, {
-            [sty.revertBtnpublish]: hasVariant($state, "publish", "publish"),
+            [sty.revertBtnpublish]: hasVariant($state, "publish", "publish")
           })}
           size={"small"}
           type={["seamless"]}
@@ -585,7 +616,7 @@ function PlasmicVersionsListItem__RenderFunc(props: {
             data-plasmic-name={"svg"}
             data-plasmic-override={overrides.svg}
             className={classNames("all", sty.svg, {
-              [sty.svgpublish]: hasVariant($state, "publish", "publish"),
+              [sty.svgpublish]: hasVariant($state, "publish", "publish")
             })}
             role={"img"}
           />
@@ -612,14 +643,14 @@ const PlasmicDescendants = {
     "userName",
     "versionDateTime",
     "revertBtn",
-    "svg",
+    "svg"
   ],
   listTopContainer: [
     "listTopContainer",
     "versionWrapper",
     "versionNumber",
     "versionTitle",
-    "btnMore",
+    "btnMore"
   ],
   versionWrapper: ["versionWrapper", "versionNumber", "versionTitle"],
   versionNumber: ["versionNumber"],
@@ -635,7 +666,7 @@ const PlasmicDescendants = {
     "userName",
     "versionDateTime",
     "revertBtn",
-    "svg",
+    "svg"
   ],
   userAndDateContainer: [
     "userAndDateContainer",
@@ -643,7 +674,7 @@ const PlasmicDescendants = {
     "img",
     "nameAndDate",
     "userName",
-    "versionDateTime",
+    "versionDateTime"
   ],
   avatarContainer: ["avatarContainer", "img"],
   img: ["img"],
@@ -651,7 +682,7 @@ const PlasmicDescendants = {
   userName: ["userName"],
   versionDateTime: ["versionDateTime"],
   revertBtn: ["revertBtn", "svg"],
-  svg: ["svg"],
+  svg: ["svg"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -686,8 +717,9 @@ type NodeComponentProps<T extends NodeNameType> =
     variants?: PlasmicVersionsListItem__VariantsArgs;
     args?: PlasmicVersionsListItem__ArgsType;
     overrides?: NodeOverridesType<T>;
-  } & // Specify variants directly as props
-  Omit<PlasmicVersionsListItem__VariantsArgs, ReservedPropsType> &
+  } &
+    // Specify variants directly as props
+    Omit<PlasmicVersionsListItem__VariantsArgs, ReservedPropsType> &
     // Specify args directly as props
     Omit<PlasmicVersionsListItem__ArgsType, ReservedPropsType> &
     // Specify overrides for each element directly as props
@@ -712,7 +744,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
           name: nodeName,
           descendantNames: PlasmicDescendants[nodeName],
           internalArgPropNames: PlasmicVersionsListItem__ArgProps,
-          internalVariantPropNames: PlasmicVersionsListItem__VariantProps,
+          internalVariantPropNames: PlasmicVersionsListItem__VariantProps
         }),
       [props, nodeName]
     );
@@ -720,7 +752,7 @@ function makeNodeComponent<NodeName extends NodeNameType>(nodeName: NodeName) {
       variants,
       args,
       overrides,
-      forNode: nodeName,
+      forNode: nodeName
     });
   };
   if (nodeName === "listItemContainer") {
@@ -754,7 +786,7 @@ export const PlasmicVersionsListItem = Object.assign(
 
     // Metadata about props expected for PlasmicVersionsListItem
     internalVariantProps: PlasmicVersionsListItem__VariantProps,
-    internalArgProps: PlasmicVersionsListItem__ArgProps,
+    internalArgProps: PlasmicVersionsListItem__ArgProps
   }
 );
 

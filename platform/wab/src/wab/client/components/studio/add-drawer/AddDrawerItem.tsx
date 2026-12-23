@@ -69,8 +69,11 @@ function AddItemCard(props: AddDrawerItemProps) {
           ? "image"
           : item.previewVideoUrl
             ? "video"
-            : undefined
+            : item.previewIcon
+              ? "icon"
+              : undefined
       }
+      icon={item.previewIcon && <Icon icon={item.previewIcon} size="inherit" />}
       previewImageUrl={item.previewImageUrl}
       previewVideoUrl={item.previewVideoUrl}
       focused={isHighlighted}
