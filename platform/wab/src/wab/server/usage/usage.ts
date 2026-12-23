@@ -6,6 +6,7 @@ import {
   UserId,
 } from "@/wab/shared/ApiSchema";
 import { MicroCredit } from "@/wab/shared/billing/credits";
+import { Temporal } from "temporal-polyfill";
 
 export function getSelfUsage() {}
 
@@ -15,11 +16,34 @@ export async function getFreeDailyCreditsUsed() {
   return 0n as MicroCredit;
 }
 
-export async function getCopilotMonthlyCredits() {
+export async function getCopilotMonthlyCredits(
+  _dbMgr: DbMgr,
+  _teamId: TeamId,
+  _periodStart: Temporal.Instant,
+): Promise<
+  { balanceId: CreditBalanceId; microCredits: MicroCredit } | undefined
+> {
   return undefined;
 }
 
-export async function spendCopilotCredits() {}
+export async function seedCopilotMonthlyCredits(
+  _dbMgr: DbMgr,
+  _args: {
+    teamId: TeamId;
+    periodStart: Temporal.Instant;
+    microCredits: MicroCredit;
+    reason: string | null;
+  },
+) {}
+
+export async function spendCopilotCredits(
+  _dbMgr: DbMgr,
+  _args: {
+    balanceId: CreditBalanceId;
+    microCredits: MicroCredit;
+    userId: UserId | null;
+  },
+) {}
 
 export async function getCopilotExtraCredits(
   _dbMgr: DbMgr,
@@ -52,7 +76,20 @@ export async function listCopilotExtraCreditTransactions(
 
 export function safeRecordUsage() {}
 
-export function recordUsage() {}
+export function recordUsage(
+  _dbMgr: DbMgr,
+  _args: {
+    id?: string;
+    type: string;
+    value: bigint;
+    teamId: TeamId | null;
+    userId: UserId | null;
+    provider?: string | null;
+    model?: string | null;
+    usageAt?: Temporal.Instant;
+    usageTimeZone?: Temporal.TimeZoneLike;
+  },
+) {}
 
 export function recordUsages() {}
 

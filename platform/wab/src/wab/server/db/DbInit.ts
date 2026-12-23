@@ -11,9 +11,12 @@ import {
   SUPER_USER,
 } from "@/wab/server/db/DbMgr";
 import { seedTestFeatureTiers } from "@/wab/server/db/seed/feature-tier";
-import { FeatureTier, Team, User } from "@/wab/server/entities/Entities";
+import { seedTestTeams } from "@/wab/server/db/seed/team";
 import { logger } from "@/wab/server/observability";
 import { getBundleInfo, PkgMgr } from "@/wab/server/pkg-mgr";
+import { TplMgr } from "@/wab/shared/TplMgr";
+import { $$$ } from "@/wab/shared/TplQuery";
+import { getBaseVariant } from "@/wab/shared/Variants";
 import { Bundler } from "@/wab/shared/bundler";
 import { ensureType, spawn } from "@/wab/shared/common";
 import {
@@ -28,9 +31,6 @@ import {
   PLEXUS_INSERTABLE_ID,
   PLUME_INSERTABLE_ID,
 } from "@/wab/shared/insertables";
-import { TplMgr } from "@/wab/shared/TplMgr";
-import { $$$ } from "@/wab/shared/TplQuery";
-import { getBaseVariant } from "@/wab/shared/Variants";
 import { kebabCase, startCase } from "lodash";
 import { EntityManager } from "typeorm";
 
@@ -72,32 +72,22 @@ export async function seedTestDb(em: EntityManager) {
     lastName: "User 2",
   });
 
-  const { enterpriseFt, teamFt, proFt, starterFt } =
-    await seedTestFeatureTiers(em);
-
-  const enterpriseTeam = await seedTeam(
+  const tiers = await seedTestFeatureTiers(em);
+  const { user: billingOwner } = await seedTestUserAndProjects(
     em,
-    user1,
-    "Test Enterprise Org",
-    enterpriseFt,
+    {
+      email: "billing-owner@example.com",
+      firstName: "Billing",
+      lastName: "Owner",
+    },
+    0,
   );
-  await seedTeam(
-    em,
-    user1,
-    "Test Enterprise Child Org A",
-    enterpriseFt,
-    enterpriseTeam,
-  );
-  await seedTeam(
-    em,
-    user1,
-    "Test Enterprise Child Org B",
-    enterpriseFt,
-    enterpriseTeam,
-  );
-  await seedTeam(em, user1, "Test Scale Org", teamFt);
-  await seedTeam(em, user2, "Test Pro Org", proFt);
-  await seedTeam(em, user2, "Test Starter Org", starterFt);
+  await seedTestTeams(em, {
+    owner: user1,
+    member: user2,
+    billingOwner,
+    tiers,
+  });
 
   await seedTestPromotionCodes(em);
 
@@ -265,30 +255,6 @@ export async function seedTestUserAndProjects(
   );
 
   return { user, projects };
-}
-
-async function seedTeam(
-  em: EntityManager,
-  user: User,
-  name: string,
-  featureTier: FeatureTier,
-  parentTeam?: Team,
-) {
-  const db = new DbMgr(em, normalActor(user.id));
-  let team = await db.createTeam(name);
-
-  const db0 = new DbMgr(em, SUPER_USER);
-  team = await db0.sudoUpdateTeam({
-    id: team.id,
-    featureTierId: featureTier.id,
-    parentTeamId: parentTeam?.id,
-  });
-
-  logger.info(
-    `Inserted team id=${team.id} name=${team.name} owned by user id=${user.id} email=${user.email} with feature tier id=${featureTier.id} name=${featureTier.name}`,
-  );
-
-  return team;
 }
 
 async function seedTestPromotionCodes(em: EntityManager) {

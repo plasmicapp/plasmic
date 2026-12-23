@@ -58,6 +58,7 @@ function OrgSwitcher_(props: OrgSwitcherProps, ref: HTMLElementRefOf<"div">) {
   const status = getOrgStatus(selectedOrg, appCtx.appConfig.freeTrialDays);
 
   const menu: MenuProps = {
+    style: { maxHeight: "min(400px, 80vh)" },
     selectedKeys: [selectedOrg.id],
     items: [
       ...orgs.map((org) => ({
@@ -96,6 +97,7 @@ function OrgSwitcher_(props: OrgSwitcherProps, ref: HTMLElementRefOf<"div">) {
       autoFocus
       trigger={["click"]}
       placement="bottomLeft"
+      align={{ overflow: { adjustX: true, adjustY: true, shiftY: true } }}
       menu={menu}
     >
       <PlasmicOrgSwitcher

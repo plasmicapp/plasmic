@@ -2,6 +2,8 @@ import { DbMgr, SUPER_USER } from "@/wab/server/db/DbMgr";
 import { FeatureTier } from "@/wab/server/entities/Entities";
 import { EntityManager } from "typeorm";
 
+export type TestFeatureTiers = Awaited<ReturnType<typeof seedTestFeatureTiers>>;
+
 /**
  * These feature tiers have Stripe IDs that map to our Stripe testmode account.
  * See docs/contributing/platform/02-integrations.md
