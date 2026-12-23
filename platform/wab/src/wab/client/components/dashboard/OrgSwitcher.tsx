@@ -1,5 +1,8 @@
 import OrgSwitcherRow from "@/wab/client/components/dashboard/OrgSwitcherRow";
-import { getOrgInitials } from "@/wab/client/components/dashboard/org-utils";
+import {
+  getOrgInitials,
+  useOrgPlan,
+} from "@/wab/client/components/dashboard/org-utils";
 import { CreateNewMenuItemContent } from "@/wab/client/components/menu-builder";
 import { canUpgradeTeam } from "@/wab/client/components/modals/PricingModal";
 import { RawAvatar } from "@/wab/client/components/studio/Avatar";
@@ -9,10 +12,6 @@ import {
   PlasmicOrgSwitcher,
 } from "@/wab/client/plasmic/plasmic_kit_dashboard/PlasmicOrgSwitcher";
 import { ApiTeam } from "@/wab/shared/ApiSchema";
-import {
-  getExternalPriceTierName,
-  getOrgStatus,
-} from "@/wab/shared/pricing/pricing-utils";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import { Dropdown, MenuProps } from "antd";
 import { observer } from "mobx-react";
@@ -38,13 +37,14 @@ function OrgSwitcher_(props: OrgSwitcherProps, ref: HTMLElementRefOf<"div">) {
     ...rest
   } = props;
   const appCtx = useAppCtx();
+  const plan = useOrgPlan(appCtx, selectedOrg);
   const [open, setOpen] = React.useState(false);
 
   const createOrgButton = onCreateOrg
     ? { props: { onClick: onCreateOrg } }
     : { render: () => null };
 
-  if (!selectedOrg) {
+  if (!selectedOrg || !plan) {
     return (
       <PlasmicOrgSwitcher
         root={{ ref }}
@@ -54,8 +54,6 @@ function OrgSwitcher_(props: OrgSwitcherProps, ref: HTMLElementRefOf<"div">) {
       />
     );
   }
-
-  const status = getOrgStatus(selectedOrg, appCtx.appConfig.freeTrialDays);
 
   const menu: MenuProps = {
     style: { maxHeight: "min(400px, 80vh)" },
@@ -120,16 +118,14 @@ function OrgSwitcher_(props: OrgSwitcherProps, ref: HTMLElementRefOf<"div">) {
         {...rest}
         hasNoOrg={false}
         name={selectedOrg.name}
-        plan={getExternalPriceTierName(selectedOrg.featureTier?.name)}
+        plan={plan.name}
         // Free orgs are the design's base state.
-        status={status.status === "free" ? undefined : status.status}
-        trialDaysLeft={
-          status.status === "trial" ? status.trialDaysLeft : undefined
-        }
+        status={plan.status === "free" ? undefined : plan.status}
+        trialDaysLeft={plan.status === "trial" ? plan.trialDaysLeft : undefined}
         canUpgrade={
           !!onUpgradeOrg &&
-          status.status !== "paid" &&
-          canUpgradeTeam(appCtx, selectedOrg)
+          plan.status !== "paid" &&
+          canUpgradeTeam(appCtx, plan.team)
         }
         avatar={
           <RawAvatar

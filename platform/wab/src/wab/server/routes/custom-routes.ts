@@ -9,12 +9,14 @@ import { Application, Request, Response } from "express";
 
 export const ROUTES_WITH_TIMING = [];
 
+export const addStripeWebhook = (_app: Application) => undefined;
+
 export function addInternalRoutes(app: Application) {
   addHostingRoutes(app);
   addPaymentRoutes(app);
 }
 
-export function addInternalIntegrationsRoutes(app: Application) {}
+export const addInternalIntegrationsRoutes = (_app: Application) => undefined;
 
 function addHostingRoutes(app: Application) {
   app.post("/api/v1/revalidate-hosting", withNext(revalidatePlasmicHosting));

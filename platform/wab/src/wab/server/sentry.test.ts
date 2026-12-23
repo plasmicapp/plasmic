@@ -162,3 +162,21 @@ it("keeps WAB Sentry tags, users, and error contexts isolated", async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
+
+it("redacts Stripe webhook payloads and signatures", async () => {
+  const { beforeSend } =
+    await import("@/wab/server/observability/sentry-filters");
+  const url = "https://studio.test/api/v1/billing/stripe-webhook";
+  const event = await beforeSend(
+    {
+      type: undefined,
+      request: {
+        url,
+        data: "private",
+        headers: { "stripe-signature": "secret" },
+      },
+    },
+    {},
+  );
+  expect(event?.request).toEqual({ url, headers: {} });
+});

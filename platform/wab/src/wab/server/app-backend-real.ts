@@ -1,29 +1,26 @@
-// newrelic must be imported as early as possible, so we shift config loading to
-// the top so that we know if we are running production and want newrelic.
+import "core-js";
 import {
   addCodegenRoutes,
   addMainAppServerRoutes,
   createApp,
 } from "@/wab/server/AppServer";
+import { addSocketRoutes } from "@/wab/server/app-socket-backend-real";
+import { Config } from "@/wab/server/config";
 import {
   ensureDbConnections,
   maybeMigrateDatabase,
 } from "@/wab/server/db/DbCon";
+import { logger, withSpan } from "@/wab/server/observability";
+import { addStripeWebhook } from "@/wab/server/routes/custom-routes";
+import { sendCommentsNotificationEmails } from "@/wab/server/scripts/send-comments-notifications";
 import { runExpressApp, setupServerCli } from "@/wab/server/server-common";
 import { captureException } from "@sentry/node";
 import * as childProcess from "child_process";
-import "core-js";
 import * as fs from "fs";
 import http from "http";
+import httpProxy from "http-proxy-3";
 import cron from "node-cron";
 import * as path from "path";
-// Must initialize globals early so that imported code can detect what
-// environment we're running in.
-import { addSocketRoutes } from "@/wab/server/app-socket-backend-real";
-import { Config } from "@/wab/server/config";
-import { logger, withSpan } from "@/wab/server/observability";
-import { sendCommentsNotificationEmails } from "@/wab/server/scripts/send-comments-notifications";
-import httpProxy from "http-proxy-3";
 
 export async function runAppServer(config: Config) {
   await ensureDbConnections(config.databaseUri, {
@@ -60,13 +57,16 @@ export async function runAppServer(config: Config) {
       }
     },
     (application) => {
+      // Stripe verifies the original bytes before JSON parsing and session middleware.
+      addStripeWebhook(application);
+
       // Two socket endpoints; we forward to WS_PROXY as long poll requests.
       // Preferably though, the socket.io client is directly using websockets.
       if (socketProxy) {
-        application.all("/api/v1/socket", (req, res, next) => {
+        application.all("/api/v1/socket", (req, res) => {
           socketProxy.web(req, res);
         });
-        application.all("/api/v1/init-token", (req, res, next) => {
+        application.all("/api/v1/init-token", (req, res) => {
           socketProxy.web(req, res);
         });
       } else {

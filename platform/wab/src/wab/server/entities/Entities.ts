@@ -200,6 +200,7 @@ export class Team extends Base<"TeamId"> {
   featureTierId: FeatureTierId | null;
 
   @Column("text", { nullable: true })
+  @Index("team_stripe_customer", { where: '"stripeCustomerId" IS NOT NULL' })
   stripeCustomerId: StripeCustomerId | null;
 
   @Column("text", { nullable: true })

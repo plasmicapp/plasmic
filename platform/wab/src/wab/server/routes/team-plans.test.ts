@@ -1,8 +1,10 @@
+import { addEndErrorHandlers } from "@/wab/server/AppServer";
 import {
   DbTestArgs,
   getTeamAndWorkspace,
   withDb,
 } from "@/wab/server/__testonly__/backend-util";
+import { startTestServer } from "@/wab/server/__testonly__/test-server";
 import { DbMgr } from "@/wab/server/db/DbMgr";
 import { InternalDbMgr } from "@/wab/server/db/internal/InternalDbMgr";
 import { seedTestFeatureTiers } from "@/wab/server/db/seed/feature-tier";
@@ -20,6 +22,7 @@ import {
   createSubscription,
   updatePaymentMethod,
 } from "@/wab/server/routes/internal/payment";
+import { addStripeWebhook } from "@/wab/server/routes/internal/stripe-webhook";
 import {
   getProjectSubscriptionStatus,
   getSubscriptionStatus,
@@ -32,6 +35,7 @@ import {
   syncTeamSubscription,
 } from "@/wab/server/routes/team-plans";
 import { mkApiTeams } from "@/wab/server/routes/teams";
+import { getStripeSecrets } from "@/wab/server/secrets";
 import {
   PAST_DUE_POLICY_START,
   getTeamSubscription,
@@ -46,15 +50,17 @@ import {
 import { ensure } from "@/wab/shared/common";
 import { DEVFLAGS } from "@/wab/shared/devflags";
 import { pluralizeResourceId } from "@/wab/shared/perms";
+import express from "express";
 import { Request, Response } from "express-serve-static-core";
 import Stripe from "stripe";
 import { Temporal } from "temporal-polyfill";
+import type { EntityManager } from "typeorm";
 import { mock } from "vitest-mock-extended";
 
 vi.mock("@/wab/server/app-backend-real", () => ({ runAppServer: vi.fn() }));
 vi.mock("@/wab/server/secrets", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/wab/server/secrets")>()),
-  getStripeSecrets: () => undefined,
+  getStripeSecrets: vi.fn(),
 }));
 vi.mock("@/wab/server/analytics/paywall", () => ({
   isUnderMonthlyViewsLimit: vi.fn(async () => ({ valid: true })),
@@ -346,7 +352,7 @@ function stripeSub(
     default_payment_method: paymentMethod,
     created,
     billing_cycle_anchor: billingCycleAnchor,
-  } as Stripe.Subscription;
+  } as Stripe.Response<Stripe.Subscription>;
 }
 
 it("rejects a trial reset for a subscribed team before clearing its trial date", () =>
@@ -388,6 +394,190 @@ describe("syncTeamSubscription", () => {
       ])
     ).get(teamId);
   }
+
+  const secret = "whsec_test";
+
+  async function startWebhook(
+    em?: EntityManager,
+    webhookSecret: string | null = secret,
+  ) {
+    vi.mocked(getStripeSecrets).mockReturnValueOnce(
+      webhookSecret ? { secretKey: "sk_test", webhookSecret } : undefined,
+    );
+    const app = express();
+    addStripeWebhook(app, em);
+    addEndErrorHandlers(app);
+    const server = await startTestServer("127.0.0.1", app);
+    onTestFinished(server.dispose);
+    return async ({
+      type = "customer.subscription.updated",
+      customer = "cus_test",
+      signingKey = secret,
+    } = {}) => {
+      const payload = JSON.stringify(
+        {
+          id: "evt_test",
+          type,
+          data: { object: { customer, status: "past_due", id: "sub_old" } },
+        },
+        null,
+        2,
+      );
+      const headers = new Headers({ "Content-Type": "application/json" });
+      if (signingKey) {
+        headers.set(
+          "Stripe-Signature",
+          stripe.webhooks.generateTestHeaderString({
+            payload,
+            secret: signingKey,
+          }),
+        );
+      }
+      const response = await fetch(
+        server.url + "/api/v1/billing/stripe-webhook",
+        {
+          method: "POST",
+          headers,
+          body: payload,
+        },
+      );
+      return response.status;
+    };
+  }
+
+  it("returns 500 when the webhook secret is missing", async () => {
+    const deliver = await startWebhook(undefined, null);
+    expect(await deliver({ type: "invoice.paid" })).toBe(500);
+  });
+
+  it("keeps a paused subscription free until Stripe resumes it", () =>
+    withTrial(async (fixture) => {
+      const { em, sudo, team } = fixture;
+      const ctx = await subscribe(fixture);
+      const deliver = await startWebhook(em);
+      const paused = stripeSub("paused");
+      const retrieve = vi
+        .spyOn(stripe.subscriptions, "retrieve")
+        .mockResolvedValue(paused);
+      vi.spyOn(stripe.subscriptions, "list").mockResolvedValue(
+        mock<Stripe.Response<Stripe.ApiList<Stripe.Subscription>>>({
+          data: [paused],
+          has_more: false,
+        }),
+      );
+      const cancel = vi
+        .spyOn(stripe.subscriptions, "cancel")
+        .mockResolvedValue(paused);
+      const cards = vi
+        .spyOn(stripe.paymentMethods, "list")
+        .mockRejectedValue(new Error("Unexpected card reset"));
+
+      expect(await deliver({ type: "customer.subscription.paused" })).toBe(200);
+      expect(await latestRecord(sudo, team.id)).toMatchObject({
+        stripeSubscriptionId: "sub_test",
+        status: "free",
+      });
+      expect(await syncTeamSubscription(ctx, team.id, null)).toBe("free");
+      expect(cancel).not.toHaveBeenCalled();
+      expect(cards).not.toHaveBeenCalled();
+
+      retrieve.mockResolvedValue(stripeSub("active"));
+      expect(await deliver({ type: "customer.subscription.resumed" })).toBe(
+        200,
+      );
+      expect(await latestRecord(sudo, team.id)).toMatchObject({
+        stripeSubscriptionId: "sub_test",
+        status: "paid",
+      });
+    }));
+
+  it("links a renewal that starts after the deletion webhook", () =>
+    withTrial(async (fixture) => {
+      const { em, team, sudo } = fixture;
+      await subscribe(fixture);
+      const deliver = await startWebhook(em);
+      vi.spyOn(stripe.subscriptions, "retrieve").mockResolvedValue(
+        stripeSub("canceled"),
+      );
+      const subscriptions: Stripe.Subscription[] = [];
+      vi.spyOn(stripe.subscriptions, "list").mockResolvedValue(
+        mock<Stripe.Response<Stripe.ApiList<Stripe.Subscription>>>({
+          data: subscriptions,
+        }),
+      );
+      expect(await deliver({ type: "customer.subscription.deleted" })).toBe(
+        200,
+      );
+      expect(await latestRecord(sudo, team.id)).toMatchObject({
+        status: "free",
+        stripeSubscriptionId: "sub_test",
+      });
+      expect(await deliver()).toBe(200);
+      subscriptions.push(stripeSub("active", { id: "sub_new" }));
+      expect(await deliver({ type: "customer.subscription.created" })).toBe(
+        200,
+      );
+      expect(await latestRecord(sudo, team.id)).toMatchObject({
+        status: "paid",
+        stripeSubscriptionId: "sub_new",
+      });
+    }));
+
+  it("syncs the next team sharing a customer before asking Stripe to retry", () =>
+    withTrial(async (fixture) => {
+      const { dbs, em, sudo } = fixture;
+      const other = await getTeamAndWorkspace(dbs[1]());
+      await subscribe(fixture);
+      await subscribe({ ...fixture, team: other.team });
+      const [first, second] = await InternalDbMgr.fromDbMgr(
+        sudo,
+      ).listTeamIdsByStripeCustomerId("cus_test" as StripeCustomerId);
+      await sudo.sudoUpdateTeam({
+        id: first,
+        stripeSubscriptionId: "sub_missing" as StripeSubscriptionId,
+      });
+      vi.spyOn(stripe.subscriptions, "retrieve")
+        .mockRejectedValueOnce(new Error("Missing subscription"))
+        .mockResolvedValue(stripeSub("active"));
+      const deliver = await startWebhook(em);
+      expect(await deliver()).toBe(500);
+      expect((await latestRecord(sudo, second))?.status).toBe("paid");
+    }));
+
+  it("recovers a past-due team on retry and ignores stale event data", () =>
+    withTrial(async (fixture) => {
+      const { em, sudo, team } = fixture;
+      const ctx = await subscribe(fixture);
+      await syncTeamSubscription(ctx, team.id, stripeSub("past_due"));
+      const deliver = await startWebhook(em);
+      const retrieve = vi
+        .spyOn(stripe.subscriptions, "retrieve")
+        .mockRejectedValueOnce(new Error("Stripe unavailable"))
+        .mockResolvedValue(stripeSub("active"));
+
+      expect(await deliver({ signingKey: "" })).toBe(400);
+      expect(await deliver({ signingKey: "wrong" })).toBe(400);
+      expect(await deliver({ customer: "" })).toBe(400);
+      expect(await deliver({ type: "invoice.paid" })).toBe(200);
+      expect(await deliver({ customer: "cus_unknown" })).toBe(200);
+      expect(retrieve).not.toHaveBeenCalled();
+
+      expect(await deliver()).toBe(500);
+      expect((await latestRecord(sudo, team.id))?.status).toBe("past_due");
+      expect(await deliver()).toBe(200);
+      expect(retrieve).toHaveBeenCalledWith("sub_test");
+      const record = await latestRecord(sudo, team.id);
+      expect(record?.status).toBe("paid");
+      expect(await deliver()).toBe(200);
+      expect((await latestRecord(sudo, team.id))?.id).toBe(record?.id);
+
+      await em.update(Team, team.id, { deletedAt: new Date(NOW) });
+      retrieve.mockClear();
+      expect(await deliver({ type: "customer.subscription.deleted" })).toBe(
+        200,
+      );
+      expect(retrieve).not.toHaveBeenCalled();
+    }));
 
   it("loads latest statuses for more than 65,535 team IDs", () =>
     withTrial(async ({ sudo, team, dbs }) => {
@@ -473,7 +663,17 @@ describe("syncTeamSubscription", () => {
       );
       expect(await anchor()).toBe("2026-04-02T08:00:00.000Z");
 
-      await syncTeamSubscription(ctx, team.id, stripeSub("canceled"));
+      const canceled = stripeSub("canceled", {
+        billingCycleAnchor: second / 1000,
+      });
+      vi.spyOn(stripe.subscriptions, "retrieve").mockResolvedValue(canceled);
+      const deliver = await startWebhook(fixture.em);
+      expect(await deliver({ type: "customer.subscription.deleted" })).toBe(
+        200,
+      );
+      expect(await anchor()).toBe("2026-04-02T08:00:00.000Z");
+
+      await syncTeamSubscription(ctx, team.id, null);
       expect(await anchor()).toBeUndefined();
     }));
 
@@ -674,15 +874,16 @@ describe("syncTeamSubscription", () => {
     }));
 
   it.each([
-    ["active", "paid"],
-    ["past_due", "past_due"],
-  ])(
-    "switches to a valid %s replacement subscription and records its ID",
-    (status, expected) =>
+    ["canceled", "active", "paid"],
+    ["canceled", "past_due", "past_due"],
+    ["paused", "active", "paid"],
+  ] as const)(
+    "replaces a %s subscription with a valid %s subscription",
+    (current, status, expected) =>
       withTrial(async (fixture) => {
         const ctx = await subscribe(fixture);
         vi.spyOn(stripe.subscriptions, "retrieve").mockResolvedValue(
-          stripeSub("canceled") as any,
+          stripeSub(current),
         );
         vi.spyOn(stripe.subscriptions, "list").mockResolvedValue({
           data: [

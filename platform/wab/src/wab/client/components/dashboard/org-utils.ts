@@ -1,6 +1,11 @@
+import { useTeamSubscription } from "@/wab/client/api-hooks";
 import { AppCtx } from "@/wab/client/app-ctx";
 import { ApiTeam } from "@/wab/shared/ApiSchema";
-import { getTierRank } from "@/wab/shared/pricing/pricing-utils";
+import {
+  getExternalPriceTierName,
+  getOrgStatus,
+  getTierRank,
+} from "@/wab/shared/pricing/pricing-utils";
 import { sortBy } from "lodash";
 
 export function getDefaultOrg(appCtx: AppCtx): ApiTeam | undefined {
@@ -21,4 +26,32 @@ export function getOrgInitials(name: string): string {
       : trimmed.slice(0, 2)
     ).toUpperCase() || "?"
   );
+}
+
+export function useOrgPlan(appCtx: AppCtx, org: ApiTeam | undefined) {
+  // Workspace-only members may see an org without access to its billing details.
+  const canReadPlan =
+    (org?.stripeSubscriptionId || org?.parentTeamId) &&
+    appCtx.teams.some((team) => team.id === org.id);
+  const { data } = useTeamSubscription(
+    appCtx,
+    canReadPlan ? org.id : undefined,
+    {
+      poll: false,
+    },
+  );
+  const team = data?.team ?? org;
+  if (!team) {
+    return undefined;
+  }
+  // A retained tier can outlast paid access.
+  const effectiveTeam =
+    data?.subscriptionStatus === "free"
+      ? { ...team, featureTier: null, featureTierId: null }
+      : team;
+  return {
+    team: effectiveTeam,
+    name: getExternalPriceTierName(effectiveTeam.featureTier?.name),
+    ...getOrgStatus(effectiveTeam, appCtx.appConfig.freeTrialDays),
+  };
 }

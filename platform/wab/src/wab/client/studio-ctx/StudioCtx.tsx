@@ -8041,10 +8041,14 @@ function canUserEditProject(user: ApiUser | null, project: SiteInfo) {
     // Anonymous users can never edit.
     return false;
   }
+  const minRole: AccessLevel =
+    project.teamSubscription?.subscriptionStatus === "free"
+      ? "editor"
+      : "content";
   if (
     (DEVFLAGS.allowPlasmicTeamEdits &&
       isAdminTeamEmail(user.email, DEVFLAGS)) ||
-    accessLevelRank(project.defaultAccessLevel) >= accessLevelRank("content")
+    accessLevelRank(project.defaultAccessLevel) >= accessLevelRank(minRole)
   ) {
     return true;
   }
@@ -8053,7 +8057,7 @@ function canUserEditProject(user: ApiUser | null, project: SiteInfo) {
     user,
     project.perms,
   );
-  return accessLevelRank(accessLevel) >= accessLevelRank("content");
+  return accessLevelRank(accessLevel) >= accessLevelRank(minRole);
 }
 
 function isContentEditor(user: ApiUser | null, project: SiteInfo) {

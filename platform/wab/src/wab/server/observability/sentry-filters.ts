@@ -35,6 +35,18 @@ export const beforeSend: NonNullable<NodeOptions["beforeSend"]> = (
   if (msg && shouldIgnoreErrorByMessage(msg)) {
     return null;
   }
+  const request = event.request;
+  if (
+    request?.url &&
+    /\/api\/v1\/billing\/stripe-webhook\/?(?:[?#]|$)/i.test(request.url)
+  ) {
+    delete request.data;
+    for (const key in request.headers) {
+      if (key.toLowerCase() === "stripe-signature") {
+        delete request.headers[key];
+      }
+    }
+  }
   if (hint.originalException instanceof Error) {
     const contexts = errorContexts.get(hint.originalException);
     if (contexts) {

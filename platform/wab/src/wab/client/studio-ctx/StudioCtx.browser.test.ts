@@ -293,7 +293,7 @@ describe("chatCopilotEnabled", () => {
     expect(pastDue(true)).toBe(false);
   });
 
-  it.each(["viewer", "commenter", "content", "editor"] as const)(
+  it.each(["viewer", "commenter", "content", "designer", "editor"] as const)(
     "checks project access for %s",
     (accessLevel) => {
       const { studioCtx, appCtx } = setup(
@@ -313,8 +313,14 @@ describe("chatCopilotEnabled", () => {
         } as (typeof studioCtx.siteInfo.perms)[number],
       ];
       expect(studioCtx.chatCopilotEnabled()).toBe(
-        accessLevel === "content" || accessLevel === "editor",
+        ["content", "designer", "editor"].includes(accessLevel),
       );
+      studioCtx.siteInfo.teamSubscription = {
+        billingTeamId: TEAM_ID,
+        subscriptionStatus: "free",
+        pastDueLastDay: null,
+      };
+      expect(studioCtx.canEditProject()).toBe(accessLevel === "editor");
     },
   );
 });

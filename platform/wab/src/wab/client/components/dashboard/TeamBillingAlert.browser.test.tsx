@@ -4,7 +4,14 @@ import {
   TeamBillingAlert,
   TeamBillingErrorIcon,
 } from "@/wab/client/components/dashboard/TeamBillingAlert";
-import { ApiPermission, ApiTeam, TeamId, UserId } from "@/wab/shared/ApiSchema";
+import { useOrgPlan } from "@/wab/client/components/dashboard/org-utils";
+import {
+  ApiPermission,
+  ApiTeam,
+  StripeSubscriptionId,
+  TeamId,
+  UserId,
+} from "@/wab/shared/ApiSchema";
 import { AccessLevel } from "@/wab/shared/EntUtil";
 import { getSubscriptionStatus } from "@/wab/shared/billing/billing-util";
 import { ensure } from "@/wab/shared/common";
@@ -101,6 +108,35 @@ describe("billing alert", () => {
   it("hides when payment is not past due", () => {
     expect(renderBanner("owner", "free", false)).toBe("");
   });
+});
+
+it("shows free access in the switcher until the same plan resumes", () => {
+  const team = mock<ApiTeam>({
+    id: teamId,
+    stripeSubscriptionId: "sub_test" as StripeSubscriptionId,
+    onTrial: false,
+    trialStartDate: null,
+    featureTier: { ...DEVFLAGS.freeTier, name: "Pro" },
+  });
+  const appCtx = mock<AppCtx>({ teams: [team], appConfig: DEVFLAGS });
+  const setStatus = (subscriptionStatus: "free" | "paid") =>
+    vi.mocked(useTeamSubscription).mockReturnValue({
+      data: { team, subscriptionStatus, billingTeamId: teamId },
+    } as ReturnType<typeof useTeamSubscription>);
+
+  setStatus("free");
+  const { result, rerender } = renderHook(() => useOrgPlan(appCtx, team));
+  expect(useTeamSubscription).toHaveBeenLastCalledWith(appCtx, teamId, {
+    poll: false,
+  });
+  expect(result.current).toMatchObject({
+    name: "Free",
+    status: "free",
+    team: { featureTier: null },
+  });
+  setStatus("paid");
+  rerender();
+  expect(result.current).toMatchObject({ name: "Pro", status: "paid" });
 });
 
 it("publishes a trial only after the matching team has loaded", async () => {

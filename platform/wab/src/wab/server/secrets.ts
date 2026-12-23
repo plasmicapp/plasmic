@@ -37,6 +37,7 @@ interface Secrets {
     };
   };
   stripe?: {
+    webhookSecret: string;
     secretKey: string;
   };
   vercel?: {
