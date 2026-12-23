@@ -189,8 +189,8 @@ importers:
         specifier: ^0.1.29
         version: 0.1.29(react@18.3.1)
       '@plasmicapp/react-web':
-        specifier: ^1.0.55
-        version: 1.0.55(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
+        specifier: ^1.0.56
+        version: 1.0.56(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@babel/core':
         specifier: ^7.29.0
@@ -429,8 +429,8 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0
 
-  '@plasmicapp/react-web@1.0.55':
-    resolution: {integrity: sha512-XebLmsOieKe2FFnc7MNRlxtAVqxxL4PZoUfhhCk5ZaIShpwUBs1LuZ8S2askutGctXh0q+VwReM5ENQQ7FFlyA==}
+  '@plasmicapp/react-web@1.0.56':
+    resolution: {integrity: sha512-XcLnXy9nYJJDnofJUrN7qQ7tYfAxZCLTXB2RS3SJdqY4c5QZeoAG2C1klPGBoKZAqQv39DjzjaJ6TYIp8jq4HQ==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1986,7 +1986,7 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  '@plasmicapp/react-web@1.0.55(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
+  '@plasmicapp/react-web@1.0.56(@types/react@16.14.69)(react-dom@19.2.8(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@plasmicapp/auth-react': 0.0.37(react@18.3.1)
       '@plasmicapp/data-sources': 1.0.36(react-dom@19.2.8(react@18.3.1))(react@18.3.1)
