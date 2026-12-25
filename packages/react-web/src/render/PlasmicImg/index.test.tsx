@@ -94,17 +94,21 @@ describe("PlasmicImg", () => {
     expect(markup).toContain(`srcSet="${src}?w=640 640w`);
   });
 
-  it("sizes the spacer of an SVG from its exact aspect ratio", () => {
+  it.each([
+    "https://site-assets.plasmic.app/example.svg",
+    `${host}/i/${scopedKey.replace(".png", ".svg")}?o=proj_p#symbol`,
+  ])("sizes the spacer of %s from its exact aspect ratio", (src) => {
     const markup = renderToStaticMarkup(
       <PlasmicImg
         src={{
-          src: "https://site-assets.plasmic.app/example.svg",
+          src,
           fullWidth: 246,
           fullHeight: 150,
           aspectRatio: 1120 / 682,
         }}
       />,
     );
+    expect(markup).toContain('style="width:100%"');
     const spacerSrc = markup.match(/data:image\/svg\+xml;base64,([^"]+)/)![1];
     expect(Buffer.from(spacerSrc, "base64").toString()).toContain(
       `width="10000" height="${10000 / (1120 / 682)}"`,

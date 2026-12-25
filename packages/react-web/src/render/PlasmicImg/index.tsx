@@ -181,8 +181,9 @@ export const PlasmicImg = React.forwardRef(function PlasmicImg(
     );
   }
 
+  const svg = isSvg(srcStr);
   const displayWidth =
-    isSvg(srcStr) &&
+    svg &&
     (displayHeight == null || displayHeight === "auto") &&
     (requestedWidth == null || requestedWidth === "auto")
       ? "100%"
@@ -199,7 +200,7 @@ export const PlasmicImg = React.forwardRef(function PlasmicImg(
     // then we can derive the pixel length for displayWidth.  Having an explicit
     // displayWidth makes this a fixed-size image, which makes it possible for us to
     // generate better markup!
-    if (!isSvg(srcStr)) {
+    if (!svg) {
       // We shouldn't do it for SVGs though, because `fullWidth` and
       // `fullHeight` might have rounded values so the final
       // `displayWidth` could differ by 1px or so.
@@ -210,7 +211,7 @@ export const PlasmicImg = React.forwardRef(function PlasmicImg(
 
   let spacerWidth = fullWidth;
   let spacerHeight = fullHeight;
-  if (aspectRatio && Number.isFinite(aspectRatio) && isSvg(srcStr)) {
+  if (aspectRatio && Number.isFinite(aspectRatio) && svg) {
     // For SVGs, fullWidth and fullHeight can be rounded values, which would
     // cause some discrepancy between the actual aspect ratio and the aspect
     // ratio from those values. So, for those cases, we size the spacer from
@@ -400,7 +401,9 @@ function makePicture(opts: {
 const DEFAULT_SVG_WIDTH = 10000;
 
 function isSvg(src: string) {
-  return src.endsWith(".svg") || src.startsWith("data:image/svg");
+  return (
+    src.startsWith("data:image/svg") || /\.svg$/i.test(src.split(/[?#]/, 1)[0])
+  );
 }
 
 interface WidthDesc {
