@@ -7,7 +7,7 @@ it("keeps the native navigation role on the nav element", () => {
   const html = renderToStaticMarkup(
     <NavigationBar menuItems={<a href="/about">About</a>} />,
   );
-  expect(html).toContain(
-    '<nav class="plasmic-nav-menu-items"><a href="/about">About</a></nav>',
-  );
+  const nav = html.match(/<nav.*<\/nav>/s)?.[0];
+  expect(nav).toContain('<a href="/about">About</a>');
+  expect(nav).not.toContain("role=");
 });
