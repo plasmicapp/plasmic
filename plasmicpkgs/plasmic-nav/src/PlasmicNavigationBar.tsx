@@ -131,7 +131,6 @@ export function NavigationBar(props: Props) {
         {shouldRenderMenu ? props.closeButton : props.openButton}
       </button>
       <nav
-        role="menu"
         className={`${CSSClasses.menuItemsContainer} ${
           shouldRenderMenu ? CSSClasses.menuItemsContainerOpen : ""
         }`.trim()}
